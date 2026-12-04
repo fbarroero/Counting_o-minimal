@@ -162,9 +162,10 @@ structure OMinStructure where
     Definable n A → Definable n B → Definable n (A ∪ B)
   /-- (2) `ℝ × A ∈ S_{n+1}` for `A ∈ S_n`. -/
   definable_cons : ∀ (n : ℕ) {A : Set (Space n)}, Definable n A → Definable (n + 1) {p | init p ∈ A}
-  /-- (2) `A × ℝ ∈ S_{n+1}` for `A ∈ S_n`. -/
+  /-- (2) `ℝ × A ∈ S_{n+1}` for `A ∈ S_n` (the first coordinate is free, the last `n` lie in `A`;
+  the companion `definable_cons` is the other half of (2), `A × ℝ`). -/
   definable_snoc : ∀ (n : ℕ) {A : Set (Space n)},
-    Definable n A → Definable (n + 1) {p | fst (m := n) (n := 1) p ∈ A}
+    Definable n A → Definable (n + 1) {p | (fun j : Fin n => p (Fin.succ j)) ∈ A}
   /-- (3) the coordinate hyperplane `{x : x_i = x_j}` is in `S_n`. -/
   definable_eq : ∀ (n : ℕ) (i j : Fin n), Definable n {x | x i = x j}
   /-- (4) `S_n` is closed under projection onto the first `n` coordinates. -/
@@ -208,7 +209,9 @@ end OMinStructure
 /-- **Definition 3.3.** The cells of `S`, by induction on the dimension, carrying their
 dimension `i_1 + ⋯ + i_n` as an index.
 
-* a `(0)`-cell is a point of `ℝ`, a `(1)`-cell is a nonempty open interval of `ℝ`;
+* a `(0)`-cell is a point of `ℝ`, a `(1)`-cell is a nonempty open interval of `ℝ`, endpoints
+  in `EReal` so that infinite endpoints are allowed as in the paper (`(-∞, b)`, `(a, ∞)`,
+  `ℝ = (-∞, ∞)`);
 * if `X` is a cell in `ℝⁿ` of dimension `d` and `f : ℝⁿ → ℝ` is definable and continuous on
   `X`, then its graph over `X` is a cell in `ℝⁿ⁺¹` of dimension `d`;
 * if moreover `f < g` on `X`, then the region between the graphs of `f` and `g` over `X` is a
@@ -219,7 +222,8 @@ dimension `i_1 + ⋯ + i_n` as an index.
 values are `EReal`.) -/
 inductive IsCell (S : OMinStructure) : (n : ℕ) → Set (Space n) → ℕ → Prop
   | point (r : ℝ) : IsCell S 1 {x | x 0 = r} 0
-  | interval (a b : ℝ) (h : a < b) : IsCell S 1 {x | a < x 0 ∧ x 0 < b} 1
+  | interval (a b : EReal) (h : a < b) :
+      IsCell S 1 {x | a < (x 0 : EReal) ∧ (x 0 : EReal) < b} 1
   | graph {n : ℕ} {X : Set (Space n)} {d : ℕ} {f : Space n → ℝ} (hX : IsCell S n X d)
       (hf : ContinuousOn f X) (hd : S.Definable (n + 1) (graphOn f)) :
       IsCell S (n + 1) {p | init p ∈ X ∧ lastCoord p = f (init p)} d
