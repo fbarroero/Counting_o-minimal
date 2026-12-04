@@ -378,11 +378,15 @@ What has actually been run, as opposed to read off a README.
   cleanup of the conditions. Under the project's own linter set
   (`weak.linter.mathlibStandardSet`) the five files now report no warnings at all. Where a
   statement does not mention the finiteness of `ι` but its proof needs a `Fintype` instance
-  (`OpensMeasurableSpace (ι → ℝ)`, the sup-norm bornology, `Set.Finite.pi'`), the lemma is
-  stated with `[Finite ι]` and obtains the instance locally; `IsCompact` is weakened to
-  `IsBounded` in `section_cyl_bounds` and `finite_latticePoints`. `mixed_empty_cyl` could be
-  weakened further to `MeasurableSet (T.restrict '' R)`, but that measurability obligation then
-  reappears at every call site and is not worth it.
+  (`Set.Finite.pi'` in `finite_latticePoints`, `Finset.univ` in `Conditions.line_univ`), the
+  lemma is stated with `[Finite ι]` and obtains the instance locally; in `Mixed` the
+  measurability lemmas are now proved without any finiteness assumption at all
+  (`Finset.measurable_restrict` and `IsBounded.image_eval` replace the appeals to
+  `OpensMeasurableSpace (ι → ℝ)` and the sup-norm bornology). `IsCompact` is weakened to
+  `IsBounded` in `section_cyl_bounds` and `finite_latticePoints`, and to
+  `MeasurableSet (cyl S R)` in `lintegral_const_mul_indicator_cyl`; `mixed_empty_cyl` could be
+  weakened the same way, but its measurability obligation would then reappear at every call site
+  inside `simp only`, which is not worth it.
 - `Copyright too short!` from the mathlib linters in all five files: they want a licence and a
   copyright holder, and neither has been chosen (the README says no licence yet). Do **not**
   invent either; this clears when the author names both.

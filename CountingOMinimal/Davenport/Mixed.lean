@@ -12,9 +12,8 @@ product measure `Davenport.mixed A L` on `ι → ℝ` whose `i`-th factor is
 * the Dirac mass at `0` otherwise.
 
 The projection of `R` on the coordinates in `S` is replaced by the cylinder `Davenport.cyl S R`
-(defined in `CountingOMinimal.Davenport.Defs`) of the points of `ι → ℝ` whose coordinates in `S`
-agree with those of a point of `R`. In this way all the measures and sets live on the same
-space `ι → ℝ`.
+of the points of `ι → ℝ` whose coordinates in `S` agree with those of a point of `R`.
+In this way all the measures and sets live on the same space `ι → ℝ`.
 -/
 
 open MeasureTheory Set Function Bornology
@@ -44,39 +43,43 @@ lemma pi_apply_eq_lintegral_update (m : ι → Measure ℝ) [∀ i, SigmaFinite 
     have hpre : (fun p : (ι → ℝ) × ℝ ↦ update p.1 a p.2) ⁻¹' (univ.pi s) =
         (univ.pi (update s a univ)) ×ˢ (s a) := by
       ext ⟨x, t⟩
-      simp only [mem_preimage, mem_pi, mem_univ, true_imp_iff, mem_prod]
+      simp only [mem_preimage, mem_pi, mem_univ, true_imp_iff, mem_prod, Function.update_apply]
       constructor
-      · intro H
+      · rintro H
         refine ⟨fun i ↦ ?_, by simpa using H a⟩
-        rcases eq_or_ne i a with rfl | hi
-        · simp
+        by_cases hi : i = a
+        · simp [hi]
         · simpa [hi] using H i
       · rintro ⟨H₁, H₂⟩ i
-        rcases eq_or_ne i a with rfl | hi
-        · simpa using H₂
+        by_cases hi : i = a
+        · simpa [hi] using H₂
         · simpa [hi] using H₁ i
     rw [Measure.map_apply hf (MeasurableSet.univ_pi hs), hpre, Measure.prod_prod, Measure.pi_pi,
       ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ a),
-      ← Finset.mul_prod_erase Finset.univ (fun i ↦ m i (s i)) (Finset.mem_univ a)]
+      ← Finset.prod_erase_mul Finset.univ (fun i ↦ m i (s i)) (Finset.mem_univ a)]
     simp only [update_self, measure_univ, one_mul]
-    rw [mul_comm]
     congr 1
-    refine Finset.prod_congr rfl fun i hi ↦ ?_
-    rw [update_of_ne (Finset.ne_of_mem_erase hi), update_of_ne (Finset.ne_of_mem_erase hi)]
+    exact Finset.prod_congr rfl fun i hi ↦ by
+      rw [Function.update_of_ne (Finset.ne_of_mem_erase hi),
+        Function.update_of_ne (Finset.ne_of_mem_erase hi)]
   rw [key, Measure.map_apply hf hE, Measure.prod_apply (hf hE)]
   rfl
 
-/-! ### Cylinders -/
+/-! ### Cylinders
+
+The cylinder `Davenport.cyl S R` itself is defined in `Davenport.Defs`; here we establish the
+measure-theoretic properties that the induction needs. -/
 
 omit [Fintype ι] [DecidableEq ι] in
+/-- The cylinder over a compact set is closed. -/
 lemma isClosed_cyl (S : Finset ι) {R : Set (ι → ℝ)} (hR : IsCompact R) : IsClosed (cyl S R) :=
   (hR.image (Finset.continuous_restrict S)).isClosed.preimage (Finset.continuous_restrict S)
 
 omit [Fintype ι] [DecidableEq ι] in
-lemma measurableSet_cyl [Finite ι] (S : Finset ι) {R : Set (ι → ℝ)} (hR : IsCompact R) :
-    MeasurableSet (cyl S R) := by
-  have := Fintype.ofFinite ι
-  exact (isClosed_cyl S hR).measurableSet
+/-- The cylinder over a compact set is measurable. -/
+lemma measurableSet_cyl (S : Finset ι) {R : Set (ι → ℝ)} (hR : IsCompact R) :
+    MeasurableSet (cyl S R) :=
+  (Finset.measurable_restrict S) (hR.image (Finset.continuous_restrict S)).isClosed.measurableSet
 
 omit [Fintype ι] in
 /-- A line parallel to the `a`-th axis meets `cyl S R` only if it passes through
@@ -90,14 +93,11 @@ lemma mem_cyl_erase_of_update_mem {S : Finset ι} {R : Set (ι → ℝ)} {x : ι
 
 omit [Fintype ι] in
 /-- The sections of a cylinder over a bounded set along a coordinate of `S` are bounded. -/
-lemma isBounded_section_cyl [Finite ι] {S : Finset ι} {R : Set (ι → ℝ)} (hR : IsBounded R) {a : ι}
-    (ha : a ∈ S) (x : ι → ℝ) : IsBounded {t : ℝ | update x a t ∈ cyl S R} := by
-  have := Fintype.ofFinite ι
-  obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.mp hR
-  refine isBounded_iff_forall_norm_le.mpr ⟨C, fun t ht ↦ ?_⟩
-  obtain ⟨y, hy, hxy⟩ := mem_cyl.mp ht
-  have : y a = t := by rw [hxy a ha, update_self]
-  exact this ▸ (norm_le_pi_norm y a).trans (hC y hy)
+lemma isBounded_section_cyl {S : Finset ι} {R : Set (ι → ℝ)} (hR : IsBounded R) {a : ι}
+    (ha : a ∈ S) (x : ι → ℝ) : IsBounded {t : ℝ | update x a t ∈ cyl S R} :=
+  (hR.image_eval a).subset fun t ht ↦ by
+    obtain ⟨y, hy, hxy⟩ := mem_cyl.mp ht
+    exact ⟨y, hy, by simpa using hxy a ha⟩
 
 /-! ### Mixed measures -/
 
@@ -148,9 +148,8 @@ lemma mixed_univ_empty {R : Set (ι → ℝ)} (hR : MeasurableSet R) :
     funext i; simp [mixedFamily]
   have h₂ : Measure.pi (fun _ : ι ↦ (Measure.count : Measure ℤ)) = Measure.count :=
     Measure.ext_of_singleton fun z ↦ by simp [Measure.pi_singleton]
-  have h₃ : Measurable fun (z : ι → ℤ) (i : ι) ↦ (z i : ℝ) :=
-    measurable_pi_iff.mpr fun i ↦
-      (measurable_from_top (f := ((↑) : ℤ → ℝ))).comp (measurable_pi_apply i)
+  have h₃ : Measurable fun (z : ι → ℤ) (i : ι) ↦ (z i : ℝ) := by
+    fun_prop
   have h₄ : Measure.pi (fun _ : ι ↦ intCount) =
       Measure.map (fun (z : ι → ℤ) (i : ι) ↦ (z i : ℝ)) (Measure.pi fun _ ↦ Measure.count) := by
     exact (Measure.pi_map_pi (μ := fun _ : ι ↦ (Measure.count : Measure ℤ))
@@ -167,10 +166,10 @@ lemma mixed_empty_cyl (T : Finset ι) {R : Set (ι → ℝ)} (hR : IsCompact R) 
     refine (Measure.pi_eq fun s hs ↦ ?_).symm
     have hpre : T.restrict ⁻¹' (univ.pi s) =
         univ.pi fun i : ι ↦ if hi : i ∈ T then s ⟨i, hi⟩ else univ := by
+      rw [Finset.restrict_preimage_univ]
       ext x
-      simp only [mem_preimage, mem_pi, mem_univ, true_imp_iff, Finset.restrict, Subtype.forall]
-      refine forall_congr' fun i ↦ ?_
-      by_cases hi : i ∈ T <;> simp [hi]
+      simp only [Set.mem_pi, mem_univ, true_imp_iff]
+      exact forall_congr' fun i ↦ by by_cases hi : i ∈ T <;> simp [hi]
     rw [Measure.map_apply (Finset.measurable_restrict T) (MeasurableSet.univ_pi hs), hpre, mixed,
       Measure.pi_pi, Finset.univ_eq_attach]
     calc ∏ i, mixedFamily ∅ T i (if hi : i ∈ T then s ⟨i, hi⟩ else univ)
@@ -198,8 +197,8 @@ variable {h : ℕ} {R : Set (ι → ℝ)} {A L : Finset ι} {a : ι}
 
 omit [Fintype ι] in
 /-- The one-dimensional case of Davenport's lemma applied to the sections of a cylinder. -/
-lemma section_cyl_bounds [Finite ι] (hR : IsBounded R) (hc : Conditions h R) {S : Finset ι}
-    (ha : a ∈ S) (x : ι → ℝ) :
+lemma section_cyl_bounds (hR : IsBounded R) (hc : Conditions h R) {S : Finset ι} (ha : a ∈ S)
+    (x : ι → ℝ) :
     intCount {t | update x a t ∈ cyl S R} ≤
         volume {t | update x a t ∈ cyl S R} + h * (cyl (S.erase a) R).indicator 1 x ∧
       volume {t | update x a t ∈ cyl S R} ≤
@@ -213,11 +212,10 @@ lemma section_cyl_bounds [Finite ι] (hR : IsBounded R) (hc : Conditions h R) {S
     exact ⟨hI.intCount_le hb, hI.volume_le hb⟩
 
 omit [Fintype ι] [DecidableEq ι] in
-lemma lintegral_const_mul_indicator_cyl [Finite ι] (hR : IsCompact R)
-    (μ : Measure (ι → ℝ)) (S : Finset ι) :
+lemma lintegral_const_mul_indicator_cyl {S : Finset ι} {R : Set (ι → ℝ)}
+    (hR : MeasurableSet (cyl S R)) (μ : Measure (ι → ℝ)) :
     ∫⁻ x, h * (cyl S R).indicator 1 x ∂μ = h * μ (cyl S R) := by
-  have hm := measurableSet_cyl S hR
-  rw [lintegral_const_mul _ (measurable_one.indicator hm), lintegral_indicator_one hm]
+  rw [lintegral_const_mul _ (measurable_one.indicator hR), lintegral_indicator_one hR]
 
 /-- Replacing the counting measure by the Lebesgue measure in the coordinate `a` changes the
 measure of the cylinder by at most `h` times the measure of the projection along `a`. -/
@@ -227,7 +225,8 @@ lemma mixed_insert_left_le (hR : IsCompact R) (hc : Conditions h R) (haA : a ∉
   have hE := measurableSet_cyl (insert a (A ∪ L)) hR
   have ha : a ∉ A ∪ L := by simp [haA, haL]
   rw [mixed_insert_left_apply haA haL hE, mixed_insert_right_apply haA haL hE,
-    ← lintegral_const_mul_indicator_cyl hR, ← lintegral_add_right _
+    ← lintegral_const_mul_indicator_cyl (measurableSet_cyl (A ∪ L) hR),
+    ← lintegral_add_right _
       ((measurable_one.indicator (measurableSet_cyl (A ∪ L) hR)).const_mul _)]
   refine lintegral_mono fun x ↦ ?_
   simpa only [Finset.erase_insert ha] using
@@ -241,7 +240,8 @@ lemma mixed_insert_right_le (hR : IsCompact R) (hc : Conditions h R) (haA : a �
   have hE := measurableSet_cyl (insert a (A ∪ L)) hR
   have ha : a ∉ A ∪ L := by simp [haA, haL]
   rw [mixed_insert_left_apply haA haL hE, mixed_insert_right_apply haA haL hE,
-    ← lintegral_const_mul_indicator_cyl hR, ← lintegral_add_right _
+    ← lintegral_const_mul_indicator_cyl (measurableSet_cyl (A ∪ L) hR),
+    ← lintegral_add_right _
       ((measurable_one.indicator (measurableSet_cyl (A ∪ L) hR)).const_mul _)]
   refine lintegral_mono fun x ↦ ?_
   simpa only [Finset.erase_insert ha] using

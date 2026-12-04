@@ -39,7 +39,8 @@ Davenport states two conditions on `R`: one for `R` itself and one for its proje
 the same statement applied to every set of coordinates — all of them in the first case, a proper
 subset in the second — so we state them as the single condition `Conditions.line`. Nothing is
 lost: `Conditions.line_univ` and `Conditions.proj_line` recover the two conditions of the paper,
-and `Conditions.of_line_proj_line` derives the merged condition from them.
+`Conditions.of_line_proj_line` derives the merged condition from them, and `Conditions.iff_pair`
+states the equivalence in one line.
 -/
 
 open MeasureTheory Set Function
