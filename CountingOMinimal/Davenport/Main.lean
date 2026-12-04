@@ -10,7 +10,7 @@ We prove the main theorem of
 ## Main results
 
 * `Davenport.abs_latticeCount_sub_volume_le`: if `R` is a compact subset of `ι → ℝ` satisfying
-  the conditions I and II for `h`, then
+  Davenport's condition for `h`, then
   `|N(R) - V(R)| ≤ ∑ m ∈ range n, h ^ (n - m) * V_m`, where `n` is the cardinality of `ι`.
 * `Davenport.abs_latticeCount_sub_volume_le'`: the same statement, literally as in the paper,
   with the convention `V_0 = 1`.
@@ -47,10 +47,7 @@ private noncomputable def term (T B : Finset ι) : ℝ≥0∞ :=
 private lemma term_insert {T B : Finset ι} {a : ι} (haT : a ∉ T) (haB : a ∉ B) :
     term h R (insert a T) (insert a B) = h * term h R T B := by
   have : insert a T \ insert a B = T \ B := by
-    ext i
-    rcases eq_or_ne i a with rfl | hi
-    · simp [haT]
-    · simp [hi]
+    rw [Finset.insert_sdiff_insert, Finset.sdiff_insert_of_notMem haT]
   rw [term, term, this, Finset.card_insert_of_notMem haB, pow_succ']
   ring
 
@@ -76,6 +73,8 @@ private lemma mixed_le_sum_term (hR : IsCompact R) (hc : Conditions h R) (A L : 
     have ih₂ := ih L hAL
     rw [Finset.union_insert] at ih₁
     rw [Finset.insert_union, sum_term_insert ha haL]
+    -- move `a` to the counted coordinates (`mixed_insert_left_le`), then apply the two
+    -- induction hypotheses
     exact (mixed_insert_left_le hR hc ha haL).trans (by gcongr)
 
 /-- The lower bound in the induction. -/
@@ -91,6 +90,8 @@ private lemma mixed_empty_add_le_sum_term (hR : IsCompact R) (hc : Conditions h 
     have ih₂ := mixed_le_sum_term hR hc A L hAL
     rw [Finset.union_insert] at ih₁
     rw [Finset.insert_union, sum_term_insert ha haL]
+    -- move `a` to the measured coordinates (`mixed_insert_right_le`), then apply the two
+    -- induction hypotheses
     calc _ ≤ _ := ih₁
       _ ≤ (mixed (insert a A) L (cyl (insert a (A ∪ L)) R) +
             h * ∑ B ∈ A.powerset, term h R (A ∪ L) B) +
@@ -99,50 +100,63 @@ private lemma mixed_empty_add_le_sum_term (hR : IsCompact R) (hc : Conditions h 
         exact (mixed_insert_right_le hR hc ha haL).trans (by gcongr)
       _ = _ := by ring
 
+/-- The coordinates of `L ∩ A` are counted, not measured, so they may be dropped from `L`. -/
+private lemma mixed_sdiff_left (A L : Finset ι) : mixed A L = mixed A (L \ A) := by
+  simp only [mixed]
+  congr 1
+  funext i
+  by_cases hi : i ∈ A <;> simp [mixedFamily, hi]
+
 /-- The upper bound in the induction: the measure of the projection of `R` on the coordinates in
 `A ∪ L`, counting integer points in the coordinates in `A`, is bounded in terms of the volumes
-of the projections of `R` on the coordinates in `(A ∪ L) \ B`, for `B ⊆ A`. -/
-lemma mixed_le_sum (hR : IsCompact R) (hc : Conditions h R) (A L : Finset ι)
-    (hAL : Disjoint A L) :
+of the projections of `R` on the coordinates in `(A ∪ L) \ B`, for `B ⊆ A`. The sets `A` and `L`
+need not be disjoint, since the coordinates in `A ∩ L` are counted, not measured. -/
+lemma mixed_le_sum (hR : IsCompact R) (hc : Conditions h R) (A L : Finset ι) :
     mixed A L (cyl (A ∪ L) R) ≤
       ∑ B ∈ A.powerset, (h : ℝ≥0∞) ^ B.card * volume (((A ∪ L) \ B).restrict '' R) := by
-  simpa only [term, mixed_empty_cyl _ hR] using mixed_le_sum_term hR hc A L hAL
+  -- the coordinates of `L ∩ A` are counted, not measured, so they may be dropped from `L`
+  rw [mixed_sdiff_left, ← Finset.union_sdiff_self_eq_union (s := A) (t := L)]
+  simpa only [term, mixed_empty_cyl _ hR] using
+    mixed_le_sum_term hR hc A (L \ A) Finset.disjoint_sdiff
 
 /-- The lower bound in the induction: twice the volume of the projection of `R` on the
 coordinates in `A ∪ L` is at most its measure counting integer points in the coordinates in `A`
-plus the right-hand side of `Davenport.mixed_le_sum`. -/
-lemma two_mul_volume_le_mixed_add_sum (hR : IsCompact R) (hc : Conditions h R) (A L : Finset ι)
-    (hAL : Disjoint A L) :
+plus the right-hand side of `Davenport.mixed_le_sum`. As there, `A` and `L` need not be
+disjoint. -/
+lemma two_mul_volume_le_mixed_add_sum (hR : IsCompact R) (hc : Conditions h R) (A L : Finset ι) :
     volume ((A ∪ L).restrict '' R) + volume ((A ∪ L).restrict '' R) ≤
       mixed A L (cyl (A ∪ L) R) +
         ∑ B ∈ A.powerset, (h : ℝ≥0∞) ^ B.card * volume (((A ∪ L) \ B).restrict '' R) := by
-  simpa only [term, mixed_empty_cyl _ hR] using mixed_empty_add_le_sum_term hR hc A L hAL
+  -- as in `Davenport.mixed_le_sum`, the coordinates of `L ∩ A` may be dropped from `L`
+  rw [mixed_sdiff_left, ← Finset.union_sdiff_self_eq_union (s := A) (t := L)]
+  simpa only [term, mixed_empty_cyl _ hR] using
+    mixed_empty_add_le_sum_term hR hc A (L \ A) Finset.disjoint_sdiff
 
 /-! ### The main theorem -/
 
-omit [DecidableEq ι] in
-/-- A compact set contains finitely many integer points. -/
-lemma finite_latticePoints (hR : IsCompact R) :
+omit [DecidableEq ι] [Fintype ι] in
+/-- A bounded set contains finitely many integer points. -/
+lemma finite_latticePoints [Finite ι] (hR : IsBounded R) :
     ((fun (z : ι → ℤ) (i : ι) ↦ (z i : ℝ)) ⁻¹' R).Finite := by
-  obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.mp hR.isBounded
+  have := Fintype.ofFinite ι
+  obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.mp hR
   refine (Set.Finite.pi' fun _ : ι ↦ Set.finite_Icc (-⌈C⌉) ⌈C⌉).subset fun z hz i ↦ ?_
-  have h₁ : |(z i : ℝ)| ≤ C := (norm_le_pi_norm (fun i ↦ (z i : ℝ)) i).trans (hC _ hz)
-  have h₂ : C ≤ (⌈C⌉ : ℝ) := Int.le_ceil C
-  rw [abs_le] at h₁
-  constructor
-  · have : (-(⌈C⌉ : ℤ) : ℝ) ≤ (z i : ℝ) := by linarith
-    exact_mod_cast this
-  · have : (z i : ℝ) ≤ (⌈C⌉ : ℝ) := by linarith
-    exact_mod_cast this
+  -- every coordinate of `z` lies between `-⌈C⌉` and `⌈C⌉`
+  have h : |z i| ≤ ⌈C⌉ := by
+    rw [← Int.cast_le (R := ℝ), Int.cast_abs]
+    exact (norm_le_pi_norm (fun i ↦ (z i : ℝ)) i).trans ((hC _ hz).trans (Int.le_ceil C))
+  exact abs_le.mp h
 
 omit [Fintype ι] [DecidableEq ι] in
 lemma volume_restrict_image_ne_top (hR : IsCompact R) (s : Finset ι) :
     volume (s.restrict '' R) ≠ ∞ :=
   (hR.image (Finset.continuous_restrict s)).measure_lt_top.ne
 
+omit [DecidableEq ι] in
 /-- The volume of `R` is the volume of its projection on all the coordinates. -/
 lemma volume_univ_restrict_image (hR : IsCompact R) :
     volume ((Finset.univ : Finset ι).restrict '' R) = volume R := by
+  classical
   rw [← mixed_empty_cyl _ hR, cyl_univ, mixed_empty_univ]
 
 /-- **Davenport's lemma**, with the right-hand side written as a sum over the proper subsets `s`
@@ -157,12 +171,11 @@ theorem abs_latticeCount_sub_volume_le_sum_finset (hR : IsCompact R) (hc : Condi
   have hL := mixed_empty_add_le_sum_term hR hc Finset.univ ∅ (Finset.disjoint_empty_right _)
   have hN : mixed Finset.univ ∅ R = (latticeCount R : ℝ≥0∞) := by
     rw [mixed_univ_empty hR.measurableSet, latticeCount,
-      ← (finite_latticePoints hR).cast_ncard_eq]
+      ← (finite_latticePoints hR.isBounded).cast_ncard_eq]
     rfl
   rw [Finset.union_empty, cyl_univ, hN, Finset.powerset_univ] at hU hL
   rw [mixed_empty_univ] at hL
-  simp only [term, ← Finset.compl_eq_univ_sdiff] at hU hL
-  simp only [mixed_empty_cyl _ hR] at hU hL
+  simp only [term, ← Finset.compl_eq_univ_sdiff, mixed_empty_cyl _ hR] at hU hL
   -- we move to the real numbers
   have hfin : ∀ B : Finset ι, (h : ℝ≥0∞) ^ B.card * volume (Bᶜ.restrict '' R) ≠ ∞ := fun B ↦
     ENNReal.mul_ne_top (ENNReal.pow_ne_top (ENNReal.natCast_ne_top h))
@@ -215,13 +228,13 @@ theorem abs_latticeCount_sub_volume_le (hR : IsCompact R) (hc : Conditions h R) 
   refine (abs_latticeCount_sub_volume_le_sum_finset hR hc).trans_eq ?_
   have hmaps : ∀ s ∈ Finset.univ.filter (fun s : Finset ι ↦ s ≠ Finset.univ),
       s.card ∈ Finset.range (Fintype.card ι) := fun s hs ↦ by
-    rw [Finset.mem_range, ← Finset.card_univ]
-    exact Finset.card_lt_card (Finset.ssubset_univ_iff.mpr (Finset.mem_filter.mp hs).2)
+    simpa using Finset.card_lt_card (Finset.ssubset_univ_iff.mpr (Finset.mem_filter.mp hs).2)
   rw [← Finset.sum_fiberwise_of_maps_to hmaps]
   refine Finset.sum_congr rfl fun m hm ↦ ?_
   rw [projVolume, Finset.mul_sum]
   refine Finset.sum_congr ?_ fun s hs ↦ by
     rw [(Finset.mem_powersetCard.mp hs).2]
+  -- `powersetCard m univ` is the fibre of `s ↦ s.card` over `m` in the proper subsets
   ext s
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_powersetCard,
     Finset.subset_univ]

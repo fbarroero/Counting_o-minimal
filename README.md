@@ -26,7 +26,7 @@ orthogonal projections onto the `j`-dimensional coordinate subspaces.
 ## Davenport's theorem
 
 `Davenport.abs_latticeCount_sub_volume_le`. For a compact `R ⊆ ι → ℝ` (`ι` finite,
-`n = #ι`) satisfying Davenport's conditions I and II for `h`,
+`n = #ι`) satisfying Davenport's condition for `h`,
 
     |N(R) − V(R)| ≤ Σ_{m<n} h^{n−m} · V_m(R),
 
@@ -36,8 +36,14 @@ subspaces. The paper's convention `V_0 = 1` is the variant
 `Davenport.abs_latticeCount_sub_volume_le'`; a third form sums over proper subsets of the
 coordinates. The convex case (`h = 1`) is `abs_latticeCount_sub_volume_le_of_convex`.
 
-Davenport's conditions are `Davenport.Conditions h R`: `line` for condition (1), and
-`proj_line` for condition (2), over the proper coordinate subspaces only, as in the paper.
+Davenport's condition is `Davenport.Conditions h R`, with the single field `line`: for every set
+`S` of coordinates and every `i ∈ S`, any line parallel to the `i`-th axis meets the projection
+of `R` onto the coordinates in `S` in at most `h` intervals. That is Davenport's conditions (1)
+and (2) at once — `S` all coordinates, and `S` a proper subset — written with the cylinder
+`Davenport.cyl S R` over the projection. The merge loses nothing, and this is checked in Lean:
+`Conditions.iff_pair` is the equivalence between the single field and the paper's pair of
+conditions — `Conditions.line_univ` and `Conditions.proj_line` recover (1) and (2) verbatim, and
+`Conditions.of_line_proj_line` derives the merged condition from the pair.
 
 `CountingOMinimal/Davenport/Convex.lean` ends with `#print axioms` for the four main
 theorems, so a build reports their axiom sets and a `sorry` anywhere upstream would show up
@@ -47,7 +53,7 @@ there.
 
     CountingOMinimal.lean             root module
     CountingOMinimal/Davenport/
-      Defs.lean                       IsUnionOfIntervals, Conditions, latticeCount, projVolume
+      Defs.lean                       IsUnionOfIntervals, cyl, Conditions, latticeCount, projVolume
       OneDim.lean                     the counting measure of ℤ in ℝ; unions of ≤ h intervals
       Mixed.lean                      mixed measures (counting in A, Lebesgue in L)
       Main.lean                       Davenport's theorem

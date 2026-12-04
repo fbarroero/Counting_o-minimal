@@ -201,7 +201,7 @@ foundations from §1 are imported and compile.
    `Davenport.abs_latticeCount_sub_volume_le` and two variants, plus the convex case, in
    `CountingOMinimal/Davenport/{Defs,OneDim,Mixed,Main,Convex}.lean` (build and axiom sets in
    §5 below). The statement matches the paper's Theorem 1.1 with `IsCompact R` for compactness,
-   `Conditions h R` for (1) and (2),
+   `Conditions h R` for Davenport's conditions (1) and (2), merged into the single field `line`,
    `latticeCount R` for `|Z_T ∩ ℤ^n|`, `volume.real R` for `Vol`, and `projVolume R m` for
    `V_m`; the paper's `V_0 = 1` convention is the variant `abs_latticeCount_sub_volume_le'`.
    What is still missing from Section 2 of the paper is the transport to an arbitrary lattice:
@@ -360,7 +360,12 @@ What has actually been run, as opposed to read off a README.
   each reports `[propext, Classical.choice, Quot.sound]`. No `sorryAx`: Davenport's theorem is
   genuinely proved, and a later note calling it `sorry`-ed is simply wrong.
 - **Statement fidelity**, audited line by line against paper Theorem 1.1: `Conditions.line` is
-  condition (1) and `Conditions.proj_line` is (2) over *proper* coordinate subspaces;
+  the single field: for every finite set `S` of coordinates — proper or all of them — and every
+  `i ∈ S`, the section of the projection `S.restrict '' R` along `i` is a union of at most `h`
+  intervals; `Conditions.line_univ` recovers condition (1), `Conditions.proj_line` recovers (2)
+  over *proper* coordinate subspaces, and `Conditions.of_line_proj_line` derives the single field
+  from the paper's pair; `Conditions.iff_pair` states the equivalence in one line, so the merge is
+  provably neither weaker nor stronger than Davenport's hypotheses;
   `Σ_{m<n} h^{n-m}·projVolume R m` is `Σ_{j=0}^{n-1} h^{n-j} V_j`, with
   `projVolume R m = ∑ s ∈ Finset.powersetCard m Finset.univ, volume.real (s.restrict '' R)`;
   `latticeCount R = |R ∩ ℤ^n|`, `volume.real R = Vol(R)`, compactness is `IsCompact R`; the
@@ -369,8 +374,15 @@ What has actually been run, as opposed to read off a README.
 
 ### Known warnings, deliberately left
 
-- Six unused-hypothesis warnings (an unused `[DecidableEq ι]`): `Mixed.lean:84,109,247`,
-  `Main.lean:125,144`, `Convex.lean:45`. Harmless, and the cheapest cleanup if anyone wants one.
+- ~~Six unused-hypothesis warnings (an unused `[DecidableEq ι]`/`[Fintype ι]`)~~: gone since the
+  cleanup of the conditions. Under the project's own linter set
+  (`weak.linter.mathlibStandardSet`) the five files now report no warnings at all. Where a
+  statement does not mention the finiteness of `ι` but its proof needs a `Fintype` instance
+  (`OpensMeasurableSpace (ι → ℝ)`, the sup-norm bornology, `Set.Finite.pi'`), the lemma is
+  stated with `[Finite ι]` and obtains the instance locally; `IsCompact` is weakened to
+  `IsBounded` in `section_cyl_bounds` and `finite_latticePoints`. `mixed_empty_cyl` could be
+  weakened further to `MeasurableSet (T.restrict '' R)`, but that measurability obligation then
+  reappears at every call site and is not worth it.
 - `Copyright too short!` from the mathlib linters in all five files: they want a licence and a
   copyright holder, and neither has been chosen (the README says no licence yet). Do **not**
   invent either; this clears when the author names both.
