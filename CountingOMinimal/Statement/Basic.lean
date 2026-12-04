@@ -230,7 +230,8 @@ inductive IsCell (S : OMinStructure) : (n : ℕ) → Set (Space n) → ℕ → P
   | interval (a b : EReal) (h : a < b) :
       IsCell S 1 {x | a < (x 0 : EReal) ∧ (x 0 : EReal) < b} 1
   | graph {n : ℕ} {X : Set (Space n)} {d : ℕ} {f : Space n → ℝ} (hX : IsCell S n X d)
-      (hf : ContinuousOn f X) (hd : S.Definable (n + 1) (graphOn f)) :
+      (hf : ContinuousOn f X)
+      (hd : S.Definable (n + 1) {p | init p ∈ X ∧ lastCoord p = f (init p)}) :
       IsCell S (n + 1) {p | init p ∈ X ∧ lastCoord p = f (init p)} d
   | ivl {n : ℕ} {X : Set (Space n)} {d : ℕ} {f g : Space n → EReal} (hX : IsCell S n X d)
       (hf : ContinuousOn f X) (hg : ContinuousOn g X)
