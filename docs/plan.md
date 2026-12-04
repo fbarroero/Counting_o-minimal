@@ -147,6 +147,27 @@ so D1's pin move publishes a release whether or not we mean it; and the docgen s
 unless Pages is enabled with "GitHub Actions" as source. Tell me which way you want either,
 and I will not touch them silently.
 
+## 5a. Status, later on 2026-12-04
+
+Written after the decisions below were taken and the first two stages were started.
+
+- **D3 — decided: yes**, semialgebraic-first. `S1` is being written to that scope: Theorem 1.3
+  unconditional for semialgebraic families, the general o-minimal form with reparameterization
+  as an explicit hypothesis.
+- **D1 — measurement running (S0).** The probe builds TauCeti's cone of thirteen modules at both
+  pins and reports to `docs/pin-probe.md`. First result: at `v4.37.0-rc2` the second target
+  (`NumberTheory/GeometryOfNumbers/MinkowskiSecond`) already fails inside TauCeti's own algebra
+  tree — some of it deprecations-as-errors, some real. So "depend on TauCeti at our pin" is not
+  yet known to be possible; the open number is whether those failures are a handful of
+  patchable files or pervasive.
+- **D4 — moot for now.** The three workflows were deleted in `774161f` ("Enable Lean module
+  system and disable CI"), which landed from another writer while this was being worked on, so
+  neither the Pages/docgen failure nor the auto-release-on-toolchain-change can fire. Revisit
+  when CI is turned back on.
+- **D2 — still open.** No licence, no copyright holder; the `Copyright too short!` lints are
+  suppressed for now by turning `weak.linter.mathlibStandardSet` off in `774161f`, which is a
+  workaround, not a decision.
+
 ## 6. What I did not verify
 
 - I did not build TauCeti. Every statement in §2's table is read off its source at `main`, and
