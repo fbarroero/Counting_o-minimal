@@ -1,4 +1,6 @@
-import CountingOMinimal.Davenport.Defs
+module
+
+public import CountingOMinimal.Davenport.Defs
 
 /-!
 # Davenport's lemma: the one-dimensional case
@@ -20,9 +22,12 @@ measure theory and induction on the number of intervals.
 open MeasureTheory Set Function Bornology
 open scoped ENNReal
 
+@[expose] public section
+
 namespace Davenport
 
 /-- The counting measure of `ℤ` seen as a measure on `ℝ`. -/
+@[reducible]
 noncomputable def intCount : Measure ℝ := Measure.map ((↑) : ℤ → ℝ) Measure.count
 
 lemma measurableEmbedding_intCast : MeasurableEmbedding ((↑) : ℤ → ℝ) :=

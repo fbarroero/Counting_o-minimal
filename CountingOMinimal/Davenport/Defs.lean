@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Davenport's lemma: definitions
@@ -45,18 +47,21 @@ states the equivalence in one line.
 
 open MeasureTheory Set Function
 
+@[expose] public section
+
 namespace Davenport
 
 /-- `IsUnionOfIntervals h S` means that the set `S` of real numbers is a union of at most `h`
 intervals. Intervals are allowed to be of any kind (open, closed, degenerate, empty, ...) and are
 not required to be disjoint. -/
-def IsUnionOfIntervals (h : ℕ) (S : Set ℝ) : Prop :=
+abbrev IsUnionOfIntervals (h : ℕ) (S : Set ℝ) : Prop :=
   ∃ I : Fin h → Set ℝ, (∀ k, (I k).OrdConnected) ∧ S = ⋃ k, I k
 
 variable {ι : Type*}
 
 /-- The cylinder over the projection of `R` on the coordinates in `S`: the set of points whose
 coordinates in `S` agree with those of a point of `R`. -/
+@[reducible]
 def cyl (S : Finset ι) (R : Set (ι → ℝ)) : Set (ι → ℝ) := S.restrict ⁻¹' (S.restrict '' R)
 
 lemma mem_cyl {S : Finset ι} {R : Set (ι → ℝ)} {x : ι → ℝ} :
@@ -145,6 +150,7 @@ theorem Conditions.iff_pair [Fintype ι] :
 
 /-- The number `N(R)` of points with integer coordinates in `R` (it is `0` if there are
 infinitely many such points). -/
+@[reducible]
 noncomputable def latticeCount (R : Set (ι → ℝ)) : ℕ :=
   ((fun (z : ι → ℤ) (i : ι) ↦ (z i : ℝ)) ⁻¹' R).ncard
 
@@ -152,6 +158,7 @@ noncomputable def latticeCount (R : Set (ι → ℝ)) : ℕ :=
 coordinate subspaces obtained by equating `n - m` coordinates to zero.
 
 Note that for `m = 0` this is `1` if `R` is nonempty and `0` if `R` is empty. -/
+@[reducible]
 noncomputable def projVolume [Fintype ι] (R : Set (ι → ℝ)) (m : ℕ) : ℝ :=
   ∑ s ∈ Finset.powersetCard m Finset.univ, volume.real (s.restrict '' R)
 

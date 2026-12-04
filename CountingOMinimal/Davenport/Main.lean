@@ -1,4 +1,6 @@
-import CountingOMinimal.Davenport.Mixed
+module
+
+public import CountingOMinimal.Davenport.Mixed
 
 /-!
 # Davenport's lemma
@@ -30,6 +32,8 @@ projection of `R` on the coordinates in `(A ∪ L) \ {a}`. An induction on `A` g
 
 open MeasureTheory Set Function Bornology
 open scoped ENNReal
+
+@[expose] public section
 
 namespace Davenport
 
