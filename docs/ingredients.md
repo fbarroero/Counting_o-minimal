@@ -1,0 +1,335 @@
+# Ingredients of Barroero–Widmer, *Counting Lattice Points and O-Minimal Structures* (IMRN 2014)
+
+Formalization audit: what already exists in Lean 4, and what is missing.
+
+Checked on this VM: `Lean 4.33.1`, Mathlib at `/opt/mathlib` (prebuilt, read-only).
+Web search done for each ingredient separately; every "Mathlib" verdict below was
+verified by `#check` / `rg` against the local checkout, not from memory.
+
+> **Status update.** Davenport's theorem — item 3 below, and the one item the audit called
+> "nowhere formalized in any assistant" — is now proved in this repository, in
+> `CountingOMinimal/Davenport/`, at Lean/Mathlib `v4.37.0-rc2`. The Mathlib facts in §1.1 were
+> checked at 4.33.1, the version installed on the development VM; the repository's own pin is
+> 4.37.0-rc2, so treat §1.1 as "present in recent Mathlib" rather than "present at our pin".
+
+Status legend
+
+| mark | meaning |
+|---|---|
+| ✅ | in Mathlib at its current pin (verified here) |
+| 🟡 | exists in a third-party Lean repo, at a **different** Lean/Mathlib pin; usable after a port or a pin change |
+| ⚠️ | exists but is partially `sorry`-ed / not suitable for a clean `#print axioms` audit |
+| ❌ | nothing found anywhere; must be built |
+
+---
+
+## 1. What we can build on
+
+### 1.1 Mathlib (Lean 4.33.1, this VM)
+
+Verified present and directly relevant:
+
+- Hausdorff measure and dimension: `MeasureTheory.Measure.hausdorffMeasure` (`μH[d]`,
+  Carathéodory construction with `Metric.ediam`), `hausdorffMeasure_apply`, `dimH`.
+- Lipschitz/Hölder control of Hausdorff measure:
+  `LipschitzOnWith.hausdorffMeasure_image_le`, `LipschitzWith.hausdorffMeasure_image_le`,
+  `HolderOnWith.hausdorffMeasure_image_le`, `AntilipschitzWith.hausdorffMeasure_preimage_le`.
+- Euclidean (normalized) Hausdorff measure: `MeasureTheory.Measure.euclideanHausdorffMeasure`
+  (`μHE[d]`), `isAddHaarMeasure_euclideanHausdorffMeasure`.
+- Linear-map measure scaling: `MeasureTheory.Measure.addHaar_image_linearMap`
+  (`μ (f '' s) = |det f| * μ s`), `map_linearMap_addHaar_eq_smul_addHaar`,
+  `addHaar_preimage_linearMap`, `OrthonormalBasis.volume_parallelepiped`.
+- `k`-dimensional Jacobian for maps between inner product spaces of different dimension:
+  `LinearMap.normDet`, with `normDet_sq_eq_det_gram`, `normDet_comp`,
+  `LinearIsometry.normDet_eq_one`. (This is recent: it does **not** exist at the Mathlib
+  commits the o-minimal and lattice projects are pinned to — see §4.)
+- Hadamard-type determinant bound: `Matrix.det_le` (`abv A.det ≤ n! * x^n` when all entries
+  are `≤ x`). Constant is `n!` rather than `n^{n/2}`; harmless, since every constant in this
+  paper is allowed to depend on `n`.
+- Geometry of numbers: `MeasureTheory.exists_pair_mem_lattice_not_disjoint_vadd`
+  (Blichfeldt), `MeasureTheory.exists_ne_zero_mem_lattice_of_measure_mul_two_pow_lt_measure`
+  (Minkowski's convex body theorem).
+- Lattices and covolume: `ZLattice.covolume`, `ZLattice.covolume_eq_measure_fundamentalDomain`,
+  `IsAddFundamentalDomain`, `ZLattice.covolume_eq_det`, plus the asymptotics
+  `ZLattice.covolume.tendsto_card_le_div`; `Submodule ℤ E` with `IsZLattice ℝ L`.
+- Volumes of balls: `EuclideanSpace.volume_ball`,
+  `InnerProductSpace.volume_ball` (`= r^d * √π^d / Γ(d/2+1)`), i.e. `B_j` is available.
+- `Matrix.orthogonalGroup` as a submonoid of `Matrix n n ℝ`.
+
+### 1.2 `tonysf/lean-OMIN` — o-minimal geometry after Coste
+
+<https://github.com/tonysf/lean-OMIN>, Lean `v4.30.0-rc1`, Mathlib `f8770bc8b0`.
+Per its README (not independently audited here):
+
+- Tarski–Seidenberg over ℝ in all dimensions, `IsSemialgebraic.prefixProjection`, sorry-free;
+  a concrete semialgebraic o-minimal structure `OMinStructure.semialgebraic`;
+  a general `OMinStructure` interface for an o-minimal expansion of the ordered field ℝ.
+- Cell decomposition in all dimensions (`Chapter2/Chapter2Induction.lean`: uniform finiteness,
+  cylindrical cell decomposition, piecewise continuity); cells and dimension.
+- **Uniform bounds in definable families** (`Chapter3/CellFibers.lean`) — this is the paper's
+  Corollary 3.13, the source of both the uniform Davenport constant (Lemma 4.1) and the
+  uniform multiplicity bound `E_I` (Lemma 5.8).
+- Definable choice / curve selection (`Chapter3`) — the paper's Proposition 3.14 (Skolem).
+- Dimension of closures and remainders (`Chapter3/ClosureDimension.lean`) — the input to
+  the paper's Lemma 5.3 (`dim bd A < n`).
+- Triangulation of closed bounded definable sets (`Chapter4`) — see §3, item 4: this is the
+  route around the Pila–Wilkie reparameterization lemma.
+- Smooth cell decomposition, definable `fderiv`, tubular neighbourhoods (`Chapter6`).
+
+This is the single most important find: without it, §3 of the paper is years of work.
+
+### 1.3 `LeonardoSanBenitez/lattice-volume-interpolation-lean`
+
+<https://github.com/LeonardoSanBenitez/lattice-volume-interpolation-lean>, Lean `v4.31.0`.
+Formalizes Freyer–Lucas, *Interpolating between volume and lattice point enumerator with
+successive minima*. Per its README it proves, among what it uses:
+
+- **Minkowski's second theorem in both directions**, successive minima, van der Corput,
+  Rogers–Shephard.
+- It depends on `LeonardoSanBenitez/discrete-minkowski-lean` (Tointon's discrete analogue),
+  which "supplies the successive minima, the gauge bridges and the upper half of Minkowski's
+  second theorem".
+
+Caveat: the item it calls *Davenport's inequality* is a lattice-polytope inequality, **not**
+Davenport's 1951 "principle of Lipschitz" that this paper's Theorem 1.1 is. Do not confuse them.
+
+### 1.4 `TauCetiProject/TauCeti` — `IntegralLattices`, milestone 2F
+
+<https://github.com/TauCetiProject/TauCeti/pull/12942>: successive minima constructed and
+attained simultaneously; the PR itself states that "Minkowski's second theorem with its
+explicit product constant" is still to do *in that project*. Alternative source for §1.3's
+successive minima if its API suits us better.
+
+### 1.5 `ZhengyangZhang06/gmt-formalize` + pinned package `simongmt`
+
+Lean 4 formalization of Simon's *Introduction to Geometric Measure Theory*, one chapter per
+problem, on Mathlib `25730c7c` (v4.35.0-rc3).
+
+- Available and usable: Ch. 2 Lipschitz material (`hausdorffMeasure_image_le_of_lipschitzOn`,
+  near-optimal `δ`-covers), **Lipschitz area formula in fiber-sum form**
+  (`weighted_area_formula_lipschitz_fiberSum`, `weighted_area_formula_lipschitz_injOn`,
+  `area_image_compl_regularSet_eq_zero`), `normDet` chain rules, countably-rectifiable
+  definitions and some lemmas (`countablyRectifiable_iUnion`, `_of_measure_zero`, ...).
+- ⚠️ The Chapter 3 headline contract (`AreaFormula`, `CoareaFormula`, ... ,
+  `RectifiabilityTheoremForSets`) is stated as a conjunction proved by `sorry`, and individual
+  children are separate issues. Treat it as a source of definitions and of the
+  Euclidean-domain area formula only; do not import its headline theorems.
+
+### 1.6 `facebookresearch/atlas-lean` PR #11845
+
+Greedy successive minima and the weak form of Minkowski's second theorem for `ℤ^g`
+(unmerged PR). Redundant with §1.3.
+
+### 1.7 Searched for, and did **not** find
+
+- Any formalization of Barroero–Widmer, or of any lattice-point-counting-vs-volume theorem
+  with Davenport's hypotheses, in Lean, Coq, Isabelle or HOL.
+- Any formalization of the Pila–Wilkie reparameterization lemma (Thm 3.10) or of the
+  Yomdin–Gromov algebraic lemma.
+- Any formalization of the Federer projection/area inequality 3.2.27 (Thm 5.7).
+- Mathlib content on o-minimal structures, semialgebraic sets, cells, rectifiability, coarea.
+  (No file in Mathlib mentions `semialgebraic`, `o-minimal`, `rectifiab*` or `coarea`.)
+
+---
+
+## 2. Ingredient-by-ingredient status
+
+Line numbers are the paper's; `§` are its sections.
+
+| Paper item | What it is | Status | Where |
+|---|---|---|---|
+| Def 1.2 | o-minimal structure `(S_n)` | 🟡 | lean-OMIN `OMinStructure` |
+| §1, after 1.2 | `S` contains the semialgebraic sets | 🟡 | lean-OMIN `OMinStructure.semialgebraic` + Tarski–Seidenberg |
+| Def (fibers) | definable family `Z ⊆ ℝ^{m+n}`, `Z_T` | 🟡 | lean-OMIN definability API |
+| §1 | successive minima `λ_i` w.r.t. the unit ball | 🟡 | lvi / discrete-minkowski / TauCeti |
+| §1 | `det Λ`, `Λ` a lattice in `ℝ^n` | ✅ | `ZLattice.covolume`, `IsZLattice` |
+| §1 | `V_j(Z_T)`: sum of `j`-volumes of coordinate projections | ❌ | definition + finiteness, small |
+| Lemma 3.1 | closure properties of definable sets | 🟡 | lean-OMIN ch. 1 |
+| Thm 3.6 | cell decomposition | 🟡 | lean-OMIN `Chapter2` |
+| Def 3.7, Lemma 3.8 | cells, dimension, invariance of dimension | 🟡 | lean-OMIN `Chapter3` |
+| **Thm 3.10** | **Pila–Wilkie `p`-parameterization** | ❌ | nothing anywhere |
+| **Cor 3.11** | Lipschitz parameterization of a bounded definable set | ❌ | derivable from lean-OMIN triangulation, see §3 item 4 |
+| Prop 3.12, **Cor 3.13** | fibers of a decomposition are cells; uniform bound `M_S` on cells/components in fibers | 🟡 | lean-OMIN `Chapter3/CellFibers.lean` |
+| Prop 3.14 | definable Skolem functions ("definable choice") | 🟡 | lean-OMIN `Chapter3` |
+| Lemma 3.15 | `{(T,x) : x ∈ int/cl/bd(Z_T)}` definable | ❌ | closure part in lean-OMIN; packaging missing, small |
+| **Thm 1.1** | **Davenport's counting theorem** | ❌ | nothing anywhere |
+| Lemma 2.1 | transport to `ℤ^n` via `Ψ` | ❌ | assembly: `addHaar_image_linearMap` + `covolume_eq_det`, small |
+| Cassels Lemma 8 | lattice basis with `|v_i| ≤ i·λ_i` | ❌ | not even in lvi / TauCeti; small but fiddly |
+| Minkowski 2nd thm | `det Λ_I ≥ (B_j/2^j)·λ_1···λ_j` | 🟡 | lvi (both directions) |
+| Lemma 2.2 | Thunder: `V_j(Ψ(D)) ≤ Σ_I (2^j/B_j)·Vol_j(D_I)/(λ_1···λ_j)` | ❌ | assembly of the above, medium |
+| Lemma 2.4 | `Vol_j(D_I) ≤ c(n,j)·V'_j(D)` | ❌ | medium; `Matrix.det_le` gives the Hadamard step |
+| Def 2.3 | `V'_j(D)`: sup over *all* `j`-subspaces | ❌ | definition; needs the sphere/Grassmannian sup, small |
+| Def 4 (Davenport const.), **Lemma 4.1** | uniform Davenport constant `M_Z` | ❌ | from lean-OMIN 3.13, medium |
+| Lemma 5.1 | `H^j` under endomorphisms, projections, `O_n(ℝ)` | ✅ | `hausdorffMeasure_image_le`, `normDet`, isometry invariance |
+| §5, before 5.2 | `H^n` = Lebesgue measure on `ℝ^n` | ⚠️ | `μHE[n]` is by construction `c • volume` with `c > 0`; the explicit value of `c` is a `proof_wanted` in Mathlib. Every use in this paper is up to constants, so this is harmless — but it must be stated, not silently assumed |
+| **Prop 5.2** | o-minimal dim = Hausdorff dim; `H^d(A) < ∞`; `H^j(A) = 0` for `j > d` | ❌ | needs Cor 3.11 |
+| **Lemma 5.3** | `Vol(bd A) = 0`, `Vol(int A) = Vol(A) = Vol(cl A)` | ❌ | needs `dim bd A < n` (lean-OMIN) + Prop 5.2 |
+| Lemma 5.4 | `V_j(cl Z_T) = V_j(Z_T)` | ❌ | consequence of 5.3, small |
+| Def 5.5, **Prop 5.6** | `j`-rectifiability, `(H^j,j)`-rectifiability of bounded definable sets | ⚠️ | definitions in `simongmt`; the definable ⇒ rectifiable direction is ours |
+| **Thm 5.7** | Federer 3.2.27: `(Σ_I a_I²)^{1/2} ≤ H^j(A) ≤ Σ_I a_I`, `a_I = ∫ N(π_I|A,y) dy` | ❌ | build on `simongmt`'s Lipschitz fiber-sum area formula |
+| **Lemma 5.8** | `H^j(S_a) ≤ Σ_I E_I·Vol_j(π_I(S_a))` | ❌ | Thm 5.7 + Cor 3.13 |
+| §6 | `O_n(ℝ) ⊂ ℝ^{n²}` is compact and semialgebraic; `(φ,x) ↦ φ x` definable | ❌ | `Matrix.orthogonalGroup` is there, compactness lemma is not; small |
+| **Lemma 6.2** | definable section of `{(φ,T,y) : y ∈ φ(Z_T)}` with `dim ≤ j` and `V'_j ≤ sup_φ H^j` | ❌ | definite Skolem (3.14) + dimension bookkeeping, large |
+| **Prop 6.1** | `V'_j(cl Z_T) ≤ B_Z·V_j(Z_T)` | ❌ | the paper's core; Lemma 6.2 + 5.8 |
+| §7 | the reduction `Z_T → cl(Z_T)`, `bd(Z_T)` and the final assembly | ❌ | |
+| **Thm 1.3** | the main theorem | ❌ | = everything above |
+
+---
+
+## 3. The missing ingredients
+
+Fourteen items. Sizes are rough Lean line counts for the finished proof, assuming the
+foundations from §1 are imported and compile.
+
+### Tier 0 — engineering, blocking, no mathematical content
+
+1. **One pin for three ecosystems.** lean-OMIN is on Lean `4.30.0-rc1`/Mathlib `f8770bc8`,
+   lattice-volume-interpolation on `4.31.0`/Mathlib `fabf563a`, this VM's Mathlib is `4.33.1`.
+   A Lean project has exactly one Mathlib. Options and evidence in §4. **S** (days, not weeks).
+
+2. **Definitional glue.** lean-OMIN's `OMinStructure`/definability predicates vs the paper's
+   set-theoretic `(S_n)` as in Def 1.2, including `S` containing the semialgebraic sets.
+   Expect to restate the paper's lemmas over lean-OMIN's interface rather than to import a
+   translation. **M**
+
+### Tier 1 — genuine gaps, no prior art
+
+3. ~~**Davenport's theorem (Thm 1.1).**~~ **Done**, in this repository:
+   `Davenport.abs_latticeCount_sub_volume_le` and two variants, plus the convex case, in
+   `CountingOMinimal/Davenport/{Defs,OneDim,Mixed,Main,Convex}.lean`. The statement matches
+   the paper's Theorem 1.1 with `IsCompact R` for compactness, `Conditions h R` for (1) and (2),
+   `latticeCount R` for `|Z_T ∩ ℤ^n|`, `volume.real R` for `Vol`, and `projVolume R m` for
+   `V_m`; the paper's `V_0 = 1` convention is the variant `abs_latticeCount_sub_volume_le'`.
+   What is still missing from Section 2 of the paper is the transport to an arbitrary lattice:
+   Lemma 2.1, which needs the geometry-of-numbers items below.
+
+4. **Pila–Wilkie `p`-parameterization (Thm 3.10).** Nothing anywhere; the Yomdin–Gromov
+   algebraic lemma is a hard chapter of real algebraic geometry. **XL** if taken head-on.
+   *Mitigation, and I recommend it:* the paper uses Thm 3.10 only through Corollary 3.11
+   (finitely many Lipschitz maps `(0,1)^d → S` covering a bounded definable `S`). For bounded
+   definable sets that is a consequence of **triangulation**, which lean-OMIN Chapter 4
+   provides: each simplex is the image of the standard simplex under an affine — hence
+   Lipschitz — map. So Cor 3.11 is reachable without Pila–Wilkie. Keep Thm 3.10 as an
+   explicitly named hypothesis for the fully general statement, and discharge it for
+   the definable/triangulable case. **M** on this route
+
+5. **`dim = dim_H` for definable sets (Prop 5.2).** Both halves need work: o-minimal dimension
+   is a cell invariant in lean-OMIN, Hausdorff dimension is `dimH` in Mathlib, and the bridge
+   (`dim_H ≤ dim` from Lipschitz images, `dim ≤ dim_H` from a definable set of dimension `d`
+   having `H^d > 0`) is not in either library. Also `H^d(A) < ∞`, which is the easy half.
+   **M**
+
+6. **Rectifiability of definable sets (Prop 5.6) and Federer 3.2.27 (Thm 5.7).** The
+   multiplicity/coarea inequality is the technical heart of §5. `simongmt`'s
+   `weighted_area_formula_lipschitz_fiberSum` covers "Lipschitz map on a Euclidean domain",
+   which is exactly the chart-level statement after Cor 3.11; the countable-cover and
+   integrability bookkeeping is ours. **L**
+
+7. **`Vol(bd A) = 0` and its consequences (Lemma 5.3, 5.4).** Needs Prop 5.2 plus the fact that
+   `H^n`-null sets are Lebesgue-null; the constants in `μHE[n] = c • volume` must be carried
+   explicitly once. **M**
+
+8. **The core geometric inequality (Prop 6.1, Lemma 6.2).** The paper's own contribution and
+   the place where the uniformity in `φ ∈ O_n(ℝ)` lives: a definable Skolem section of the
+   family, `dim ≤ j`, `H^j` comparison, then the `E_I` from Lemma 5.8. Nothing reusable;
+   and the `sup` over the orthogonal group must be handled as a sup over a definable family,
+   not by choosing `φ` externally. **L–XL**
+
+9. **Successive minima and Minkowski's second theorem in one usable library.** Two candidate
+   ports (lvi, TauCeti) at two other pins; plus **Cassels' Lemma 8** (`|v_i| ≤ i·λ_i`), which
+   is in neither and which Section 2 opens with. **M** to port, **S** for Cassels
+
+10. **Thunder's Lemmas 2.2 and 2.4 with explicit constants.** Assembly plus one genuinely
+    analytic estimate (`‖φ^{-1}‖ ≤ j·n!·2^n/B_n`, then `|det| ≤ (√j‖φ^{-1}‖)^j`). Mathlib's
+    `Matrix.det_le` substitutes for Hadamard's inequality with a worse constant, which is
+    acceptable because `c_Z` may depend on `n`. **M**
+
+11. **Uniform Davenport constant (Lemma 4.1).** Definability of the line-section family
+    `B_{I,(i₀)}` over `(lines) × O_n × ℝ^m`, then Cor 3.13 uniformly in `Ψ`. The uniformity
+    over *all* endomorphisms `Ψ`, not just `Ψ ∈ O_n`, is a real point: the paper quantifies
+    over all `Ψ`, and the family must be built over `ℝ^{n²}`. **M**
+
+12. **Bookkeeping that is easy to underestimate:**
+    - `V_j` on coordinate subspaces: indexing `j`-subsets, transporting `Vol_j` to
+      `ℝ^I`, and `Vol_j(π_I(D))` as `μHE[j]` of a set in an affine subspace (**S–M**);
+    - `|Λ ∩ Z_T|` finite for bounded `Z_T` (discreteness; Mathlib has no packaged lemma) (**S**);
+    - definability of `int`/`cl`/`bd` fibers (Lemma 3.15) (**S**);
+    - `O_n(ℝ)` compact in `ℝ^{n²}` (no Mathlib lemma; closed + bounded) (**S**);
+    - definability of `{(φ,T,x) : φ ∈ O_n, x ∈ φ(Z_T)}`, i.e. pushforward of a definable family
+      by the tautological action of `O_n` — the paper uses this silently in (4.1) and Lemma 6.2 (**M**).
+
+### Tier 2 — statement design (decisions, not proofs)
+
+13. **"a constant `c_Z` depending only on the family `Z`"** must be `∃ c ≥ 0, ∀ T, …` — uniform
+    in `T`, not `∀ T, ∃ c`. Same for `B_Z` in Prop 6.1 and for `M_Z`/`E_I`. Getting this wrong
+    would make the theorem trivially true and formally uninteresting.
+
+14. **Scope of the theorem.** Full generality is "any o-minimal expansion of `ℝ` containing the
+    semialgebraic sets"; a semialgebraic-only version is strictly weaker but removes item 4
+    entirely and is provable with what lean-OMIN already has. Recommend: state the general
+    theorem with the reparameterization lemma as an explicit hypothesis, and ship the
+    unconditional semialgebraic theorem first (see §4).
+
+---
+
+## 4. Recommended route, and the one decision that blocks it
+
+### The pin decision
+
+A Lean project has one Mathlib. The situation as it stands: this repository is pinned to
+Lean/Mathlib `v4.37.0-rc2`, because that is where Davenport's theorem was developed; lean-OMIN
+(the o-minimal ingredient) is at `v4.30.0-rc1`, seven releases behind. Evidence gathered:
+
+- Mathlib at `f8770bc8` (lean-OMIN's pin) **has** `Hausdorff`, `HausdorffDimension`,
+  `Euclidean/Volume/Measure`, `GeometryOfNumbers`, `ZLattice/Covolume`, `VolumeOfBalls`
+  (checked: HTTP 200 for each), but **lacks** `LinearMap.normDet` (404 — it is newer).
+- Mathlib `4.33.1` here has `normDet` and everything above; `4.37.0-rc2` is later still.
+
+`normDet` is a convenience (the `j`-dimensional Jacobian); the paper's `V_j` is defined through
+*coordinate* projections, whose Jacobians are ordinary determinants of `j × j` minors after
+identifying the coordinate subspace with `ℝ^j`. Losing `normDet` therefore costs a workaround,
+not a theorem.
+
+Two ways to join them, in the order I would try them:
+
+1. **Port lean-OMIN forward to our pin.** Its README lists its own open work but no dependency
+   pinned to a *maximum* Mathlib version, and Mathlib's o-minimal-adjacent API has been moving
+   little, so a forward port is plausible; the risk is a long tail of small breakages in its
+   Chapter 1–6 files. Cost: unknown until tried — measure it by porting `Ominimal/Core.lean`
+   and Chapter 1 first and counting errors per file.
+2. **Keep only Davenport at the modern pin, and give the counting library a second home.**
+   Since §2 of the paper (Lemmas 2.1, 2.2, 2.4, Prop 6.1 aside) uses no o-minimality, the
+   lattice-counting part can stay at `4.37.0-rc2` while the o-minimal part is developed at
+   lean-OMIN's pin and the two are joined at the end. This costs an interface file and a
+   duplicate toolchain, and it defers the decision.
+
+What I would *not* do now is drop Davenport back to `v4.30.0-rc1`: it is the work that exists,
+it is checked, and 4.30 predates several Mathlib measure-theory conveniences used in it.
+
+Cheap experiment before committing (a few hours): a scratch project at `v4.37.0-rc2` with
+lean-OMIN as a dependency, and the count of errors from `lake build` of lean-OMIN's
+`Ominimal/Core.lean` alone. That number decides between options 1 and 2.
+
+### Phases
+
+- **P0 — statements first.** `CountingOMinimal/Statement.lean` containing Theorem 1.3
+  and every intermediate statement (Lemmas 2.1, 2.2, 2.4, 3.15, 4.1, 5.1–5.8, Prop 6.1, 6.2)
+  as `theorem … := by sorry`, with the paper's numbering in the docstrings. This makes the
+  target and the definitional choices reviewable before any proof work, and gives CI something
+  to keep green.
+- **P1 — Theorem 1.3 conditional on Davenport.** Sections 2, 4, 6, 7 with Thm 1.1 assumed: the
+  counting framework, `V'_j`/`V_j`, the `Ψ` transport, the geometric inequality. Independent of
+  o-minimality, so it can be done at the current pin.
+- **P2 — Davenport's theorem (Thm 1.1).** **Done.** See `CountingOMinimal/Davenport/`.
+  Together with P0's Section 2 this yields Theorem 1.3 for sets satisfying Davenport's
+  hypotheses, with no o-minimality at all — already a reusable result.
+- **P3 — semialgebraic case, unconditional.** lean-OMIN supplies §3; triangulation supplies
+  Cor 3.11; then Prop 5.2, 5.6, Thm 5.7, Lemmas 5.3/5.4/5.8, Prop 6.1, and Theorem 1.3 for
+  semialgebraic families. This is the first release I would publish.
+- **P4 — abstract o-minimal structure.** Either port Pila–Wilkie, or state the general theorem
+  with the reparameterization lemma as a hypothesis (documented as such in the README).
+- **P5 — applications.** The paper's own example (algebraic integers of bounded Weil height)
+  is optional and belongs in a separate file, not in the library.
+
+Every phase should end with `#print axioms CountingOMinimal.theorem_1_3` in CI reporting only
+`propext, Classical.choice, Quot.sound`.
