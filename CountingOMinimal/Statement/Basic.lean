@@ -217,6 +217,11 @@ dimension `i_1 + ⋯ + i_n` as an index.
 * if moreover `f < g` on `X`, then the region between the graphs of `f` and `g` over `X` is a
   cell in `ℝⁿ⁺¹` of dimension `d + 1`.
 
+In both the graph and the interval case the paper requires `f`, `g ∈ C_∞(X)`, i.e. definable and
+continuous on `X` (or identically `±∞`); without the continuity the region `(f, g)_X` need not be
+connected, so Lemma 3.4 would be false. The constructors therefore carry `ContinuousOn` and the
+definability of the graph (an identically infinite `f` has empty graph, which is definable).
+
 (In the paper `f` and `g` range over `C_∞(X) = C(X) ∪ {±∞}`; the definability requirement on
 `f` is recorded in the graph case, the order condition `f < g` in both, and the extended
 values are `EReal`.) -/
@@ -228,6 +233,9 @@ inductive IsCell (S : OMinStructure) : (n : ℕ) → Set (Space n) → ℕ → P
       (hf : ContinuousOn f X) (hd : S.Definable (n + 1) (graphOn f)) :
       IsCell S (n + 1) {p | init p ∈ X ∧ lastCoord p = f (init p)} d
   | ivl {n : ℕ} {X : Set (Space n)} {d : ℕ} {f g : Space n → EReal} (hX : IsCell S n X d)
+      (hf : ContinuousOn f X) (hg : ContinuousOn g X)
+      (hfd : S.Definable (n + 1) {p | init p ∈ X ∧ f (init p) = (lastCoord p : EReal)})
+      (hgd : S.Definable (n + 1) {p | init p ∈ X ∧ g (init p) = (lastCoord p : EReal)})
       (hfg : ∀ x ∈ X, f x < g x) :
       IsCell S (n + 1)
         {p | init p ∈ X ∧ f (init p) < (lastCoord p : EReal) ∧ (lastCoord p : EReal) < g (init p)}
