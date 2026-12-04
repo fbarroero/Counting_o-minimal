@@ -2,21 +2,23 @@
 
 Formalization audit: what already exists in Lean 4, and what is missing.
 
-Checked on this VM: `Lean 4.33.1`, Mathlib at `/opt/mathlib` (prebuilt, read-only).
-Web search done for each ingredient separately; every "Mathlib" verdict below was
-verified by `#check` / `rg` against the local checkout, not from memory.
+Provenance. Web search was done for each ingredient separately. The "Mathlib" verdicts in §1.1
+were verified by `#check` / `rg` against the read-only Mathlib `4.33.1` at `/opt/mathlib` on
+this VM, not from memory — so §1.1 records **4.33.1**, not this repository's pin. The verdicts
+about this repository (§5) come from an actual build at the pin.
 
-> **Status update.** Davenport's theorem — item 3 below, and the one item the audit called
-> "nowhere formalized in any assistant" — is now proved in this repository, in
-> `CountingOMinimal/Davenport/`, at Lean/Mathlib `v4.37.0-rc2`. The Mathlib facts in §1.1 were
-> checked at 4.33.1, the version installed on the development VM; the repository's own pin is
-> 4.37.0-rc2, so treat §1.1 as "present in recent Mathlib" rather than "present at our pin".
+> **Status.** Davenport's theorem — item 3 in §3, and the one item the audit called "nowhere
+> formalized" — is proved in this repository, at Lean/Mathlib `v4.37.0-rc2`, in
+> `CountingOMinimal/Davenport/`. `lake build` succeeds and `#print axioms` on the four main
+> theorems reports only `propext, Classical.choice, Quot.sound`, so it is `sorry`-free; the
+> statement was audited line by line against the paper. Evidence in §5. Everything else in §2
+> and §3 is still open.
 
 Status legend
 
 | mark | meaning |
 |---|---|
-| ✅ | in Mathlib at its current pin (verified here) |
+| ✅ | checked and usable: in Mathlib at its pin, or proved in this repository |
 | 🟡 | exists in a third-party Lean repo, at a **different** Lean/Mathlib pin; usable after a port or a pin change |
 | ⚠️ | exists but is partially `sorry`-ed / not suitable for a clean `#print axioms` audit |
 | ❌ | nothing found anywhere; must be built |
@@ -152,9 +154,9 @@ Line numbers are the paper's; `§` are its sections.
 | Prop 3.12, **Cor 3.13** | fibers of a decomposition are cells; uniform bound `M_S` on cells/components in fibers | 🟡 | lean-OMIN `Chapter3/CellFibers.lean` |
 | Prop 3.14 | definable Skolem functions ("definable choice") | 🟡 | lean-OMIN `Chapter3` |
 | Lemma 3.15 | `{(T,x) : x ∈ int/cl/bd(Z_T)}` definable | ❌ | closure part in lean-OMIN; packaging missing, small |
-| **Thm 1.1** | **Davenport's counting theorem** | ❌ | nothing anywhere |
+| **Thm 1.1** | **Davenport's counting theorem** | ✅ | this repository: `Davenport.abs_latticeCount_sub_volume_le` (three variants), `…_of_convex`; see §5 |
 | Lemma 2.1 | transport to `ℤ^n` via `Ψ` | ❌ | assembly: `addHaar_image_linearMap` + `covolume_eq_det`, small |
-| Cassels Lemma 8 | lattice basis with `|v_i| ≤ i·λ_i` | ❌ | not even in lvi / TauCeti; small but fiddly |
+| Cassels Lemma 8 | lattice basis with `\|v_i\| ≤ i·λ_i` | ❌ | not even in lvi / TauCeti; small but fiddly |
 | Minkowski 2nd thm | `det Λ_I ≥ (B_j/2^j)·λ_1···λ_j` | 🟡 | lvi (both directions) |
 | Lemma 2.2 | Thunder: `V_j(Ψ(D)) ≤ Σ_I (2^j/B_j)·Vol_j(D_I)/(λ_1···λ_j)` | ❌ | assembly of the above, medium |
 | Lemma 2.4 | `Vol_j(D_I) ≤ c(n,j)·V'_j(D)` | ❌ | medium; `Matrix.det_le` gives the Hadamard step |
@@ -166,7 +168,7 @@ Line numbers are the paper's; `§` are its sections.
 | **Lemma 5.3** | `Vol(bd A) = 0`, `Vol(int A) = Vol(A) = Vol(cl A)` | ❌ | needs `dim bd A < n` (lean-OMIN) + Prop 5.2 |
 | Lemma 5.4 | `V_j(cl Z_T) = V_j(Z_T)` | ❌ | consequence of 5.3, small |
 | Def 5.5, **Prop 5.6** | `j`-rectifiability, `(H^j,j)`-rectifiability of bounded definable sets | ⚠️ | definitions in `simongmt`; the definable ⇒ rectifiable direction is ours |
-| **Thm 5.7** | Federer 3.2.27: `(Σ_I a_I²)^{1/2} ≤ H^j(A) ≤ Σ_I a_I`, `a_I = ∫ N(π_I|A,y) dy` | ❌ | build on `simongmt`'s Lipschitz fiber-sum area formula |
+| **Thm 5.7** | Federer 3.2.27: `(Σ_I a_I²)^{1/2} ≤ H^j(A) ≤ Σ_I a_I`, `a_I = ∫ N(π_I\|A,y) dy` | ❌ | build on `simongmt`'s Lipschitz fiber-sum area formula |
 | **Lemma 5.8** | `H^j(S_a) ≤ Σ_I E_I·Vol_j(π_I(S_a))` | ❌ | Thm 5.7 + Cor 3.13 |
 | §6 | `O_n(ℝ) ⊂ ℝ^{n²}` is compact and semialgebraic; `(φ,x) ↦ φ x` definable | ❌ | `Matrix.orthogonalGroup` is there, compactness lemma is not; small |
 | **Lemma 6.2** | definable section of `{(φ,T,y) : y ∈ φ(Z_T)}` with `dim ≤ j` and `V'_j ≤ sup_φ H^j` | ❌ | definite Skolem (3.14) + dimension bookkeeping, large |
@@ -184,7 +186,8 @@ foundations from §1 are imported and compile.
 ### Tier 0 — engineering, blocking, no mathematical content
 
 1. **One pin for three ecosystems.** lean-OMIN is on Lean `4.30.0-rc1`/Mathlib `f8770bc8`,
-   lattice-volume-interpolation on `4.31.0`/Mathlib `fabf563a`, this VM's Mathlib is `4.33.1`.
+   lattice-volume-interpolation on `4.31.0`/Mathlib `fabf563a`, and this repository on
+   `4.37.0-rc2`/Mathlib `0c200c9b` — now the *newest* of the three, and built (§5).
    A Lean project has exactly one Mathlib. Options and evidence in §4. **S** (days, not weeks).
 
 2. **Definitional glue.** lean-OMIN's `OMinStructure`/definability predicates vs the paper's
@@ -196,8 +199,9 @@ foundations from §1 are imported and compile.
 
 3. ~~**Davenport's theorem (Thm 1.1).**~~ **Done**, in this repository:
    `Davenport.abs_latticeCount_sub_volume_le` and two variants, plus the convex case, in
-   `CountingOMinimal/Davenport/{Defs,OneDim,Mixed,Main,Convex}.lean`. The statement matches
-   the paper's Theorem 1.1 with `IsCompact R` for compactness, `Conditions h R` for (1) and (2),
+   `CountingOMinimal/Davenport/{Defs,OneDim,Mixed,Main,Convex}.lean` (build and axiom sets in
+   §5 below). The statement matches the paper's Theorem 1.1 with `IsCompact R` for compactness,
+   `Conditions h R` for (1) and (2),
    `latticeCount R` for `|Z_T ∩ ℤ^n|`, `volume.real R` for `Vol`, and `projVolume R m` for
    `V_m`; the paper's `V_0 = 1` convention is the variant `abs_latticeCount_sub_volume_le'`.
    What is still missing from Section 2 of the paper is the transport to an arbitrary lattice:
@@ -276,14 +280,19 @@ foundations from §1 are imported and compile.
 
 ### The pin decision
 
-A Lean project has one Mathlib. The situation as it stands: this repository is pinned to
-Lean/Mathlib `v4.37.0-rc2`, because that is where Davenport's theorem was developed; lean-OMIN
-(the o-minimal ingredient) is at `v4.30.0-rc1`, seven releases behind. Evidence gathered:
+A Lean project has one Mathlib. The repository is pinned to Lean/Mathlib `v4.37.0-rc2`,
+because that is where Davenport's theorem was developed, and that pin is built and green
+(§5) — so the "modern side" below is no longer hypothetical. lean-OMIN, the o-minimal
+ingredient, is at `v4.30.0-rc1`, seven releases behind. Evidence gathered:
 
 - Mathlib at `f8770bc8` (lean-OMIN's pin) **has** `Hausdorff`, `HausdorffDimension`,
   `Euclidean/Volume/Measure`, `GeometryOfNumbers`, `ZLattice/Covolume`, `VolumeOfBalls`
-  (checked: HTTP 200 for each), but **lacks** `LinearMap.normDet` (404 — it is newer).
-- Mathlib `4.33.1` here has `normDet` and everything above; `4.37.0-rc2` is later still.
+  (checked: HTTP 200 for each), but **lacks** `LinearMap.normDet` (404 — it is newer). Same for
+  `fabf563a7c` (lattice-volume-interpolation's pin): `NormDet.lean` is 404 there too, while the
+  other files it needs are present.
+- Mathlib `4.33.1` here has `normDet` and everything above; `4.37.0-rc2` is later still, though
+  §1.1's names have **not** been individually re-`#check`ed at the pin — nothing in
+  `Davenport/` currently uses any of them.
 
 `normDet` is a convenience (the `j`-dimensional Jacobian); the paper's `V_j` is defined through
 *coordinate* projections, whose Jacobians are ordinary determinants of `j × j` minors after
@@ -306,9 +315,9 @@ Two ways to join them, in the order I would try them:
 What I would *not* do now is drop Davenport back to `v4.30.0-rc1`: it is the work that exists,
 it is checked, and 4.30 predates several Mathlib measure-theory conveniences used in it.
 
-Cheap experiment before committing (a few hours): a scratch project at `v4.37.0-rc2` with
-lean-OMIN as a dependency, and the count of errors from `lake build` of lean-OMIN's
-`Ominimal/Core.lean` alone. That number decides between options 1 and 2.
+Cheap experiment before committing (a few hours) — **not yet run**: a scratch project at
+`v4.37.0-rc2` with lean-OMIN as a dependency, and the count of errors from `lake build` of
+lean-OMIN's `Ominimal/Core.lean` alone. That number decides between options 1 and 2.
 
 ### Phases
 
@@ -333,3 +342,44 @@ lean-OMIN as a dependency, and the count of errors from `lake build` of lean-OMI
 
 Every phase should end with `#print axioms CountingOMinimal.theorem_1_3` in CI reporting only
 `propext, Classical.choice, Quot.sound`.
+
+---
+
+## 5. Verification log — this repository, at `v4.37.0-rc2`
+
+What has actually been run, as opposed to read off a README.
+
+- **Build.** `lake build` succeeds: `Build completed successfully (18367 jobs)`, against Mathlib
+  `0c200c9b54fe785fbaeea52be8f47c60245788bc`. All five modules in `CountingOMinimal/Davenport/`
+  compile and the root module `CountingOMinimal.lean` imports them. Incremental rebuilds are
+  seconds, so re-checking costs nothing; the 4.37.0-rc2 toolchain is cached at
+  `.scratch/verify/toolchain/bin` (gitignored — a cache, rebuildable with `lake exe cache get`).
+- **Axioms.** `CountingOMinimal/Davenport/Convex.lean` ends with `#print axioms` on
+  `abs_latticeCount_sub_volume_le`, `abs_latticeCount_sub_volume_le'`,
+  `abs_latticeCount_sub_volume_le_sum_finset` and `abs_latticeCount_sub_volume_le_of_convex`;
+  each reports `[propext, Classical.choice, Quot.sound]`. No `sorryAx`: Davenport's theorem is
+  genuinely proved, and a later note calling it `sorry`-ed is simply wrong.
+- **Statement fidelity**, audited line by line against paper Theorem 1.1: `Conditions.line` is
+  condition (1) and `Conditions.proj_line` is (2) over *proper* coordinate subspaces;
+  `Σ_{m<n} h^{n-m}·projVolume R m` is `Σ_{j=0}^{n-1} h^{n-j} V_j`, with
+  `projVolume R m = ∑ s ∈ Finset.powersetCard m Finset.univ, volume.real (s.restrict '' R)`;
+  `latticeCount R = |R ∩ ℤ^n|`, `volume.real R = Vol(R)`, compactness is `IsCompact R`; the
+  paper's convention `V_0 = 1` is carried by the separate variant `…_le'`. Do not redo this
+  audit from scratch.
+
+### Known warnings, deliberately left
+
+- Six unused-hypothesis warnings (an unused `[DecidableEq ι]`): `Mixed.lean:84,109,247`,
+  `Main.lean:125,144`, `Convex.lean:45`. Harmless, and the cheapest cleanup if anyone wants one.
+- `Copyright too short!` from the mathlib linters in all five files: they want a licence and a
+  copyright holder, and neither has been chosen (the README says no licence yet). Do **not**
+  invent either; this clears when the author names both.
+- Advisory only: `Davenport/Defs.lean` does `import Mathlib`, which 4.37 suggests should carry a
+  `module` header. Not an error; deferred.
+
+### CI traps — tell the author, do not silently disable
+
+- `lean_action_ci.yml` runs `docgen-action`, which deploys to GitHub Pages and **fails** unless
+  Pages is enabled in the repository settings with "GitHub Actions" as the source.
+- `create-release.yml` auto-tags a release on `master` whenever `lean-toolchain` changes, so any
+  toolchain bump publishes a release.
