@@ -365,7 +365,10 @@ What has actually been run, as opposed to read off a README.
   intervals; `Conditions.line_univ` recovers condition (1), `Conditions.proj_line` recovers (2)
   over *proper* coordinate subspaces, and `Conditions.of_line_proj_line` derives the single field
   from the paper's pair; `Conditions.iff_pair` states the equivalence in one line, so the merge is
-  provably neither weaker nor stronger than Davenport's hypotheses;
+  provably neither weaker nor stronger than Davenport's hypotheses. The merge was also checked
+  against the *pre-merge two-field structure, copied verbatim* (an audit file from the swarm that
+  produced the refactor, not part of the library): `Conditions h R ↔ (old line ∧ old proj_line)`,
+  built from the three lemmas above, elaborates with the standard axioms only;
   `Σ_{m<n} h^{n-m}·projVolume R m` is `Σ_{j=0}^{n-1} h^{n-j} V_j`, with
   `projVolume R m = ∑ s ∈ Finset.powersetCard m Finset.univ, volume.real (s.restrict '' R)`;
   `latticeCount R = |R ∩ ℤ^n|`, `volume.real R = Vol(R)`, compactness is `IsCompact R`; the
