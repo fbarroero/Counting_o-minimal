@@ -1,4 +1,6 @@
-import CountingOMinimal.Davenport.OneDim
+module
+
+public import CountingOMinimal.Davenport.OneDim
 
 /-!
 # Davenport's lemma: mixed measures
@@ -18,6 +20,8 @@ In this way all the measures and sets live on the same space `ι → ℝ`.
 
 open MeasureTheory Set Function Bornology
 open scoped ENNReal
+
+@[expose] public section
 
 namespace Davenport
 
@@ -104,6 +108,7 @@ lemma isBounded_section_cyl {S : Finset ι} {R : Set (ι → ℝ)} (hR : IsBound
 /-- The family of measures on `ℝ` given by the counting measure of the integers for the indices
 in `A`, the Lebesgue measure for the indices in `L` (and not in `A`) and the Dirac mass at `0`
 for the other indices. -/
+@[reducible]
 noncomputable def mixedFamily (A L : Finset ι) (i : ι) : Measure ℝ :=
   if i ∈ A then intCount else if i ∈ L then volume else Measure.dirac 0
 
@@ -111,6 +116,7 @@ instance (A L : Finset ι) (i : ι) : SigmaFinite (mixedFamily A L i) := by
   unfold mixedFamily; split_ifs <;> infer_instance
 
 /-- The product of the measures `mixedFamily A L`. -/
+@[reducible]
 noncomputable def mixed (A L : Finset ι) : Measure (ι → ℝ) := Measure.pi (mixedFamily A L)
 
 omit [Fintype ι] in
@@ -181,7 +187,6 @@ lemma mixed_empty_cyl (T : Finset ι) {R : Set (ι → ℝ)} (hR : IsCompact R) 
           Finset.prod_congr rfl fun i _ ↦ by simp [mixedFamily]
   rw [← key, Measure.map_apply (Finset.measurable_restrict T)
     (hR.image (Finset.continuous_restrict T)).measurableSet]
-  rfl
 
 /-- The mixed measure with Lebesgue measure on all the coordinates is the Lebesgue measure. -/
 lemma mixed_empty_univ : mixed ∅ (Finset.univ : Finset ι) = volume := by
@@ -204,7 +209,8 @@ lemma section_cyl_bounds (hR : IsBounded R) (hc : Conditions h R) {S : Finset ι
       volume {t | update x a t ∈ cyl S R} ≤
         intCount {t | update x a t ∈ cyl S R} + h * (cyl (S.erase a) R).indicator 1 x := by
   rcases eq_empty_or_nonempty {t | update x a t ∈ cyl S R} with he | ⟨t, ht⟩
-  · simp [he]
+  · rw [he]
+    simp
   · have hx : x ∈ cyl (S.erase a) R := mem_cyl_erase_of_update_mem ht
     have hI := hc.line S ⟨a, ha⟩ x
     have hb := isBounded_section_cyl hR ha x

@@ -1,4 +1,6 @@
-import CountingOMinimal.Davenport.Main
+module
+
+public import CountingOMinimal.Davenport.Main
 
 /-!
 # Davenport's lemma for convex sets
@@ -8,6 +10,8 @@ condition with `h = 1`.
 -/
 
 open MeasureTheory Set Function
+
+@[expose] public section
 
 namespace Davenport
 

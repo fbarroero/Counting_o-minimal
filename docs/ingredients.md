@@ -390,15 +390,6 @@ What has actually been run, as opposed to read off a README.
   `MeasurableSet (cyl S R)` in `lintegral_const_mul_indicator_cyl`; `mixed_empty_cyl` could be
   weakened the same way, but its measurability obligation would then reappear at every call site
   inside `simp only`, which is not worth it.
-- `Copyright too short!` from the mathlib linters in all five files: they want a licence and a
-  copyright holder, and neither has been chosen (the README says no licence yet). Do **not**
-  invent either; this clears when the author names both.
-- Advisory only: `Davenport/Defs.lean` does `import Mathlib`, which 4.37 suggests should carry a
-  `module` header. Not an error; deferred.
-
-### CI traps — tell the author, do not silently disable
-
-- `lean_action_ci.yml` runs `docgen-action`, which deploys to GitHub Pages and **fails** unless
-  Pages is enabled in the repository settings with "GitHub Actions" as the source.
-- `create-release.yml` auto-tags a release on `master` whenever `lean-toolchain` changes, so any
-  toolchain bump publishes a release.
+- All five Davenport modules use Lean's module system. They start with `module`, use public imports
+  for their public dependency API, and use `@[expose] public section` where downstream modules
+  need the definitions and theorems to remain definitionally transparent.
