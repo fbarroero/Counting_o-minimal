@@ -423,12 +423,14 @@ What has actually been run, as opposed to read off a README.
   shallow clone of TauCeti at `63a91ec`, checked out under our `v4.37.0-rc2` toolchain with our
   built Mathlib `0c200c9b` reused as `.lake/packages`, builds
   `TauCeti.ModelTheory.OMinimal.Basic` (1792 Lake jobs, the Mathlib imports all cache hits) in
-  about two seconds. That is one module, not the cone the paper needs. The **S0 probe** builds
-  the thirteen modules §1.4 and §2 name, at both pins, and its numbers go to
-  [pin-probe.md](pin-probe.md); raw logs are in `.scratch/s0/`. Until that lands, treat the cost
-  of depending on TauCeti as unmeasured — the first rc2 target
-  (`NumberTheory/GeometryOfNumbers/MinkowskiSecond`) already fails, in TauCeti's own algebra
-  tree, so a plain dependency-at-our-pin is *not* yet known to be possible.
+  about two seconds. That is one module, not the cone the paper needs. The **S0 probe**
+  ([pin-probe.md](pin-probe.md), raw logs in `.scratch/s0/`) has now built the thirteen modules
+  §1.4 and §2 name at both pins: **13/13 with 0 errors** at TauCeti's own `v4.37.0-rc1`, in
+  479 s and 11.2 GB; **6/13** at our `v4.37.0-rc2`, where **12 files** of TauCeti's tree break
+  (two on the rc1→rc2 structure syntax, one on duplicate declarations, four only on
+  deprecations-as-errors, five on real tactic breakage). So depending on TauCeti at our pin
+  needs a patched copy; moving this repository to `v4.37.0-rc1` does not. D1 is the author's
+  call.
 
 ### Warning state and module conventions
 

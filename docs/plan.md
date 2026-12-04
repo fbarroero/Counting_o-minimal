@@ -154,12 +154,15 @@ Written after the decisions below were taken and the first two stages were start
 - **D3 — decided: yes**, semialgebraic-first. `S1` is being written to that scope: Theorem 1.3
   unconditional for semialgebraic families, the general o-minimal form with reparameterization
   as an explicit hypothesis.
-- **D1 — measurement running (S0).** The probe builds TauCeti's cone of thirteen modules at both
-  pins and reports to `docs/pin-probe.md`. First result: at `v4.37.0-rc2` the second target
-  (`NumberTheory/GeometryOfNumbers/MinkowskiSecond`) already fails inside TauCeti's own algebra
-  tree — some of it deprecations-as-errors, some real. So "depend on TauCeti at our pin" is not
-  yet known to be possible; the open number is whether those failures are a handful of
-  patchable files or pervasive.
+- **D1 — measured (S0).** [pin-probe.md](pin-probe.md) has the numbers. At TauCeti's own pin
+  (`v4.37.0-rc1` + Mathlib `9a422c5b`) all thirteen modules build, **0 errors**, in 479 s
+  (1024 modules from source); the cost of the arm is 11.2 GB and the Mathlib cache is 51 s.
+  At our pin (`v4.37.0-rc2` + `0c200c9b`) 6 of 13 build and **12 source files** break —
+  two on a structure-syntax change between the release candidates, one on duplicate
+  declarations, four purely on deprecations promoted to errors, five on real tactic/type
+  breakage. So option 2 (move the repository to `v4.37.0-rc1`) is the cheaper one by a wide
+  margin; option 1 needs a patched copy of TauCeti. Recommendation unchanged, and the move is
+  yours to authorise: it changes `lean-toolchain`, the manifest and the build of record.
 - **D4 — moot for now.** The three workflows were deleted in `774161f` ("Enable Lean module
   system and disable CI"), which landed from another writer while this was being worked on, so
   neither the Pages/docgen failure nor the auto-release-on-toolchain-change can fire. Revisit
