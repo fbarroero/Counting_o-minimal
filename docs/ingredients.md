@@ -80,11 +80,12 @@ Per its README (not independently audited here):
 
 This is the single most important find: without it, §3 of the paper is years of work.
 
-### 1.3 `LeonardoSanBenitez/lattice-volume-interpolation-lean`
+### 1.3 `LeonardoSanBenitez/lattice-volume-interpolation-lean` — superseded by §1.4
 
-<https://github.com/LeonardoSanBenitez/lattice-volume-interpolation-lean>, Lean `v4.31.0`.
-Formalizes Freyer–Lucas, *Interpolating between volume and lattice point enumerator with
-successive minima*. Per its README it proves, among what it uses:
+<https://github.com/LeonardoSanBenitez/lattice-volume-interpolation-lean>, Lean `v4.31.0`,
+Mathlib `fabf563a` — eight Mathlib releases behind this repository. Formalizes Freyer–Lucas,
+*Interpolating between volume and lattice point enumerator with successive minima*. Per its
+README it proves, among what it uses:
 
 - **Minkowski's second theorem in both directions**, successive minima, van der Corput,
   Rogers–Shephard.
@@ -95,17 +96,54 @@ successive minima*. Per its README it proves, among what it uses:
 Caveat: the item it calls *Davenport's inequality* is a lattice-polytope inequality, **not**
 Davenport's 1951 "principle of Lipschitz" that this paper's Theorem 1.1 is. Do not confuse them.
 
-### 1.4 `TauCetiProject/TauCeti` — `IntegralLattices`, milestone 2F
+**Superseded (2026-12-04).** §1.4 has the same successive minima and Minkowski's second theorem
+in both directions at Lean `v4.37.0-rc1`, one release candidate from this repository's pin.
+Keep §1.3 only as a fallback if TauCeti's API turns out to be unusable.
 
-<https://github.com/TauCetiProject/TauCeti/pull/12942>: successive minima constructed and
-attained simultaneously; the PR itself states that "Minkowski's second theorem with its
-explicit product constant" is still to do *in that project*. Alternative source for §1.3's
-successive minima if its API suits us better.
+### 1.4 `TauCetiProject/TauCeti` — geometry of numbers, measure theory, semialgebraic dimension
 
-### 1.5 `ZhengyangZhang06/gmt-formalize` + pinned package `simongmt`
+<https://github.com/TauCetiProject/TauCeti>, `main` at
+`63a91ecb510db982ce6fa91790b8b14cf480c8f4` (2026-12-04): Lean `v4.37.0-rc1`, Mathlib
+`9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52` — **one release candidate from this repository's
+pin** (`v4.37.0-rc2` / `0c200c9b`). 57,663 `.lean` files under `TauCeti/` (853 MB of source),
+`platformIndependent = true` in its lakefile, and a CI axiom audit that rejects any axiom
+outside the standard allowlist, so the files it builds are `sorry`-free by construction (I did
+not run that audit myself). What it has, read off its source on `main`:
+
+- `MeasureTheory/Group/GeometryOfNumbers/SuccessiveMinima.lean` (367 lines): `successiveMin`,
+  monotonicity, `exists_linearIndependent_of_successiveMin_lt`, `exists_directional_basis`.
+- `NumberTheory/GeometryOfNumbers/MinkowskiSecond.lean` (844): Minkowski's second theorem **both
+  directions**, `two_pow_div_factorial_mul_covolume_le_prod_mul_measure` and
+  `prod_mul_measure_le_two_pow_mul_covolume`.
+- `NumberTheory/GeometryOfNumbers/{Covolume, BoundaryCount, LatticePointCount, SupNormMinima}`:
+  the covolume API, boundary counts, lattice-point counts.
+- `MeasureTheory/Function/AreaFormula/{Lipschitz, Multiplicity}` (289 + 985): the area formula
+  with multiplicity, `lintegral_normDet_fderiv_mul_eq_lintegral_tsum` (i.e. `∫_A J = ∫ N` over
+  the fibres of the projection), Lipschitz and locally-Lipschitz versions,
+  `exists_bilipschitz_cover`. This is the engine of the paper's Lemma 5.1 and Theorem 5.7.
+- `Geometry/MeasureTheory/Rectifiable/AreaFormula.lean` (244) and
+  `MeasureTheory/Function/Coarea/*`: tangential Jacobian over `μHE[k]`, image formula, fibre
+  integrals — the shape of Proposition 5.6.
+- `ModelTheory/OMinimal/{Basic, Topology}` (540): `OMinimalStructure` with
+  `Definable n : Set (Fin n → R)` and the set-algebra lemmas.
+- `Geometry/RealAlgebraic/Semialgebraic/*`, including `Dimension/Basic`, `Dimension/Closure`,
+  `Dimension/{Fiber, Projection, Product, Strata, Stack}` and `Semialgebraic/OMinimal.lean`:
+  semialgebraic sets, dimension, closure — and, to judge by the file name, the o-minimal
+  instance for the semialgebraic sets, which the semialgebraic-first route of §4 needs.
+
+It has **no** cell decomposition, no triangulation, no Pila–Wilkie, no `Definable`
+family/pushforward API (grepped: `CellDecomp` 0 files, `PilaWilkie` 0, `Definab` 0). So §3's
+item 4 and Corollary 3.11 are still ours, and lean-OMIN (§1.2) stays the only source for them.
+PR #12942 is where the successive-minima work landed; the repository now contains far more than
+that PR.
+
+### 1.5 `ZhengyangZhang06/gmt-formalize` + pinned package `simongmt` — fallback only
 
 Lean 4 formalization of Simon's *Introduction to Geometric Measure Theory*, one chapter per
-problem, on Mathlib `25730c7c` (v4.35.0-rc3).
+problem, on Mathlib `25730c7c` (v4.35.0-rc3). Superseded as the source of the area formula by
+§1.4's `AreaFormula/Multiplicity` (one release candidate away instead of three, and
+`normDet` — which `simongmt`'s pin lacks — is available); keep it as a fallback and for its
+definitions.
 
 - Available and usable: Ch. 2 Lipschitz material (`hausdorffMeasure_image_le_of_lipschitzOn`,
   near-optimal `δ`-covers), **Lipschitz area formula in fiber-sum form**
@@ -128,7 +166,8 @@ Greedy successive minima and the weak form of Minkowski's second theorem for `�
   with Davenport's hypotheses, in Lean, Coq, Isabelle or HOL.
 - Any formalization of the Pila–Wilkie reparameterization lemma (Thm 3.10) or of the
   Yomdin–Gromov algebraic lemma.
-- Any formalization of the Federer projection/area inequality 3.2.27 (Thm 5.7).
+- Any formalization of the Federer projection/area inequality 3.2.27 (Thm 5.7) *as stated*.
+  The multiplicity area formula it rests on does now exist, in TauCeti (§1.4).
 - Mathlib content on o-minimal structures, semialgebraic sets, cells, rectifiability, coarea.
   (No file in Mathlib mentions `semialgebraic`, `o-minimal`, `rectifiab*` or `coarea`.)
 
@@ -143,7 +182,7 @@ Line numbers are the paper's; `§` are its sections.
 | Def 1.2 | o-minimal structure `(S_n)` | 🟡 | lean-OMIN `OMinStructure` |
 | §1, after 1.2 | `S` contains the semialgebraic sets | 🟡 | lean-OMIN `OMinStructure.semialgebraic` + Tarski–Seidenberg |
 | Def (fibers) | definable family `Z ⊆ ℝ^{m+n}`, `Z_T` | 🟡 | lean-OMIN definability API |
-| §1 | successive minima `λ_i` w.r.t. the unit ball | 🟡 | lvi / discrete-minkowski / TauCeti |
+| §1 | successive minima `λ_i` w.r.t. the unit ball | 🟡 | TauCeti `GeometryOfNumbers/SuccessiveMinima` at rc1 (one rc away); §1.3 as fallback |
 | §1 | `det Λ`, `Λ` a lattice in `ℝ^n` | ✅ | `ZLattice.covolume`, `IsZLattice` |
 | §1 | `V_j(Z_T)`: sum of `j`-volumes of coordinate projections | ❌ | definition + finiteness, small |
 | Lemma 3.1 | closure properties of definable sets | 🟡 | lean-OMIN ch. 1 |
@@ -157,7 +196,7 @@ Line numbers are the paper's; `§` are its sections.
 | **Thm 1.1** | **Davenport's counting theorem** | ✅ | this repository: `Davenport.abs_latticeCount_sub_volume_le` (three variants), `…_of_convex`; see §5 |
 | Lemma 2.1 | transport to `ℤ^n` via `Ψ` | ❌ | assembly: `addHaar_image_linearMap` + `covolume_eq_det`, small |
 | Cassels Lemma 8 | lattice basis with `\|v_i\| ≤ i·λ_i` | ❌ | not even in lvi / TauCeti; small but fiddly |
-| Minkowski 2nd thm | `det Λ_I ≥ (B_j/2^j)·λ_1···λ_j` | 🟡 | lvi (both directions) |
+| Minkowski 2nd thm | `det Λ_I ≥ (B_j/2^j)·λ_1···λ_j` | 🟡 | TauCeti `MinkowskiSecond`, both directions, at rc1 |
 | Lemma 2.2 | Thunder: `V_j(Ψ(D)) ≤ Σ_I (2^j/B_j)·Vol_j(D_I)/(λ_1···λ_j)` | ❌ | assembly of the above, medium |
 | Lemma 2.4 | `Vol_j(D_I) ≤ c(n,j)·V'_j(D)` | ❌ | medium; `Matrix.det_le` gives the Hadamard step |
 | Def 2.3 | `V'_j(D)`: sup over *all* `j`-subspaces | ❌ | definition; needs the sphere/Grassmannian sup, small |
@@ -167,8 +206,8 @@ Line numbers are the paper's; `§` are its sections.
 | **Prop 5.2** | o-minimal dim = Hausdorff dim; `H^d(A) < ∞`; `H^j(A) = 0` for `j > d` | ❌ | needs Cor 3.11 |
 | **Lemma 5.3** | `Vol(bd A) = 0`, `Vol(int A) = Vol(A) = Vol(cl A)` | ❌ | needs `dim bd A < n` (lean-OMIN) + Prop 5.2 |
 | Lemma 5.4 | `V_j(cl Z_T) = V_j(Z_T)` | ❌ | consequence of 5.3, small |
-| Def 5.5, **Prop 5.6** | `j`-rectifiability, `(H^j,j)`-rectifiability of bounded definable sets | ⚠️ | definitions in `simongmt`; the definable ⇒ rectifiable direction is ours |
-| **Thm 5.7** | Federer 3.2.27: `(Σ_I a_I²)^{1/2} ≤ H^j(A) ≤ Σ_I a_I`, `a_I = ∫ N(π_I\|A,y) dy` | ❌ | build on `simongmt`'s Lipschitz fiber-sum area formula |
+| Def 5.5, **Prop 5.6** | `j`-rectifiability, `(H^j,j)`-rectifiability of bounded definable sets | 🟡 | definitions and the area formula in TauCeti `Rectifiable/AreaFormula` at rc1; the definable ⇒ Lipschitz-parametrized direction is ours (Cor 3.11) |
+| **Thm 5.7** | Federer 3.2.27: `(Σ_I a_I²)^{1/2} ≤ H^j(A) ≤ Σ_I a_I`, `a_I = ∫ N(π_I\|A,y) dy` | 🟡 | TauCeti `AreaFormula/Multiplicity` at rc1 (`lintegral_normDet_fderiv_mul_eq_lintegral_tsum`); the projection inequality itself is a corollary to assemble |
 | **Lemma 5.8** | `H^j(S_a) ≤ Σ_I E_I·Vol_j(π_I(S_a))` | ❌ | Thm 5.7 + Cor 3.13 |
 | §6 | `O_n(ℝ) ⊂ ℝ^{n²}` is compact and semialgebraic; `(φ,x) ↦ φ x` definable | ❌ | `Matrix.orthogonalGroup` is there, compactness lemma is not; small |
 | **Lemma 6.2** | definable section of `{(φ,T,y) : y ∈ φ(Z_T)}` with `dim ≤ j` and `V'_j ≤ sup_φ H^j` | ❌ | definite Skolem (3.14) + dimension bookkeeping, large |
@@ -185,9 +224,10 @@ foundations from §1 are imported and compile.
 
 ### Tier 0 — engineering, blocking, no mathematical content
 
-1. **One pin for three ecosystems.** lean-OMIN is on Lean `4.30.0-rc1`/Mathlib `f8770bc8`,
-   lattice-volume-interpolation on `4.31.0`/Mathlib `fabf563a`, and this repository on
-   `4.37.0-rc2`/Mathlib `0c200c9b` — now the *newest* of the three, and built (§5).
+1. **Two pins, one release candidate apart.** This repository is on Lean `v4.37.0-rc2`/Mathlib
+   `0c200c9b` and is built (§5). TauCeti (§1.4) is on `v4.37.0-rc1`/Mathlib `9a422c5b` and now
+   carries the geometry of numbers and the measure-theoretic half of the paper. The only
+   remaining pin question is the o-minimal half, still at lean-OMIN's `v4.30.0-rc1`.
    A Lean project has exactly one Mathlib. Options and evidence in §4. **S** (days, not weeks).
 
 2. **Definitional glue.** lean-OMIN's `OMinStructure`/definability predicates vs the paper's
@@ -224,10 +264,10 @@ foundations from §1 are imported and compile.
    **M**
 
 6. **Rectifiability of definable sets (Prop 5.6) and Federer 3.2.27 (Thm 5.7).** The
-   multiplicity/coarea inequality is the technical heart of §5. `simongmt`'s
-   `weighted_area_formula_lipschitz_fiberSum` covers "Lipschitz map on a Euclidean domain",
-   which is exactly the chart-level statement after Cor 3.11; the countable-cover and
-   integrability bookkeeping is ours. **L**
+   multiplicity/coarea inequality is the technical heart of §5, and TauCeti's
+   `AreaFormula/Multiplicity` (985 lines) proves it in the `∫ J = ∫ N`-over-fibres form at
+   rc1 — the same statement `simongmt` had, one release candidate closer. What is still ours
+   is the chart-level use after Cor 3.11 and the countable-cover/integrability bookkeeping. **L**
 
 7. **`Vol(bd A) = 0` and its consequences (Lemma 5.3, 5.4).** Needs Prop 5.2 plus the fact that
    `H^n`-null sets are Lebesgue-null; the constants in `μHE[n] = c • volume` must be carried
@@ -239,9 +279,11 @@ foundations from §1 are imported and compile.
    and the `sup` over the orthogonal group must be handled as a sup over a definable family,
    not by choosing `φ` externally. **L–XL**
 
-9. **Successive minima and Minkowski's second theorem in one usable library.** Two candidate
-   ports (lvi, TauCeti) at two other pins; plus **Cassels' Lemma 8** (`|v_i| ≤ i·λ_i`), which
-   is in neither and which Section 2 opens with. **M** to port, **S** for Cassels
+9. **Successive minima and Minkowski's second theorem.** Available in TauCeti at `v4.37.0-rc1`
+    — successive minima constructed, Minkowski's second theorem in both directions, covolume
+    API — so this is a one-release bridge, not a port (§1.4). Still missing everywhere we
+    looked: **Cassels' Lemma 8** (`|v_i| ≤ i·λ_i`), which is in neither lvi nor TauCeti and
+    which Section 2 opens with. **S** for Cassels; **S–M** for the bridge.
 
 10. **Thunder's Lemmas 2.2 and 2.4 with explicit constants.** Assembly plus one genuinely
     analytic estimate (`‖φ^{-1}‖ ≤ j·n!·2^n/B_n`, then `|det| ≤ (√j‖φ^{-1}‖)^j`). Mathlib's
@@ -282,8 +324,13 @@ foundations from §1 are imported and compile.
 
 A Lean project has one Mathlib. The repository is pinned to Lean/Mathlib `v4.37.0-rc2`,
 because that is where Davenport's theorem was developed, and that pin is built and green
-(§5) — so the "modern side" below is no longer hypothetical. lean-OMIN, the o-minimal
-ingredient, is at `v4.30.0-rc1`, seven releases behind. Evidence gathered:
+(§5). The dilemma is now smaller than it was: two of the three foreign ecosystems are dead
+ends for us — lattice-volume-interpolation (`v4.31.0`) and `simongmt` (`v4.35.0-rc3`) are
+superseded by TauCeti (§1.3, §1.5), which sits at **`v4.37.0-rc1` / Mathlib `9a422c5b`, one
+release candidate from us**, and which carries the geometry of numbers and the whole
+measure-theoretic half of the paper. What is still on a distant pin is lean-OMIN
+(`v4.30.0-rc1`), and only for §3 — cell decomposition, Corollary 3.13, Proposition 3.14,
+triangulation. Evidence about that pin:
 
 - Mathlib at `f8770bc8` (lean-OMIN's pin) **has** `Hausdorff`, `HausdorffDimension`,
   `Euclidean/Volume/Measure`, `GeometryOfNumbers`, `ZLattice/Covolume`, `VolumeOfBalls`
@@ -299,25 +346,21 @@ ingredient, is at `v4.30.0-rc1`, seven releases behind. Evidence gathered:
 identifying the coordinate subspace with `ℝ^j`. Losing `normDet` therefore costs a workaround,
 not a theorem.
 
-Two ways to join them, in the order I would try them:
+Two ways forward, and S0 measures which one is cheaper:
 
-1. **Port lean-OMIN forward to our pin.** Its README lists its own open work but no dependency
-   pinned to a *maximum* Mathlib version, and Mathlib's o-minimal-adjacent API has been moving
-   little, so a forward port is plausible; the risk is a long tail of small breakages in its
-   Chapter 1–6 files. Cost: unknown until tried — measure it by porting `Ominimal/Core.lean`
-   and Chapter 1 first and counting errors per file.
-2. **Keep only Davenport at the modern pin, and give the counting library a second home.**
-   Since §2 of the paper (Lemmas 2.1, 2.2, 2.4, Prop 6.1 aside) uses no o-minimality, the
-   lattice-counting part can stay at `4.37.0-rc2` while the o-minimal part is developed at
-   lean-OMIN's pin and the two are joined at the end. This costs an interface file and a
-   duplicate toolchain, and it defers the decision.
+1. **Depend on TauCeti by exact `rev`, staying at `v4.37.0-rc2`.** This needs TauCeti's cone to
+   elaborate against Mathlib `0c200c9b`. If the probe's error count there is zero, D1 is
+   settled: keep our pin, add TauCeti as a dependency, and only the o-minimal half still needs
+   a bridge (lean-OMIN or a semialgebraic stratification).
+2. **Move the whole repository to `v4.37.0-rc1` + Mathlib `9a422c5b`**, TauCeti's own pin, which
+   removes the port entirely. This is a one-release rollback: re-verify Davenport there (the
+   modules are already `module`-style, so that question is settled). Cost is a full rebuild of
+   the 18k-job library — hours, not days.
 
 What I would *not* do now is drop Davenport back to `v4.30.0-rc1`: it is the work that exists,
 it is checked, and 4.30 predates several Mathlib measure-theory conveniences used in it.
-
-Cheap experiment before committing (a few hours) — **not yet run**: a scratch project at
-`v4.37.0-rc2` with lean-OMIN as a dependency, and the count of errors from `lake build` of
-lean-OMIN's `Ominimal/Core.lean` alone. That number decides between options 1 and 2.
+Until S0 reports, the statement layer (P0 above) is written paper-literally against Mathlib
+only, so it commits to neither option.
 
 ### Phases
 
@@ -377,11 +420,27 @@ What has actually been run, as opposed to read off a README.
   paper's convention `V_0 = 1` is carried by the separate variant `…_le'`. Do not redo this
   audit from scratch.
 
-### Known warnings, deliberately left
+- **Foreign pins: read, and now being probed.** The §1.3–§1.5 claims are read off the sources
+  named there; no `#print axioms` was run in those repositories. What *has* been run here: a
+  shallow clone of TauCeti at `63a91ec`, checked out under our `v4.37.0-rc2` toolchain with our
+  built Mathlib `0c200c9b` reused as `.lake/packages`, builds
+  `TauCeti.ModelTheory.OMinimal.Basic` (1792 Lake jobs, the Mathlib imports all cache hits) in
+  about two seconds. That is one module, not the cone the paper needs. The **S0 probe**
+  ([pin-probe.md](pin-probe.md), raw logs in `.scratch/s0/`) has now built the thirteen modules
+  §1.4 and §2 name at both pins: **13/13 with 0 errors** at TauCeti's own `v4.37.0-rc1`, in
+  479 s and 11.2 GB; **6/13** at our `v4.37.0-rc2`, where **12 files** of TauCeti's tree break
+  (two on the rc1→rc2 structure syntax, one on duplicate declarations, four only on
+  deprecations-as-errors, five on real tactic breakage). So depending on TauCeti at our pin
+  needs a patched copy; moving this repository to `v4.37.0-rc1` does not. D1 is the author's
+  call.
+
+### Warning state and module conventions
 
 - ~~Six unused-hypothesis warnings (an unused `[DecidableEq ι]`/`[Fintype ι]`)~~: gone since the
-  cleanup of the conditions. Under the project's own linter set
-  (`weak.linter.mathlibStandardSet`) the five files now report no warnings at all. Where a
+  cleanup of the conditions; with `weak.linter.mathlibStandardSet` *on*, the five files reported
+  no warnings at all. It is now `false` in `lakefile.toml` (set in `774161f` along with the
+  module-system switch), which also silences the `Copyright too short!` lints while no licence
+  exists — a workaround, not a decision (plan.md §5a, D2). Where a
   statement does not mention the finiteness of `ι` but its proof needs a `Fintype` instance
   (`Set.Finite.pi'` in `finite_latticePoints`, `Finset.univ` in `Conditions.line_univ`), the
   lemma is stated with `[Finite ι]` and obtains the instance locally; in `Mixed` the
