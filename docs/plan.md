@@ -11,7 +11,9 @@ decisions this plan needs.
   in `CountingOMinimal/Davenport/`. `#print axioms` on the four main theorems gives only
   `[propext, Classical.choice, Quot.sound]`. Re-checked when this plan was written: `lake build`
   completes (18367 jobs), the only warnings being the five `Copyright too short!` lints and the
-  `module`-header advisory on `Defs.lean`. Nothing else in the paper is formalized.
+  `module`-header advisory on `Defs.lean`. Since then the Davenport modules import only the
+  parts of Mathlib they use, and `lake build` completes in 5303 jobs with no warnings.
+  Nothing else in the paper is formalized.
 - So the repository currently contains: one complete theorem of the paper, and one stale
   hazard — `docs/ingredients.md` §4 still describes the pin question as it looked before
   today's evidence (see §2).
