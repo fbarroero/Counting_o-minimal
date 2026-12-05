@@ -27,7 +27,6 @@ open scoped ENNReal
 namespace Davenport
 
 /-- The counting measure of `ℤ` seen as a measure on `ℝ`. -/
-@[reducible]
 noncomputable def intCount : Measure ℝ := Measure.map ((↑) : ℤ → ℝ) Measure.count
 
 lemma measurableEmbedding_intCast : MeasurableEmbedding ((↑) : ℤ → ℝ) :=
