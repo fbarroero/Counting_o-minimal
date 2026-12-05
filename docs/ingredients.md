@@ -8,7 +8,7 @@ this VM, not from memory — so §1.1 records **4.33.1**, not this repository's 
 about this repository (§5) come from an actual build at the pin.
 
 > **Status.** Davenport's theorem — item 3 in §3, and the one item the audit called "nowhere
-> formalized" — is proved in this repository, at Lean/Mathlib `v4.37.0-rc2`, in
+> formalized" — is proved in this repository, at Lean/Mathlib `v4.37.0-rc1`, in
 > `CountingOMinimal/Davenport/`. `lake build` succeeds and `#print axioms` on the four main
 > theorems reports only `propext, Classical.choice, Quot.sound`, so it is `sorry`-free; the
 > statement was audited line by line against the paper. Evidence in §5. Everything else in §2
@@ -104,8 +104,8 @@ Keep §1.3 only as a fallback if TauCeti's API turns out to be unusable.
 
 <https://github.com/TauCetiProject/TauCeti>, `main` at
 `63a91ecb510db982ce6fa91790b8b14cf480c8f4` (2026-12-04): Lean `v4.37.0-rc1`, Mathlib
-`9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52` — **one release candidate from this repository's
-pin** (`v4.37.0-rc2` / `0c200c9b`). 57,663 `.lean` files under `TauCeti/` (853 MB of source),
+`9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52` — **the same pin as this repository** since
+2026-12-05 (`v4.37.0-rc1` / `9a422c5b`). 57,663 `.lean` files under `TauCeti/` (853 MB of source),
 `platformIndependent = true` in its lakefile, and a CI axiom audit that rejects any axiom
 outside the standard allowlist, so the files it builds are `sorry`-free by construction (I did
 not run that audit myself). What it has, read off its source on `main`:
@@ -224,8 +224,8 @@ foundations from §1 are imported and compile.
 
 ### Tier 0 — engineering, blocking, no mathematical content
 
-1. **Two pins, one release candidate apart.** This repository is on Lean `v4.37.0-rc2`/Mathlib
-   `0c200c9b` and is built (§5). TauCeti (§1.4) is on `v4.37.0-rc1`/Mathlib `9a422c5b` and now
+1. **One pin.** This repository is on Lean `v4.37.0-rc1`/Mathlib
+   `9a422c5b` and is built (§5). TauCeti (§1.4) is on `v4.37.0-rc1`/Mathlib `9a422c5b` and now
    carries the geometry of numbers and the measure-theoretic half of the paper. The only
    remaining pin question is the o-minimal half, still at lean-OMIN's `v4.30.0-rc1`.
    A Lean project has exactly one Mathlib. Options and evidence in §4. **S** (days, not weeks).
@@ -322,7 +322,7 @@ foundations from §1 are imported and compile.
 
 ### The pin decision
 
-A Lean project has one Mathlib. The repository is pinned to Lean/Mathlib `v4.37.0-rc2`,
+A Lean project has one Mathlib. The repository is pinned to Lean/Mathlib `v4.37.0-rc1`,
 because that is where Davenport's theorem was developed, and that pin is built and green
 (§5). The dilemma is now smaller than it was: two of the three foreign ecosystems are dead
 ends for us — lattice-volume-interpolation (`v4.31.0`) and `simongmt` (`v4.35.0-rc3`) are
@@ -388,7 +388,7 @@ Every phase should end with `#print axioms CountingOMinimal.theorem_1_3` in CI r
 
 ---
 
-## 5. Verification log — this repository, at `v4.37.0-rc2`
+## 5. Verification log — this repository, at `v4.37.0-rc1`
 
 What has actually been run, as opposed to read off a README.
 

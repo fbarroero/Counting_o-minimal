@@ -65,7 +65,7 @@ there.
 
 ## Toolchain
 
-Lean and Mathlib `v4.37.0-rc2`, pinned in `lean-toolchain` and `lakefile.toml`.
+Lean and Mathlib `v4.37.0-rc1`, pinned in `lean-toolchain` and `lakefile.toml`.
 
 ## Building
 

@@ -7,7 +7,7 @@ decisions this plan needs.
 
 ## 1. Where we are
 
-- Theorem 1.1 (Davenport) is proved in this repository, at Lean/Mathlib `v4.37.0-rc2`,
+- Theorem 1.1 (Davenport) is proved in this repository, at Lean/Mathlib `v4.37.0-rc1`,
   in `CountingOMinimal/Davenport/`. `#print axioms` on the four main theorems gives only
   `[propext, Classical.choice, Quot.sound]`. Re-checked when this plan was written: `lake build`
   completes (18367 jobs), the only warnings being the five `Copyright too short!` lints and the
@@ -156,15 +156,12 @@ Written after the decisions below were taken and the first two stages were start
 - **D3 — decided: yes**, semialgebraic-first. `S1` is being written to that scope: Theorem 1.3
   unconditional for semialgebraic families, the general o-minimal form with reparameterization
   as an explicit hypothesis.
-- **D1 — measured (S0).** [pin-probe.md](pin-probe.md) has the numbers. At TauCeti's own pin
-  (`v4.37.0-rc1` + Mathlib `9a422c5b`) all thirteen modules build, **0 errors**, in 479 s
-  (1024 modules from source); the cost of the arm is 11.2 GB and the Mathlib cache is 51 s.
-  At our pin (`v4.37.0-rc2` + `0c200c9b`) 6 of 13 build and **12 source files** break —
-  two on a structure-syntax change between the release candidates, one on duplicate
-  declarations, four purely on deprecations promoted to errors, five on real tactic/type
-  breakage. So option 2 (move the repository to `v4.37.0-rc1`) is the cheaper one by a wide
-  margin; option 1 needs a patched copy of TauCeti. Recommendation unchanged, and the move is
-  yours to authorise: it changes `lean-toolchain`, the manifest and the build of record.
+- **D1 — decided and done (2026-12-05).** The repository moved to Lean `v4.37.0-rc1` + Mathlib
+  `9a422c5b`: `lean-toolchain`, `lakefile.toml` and `lake-manifest.json` (Mathlib at the commit,
+  its dependencies at the pins in Mathlib's own manifest). `lake exe cache get` took 33 s, the
+  root build 5287 jobs in 8 s, the statement layer 18382 jobs in 16 s, and the four Davenport
+  axiom prints still report `[propext, Classical.choice, Quot.sound]`. S2 now starts §2's proofs;
+  D2 (licence and copyright holder) remains open.
 - **D4 — moot for now.** The three workflows were deleted in `774161f` ("Enable Lean module
   system and disable CI"), which landed from another writer while this was being worked on, so
   neither the Pages/docgen failure nor the auto-release-on-toolchain-change can fire. Revisit
