@@ -1,6 +1,7 @@
 module
 
 public import CountingOMinimal.Davenport.Defs
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
 # Davenport's lemma: the one-dimensional case

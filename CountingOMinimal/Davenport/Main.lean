@@ -1,6 +1,7 @@
 module
 
 public import CountingOMinimal.Davenport.Mixed
+public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-!
 # Davenport's lemma

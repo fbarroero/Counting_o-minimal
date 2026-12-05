@@ -349,7 +349,7 @@ Every phase should end with `#print axioms CountingOMinimal.theorem_1_3` in CI r
 
 What has actually been run, as opposed to read off a README.
 
-- **Build.** `lake build` succeeds: `Build completed successfully (18367 jobs)`, against Mathlib
+- **Build.** `lake build` succeeds: `Build completed successfully (5303 jobs)`, against Mathlib
   `0c200c9b54fe785fbaeea52be8f47c60245788bc`. All five modules in `CountingOMinimal/Davenport/`
   compile and the root module `CountingOMinimal.lean` imports them. Incremental rebuilds are
   seconds, so re-checking costs nothing; the 4.37.0-rc2 toolchain is cached at
@@ -390,6 +390,8 @@ What has actually been run, as opposed to read off a README.
   `MeasurableSet (cyl S R)` in `lintegral_const_mul_indicator_cyl`; `mixed_empty_cyl` could be
   weakened the same way, but its measurability obligation would then reappear at every call site
   inside `simp only`, which is not worth it.
+- The modules import only the parts of Mathlib they use (no `import Mathlib`), which cuts a
+  full build from 18367 to 5303 jobs.
 - All five Davenport modules use Lean's module system. They start with `module`, use public imports
   for their public dependency API, and use `@[expose] public section` where downstream modules
   need the definitions and theorems to remain definitionally transparent.
