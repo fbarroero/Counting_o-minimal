@@ -218,6 +218,7 @@ theorem abs_latticeCount_sub_volume_le_sum_finset (hR : IsCompact R) (hc : Condi
   rw [abs_le]
   constructor <;> linarith
 
+omit [DecidableEq ι] in
 /-- **Davenport's lemma** (H. Davenport, *On a principle of Lipschitz*): let `R` be a compact
 subset of `ℝⁿ` such that every line parallel to a coordinate axis meets `R`, and each of its
 projections on the coordinate subspaces, in at most `h` intervals. Then the number `N(R)` of
@@ -230,6 +231,7 @@ In this statement `V_0` is `1` if `R` is nonempty and `0` otherwise, see
 theorem abs_latticeCount_sub_volume_le (hR : IsCompact R) (hc : Conditions h R) :
     |(latticeCount R : ℝ) - volume.real R| ≤
       ∑ m ∈ Finset.range (Fintype.card ι), (h : ℝ) ^ (Fintype.card ι - m) * projVolume R m := by
+  classical
   refine (abs_latticeCount_sub_volume_le_sum_finset hR hc).trans_eq ?_
   have hmaps : ∀ s ∈ Finset.univ.filter (fun s : Finset ι ↦ s ≠ Finset.univ),
       s.card ∈ Finset.range (Fintype.card ι) := fun s hs ↦ by
@@ -255,6 +257,7 @@ lemma projVolume_zero_le_one (R : Set (ι → ℝ)) : projVolume R 0 ≤ 1 := by
     simp
   simpa [projVolume, measureReal_def] using ENNReal.toReal_mono ENNReal.one_ne_top this
 
+omit [DecidableEq ι] in
 /-- **Davenport's lemma**, with the convention `V_0 = 1` as in the paper. -/
 theorem abs_latticeCount_sub_volume_le' (hR : IsCompact R) (hc : Conditions h R) :
     |(latticeCount R : ℝ) - volume.real R| ≤

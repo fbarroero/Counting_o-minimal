@@ -12,7 +12,7 @@ Structures*, International Mathematics Research Notices 2014 (18), 4932–4957.
 
 ## Contents
 
-* `CountingOMinimal.Davenport.Defs` — `IsUnionOfIntervals`, the cylinder `cyl`,
+* `CountingOMinimal.Davenport.Defs` — `IsUnionOfIntervals`, the cylinder `cyl`, `lineSection`,
   `Conditions` (Davenport's two conditions merged into one), `latticeCount`, `projVolume`.
 * `CountingOMinimal.Davenport.OneDim` — the counting measure `intCount` of `ℤ` inside `ℝ`
   and its comparison with Lebesgue measure on unions of at most `h` intervals.

@@ -362,8 +362,10 @@ What has actually been run, as opposed to read off a README.
 - **Statement fidelity**, audited line by line against paper Theorem 1.1: `Conditions.line` is
   the single field: for every finite set `S` of coordinates — proper or all of them — and every
   `i ∈ S`, the section of the projection `S.restrict '' R` along `i` is a union of at most `h`
-  intervals; `Conditions.line_univ` recovers condition (1), `Conditions.proj_line` recovers (2)
-  over *proper* coordinate subspaces, and `Conditions.of_line_proj_line` derives the single field
+  intervals. Sections are `lineSection E i x = {t | ∃ y ∈ E, y i = t ∧ ∀ j ≠ i, y j = x j}`,
+  which `lineSection_eq_setOf_update` identifies with the earlier `{t | update x i t ∈ E}`, so
+  the audit below carries over; `Conditions.line_univ` recovers condition (1),
+  `Conditions.proj_line` recovers (2) over *proper* coordinate subspaces, and `Conditions.of_line_proj_line` derives the single field
   from the paper's pair; `Conditions.iff_pair` states the equivalence in one line, so the merge is
   provably neither weaker nor stronger than Davenport's hypotheses. The merge was also checked
   against the *pre-merge two-field structure, copied verbatim* (an audit file from the swarm that
@@ -390,6 +392,9 @@ What has actually been run, as opposed to read off a README.
   `MeasurableSet (cyl S R)` in `lintegral_const_mul_indicator_cyl`; `mixed_empty_cyl` could be
   weakened the same way, but its measurability obligation would then reappear at every call site
   inside `simp only`, which is not worth it.
+- `Conditions` and the three main theorems `abs_latticeCount_sub_volume_le`, `…_le'` and
+  `…_of_convex` take no `DecidableEq ι` argument; `…_le_sum_finset` keeps one, because its
+  statement filters the subsets `s ≠ univ`.
 - The modules import only the parts of Mathlib they use (no `import Mathlib`), which cuts a
   full build from 18367 to 5303 jobs.
 - All five Davenport modules use Lean's module system. They start with `module`, use public imports

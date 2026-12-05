@@ -210,7 +210,7 @@ lemma section_cyl_bounds (hR : IsBounded R) (hc : Conditions h R) {S : Finset ι
   · rw [he]
     simp
   · have hx : x ∈ cyl (S.erase a) R := mem_cyl_erase_of_update_mem ht
-    have hI := hc.line S ⟨a, ha⟩ x
+    have hI := hc.line_update S ha x
     have hb := isBounded_section_cyl hR ha x
     simp only [indicator_of_mem hx, Pi.one_apply, mul_one]
     exact ⟨hI.intCount_le hb, hI.volume_le hb⟩
