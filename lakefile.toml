@@ -1,7 +1,7 @@
 name = "Counting_o-minimal"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["CountingOMinimal"]
+defaultTargets = ["CountingOMinimal", "CountingOMinimal.Proofs"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -16,3 +16,10 @@ rev = "v4.37.0-rc1"
 
 [[lean_lib]]
 name = "CountingOMinimal"
+
+# The S2 proofs live in a separate library: they consume the `sorry`-ed statement
+# layer, so they must stay out of `CountingOMinimal` (whose axiom audit is meant to
+# stay clean) while still being built by `lake build`.
+[[lean_lib]]
+name = "CountingOMinimal.Proofs"
+roots = ["CountingOMinimal.Section2Proofs"]
