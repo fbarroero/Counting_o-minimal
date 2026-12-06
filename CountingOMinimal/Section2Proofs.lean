@@ -8,6 +8,7 @@ import CountingOMinimal.Section2.MinkowskiTransport
 import CountingOMinimal.Section2.ProjLat
 import CountingOMinimal.Section2.Primitive
 import CountingOMinimal.Section2.ProjDisc
+import CountingOMinimal.Section2.PrimitiveOrbit
 import CountingOMinimal.Section2.CovolumePartial
 import CountingOMinimal.Section2.Glue
 import CountingOMinimal.Section2.Chain
