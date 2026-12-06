@@ -203,10 +203,24 @@ After S0, S1 and S2.
   both are explicit hypotheses in the signatures that use them — and it did not touch Prop 6.1,
   whose conclusion enters the chain as `L61`. Do not read "`lake build` succeeds" as "§2 is
   unconditional"; read the signatures.
-- **Next, in order.** (1) Finish the two in-house geometry-of-numbers runs (Minkowski II,
-  Cassels) so that `hMin` and `hCassels` can be discharged; (2) the repin to `v4.37.0-rc2`,
-  queued in §5a; (3) then S3 (§5: Prop 5.2, Lemma 5.3, Thm 5.7, Lemma 5.8), which is where §3's
-  stratification first has to be cited.
+- **S2 closed (2026-12-05).** Both in-house geometry-of-numbers runs finished; the repository is
+  back on `v4.37.0-rc2` / `0c200c9b` and green (18401 jobs, no errors, no rc1→rc2 breakage).
+  **Cassels' Lemma 8 is proved**, in the paper's sharp form `|v_i| ≤ (i+1)λ_i`, three times over
+  (`Section2/Cassels.lean` greedy coset-minimal, `CasselsOrbit.lean` unimodular orbit,
+  `CasselsInduction.lean` rank induction, the last importing only `Statement/Basic` so it sits
+  upstream of `Foundation`), audited (`Cassels.audit.md`), with its statement-layer form
+  discharged (`CasselsStatement.lean`). **Minkowski's second theorem is not proved.** It is now
+  conditional on three facts about a projected lattice (`Section2/MinkowskiTransport.lean`):
+  `π(L)` discrete, `π(L)` spanning `y^⊥`, and `det L = ‖y‖·det(π L)`. Everything around it is
+  proved: the transport `succMin_subE`, the rounding lemma `λ_{j+1}(L) ≤ (4/3)λ_j(πL)`, both base
+  cases, the assembly, and the `Λ_I` glue (`Glue.lean`, with `covol = √det(gram)`).
+  `Section2/ChainNoCassels.lean` gives the §2 error term with Cassels and Lemma 2.2 discharged, so
+  **§2's only unproved input is Minkowski II**, together with Prop 6.1 (which is §6, not §2).
+  Note the constant: with `N_j` from a crude Minkowski II, Lemma 2.2 holds with `N_j` in place of
+  `2^j/B_j`; the paper's literal constant needs the sharp `2^n/B_n` and is not available.
+- **Next, in order.** (1) Either one more focused run on the covolume identity, or accept §2
+  modulo Minkowski II; (2) S3 (§5: Prop 5.2, Lemma 5.3, Thm 5.7, Lemma 5.8), which is where §3's
+  stratification first has to be cited, and where the paper's real risk now sits.
 - **Open with the author.** D2 (licence and copyright holder) is still unanswered, and it is
   the only decision that blocks nothing technically but everything administratively.
 
