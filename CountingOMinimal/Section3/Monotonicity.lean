@@ -511,4 +511,93 @@ theorem transitionReal_finite {f : ℝ → ℝ} (hf : S.Definable 2 (graphF f)) 
   · have h1' : v ≤ (u + v) / 2 := h1
     linarith [hmem.2]
 
+/-! ## Boundary points between a point of an open set and a point outside it
+
+If an interval meets an open set `Φ` and also its complement, it meets the boundary
+`Φᶜ ∩ closure Φ` — this is what forces a piece of the splitting to lie entirely inside the
+locally-constant set or entirely outside it. -/
+
+/-- **A boundary point between a point of `Φ` and a point outside `Φ`.**  Taking the supremum
+of `Φ ∩ [a,b]` gives a point that is in the closure of `Φ` and, because `Φ` is open, cannot be
+in `Φ`. -/
+theorem exists_frontier_between {Φ : Set ℝ} (hΦ : IsOpen Φ) {a b : ℝ} (hab : a < b)
+    (ha : a ∈ Φ) (hb : b ∉ Φ) :
+    ∃ r ∈ Set.Icc a b, r ∈ Φᶜ ∧ r ∈ closure Φ := by
+  set S : Set ℝ := Φ ∩ Set.Icc a b with hSdef
+  have hSne : S.Nonempty := ⟨a, ha, le_refl a, le_of_lt hab⟩
+  have hSbdd : BddAbove S := ⟨b, fun z hz => hz.2.2⟩
+  have hsge : a ≤ sSup S := le_csSup hSbdd ⟨ha, le_refl a, le_of_lt hab⟩
+  have hsle : sSup S ≤ b := csSup_le hSne (fun z hz => hz.2.2)
+  have hsub : S ⊆ Φ := fun z hz => hz.1
+  refine ⟨sSup S, ⟨hsge, hsle⟩, ?_, ?_⟩
+  · intro hs
+    have hslt : sSup S < b := lt_of_le_of_ne hsle (fun h => hb (h ▸ hs))
+    obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hΦ (sSup S) hs
+    set δ : ℝ := min (ε / 2) ((b - sSup S) / 2) with hδ
+    have hδpos : 0 < δ := lt_min (by linarith) (by linarith)
+    have hδε : δ < ε := lt_of_le_of_lt (min_le_left _ _) (by linarith)
+    have hδb : sSup S + δ ≤ b := by
+      have := min_le_right (ε / 2) ((b - sSup S) / 2)
+      rw [← hδ] at this
+      linarith
+    have hmemS : sSup S + δ ∈ S := by
+      refine ⟨?_, ?_, ?_⟩
+      · apply hball
+        rw [Metric.mem_ball, Real.dist_eq,
+          show sSup S + δ - sSup S = δ by ring, abs_of_pos hδpos]
+        exact hδε
+      · linarith
+      · exact hδb
+    have : sSup S + δ ≤ sSup S := le_csSup hSbdd hmemS
+    linarith
+  · have : sSup S ∈ closure S := by
+      rw [Metric.mem_closure_iff]
+      intro δ hδ
+      obtain ⟨t, htS, ht⟩ := exists_lt_of_lt_csSup hSne (by linarith : sSup S - δ < sSup S)
+      refine ⟨t, htS, ?_⟩
+      rw [Real.dist_eq, abs_of_nonneg (by linarith [le_csSup hSbdd htS] : 0 ≤ sSup S - t)]
+      linarith
+    exact closure_mono hsub this
+
+/-- **A boundary point between a point outside `Φ` and a point of `Φ`**: the mirror image,
+taking the infimum of `Φ ∩ [a,b]`. -/
+theorem exists_frontier_between' {Φ : Set ℝ} (hΦ : IsOpen Φ) {a b : ℝ} (hab : a < b)
+    (ha : a ∉ Φ) (hb : b ∈ Φ) :
+    ∃ r ∈ Set.Icc a b, r ∈ Φᶜ ∧ r ∈ closure Φ := by
+  set S : Set ℝ := Φ ∩ Set.Icc a b with hSdef
+  have hSne : S.Nonempty := ⟨b, hb, le_of_lt hab, le_refl b⟩
+  have hSbdd : BddBelow S := ⟨a, fun z hz => hz.2.1⟩
+  have hsge : a ≤ sInf S := le_csInf hSne (fun z hz => hz.2.1)
+  have hsle : sInf S ≤ b := csInf_le hSbdd ⟨hb, le_of_lt hab, le_refl b⟩
+  have hsub : S ⊆ Φ := fun z hz => hz.1
+  refine ⟨sInf S, ⟨hsge, hsle⟩, ?_, ?_⟩
+  · intro hs
+    have hsgt : a < sInf S := lt_of_le_of_ne hsge (fun h => ha (h ▸ hs))
+    obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hΦ (sInf S) hs
+    set δ : ℝ := min (ε / 2) ((sInf S - a) / 2) with hδ
+    have hδpos : 0 < δ := lt_min (by linarith) (by linarith)
+    have hδε : δ < ε := lt_of_le_of_lt (min_le_left _ _) (by linarith)
+    have hδa : a ≤ sInf S - δ := by
+      have := min_le_right (ε / 2) ((sInf S - a) / 2)
+      rw [← hδ] at this
+      linarith
+    have hmemS : sInf S - δ ∈ S := by
+      refine ⟨?_, ?_, ?_⟩
+      · apply hball
+        rw [Metric.mem_ball, Real.dist_eq,
+          show sInf S - δ - sInf S = -δ by ring, abs_neg, abs_of_pos hδpos]
+        exact hδε
+      · exact hδa
+      · linarith
+    have : sInf S ≤ sInf S - δ := csInf_le hSbdd hmemS
+    linarith
+  · have : sInf S ∈ closure S := by
+      rw [Metric.mem_closure_iff]
+      intro δ hδ
+      obtain ⟨t, htS, ht⟩ := exists_lt_of_csInf_lt hSne (by linarith : sInf S < sInf S + δ)
+      refine ⟨t, htS, ?_⟩
+      rw [Real.dist_eq, abs_of_nonpos (by linarith [csInf_le hSbdd htS] : sInf S - t ≤ 0)]
+      linarith
+    exact closure_mono hsub this
+
 end
