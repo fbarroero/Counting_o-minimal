@@ -70,4 +70,27 @@ theorem norm_sq_decomp {y : E} {w : E} :
         (w - ((orthLat y).orthogonalProjectionOnto w : E))‖ ^ 2 := by rw [← hdecomp]
     _ = _ := by rw [norm_add_sq_real, horth]; ring
 
+section Assembly
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+
+/-- **Minkowski's second theorem with the span hypothesis discharged.** What remains is exactly
+two statements about the projected lattice: that it is discrete, and the covolume identity. -/
+theorem exists_minkowski_second_of_disc_covol
+    (hdiscP : ∀ {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+      (L : Submodule ℤ E) [DiscreteTopology L], IsZLattice ℝ L → ∀ y ∈ L, y ≠ 0 →
+      (∀ v ∈ L, v ≠ 0 → ‖y‖ ≤ ‖v‖) → DiscreteTopology (projLat L y))
+    (hcovol : ∀ (N : ℕ) (L : Submodule ℤ (EuclideanSpace ℝ (Fin (N + 2)))), ∀ [DiscreteTopology L],
+      IsZLattice ℝ L → ∀ y ∈ L, y ≠ 0 → (∀ v ∈ L, v ≠ 0 → ‖y‖ ≤ ‖v‖) →
+      ∀ (e : OrthonormalBasis (Fin (N + 1)) ℝ (orthLat y)),
+      ZLattice.covolume L
+        = ‖y‖ * ZLattice.covolume (ZLattice.comap ℝ (projLat L y) (e.repr.symm).toLinearMap))
+    (n : ℕ) (hn : 0 < n) :
+    ∃ N₀ : ℝ, 0 < N₀ ∧ ∀ Λ : Lattice n,
+      (∏ i : Fin n, Λ.successiveMin i) ≤ N₀ * Λ.covol :=
+  exists_minkowski_second hdiscP (fun L hL _ y => span_projLat L y) hcovol n hn
+
+end Assembly
+
 end CountingOMinimal
+

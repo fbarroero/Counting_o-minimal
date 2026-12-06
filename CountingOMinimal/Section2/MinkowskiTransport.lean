@@ -675,7 +675,8 @@ theorem minkowski_abs
       (L : Submodule ℤ E) [DiscreteTopology L], IsZLattice ℝ L → ∀ y ∈ L, y ≠ 0 →
       (∀ v ∈ L, v ≠ 0 → ‖y‖ ≤ ‖v‖) → DiscreteTopology (projLat L y))
     (hspanP : ∀ {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-      (L : Submodule ℤ E) (y : E), Submodule.span ℝ (projLat L y : Set (orthLat y)) = ⊤)
+      (L : Submodule ℤ E) [DiscreteTopology L], IsZLattice ℝ L → ∀ y : E,
+      Submodule.span ℝ (projLat L y : Set (orthLat y)) = ⊤)
     (hcovol : ∀ (N : ℕ) (L : Submodule ℤ (EuclideanSpace ℝ (Fin (N + 2)))), ∀ [DiscreteTopology L],
       IsZLattice ℝ L → ∀ y ∈ L, y ≠ 0 → (∀ v ∈ L, v ≠ 0 → ‖y‖ ≤ ‖v‖) →
       ∀ (e : OrthonormalBasis (Fin (N + 1)) ℝ (orthLat y)),
@@ -702,7 +703,7 @@ theorem minkowski_abs
       Submodule.finrank_orthogonal_span_singleton (𝕜 := ℝ) hy0
     let e : OrthonormalBasis (Fin (N + 1)) ℝ (orthLat y) :=
       (stdOrthonormalBasis ℝ (orthLat y)).reindex (finCongr hfin)
-    exact minkowski_step N ih L hd hL y hyL hy0 hmin (hdiscP L hL y hyL hy0 hmin) (hspanP L y) e
+    exact minkowski_step N ih L hd hL y hyL hy0 hmin (hdiscP L hL y hyL hy0 hmin) (hspanP L hL y) e
       (hcovol N L hL y hyL hy0 hmin e)
 
 end Abs
@@ -726,7 +727,8 @@ theorem exists_minkowski_second
       (L : Submodule ℤ E) [DiscreteTopology L], IsZLattice ℝ L → ∀ y ∈ L, y ≠ 0 →
       (∀ v ∈ L, v ≠ 0 → ‖y‖ ≤ ‖v‖) → DiscreteTopology (projLat L y))
     (hspanP : ∀ {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-      (L : Submodule ℤ E) (y : E), Submodule.span ℝ (projLat L y : Set (orthLat y)) = ⊤)
+      (L : Submodule ℤ E) [DiscreteTopology L], IsZLattice ℝ L → ∀ y : E,
+      Submodule.span ℝ (projLat L y : Set (orthLat y)) = ⊤)
     (hcovol : ∀ (N : ℕ) (L : Submodule ℤ (EuclideanSpace ℝ (Fin (N + 2)))), ∀ [DiscreteTopology L],
       IsZLattice ℝ L → ∀ y ∈ L, y ≠ 0 → (∀ v ∈ L, v ≠ 0 → ‖y‖ ≤ ‖v‖) →
       ∀ (e : OrthonormalBasis (Fin (N + 1)) ℝ (orthLat y)),
