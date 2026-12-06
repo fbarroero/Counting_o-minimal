@@ -574,12 +574,21 @@ theorem lemma_3_8_iii {n k : ℕ} {A : Set (Space n)} {B : Set (Space k)}
 
 /-- **Lemma 3.8 (iv).** If `f : A → B` is bijective, then `dim A = dim B`.
 
+**Correction (found by refutation, not by a failing proof).**  The paper's `dim` is read off
+cells of Definition 3.3, and `IsCell` has no cells in `ℝ⁰`, so `dim S 0 A = ⊥` for every
+`A ⊆ ℝ⁰`.  The lemma as originally formalised — with no hypothesis on `n`, `k` — is therefore
+**false**: at `n = 1, k = 0` a point of `ℝ¹` is definably bijective with all of `ℝ⁰`, but the two
+dimensions are `0` and `⊥`.  The hypotheses `0 < n` and `0 < k` are therefore real, not
+bookkeeping, and the machine-checked refutation (`lemma_3_8_iv_false`) is in
+`CountingOMinimal/Section3/DimCell.lean`, together with the dimension interface
+(`dim_cell`: the dimension of a cell is its index) that the corrected proof needs.
+
 `A ⊆ ℝⁿ` and `B ⊆ ℝᵏ`, so the dimension is taken in dimension `n` on the left and `k` on the
 right; both values are in `WithBot ℕ` (Definition 3.7), so the statement also covers `A = ∅`
 (where `B = ∅` and both sides are `⊥ = -∞`). -/
-theorem lemma_3_8_iv {n k : ℕ} {A : Set (Space n)} {B : Set (Space k)}
-    {f : Space n → Space k} (hf : S.IsDefinableOn A f) (hbij : BijOn f A B) :
-    dim S n A = dim S k B := by
+theorem lemma_3_8_iv {n k : ℕ} (hn : 0 < n) (hk : 0 < k) {A : Set (Space n)}
+    {B : Set (Space k)} {f : Space n → Space k} (hf : S.IsDefinableOn A f)
+    (hbij : BijOn f A B) : dim S n A = dim S k B := by
   sorry
 
 end

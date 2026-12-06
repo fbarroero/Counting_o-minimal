@@ -326,3 +326,42 @@ Equivalently: **uniform finiteness of finite fibres ⟺ the component bound ⟺ 
 is left there is the assembly of the piecewise-monotone splitting. Cell decomposition is then the
 induction over the ambient dimension with adapted partitions, and `CellsDefinable`,
 `Corollary313`'s `Theorem36Hypothesis` and `Lemma315` are the shapes it must fit.
+
+## 5e. Status, 2026-12-07: §3 is Theorem 3.6 for n ≥ 2, and nothing else
+
+The §3 run (8 members) landed every part of §3 that does not need the induction. Proved and in
+the repository now, all axiom-clean (`CountingOMinimal/Section3/`):
+
+* **Proposition 3.12**, both claims (`Prop312.lean`) — the fibre of a cell is empty or a cell,
+  and the fibre collection is a decomposition;
+* **Proposition 3.14**, both forms (`Prop314.lean`) — definable choice, via a definable canonical
+  point of each fibre (midpoint of the closure's extremes when bounded, `inf+1`/`sup-1` when
+  half-unbounded, `0` when unbounded) and iteration over coordinate blocks;
+* **Theorem 3.6 at `n = 1`**, proved twice and independently;
+* the **bridge** between the paper-literal `IsDecomposition` and the `IsCellPartitionAdapted`
+  form Corollary 3.13 consumes, at every `n ≥ 1` (`Bridge.lean`, and a second proof that had to
+  be dropped on merging because of a name clash);
+* the **dimension interface** (`DimCell.lean`): `dim_cell`, `IsCell.index_le_of_subset`;
+* **products of cells** have additive index (`CellProd.lean`);
+* cells are **parameterized by the cube** `(0,1)^d` (`Param.lean`) — the `IsParameterization`
+  half of Definition 3.9, with the Lipschitz/`C^p` half deliberately left as the Pila–Wilkie
+  hypothesis;
+* the **discreteness calculus** (`Discrete.lean`): no definable injection from an interval into
+  `ℕ`, hence no definable integer-valued counting function;
+* two **refutations**: `CellIntersect.lean` shows the intersection of two cells need not be a
+  cell, which kills the "refine by intersecting" strategy for the induction; `DimCell.lean` shows
+  Lemma 3.8 (iv) as stated is false.
+
+**Lemma 3.8 (iv) corrected.** It now carries `0 < n` and `0 < k`: `IsCell` has no cells in `ℝ⁰`,
+so `dim S 0 A = ⊥` for every `A ⊆ ℝ⁰`, and a point of `ℝ¹` is definably bijective with `ℝ⁰`.
+The refutation is kept beside the correction. This is the fourth statement-layer defect found;
+the first caught by counterexample rather than by a stalled proof.
+
+**What is left of §3 is one theorem.** Theorem 3.6 for `n ≥ 2`: the induction that refines a
+decomposition of `ℝⁿ` to one of `ℝⁿ⁺¹`, adapted to a definable set. Everything it needs is now
+in place — the monotonicity engine (`exists_breakpoints`), the base case, the bridge, the 1-D
+normal form, `IsCell.definable`, `definable_substitution`, products of cells, the dimension
+interface — and the one open question is exactly the one the task named: **how the step produces
+uniformity in the parameter**. One member's run on the induction ended without a result, so it is
+the hard step rather than bookkeeping. Also outstanding, deliberately: Theorem 3.10 and Corollary
+3.11 (Pila–Wilkie), kept as hypotheses.
