@@ -156,12 +156,17 @@ Written after the decisions below were taken and the first two stages were start
 - **D3 — decided: yes**, semialgebraic-first. `S1` is being written to that scope: Theorem 1.3
   unconditional for semialgebraic families, the general o-minimal form with reparameterization
   as an explicit hypothesis.
-- **D1 — decided and done (2026-12-05).** The repository moved to Lean `v4.37.0-rc1` + Mathlib
-  `9a422c5b`: `lean-toolchain`, `lakefile.toml` and `lake-manifest.json` (Mathlib at the commit,
-  its dependencies at the pins in Mathlib's own manifest). `lake exe cache get` took 33 s, the
-  root build 5287 jobs in 8 s, the statement layer 18382 jobs in 16 s, and the four Davenport
-  axiom prints still report `[propext, Classical.choice, Quot.sound]`. S2 now starts §2's proofs;
-  D2 (licence and copyright holder) remains open.
+- **D1 — revised by the author: no TauCeti, and back to `v4.37.0-rc2`.**
+  The move to `v4.37.0-rc1` + Mathlib `9a422c5b` (done 2026-12-05, cache 33 s, root build 8 s,
+  statement layer 16 s, Davenport axioms unchanged) existed only so that TauCeti could be a
+  dependency. The author does not want TauCeti, so that reason is gone and the repository
+  returns to `v4.37.0-rc2` / `0c200c9b` — the newer release candidate, and the pin on which
+  Davenport's theorem was developed. The move is queued until the two in-flight runs end, since
+  their compile checks run against the repository manifest: Minkowski's second theorem
+  (`smxb3a5tr`) and Cassels' Lemma 8 (`smxb3eeif`), both in house, no dependency. Then: repin,
+  `lake exe cache get`, rebuild, and repair whatever rc1 → rc2 breakage the four files written
+  at rc1 have (`Section2/{Foundation,Lemma24,Chain}.lean`, `Section4.lean`; the nine statement
+  files were already green at rc2).
 - **D4 — moot for now.** The three workflows were deleted in `774161f` ("Enable Lean module
   system and disable CI"), which landed from another writer while this was being worked on, so
   neither the Pages/docgen failure nor the auto-release-on-toolchain-change can fire. Revisit
