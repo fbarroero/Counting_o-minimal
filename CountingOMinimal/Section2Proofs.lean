@@ -9,6 +9,7 @@ import CountingOMinimal.Section2.ProjLat
 import CountingOMinimal.Section2.Primitive
 import CountingOMinimal.Section2.ProjDisc
 import CountingOMinimal.Section2.Shortest
+import CountingOMinimal.Section2.Boundary
 import CountingOMinimal.Section2.PrimitiveOrbit
 import CountingOMinimal.Section2.CovolumePartial
 import CountingOMinimal.Section2.Glue
