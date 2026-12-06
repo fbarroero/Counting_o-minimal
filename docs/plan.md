@@ -288,3 +288,41 @@ Not S0 and S1 — those are done (§5b). The order that costs least:
   Proposition 3.14, Lemma 3.15, and Theorem 3.10 / Corollary 3.11 (Pila–Wilkie). Theorem 3.6 is
   the weight: it needs the monotonicity theorem and uniform finiteness for definable families
   first, and those are not in Mathlib.
+
+## 5d. Status, 2026-12-07: §3's base is proved, and §3 is now exactly one theorem
+
+The uniform-finiteness run (8 members, ~5 h) ended with the headline **not** proved, and with a
+machine-checked determination of why — which is the useful result.
+
+**Proved and landed** (`CountingOMinimal/Section3/`, axiom-clean, `lake build` green):
+Lemma 3.1 (i)–(vi), display (3.1), Lemma 3.8 (i)–(iii) (`Elementary`); Lemma 3.4 (`Cells`);
+Lemma 3.15 (`Lemma315`); every cell is definable and definable substitution (`CellsDefinable`);
+the one-dimensional o-minimal toolkit and **`finite_discontinuities`** (`Ominimal1D`,
+`FibreCard`, `Continuity`); the frontier engine `#components(S) ≤ #∂S + 1`, the definability of
+the boundary family and the reduction (`Frontier`, `Boundary`, `FrontierReduction`,
+`FiniteBoundary`, `BaseCase`); the fibrewise Cantor–Bendixson split and the component identity
+(`Derived`); the leftmost-component selection core for Proposition 3.14 (`LeftComp`);
+Corollary 3.13 in all fibre dimensions, and Lemma 4.1, both from `Theorem36Hypothesis`
+(`Corollary313`); and §6's two unnumbered definability facts — `O_n(ℝ)` definable and the
+rotated family definable (`Section6Definability`).
+
+**What is open in §3** is now: Lemma 3.8 (iv), Theorem 3.6, Proposition 3.12 and Proposition
+3.14 in general, and Theorem 3.10 / Corollary 3.11. Theorem 3.6 is the whole difficulty, and
+the run established that in four independent ways, each machine-checked:
+
+* the fibre count is not a definable function — `ℕ` is not definable in an o-minimal structure —
+  so no counting argument can work;
+* the naive induction over parameters is refuted: decreasing definable sets with empty
+  intersection exist (`{x : |x| > n}`);
+* fibre cardinality is a `diam/gap` bound and gaps can shrink geometrically, so no pigeonhole
+  closes;
+* the Cantor–Bendixson split reduces the component count to the finite-fibre bound, so it does
+  not separate off the problem.
+
+Equivalently: **uniform finiteness of finite fibres ⟺ the component bound ⟺ cell decomposition.**
+
+**The route to Theorem 3.6 is now concrete.** `finite_discontinuities` together with
+`not_interval_localMax`/`not_interval_localMin` is the analytic half of van den Dries 3.1.2; what
+is left there is the assembly of the piecewise-monotone splitting. Cell decomposition is then the
+induction over the ambient dimension with adapted partitions, and `CellsDefinable`,
+`Corollary313`'s `Theorem36Hypothesis` and `Lemma315` are the shapes it must fit.

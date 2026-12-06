@@ -43,3 +43,11 @@ import CountingOMinimal.Section3.Continuity
 import CountingOMinimal.Section3.Lemma315
 import CountingOMinimal.Section3.CellsDefinable
 import CountingOMinimal.Section3.Corollary313
+import CountingOMinimal.Section3.Frontier
+import CountingOMinimal.Section3.Boundary
+import CountingOMinimal.Section3.FrontierReduction
+import CountingOMinimal.Section3.BaseCase
+import CountingOMinimal.Section3.FiniteBoundary
+import CountingOMinimal.Section3.Derived
+import CountingOMinimal.Section3.LeftComp
+import CountingOMinimal.Section3.Section6Definability
