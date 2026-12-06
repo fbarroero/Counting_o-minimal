@@ -1,4 +1,5 @@
 import CountingOMinimal.Statement.Section3
+import CountingOMinimal.Section3.Elementary
 
 /-! # Barroero--Widmer, §4 (Lemma 4.1): coordinate bookkeeping and the reduction to components
 
@@ -961,24 +962,26 @@ variable {m n : ℕ}
 is `M = M_Z` such that for every `T ∈ ℝ^m` and every endomorphism `Ψ` of `ℝⁿ` the number `M` is a
 Davenport constant for `Ψ(Z_T)`.
 
-The two §3 inputs are carried as explicit hypotheses, exactly as the task allows:
+The one remaining §3 input is carried as an explicit hypothesis:
 
 * `h313` is the component clause of **Corollary 3.13** (for one-dimensional fibres, uniformly in
   the parameter dimension) — `corollary_3_13` of `Section3.lean` with `n = 1`, first conjunct
-  dropped;
-* `hiv` is **Lemma 3.1 (iv)** (`σA` is definable for a permutation `σ` of the coordinates).
+  dropped.
 
-Nothing else is assumed: the proof uses only `CountingOMinimal.Davenport.*`, the interface
-`Statement.Basic` and Mathlib. -/
+Lemma 3.1 (iv), the other §3 input, is now **proved** (`lemma_3_1_iv_proof` in
+`CountingOMinimal/Section3/Elementary.lean`) and is no longer a hypothesis.  Nothing else is
+assumed: the proof uses only `CountingOMinimal.Davenport.*`, the interface `Statement.Basic`
+and Mathlib. -/
 theorem lemma_4_1_proof {m n : ℕ} (S : OMinStructure) (Z : Set (Space (m + n)))
     (hZ : S.IsDefinableFamily Z)
-    (hiv : ∀ {N : ℕ} {A : Set (Space N)}, S.Definable N A →
-      ∀ σ : Equiv.Perm (Fin N), S.Definable N (permSpace σ '' A))
     (h313 : ∀ {k : ℕ} (W : Set (Space (k + 1))), S.Definable (k + 1) W →
       ∃ M : ℕ, ∀ a : Space k, ENat.card (ConnectedComponents ↥(fiber W a)) ≤ M) :
     ∃ M : ℕ, ∀ (T : Space m) (Ψ : Space n →ₗ[ℝ] Space n),
       IsDavenportConstant M (Ψ '' fiber Z T) := by
   classical
+  have hiv : ∀ {N : ℕ} {A : Set (Space N)}, S.Definable N A →
+      ∀ σ : Equiv.Perm (Fin N), S.Definable N (permSpace σ '' A) :=
+    fun hA σ => lemma_3_1_iv_proof S hA σ
   rcases Nat.eq_zero_or_pos n with hn0 | hn
   · subst hn0
     exact ⟨0, fun T Ψ => ⟨fun s i hi _ => i.elim0⟩⟩
@@ -995,15 +998,15 @@ theorem lemma_4_1_proof {m n : ℕ} (S : OMinStructure) (Z : Set (Space (m + n))
       (Finset.single_le_sum (f := M0) (fun q _ => Nat.zero_le _) (Finset.mem_univ (s, i))) h
 variable {m n : ℕ}
 
-/-- `lemma_4_1_proof` with the two §3 hypotheses discharged from the assumed §3 statement layer:
-this is the paper's Lemma 4.1 itself, conditional only on `corollary_3_13` and `lemma_3_1_iv`
-(both `sorry`-ed in `Statement/Section3.lean`), hence with `sorryAx` in its axiom print. -/
+/-- `lemma_4_1_proof` with the remaining §3 hypothesis discharged from the assumed §3 statement
+layer: this is the paper's Lemma 4.1 itself, conditional only on `corollary_3_13` (still
+`sorry`-ed in `Statement/Section3.lean`), hence with `sorryAx` in its axiom print.  Lemma 3.1 (iv)
+is no longer cited: it is proved. -/
 theorem lemma_4_1_of_section3 {m n : ℕ} (S : OMinStructure) (Z : Set (Space (m + n)))
     (hZ : S.IsDefinableFamily Z) :
     ∃ M : ℕ, ∀ (T : Space m) (Ψ : Space n →ₗ[ℝ] Space n),
       IsDavenportConstant M (Ψ '' fiber Z T) :=
   lemma_4_1_proof S Z hZ
-    (fun {_ _} hA σ => lemma_3_1_iv S hA σ)
     (fun {k} W hW => by
       obtain ⟨M, hM⟩ := corollary_3_13 (S := S) (m := k) (n := 1) (by norm_num) hW
       exact ⟨M, fun a => (hM a).2⟩)

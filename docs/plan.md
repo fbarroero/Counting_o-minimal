@@ -255,3 +255,36 @@ Not S0 and S1 — those are done (§5b). The order that costs least:
    Chapter 2/4 files, or build a semialgebraic stratification on Mathlib — is the one worth a
    swarm, and it should be taken *before* Prop 5.2 is written, not after.
 4. **S4 (§6–7)** afterwards, once S3 has fixed the shapes Lemma 6.2 and Prop 6.1 must fit.
+
+## 5c. Status, 2026-12-07: §3 started
+
+- **§3 has its own proof library**: `CountingOMinimal.Section3Proofs`, a second root of
+  `CountingOMinimal.Proofs`, holds §3's proofs apart from the `sorry`-ed statement layer. Two
+  files are proved and landed, both axiom-clean (`[propext, Classical.choice, Quot.sound]`):
+  - `Section3/Cells.lean` — **Lemma 3.4**, every cell is connected. The engine is
+    `isPreconnected_region`: over a preconnected `X`, the region `{f x < t < g x}` between two
+    `ContinuousOn` functions into `EReal` is preconnected (colour each `x` by the piece containing
+    its monochromatic vertical fibre; both colour classes are closed in `X`, using only that
+    `EReal` carries the order topology). So the interface's `EReal`-valued hypothesis is enough:
+    no `C_∞` restriction to real-valued or `±∞` functions is needed, and o-minimality is not used.
+  - `Section3/Elementary.lean` — **Lemma 3.1 (i)–(vi)**, display (3.1) and **Lemma 3.8 (i)–(iii)**,
+    from the `OMinStructure` axioms alone. It also supplies the coordinate-transport toolkit the
+    interface was missing (`definable_coordMap_preimage` for an arbitrary index map,
+    `definable_projFirst` for the *first* block, `definable_singleton`, `definable_of_bijOn`).
+- **Lemma 3.1 (iv) is no longer a hypothesis of Lemma 4.1.** `lemma_4_1_proof` now takes only the
+  component clause of Corollary 3.13; its axiom print is unchanged. Note that this is the
+  hypothesis-free *conditional* form: `corollary_3_13` is still `sorry`-ed, so
+  `lemma_4_1_of_section3` still carries `sorryAx`, as before, but through one input instead of two.
+- **Statement-layer correction**: `lemma_3_8_iii` now uses `Function.invFunOn f A` rather than
+  `Function.invFun f`. The paper's `f⁻¹` is the *canonical* inverse, returning the preimage in `A`;
+  `invFun f` chooses from the whole fibre `{a | f a = y}`, and `BijOn f A B` gives injectivity only
+  on `A`, so the chosen preimage may lie outside `A` and its graph is not determined by the
+  hypotheses. The old form is therefore not derivable. This is another defect of the S1 statement
+  layer, and unlike the earlier ones it is not repaired by adding a hypothesis: the right
+  formalisation of the paper's inverse is `invFunOn`. The conditional forms with `invFun`
+  (`lemma_3_8_iii_of_mem`, `lemma_3_8_iii_of_injective`) are recorded in `Elementary.lean`.
+- **What is left in §3**: Lemma 3.8 (iv) (`dim` is preserved by a definable bijection — needs cell
+  decomposition), Theorem 3.6 (cell decomposition), Proposition 3.12, Corollary 3.13,
+  Proposition 3.14, Lemma 3.15, and Theorem 3.10 / Corollary 3.11 (Pila–Wilkie). Theorem 3.6 is
+  the weight: it needs the monotonicity theorem and uniform finiteness for definable families
+  first, and those are not in Mathlib.

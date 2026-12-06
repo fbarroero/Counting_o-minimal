@@ -9,9 +9,12 @@ statement layer stays free of proof dependencies and the root library's axiom au
 clean.
 
 * `CountingOMinimal.Section3.Cells` — Lemma 3.4: every cell (Definition 3.3) is connected.
+* `CountingOMinimal.Section3.Elementary` — Lemma 3.1 (i)--(vi), display (3.1) and Lemma 3.8
+  (i)--(iii): the closure properties of definable sets, from the axioms alone.
 
-Still unproved in §3: Lemma 3.1 (i)--(vi), Lemma 3.8, Theorem 3.6 (cell decomposition),
+Still unproved in §3: Lemma 3.8 (iv), Theorem 3.6 (cell decomposition),
 Proposition 3.12, Corollary 3.13, Proposition 3.14, Lemma 3.15, and Theorem 3.10 /
 Corollary 3.11 (Pila--Wilkie).
 -/
 import CountingOMinimal.Section3.Cells
+import CountingOMinimal.Section3.Elementary

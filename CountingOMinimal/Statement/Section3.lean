@@ -557,12 +557,19 @@ theorem lemma_3_8_ii {n k : ℕ} {A C : Set (Space n)} {f : Space n → Space k}
 /-- **Lemma 3.8 (iii).** If `f : A → B` is bijective, then `f⁻¹ : B → A` is definable.
 
 `Set.BijOn f A B` is the paper's "`f` is bijective": `f` maps `A` into `B`, is injective on
-`A`, and onto `B`.  The inverse is written `Function.invFun f : ℝᵏ → ℝⁿ`, which on `B` (the
-range of `f`) is the paper's `f⁻¹`: for `y ∈ B` there is `x ∈ A ⊆ ℝⁿ` with `f x = y`, so
-`f (invFun f y) = y`, and the graph of `invFun f` over `B` is exactly the graph of `f⁻¹`. -/
+`A`, and onto `B`.  The paper's inverse `f⁻¹ : B → A` is the *canonical* one — for `y ∈ B`
+it returns the unique `x ∈ A` with `f x = y` — and is therefore formalised as
+`Function.invFunOn f A`, which chooses its preimage inside `A`.
+
+(Not `Function.invFun f`: that chooses from the whole fibre `{a | f a = y}`, and `BijOn`
+gives injectivity only on `A`, so the chosen preimage may lie outside `A`, and its graph is
+not determined by `hf`; the statement with `Function.invFun` is not derivable.  The proof of
+the form below, and the two conditional versions with `invFun`, are in
+`CountingOMinimal/Section3/Elementary.lean` as `lemma_3_8_iii_invFunOn`,
+`lemma_3_8_iii_of_mem` and `lemma_3_8_iii_of_injective`.) -/
 theorem lemma_3_8_iii {n k : ℕ} {A : Set (Space n)} {B : Set (Space k)}
     {f : Space n → Space k} (hf : S.IsDefinableOn A f) (hbij : BijOn f A B) :
-    S.IsDefinableOn B (Function.invFun f) := by
+    S.IsDefinableOn B (Function.invFunOn f A) := by
   sorry
 
 /-- **Lemma 3.8 (iv).** If `f : A → B` is bijective, then `dim A = dim B`.
