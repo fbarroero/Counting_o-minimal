@@ -7,12 +7,15 @@ were verified by `#check` / `rg` against the read-only Mathlib `4.33.1` at `/opt
 this VM, not from memory — so §1.1 records **4.33.1**, not this repository's pin. The verdicts
 about this repository (§5) come from an actual build at the pin.
 
-> **Status.** Davenport's theorem — item 3 in §3, and the one item the audit called "nowhere
-> formalized" — is proved in this repository, at Lean/Mathlib `v4.37.0-rc1`, in
-> `CountingOMinimal/Davenport/`. `lake build` succeeds and `#print axioms` on the four main
-> theorems reports only `propext, Classical.choice, Quot.sound`, so it is `sorry`-free; the
-> statement was audited line by line against the paper. Evidence in §5. Everything else in §2
-> and §3 is still open.
+> **Status (2026-12-06).** Two things are proved here, both at Lean/Mathlib `v4.37.0-rc1`:
+> Davenport's theorem (§3 item 3) in `CountingOMinimal/Davenport/`, and §2 of the paper in
+> `CountingOMinimal/Section2/` together with Lemma 4.1 in `CountingOMinimal/Section4.lean`.
+> `lake build` succeeds and `#print axioms` on every theorem that is supposed to be clean
+> reports only `propext, Classical.choice, Quot.sound`. What §2 still rests on is named
+> explicitly below — Minkowski's second theorem, Cassels' Lemma 8, and the conclusion of
+> Proposition 6.1 — and no `sorry` sits behind them. The other 44 statements of the paper
+> (everything in §§3, 5, 6, 7 and Theorem 1.3) exist as declarations with `sorry` proofs in
+> `CountingOMinimal/Statement/`, kept out of the root library. Evidence for all of this: §5.
 
 Status legend
 
@@ -96,16 +99,19 @@ README it proves, among what it uses:
 Caveat: the item it calls *Davenport's inequality* is a lattice-polytope inequality, **not**
 Davenport's 1951 "principle of Lipschitz" that this paper's Theorem 1.1 is. Do not confuse them.
 
-**Superseded (2026-12-04).** §1.4 has the same successive minima and Minkowski's second theorem
-in both directions at Lean `v4.37.0-rc1`, one release candidate from this repository's pin.
-Keep §1.3 only as a fallback if TauCeti's API turns out to be unusable.
+**Superseded as a dependency (2026-12-04), then moot.** §1.4 has the same successive minima and
+Minkowski's second theorem in both directions at Lean `v4.37.0-rc1`, one release candidate from
+this repository's pin. But D1 took no third-party package at all (§1.4, "Not adopted"), so
+lvi stays prior art: useful to read for the shape of the arguments, not something we can import.
+Its own pin (`v4.31.0`, `fabf563a`) is eight releases back.
 
 ### 1.4 `TauCetiProject/TauCeti` — geometry of numbers, measure theory, semialgebraic dimension
 
 <https://github.com/TauCetiProject/TauCeti>, `main` at
 `63a91ecb510db982ce6fa91790b8b14cf480c8f4` (2026-12-04): Lean `v4.37.0-rc1`, Mathlib
-`9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52` — **the same pin as this repository** since
-2026-12-05 (`v4.37.0-rc1` / `9a422c5b`). 57,663 `.lean` files under `TauCeti/` (853 MB of source),
+`9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52` — the same pin as this repository while D1 was in
+force between 2026-12-05 and its reversal (`v4.37.0-rc1` / `9a422c5b`). 57,663 `.lean` files under
+`TauCeti/` (853 MB of source),
 `platformIndependent = true` in its lakefile, and a CI axiom audit that rejects any axiom
 outside the standard allowlist, so the files it builds are `sorry`-free by construction (I did
 not run that audit myself). What it has, read off its source on `main`:
@@ -137,13 +143,20 @@ item 4 and Corollary 3.11 are still ours, and lean-OMIN (§1.2) stays the only s
 PR #12942 is where the successive-minima work landed; the repository now contains far more than
 that PR.
 
+**Not adopted.** TauCeti was read, and the S0 probe measured it ([pin-probe.md](pin-probe.md)),
+but the author declined the dependency (D1 in [plan.md](plan.md) §5a): this project takes no
+third-party package beyond Mathlib. The consequences are that Minkowski's second theorem and
+Cassels' Lemma 8 are being proved **in this repository** rather than imported, and that §2's
+Lemma 2.4 carries Minkowski II as the named hypothesis `hMin` instead of citing a library. §1.3
+and §1.5 are prior art we keep on file, not dependencies either.
+
 ### 1.5 `ZhengyangZhang06/gmt-formalize` + pinned package `simongmt` — fallback only
 
 Lean 4 formalization of Simon's *Introduction to Geometric Measure Theory*, one chapter per
-problem, on Mathlib `25730c7c` (v4.35.0-rc3). Superseded as the source of the area formula by
-§1.4's `AreaFormula/Multiplicity` (one release candidate away instead of three, and
-`normDet` — which `simongmt`'s pin lacks — is available); keep it as a fallback and for its
-definitions.
+problem, on Mathlib `25730c7c` (v4.35.0-rc3). It was superseded as the source of the area
+formula by §1.4's `AreaFormula/Multiplicity` (one release candidate away instead of three, and
+`normDet` — which `simongmt`'s pin lacks — is available); with D1 declining TauCeti as well, it
+is prior art and a fallback, and its definitions are still the clearest thing to read.
 
 - Available and usable: Ch. 2 Lipschitz material (`hausdorffMeasure_image_le_of_lipschitzOn`,
   near-optimal `δ`-covers), **Lipschitz area formula in fiber-sum form**
@@ -182,9 +195,9 @@ Line numbers are the paper's; `§` are its sections.
 | Def 1.2 | o-minimal structure `(S_n)` | 🟡 | lean-OMIN `OMinStructure` |
 | §1, after 1.2 | `S` contains the semialgebraic sets | 🟡 | lean-OMIN `OMinStructure.semialgebraic` + Tarski–Seidenberg |
 | Def (fibers) | definable family `Z ⊆ ℝ^{m+n}`, `Z_T` | 🟡 | lean-OMIN definability API |
-| §1 | successive minima `λ_i` w.r.t. the unit ball | 🟡 | TauCeti `GeometryOfNumbers/SuccessiveMinima` at rc1 (one rc away); §1.3 as fallback |
+| §1 | successive minima `λ_i` w.r.t. the unit ball | ✅ | ours (`Statement/Basic.lean` `successiveMin`, `lambdaProd`) with the elementary theory in `Section2/Foundation.lean`: `successiveMin_pos`, `lambdaProd_pos`, monotonicity. Minkowski's second theorem is item 9 of §3 and is not among them |
 | §1 | `det Λ`, `Λ` a lattice in `ℝ^n` | ✅ | `ZLattice.covolume`, `IsZLattice` |
-| §1 | `V_j(Z_T)`: sum of `j`-volumes of coordinate projections | ❌ | definition + finiteness, small |
+| §1 | `V_j(Z_T)`: sum of `j`-volumes of coordinate projections | ✅ | `Statement/Basic.lean` `V`, `V'`, `volDI`, with the bookkeeping in `Section2/Foundation.lean` (`V_eq_sum_coordProjection`) |
 | Lemma 3.1 | closure properties of definable sets | 🟡 | lean-OMIN ch. 1 |
 | Thm 3.6 | cell decomposition | 🟡 | lean-OMIN `Chapter2` |
 | Def 3.7, Lemma 3.8 | cells, dimension, invariance of dimension | 🟡 | lean-OMIN `Chapter3` |
@@ -194,14 +207,14 @@ Line numbers are the paper's; `§` are its sections.
 | Prop 3.14 | definable Skolem functions ("definable choice") | 🟡 | lean-OMIN `Chapter3` |
 | Lemma 3.15 | `{(T,x) : x ∈ int/cl/bd(Z_T)}` definable | ❌ | closure part in lean-OMIN; packaging missing, small |
 | **Thm 1.1** | **Davenport's counting theorem** | ✅ | this repository: `Davenport.abs_latticeCount_sub_volume_le` (three variants), `…_of_convex`; see §5 |
-| Lemma 2.1 | transport to `ℤ^n` via `Ψ` | ❌ | assembly: `addHaar_image_linearMap` + `covolume_eq_det`, small |
-| Cassels Lemma 8 | lattice basis with `\|v_i\| ≤ i·λ_i` | ❌ | not even in lvi / TauCeti; small but fiddly |
-| Minkowski 2nd thm | `det Λ_I ≥ (B_j/2^j)·λ_1···λ_j` | 🟡 | TauCeti `MinkowskiSecond`, both directions, at rc1 |
-| Lemma 2.2 | Thunder: `V_j(Ψ(D)) ≤ Σ_I (2^j/B_j)·Vol_j(D_I)/(λ_1···λ_j)` | ❌ | assembly of the above, medium |
-| Lemma 2.4 | `Vol_j(D_I) ≤ c(n,j)·V'_j(D)` | ❌ | medium; `Matrix.det_le` gives the Hadamard step |
-| Def 2.3 | `V'_j(D)`: sup over *all* `j`-subspaces | ❌ | definition; needs the sphere/Grassmannian sup, small |
-| Def 4 (Davenport const.), **Lemma 4.1** | uniform Davenport constant `M_Z` | ❌ | from lean-OMIN 3.13, medium |
-| Lemma 5.1 | `H^j` under endomorphisms, projections, `O_n(ℝ)` | ✅ | `hausdorffMeasure_image_le`, `normDet`, isometry invariance |
+| Lemma 2.1 | transport to `ℤ^n` via `Ψ` | ✅ | proved (`4ac4b04`): `Statement.lemma_2_1`, axiom-free, character-identical to the paper with no extra hypothesis |
+| Cassels Lemma 8 | lattice basis with `\|v_i\| ≤ i·λ_i` | ❌ | in neither lvi nor TauCeti; being proved in house, `Statement.exists_cassels_basis` still `sorry` |
+| Minkowski 2nd thm | `det Λ_I ≥ (B_j/2^j)·λ_1···λ_j` | ❌ | not a dependency any more (D1, §4); being proved in house. §2's Lemma 2.4 takes it as the single hypothesis `hMin` |
+| Lemma 2.2 | Thunder: `V_j(Ψ(D)) ≤ Σ_I (2^j/B_j)·Vol_j(D_I)/(λ_1···λ_j)` | ❌ | statement `sorry`; the bookkeeping half is done — `V_eq_sum_coordProjection` reduces it to Minkowski II for `Λ_I` |
+| Lemma 2.4 | `Vol_j(D_I) ≤ c(n,j)·V'_j(D)` | ✅ | proved (`b1b7b1a`): `lemma_2_4_proof`, axiom-free, with `hMin` (Minkowski II) as its only hypothesis and `c = n!·n^n·N₀` |
+| Def 2.3 | `V'_j(D)`: sup over *all* `j`-subspaces | ✅ | defined in `Statement/Basic.lean` as `V'` |
+| Def 4 (Davenport const.), **Lemma 4.1** | uniform Davenport constant `M_Z` | ✅ | proved (`b1b7b1a`): `lemma_4_1_proof` axiom-free with two §3 statements as hypotheses; `lemma_4_1_of_section3` is the paper's lemma, and carries `sorryAx` through those two |
+| Lemma 5.1 | `H^j` under endomorphisms, projections, `O_n(ℝ)` | ✅ | `hausdorffMeasure_image_le`, `normDet`, isometry invariance — verified at Mathlib `4.33.1` (§1.1), not re-`#check`ed at the pin |
 | §5, before 5.2 | `H^n` = Lebesgue measure on `ℝ^n` | ⚠️ | `μHE[n]` is by construction `c • volume` with `c > 0`; the explicit value of `c` is a `proof_wanted` in Mathlib. Every use in this paper is up to constants, so this is harmless — but it must be stated, not silently assumed |
 | **Prop 5.2** | o-minimal dim = Hausdorff dim; `H^d(A) < ∞`; `H^j(A) = 0` for `j > d` | ❌ | needs Cor 3.11 |
 | **Lemma 5.3** | `Vol(bd A) = 0`, `Vol(int A) = Vol(A) = Vol(cl A)` | ❌ | needs `dim bd A < n` (lean-OMIN) + Prop 5.2 |
@@ -212,8 +225,8 @@ Line numbers are the paper's; `§` are its sections.
 | §6 | `O_n(ℝ) ⊂ ℝ^{n²}` is compact and semialgebraic; `(φ,x) ↦ φ x` definable | ❌ | `Matrix.orthogonalGroup` is there, compactness lemma is not; small |
 | **Lemma 6.2** | definable section of `{(φ,T,y) : y ∈ φ(Z_T)}` with `dim ≤ j` and `V'_j ≤ sup_φ H^j` | ❌ | definite Skolem (3.14) + dimension bookkeeping, large |
 | **Prop 6.1** | `V'_j(cl Z_T) ≤ B_Z·V_j(Z_T)` | ❌ | the paper's core; Lemma 6.2 + 5.8 |
-| §7 | the reduction `Z_T → cl(Z_T)`, `bd(Z_T)` and the final assembly | ❌ | |
-| **Thm 1.3** | the main theorem | ❌ | = everything above |
+| §7 | the reduction `Z_T → cl(Z_T)`, `bd(Z_T)` and the final assembly | ❌ | statements only, `Statement/Section7.lean` |
+| **Thm 1.3** | the main theorem | ❌ | statements only, `Statement/Theorem13.lean`. The **conditional** form is done: `section2_mainSum_bound` gives the paper's error term and quantifier order for a compact `D` and any lattice, assuming the three numbered lemmas of §2, Cassels and Prop 6.1 |
 
 ---
 
@@ -224,16 +237,17 @@ foundations from §1 are imported and compile.
 
 ### Tier 0 — engineering, blocking, no mathematical content
 
-1. **One pin.** This repository is on Lean `v4.37.0-rc1`/Mathlib
-   `9a422c5b` and is built (§5). TauCeti (§1.4) is on `v4.37.0-rc1`/Mathlib `9a422c5b` and now
-   carries the geometry of numbers and the measure-theoretic half of the paper. The only
-   remaining pin question is the o-minimal half, still at lean-OMIN's `v4.30.0-rc1`.
-   A Lean project has exactly one Mathlib. Options and evidence in §4. **S** (days, not weeks).
+1. **One pin.** This repository is on Lean `v4.37.0-rc1`/Mathlib `9a422c5b` and is built (§5),
+   with a queued return to `v4.37.0-rc2` (§4). **There are no third-party dependencies** (D1),
+   so the only pin that matters is ours plus the one for §3's o-minimal content, still at
+   lean-OMIN's `v4.30.0-rc1`. A Lean project has exactly one Mathlib. **S** (days, not weeks).
 
 2. **Definitional glue.** lean-OMIN's `OMinStructure`/definability predicates vs the paper's
-   set-theoretic `(S_n)` as in Def 1.2, including `S` containing the semialgebraic sets.
-   Expect to restate the paper's lemmas over lean-OMIN's interface rather than to import a
-   translation. **M**
+   set-theoretic `(S_n)` as in Def 1.2, including `S` containing the semialgebraic sets. The
+   paper-literal interface now exists in `Statement/Basic.lean` (`OMinStructure` with
+   `Definable`, `IsDefinableFamily`, `fiber`, `dim`, and the paper's `IsPParameterization`);
+   what remains is an **instance bridge** to lean-OMIN, to be written only when §3 actually
+   cites it. **M**
 
 ### Tier 1 — genuine gaps, no prior art
 
@@ -244,8 +258,7 @@ foundations from §1 are imported and compile.
    `Conditions h R` for Davenport's conditions (1) and (2), merged into the single field `line`,
    `latticeCount R` for `|Z_T ∩ ℤ^n|`, `volume.real R` for `Vol`, and `projVolume R m` for
    `V_m`; the paper's `V_0 = 1` convention is the variant `abs_latticeCount_sub_volume_le'`.
-   What is still missing from Section 2 of the paper is the transport to an arbitrary lattice:
-   Lemma 2.1, which needs the geometry-of-numbers items below.
+   Lemma 2.1 — the transport to an arbitrary lattice — is also proved, axiom-free (`4ac4b04`).
 
 4. **Pila–Wilkie `p`-parameterization (Thm 3.10).** Nothing anywhere; the Yomdin–Gromov
    algebraic lemma is a hard chapter of real algebraic geometry. **XL** if taken head-on.
@@ -264,10 +277,13 @@ foundations from §1 are imported and compile.
    **M**
 
 6. **Rectifiability of definable sets (Prop 5.6) and Federer 3.2.27 (Thm 5.7).** The
-   multiplicity/coarea inequality is the technical heart of §5, and TauCeti's
-   `AreaFormula/Multiplicity` (985 lines) proves it in the `∫ J = ∫ N`-over-fibres form at
-   rc1 — the same statement `simongmt` had, one release candidate closer. What is still ours
-   is the chart-level use after Cor 3.11 and the countable-cover/integrability bookkeeping. **L**
+   multiplicity/coarea inequality is the technical heart of §5. TauCeti's
+   `AreaFormula/Multiplicity` (985 lines) proves it in the `∫ J = ∫ N`-over-fibres form at rc1,
+   and `simongmt` has the Euclidean-domain version — but neither is a dependency, so the
+   inequality is **ours to build in Lean from Mathlib**, alongside the chart-level use after
+   Cor 3.11 and the countable-cover/integrability bookkeeping. This is the largest single
+   increase in cost caused by D1, and it should be re-estimated before S3 is scheduled. **XL**
+   on the in-house route.
 
 7. **`Vol(bd A) = 0` and its consequences (Lemma 5.3, 5.4).** Needs Prop 5.2 plus the fact that
    `H^n`-null sets are Lebesgue-null; the constants in `μHE[n] = c • volume` must be carried
@@ -279,25 +295,34 @@ foundations from §1 are imported and compile.
    and the `sup` over the orthogonal group must be handled as a sup over a definable family,
    not by choosing `φ` externally. **L–XL**
 
-9. **Successive minima and Minkowski's second theorem.** Available in TauCeti at `v4.37.0-rc1`
-    — successive minima constructed, Minkowski's second theorem in both directions, covolume
-    API — so this is a one-release bridge, not a port (§1.4). Still missing everywhere we
-    looked: **Cassels' Lemma 8** (`|v_i| ≤ i·λ_i`), which is in neither lvi nor TauCeti and
-    which Section 2 opens with. **S** for Cassels; **S–M** for the bridge.
+9. **Successive minima and Minkowski's second theorem.** Successive minima and their elementary
+    properties are in `Statement/Basic.lean` and used throughout §2 (`successiveMin`,
+    `lambdaProd`, positivity from a Lebesgue number). **Minkowski's second theorem itself is
+    still open and is being proved in house**, with **Cassels' Lemma 8** (`|v_i| ≤ i·λ_i`):
+    since D1 dropped TauCeti there is no library to import them from. Everything in §2 is
+    parameterised so that these two are visible, never silent: Lemma 2.4 takes Minkowski II as
+    `hMin`, and the chain takes Cassels as `hCassels`/`exists_cassels_basis`. **M** in total.
 
-10. **Thunder's Lemmas 2.2 and 2.4 with explicit constants.** Assembly plus one genuinely
-    analytic estimate (`‖φ^{-1}‖ ≤ j·n!·2^n/B_n`, then `|det| ≤ (√j‖φ^{-1}‖)^j`). Mathlib's
-    `Matrix.det_le` substitutes for Hadamard's inequality with a worse constant, which is
-    acceptable because `c_Z` may depend on `n`. **M**
+10. ~~**Thunder's Lemmas 2.2 and 2.4 with explicit constants.**~~ **Half done.** Lemma 2.4 is
+    proved (`lemma_2_4_proof`, axiom-free, `c = n!·n^n·N₀` from `hMin`), including the analytic
+    estimate `‖φ^{-1}‖ ≤ j·n!·2^n/B_n` and the Hadamard step via `Matrix.det_le`. Lemma 2.2 is
+    reduced by `V_eq_sum_coordProjection` to Minkowski II applied to the lattice `Λ_I`, with the
+    coordinate bookkeeping (`restrict_image_equivFun`, `volDI`) done; what is left is the
+    statement's own `sorry` and its assembly. **S–M**.
 
-11. **Uniform Davenport constant (Lemma 4.1).** Definability of the line-section family
-    `B_{I,(i₀)}` over `(lines) × O_n × ℝ^m`, then Cor 3.13 uniformly in `Ψ`. The uniformity
-    over *all* endomorphisms `Ψ`, not just `Ψ ∈ O_n`, is a real point: the paper quantifies
-    over all `Ψ`, and the family must be built over `ℝ^{n²}`. **M**
+11. ~~**Uniform Davenport constant (Lemma 4.1).**~~ **Done** (`Section4.lean`, 1014 lines,
+    `lemma_4_1_proof`, axiom-free): the line-section family `B_{I,(i₀)}` is built over
+    `ℝ^{n²} × ℝ^m × ℝ` — i.e. over *all* endomorphisms, not just orthogonal ones — with
+    `definable_lineFam`/`definable_finalSet`, and Cor 3.13 is applied uniformly in `Ψ`. What
+    the axiom-clean version still takes as hypotheses are exactly Lemma 3.1(iv) (definability is
+    invariant under permutation) and the component clause of Cor 3.13; `lemma_4_1_of_section3`
+    discharges them from the `sorry`-ed statement layer and therefore carries `sorryAx`.
 
 12. **Bookkeeping that is easy to underestimate:**
-    - `V_j` on coordinate subspaces: indexing `j`-subsets, transporting `Vol_j` to
-      `ℝ^I`, and `Vol_j(π_I(D))` as `μHE[j]` of a set in an affine subspace (**S–M**);
+    - ~~`V_j` on coordinate subspaces: indexing `j`-subsets, transporting `Vol_j` to
+      `ℝ^I`, and `Vol_j(π_I(D))` as `μHE[j]` of a set in an affine subspace~~ — **done** in
+      `Section2/Foundation.lean` (`restrict_image_equivFun`, `V_eq_sum_coordProjection`,
+      `volDI_nonneg`) (**S–M**);
     - `|Λ ∩ Z_T|` finite for bounded `Z_T` (discreteness; Mathlib has no packaged lemma) (**S**);
     - definability of `int`/`cl`/`bd` fibers (Lemma 3.15) (**S**);
     - `O_n(ℝ)` compact in `ℝ^{n²}` (no Mathlib lemma; closed + bounded) (**S**);
@@ -318,73 +343,75 @@ foundations from §1 are imported and compile.
 
 ---
 
-## 4. Recommended route, and the one decision that blocks it
+## 4. Route, and the pin decision
 
-### The pin decision
+### The pin decision — settled, then reopened once
 
-A Lean project has one Mathlib. The repository is pinned to Lean/Mathlib `v4.37.0-rc1`,
-because that is where Davenport's theorem was developed, and that pin is built and green
-(§5). The dilemma is now smaller than it was: two of the three foreign ecosystems are dead
-ends for us — lattice-volume-interpolation (`v4.31.0`) and `simongmt` (`v4.35.0-rc3`) are
-superseded by TauCeti (§1.3, §1.5), which sits at **`v4.37.0-rc1` / Mathlib `9a422c5b`, one
-release candidate from us**, and which carries the geometry of numbers and the whole
-measure-theoretic half of the paper. What is still on a distant pin is lean-OMIN
-(`v4.30.0-rc1`), and only for §3 — cell decomposition, Corollary 3.13, Proposition 3.14,
-triangulation. Evidence about that pin:
+A Lean project has one Mathlib. The history, in order, because the present pin is not the
+obvious one:
 
-- Mathlib at `f8770bc8` (lean-OMIN's pin) **has** `Hausdorff`, `HausdorffDimension`,
-  `Euclidean/Volume/Measure`, `GeometryOfNumbers`, `ZLattice/Covolume`, `VolumeOfBalls`
-  (checked: HTTP 200 for each), but **lacks** `LinearMap.normDet` (404 — it is newer). Same for
-  `fabf563a7c` (lattice-volume-interpolation's pin): `NormDet.lean` is 404 there too, while the
-  other files it needs are present.
-- Mathlib `4.33.1` here has `normDet` and everything above; `4.37.0-rc2` is later still, though
-  §1.1's names have **not** been individually re-`#check`ed at the pin — nothing in
-  `Davenport/` currently uses any of them.
+1. **`v4.37.0-rc2` / Mathlib `0c200c9b`** is where Davenport's theorem was developed.
+2. **On 2026-12-05 the repository moved to `v4.37.0-rc1` / Mathlib `9a422c5b`** (`02e8833`),
+   TauCeti's own pin, so that TauCeti could be a dependency instead of a port. S0
+   ([pin-probe.md](pin-probe.md)) had measured the two options: TauCeti's 13 relevant modules
+   build 13/13 with 0 errors at rc1, and 6/13 at rc2, where 12 files of TauCeti's tree break.
+   The rollback itself cost 33 s for the cache, 8 s for the root build, and left Davenport's
+   axiom sets unchanged.
+3. **Then D1 was reversed by the author: no TauCeti, and back to `v4.37.0-rc2`.** The move to
+   rc1 existed *only* so TauCeti could be a dependency; without it the newer release candidate
+   is the right pin, and it is the one Davenport was written against. The repin is **queued
+   until two in-house runs (Minkowski's second theorem, Cassels' Lemma 8) finish**, because
+   their compile checks run against this repository's manifest (plan.md §5a).
 
-`normDet` is a convenience (the `j`-dimensional Jacobian); the paper's `V_j` is defined through
-*coordinate* projections, whose Jacobians are ordinary determinants of `j × j` minors after
-identifying the coordinate subspace with `ℝ^j`. Losing `normDet` therefore costs a workaround,
-not a theorem.
+**So the tree is at `v4.37.0-rc1` today** — `lean-toolchain`, `lakefile.toml` and
+`lake-manifest.json` agree, and everything in §5 was verified there — **and will move back to
+`v4.37.0-rc2`** when the two runs land. Consequences of the decision, which are now the real
+content of this section:
 
-Two ways forward, and S0 measures which one is cheaper:
+- No third-party dependency at all: the geometry of numbers (§1.3, §1.4) and the whole
+  measure-theoretic half (§1.5) are ours to prove, in stages, against Mathlib.
+- §1.2's lean-OMIN stays the only source for §3's o-minimal content, and it is now also the only
+  *pin* risk left: `v4.30.0-rc1` is seven releases behind. The mitigations are unchanged — a
+  forward port of the two or three files §3 needs, or a semialgebraic stratification built on
+  Mathlib's dimension theory (D3: semialgebraic first).
+- The o-minimal interface is stated paper-literally in `Statement/Basic.lean` (`OMinStructure`,
+  `IsDefinableFamily`, `fiber`, `dim`, `IsPParameterization`), so no statement file depends on
+  which library eventually supplies §3.
 
-1. **Depend on TauCeti by exact `rev`, staying at `v4.37.0-rc2`.** This needs TauCeti's cone to
-   elaborate against Mathlib `0c200c9b`. If the probe's error count there is zero, D1 is
-   settled: keep our pin, add TauCeti as a dependency, and only the o-minimal half still needs
-   a bridge (lean-OMIN or a semialgebraic stratification).
-2. **Move the whole repository to `v4.37.0-rc1` + Mathlib `9a422c5b`**, TauCeti's own pin, which
-   removes the port entirely. This is a one-release rollback: re-verify Davenport there (the
-   modules are already `module`-style, so that question is settled). Cost is a full rebuild of
-   the 18k-job library — hours, not days.
+`normDet` is a convenience (the `j`-dimensional Jacobian) rather than something §5 needs: the
+paper's `V_j` is defined through *coordinate* projections, whose Jacobians are ordinary
+determinants of `j × j` minors after identifying the coordinate subspace with `ℝ^j`. It is
+present at both of our candidate pins; what the older third-party pins lack (`LinearMap.normDet`
+is 404 at lean-OMIN's `f8770bc8` and at lvi's `fabf563a7c`) no longer matters, since neither is
+a dependency.
 
-What I would *not* do now is drop Davenport back to `v4.30.0-rc1`: it is the work that exists,
-it is checked, and 4.30 predates several Mathlib measure-theory conveniences used in it.
-Until S0 reports, the statement layer (P0 above) is written paper-literally against Mathlib
-only, so it commits to neither option.
+What we would *not* do is drop Davenport back to `v4.30.0-rc1`: it is the work that exists, it
+is checked, and 4.30 predates several Mathlib measure-theory conveniences used in it.
 
 ### Phases
 
-- **P0 — statements first.** `CountingOMinimal/Statement.lean` containing Theorem 1.3
-  and every intermediate statement (Lemmas 2.1, 2.2, 2.4, 3.15, 4.1, 5.1–5.8, Prop 6.1, 6.2)
-  as `theorem … := by sorry`, with the paper's numbering in the docstrings. This makes the
-  target and the definitional choices reviewable before any proof work, and gives CI something
-  to keep green.
-- **P1 — Theorem 1.3 conditional on Davenport.** Sections 2, 4, 6, 7 with Thm 1.1 assumed: the
-  counting framework, `V'_j`/`V_j`, the `Ψ` transport, the geometric inequality. Independent of
-  o-minimality, so it can be done at the current pin.
-- **P2 — Davenport's theorem (Thm 1.1).** **Done.** See `CountingOMinimal/Davenport/`.
-  Together with P0's Section 2 this yields Theorem 1.3 for sets satisfying Davenport's
-  hypotheses, with no o-minimality at all — already a reusable result.
+Status as of 2026-12-06; the finer-grained S-labels are in [plan.md](plan.md).
+
+- **P0 — statements first. DONE.** `CountingOMinimal/Statement/` — nine files, the paper-literal
+  interface, every numbered statement of the paper, 44 `sorry`s, kept out of the root import.
+- **P1 — Theorem 1.3 conditional on Davenport. DONE for §2 and §4; OPEN for §6–§7.** The
+  counting framework, `V_j`/`V'_j`, the `Ψ` transport and the numerical chain are proved
+  (`section2_mainSum_bound`); the geometric inequality (Prop 6.1, Lemma 6.2) and §7's assembly
+  are statements only.
+- **P2 — Davenport's theorem (Thm 1.1). DONE.** See `CountingOMinimal/Davenport/`.
 - **P3 — semialgebraic case, unconditional.** lean-OMIN supplies §3; triangulation supplies
   Cor 3.11; then Prop 5.2, 5.6, Thm 5.7, Lemmas 5.3/5.4/5.8, Prop 6.1, and Theorem 1.3 for
-  semialgebraic families. This is the first release I would publish.
+  semialgebraic families. This is the first release I would publish. **Not started**, and larger
+  than it looked before D1: with no third-party dependency, Thm 5.7's area formula is in-house
+  work (§3 item 6).
 - **P4 — abstract o-minimal structure.** Either port Pila–Wilkie, or state the general theorem
   with the reparameterization lemma as a hypothesis (documented as such in the README).
 - **P5 — applications.** The paper's own example (algebraic integers of bounded Weil height)
   is optional and belongs in a separate file, not in the library.
 
-Every phase should end with `#print axioms CountingOMinimal.theorem_1_3` in CI reporting only
-`propext, Classical.choice, Quot.sound`.
+Every phase should end with `#print axioms` on the theorems it claims, reporting only
+`propext, Classical.choice, Quot.sound`. There is no CI in this repository (`D4`), so that is a
+local check, not an automated one.
 
 ---
 
@@ -392,16 +419,38 @@ Every phase should end with `#print axioms CountingOMinimal.theorem_1_3` in CI r
 
 What has actually been run, as opposed to read off a README.
 
-- **Build.** `lake build` succeeds: `Build completed successfully (5303 jobs)`, against Mathlib
-  `0c200c9b54fe785fbaeea52be8f47c60245788bc`. All five modules in `CountingOMinimal/Davenport/`
-  compile and the root module `CountingOMinimal.lean` imports them. Incremental rebuilds are
-  seconds, so re-checking costs nothing; the 4.37.0-rc2 toolchain is cached at
-  `.scratch/verify/toolchain/bin` (gitignored — a cache, rebuildable with `lake exe cache get`).
+- **Build.** `lake build` succeeds: `Build completed successfully (18387 jobs)` — the two
+  libraries together. Individually, `lake build CountingOMinimal` is `5287 jobs` and
+  `lake build CountingOMinimal.Proofs` is `18382`; the difference is Mathlib, which both share.
+  Mathlib is `9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52`, matching `lean-toolchain`
+  (`v4.37.0-rc1`), `lakefile.toml` and `lake-manifest.json`. Incremental rebuilds are seconds,
+  so re-checking costs nothing. Toolchains are cached in `.scratch/` (gitignored): rc1 at
+  `.scratch/s0/tc1/bin`, rc2 at `.scratch/verify/toolchain/bin` — use the one that matches
+  `lean-toolchain`, or `lake` will try to rebuild the dependencies from source.
 - **Axioms.** `CountingOMinimal/Davenport/Convex.lean` ends with `#print axioms` on
   `abs_latticeCount_sub_volume_le`, `abs_latticeCount_sub_volume_le'`,
   `abs_latticeCount_sub_volume_le_sum_finset` and `abs_latticeCount_sub_volume_le_of_convex`;
   each reports `[propext, Classical.choice, Quot.sound]`. No `sorryAx`: Davenport's theorem is
   genuinely proved, and a later note calling it `sorry`-ed is simply wrong.
+- **Axioms, §2 and §4** (checked 2026-12-06 with one `#print axioms` each, importing both
+  libraries):
+
+  | theorem | axioms |
+  |---|---|
+  | `Statement.lemma_2_1` | `[propext, Classical.choice, Quot.sound]` |
+  | `Statement.lemma_2_4_proof` | `[propext, Classical.choice, Quot.sound]` |
+  | `Statement.section2_mainSum_bound` | `[propext, Classical.choice, Quot.sound]` |
+  | `Statement.section2_mainSum_bound_of_cassels` | `[propext, Classical.choice, Quot.sound]` |
+  | `lemma_4_1_proof` | `[propext, Classical.choice, Quot.sound]` |
+  | `Statement.section2_mainSum_bound_of_section2` | `[propext, sorryAx, Classical.choice, Quot.sound]` |
+  | `lemma_4_1_of_section3` | `[propext, sorryAx, Classical.choice, Quot.sound]` |
+
+  The last two are deliberate. `section2_mainSum_bound_of_section2` discharges §2's three
+  numbered lemmas from `Statement/Section2.lean`, where they are `sorry`-ed, so its `sorryAx` is
+  a pointer to exactly those three; `lemma_4_1_of_section3` does the same for the two §3
+  statements it needs. Neither is a proof that slipped. Which is why §2's honest frontier is
+  stated as hypotheses in the clean versions: Minkowski II (`hMin`), Cassels (`hCassels`), and
+  Prop 6.1's conclusion (`L61`).
 - **Statement fidelity**, audited line by line against paper Theorem 1.1: `Conditions.line` is
   the single field: for every finite set `S` of coordinates — proper or all of them — and every
   `i ∈ S`, the section of the projection `S.restrict '' R` along `i` is a union of at most `h`
@@ -432,7 +481,47 @@ What has actually been run, as opposed to read off a README.
   (two on the rc1→rc2 structure syntax, one on duplicate declarations, four only on
   deprecations-as-errors, five on real tactic breakage). So depending on TauCeti at our pin
   needs a patched copy; moving this repository to `v4.37.0-rc1` does not. D1 is the author's
-  call.
+  call — **and was made: no TauCeti** (see §4 and plan.md §5a), so those numbers now stand as
+  the record of a road not taken rather than as a pending decision. The probe itself is
+  [pin-probe.md](pin-probe.md).
+
+### Layout: two libraries, and where the `sorry`s are
+
+- `CountingOMinimal` (the root module `CountingOMinimal.lean`) imports the five `Davenport/`
+  modules and nothing else. Its axiom audit is meant to stay clean, so **no statement file is
+  imported here** and `sorryAx` never enters the root library.
+- `CountingOMinimal.Proofs` (`roots = ["CountingOMinimal.Section2Proofs"]`,
+  `Section2Proofs.lean` importing `Section2/{Foundation,Lemma24,Chain}.lean` and `Section4.lean`)
+  holds §2's and Lemma 4.1's proofs. They consume the `sorry`-ed statement layer, which is
+  exactly why they live in a second library instead of being folded into the first. Both are in
+  `defaultTargets`, so `lake build` builds everything.
+- `CountingOMinimal/Statement/` — nine files (`Basic`, `Section2`, `Section3`, `Section4`,
+  `Section5Sets`, `Section5Area`, `Section6`, `Section7`, `Theorem13`) holding the paper-literal
+  interface (`Space`, `Lattice`, `successiveMin`, `V`, `V'`, `mainSum`, `OMinStructure`,
+  `fiber`, `IsPParameterization`) and every numbered statement of the paper, `sorry`-ed
+  where unproved.
+
+The 44 remaining `sorry`s, by file, counted from the sources on 2026-12-06:
+
+| file | `sorry`s | what is still open |
+|---|---|---|
+| `Statement/Section2.lean` | 3 | `lemma_2_2`, `lemma_2_4` (statement), `exists_cassels_basis` |
+| `Statement/Section3.lean` | 22 | the whole o-minimal chapter: Lemma 3.1 (i–vi), 3.4, Thm 3.6, Lemma 3.8 (i–iv), Thm 3.10, Cor 3.11, Prop 3.12 (×2), Cor 3.13 (×2), Prop 3.14 (×2), Lemma 3.15 |
+| `Statement/Section4.lean` | 1 | `lemma_4_1` (statement; the proof is in `Section4.lean`) |
+| `Statement/Section5Sets.lean` | 5 | Lemma 5.1, Prop 5.2, Lemmas 5.3, 5.4, Prop 5.6 |
+| `Statement/Section5Area.lean` | 5 | `H_coord_subspace`, `H_card_eq_volume`, Thm 5.7, (5.2), Lemma 5.8 |
+| `Statement/Section6.lean` | 4 | `orthogonalGroup_isDefinable`, `definableSet_6_2`, Lemma 6.2, Prop 6.1 |
+| `Statement/Section7.lean` | 2 | `theorem_1_3_closed_fibres`, `theorem_1_3_of_closed_fibres` |
+| `Statement/Theorem13.lean` | 2 | `theorem_1_3`, `theorem_1_3_ominimal` |
+
+§2's proofs are three files plus one: `Foundation.lean` (513 lines: `V_j` bookkeeping, covolume,
+successive minima, `V_eq_sum_coordProjection`), `Lemma24.lean` (1362 lines: Hadamard, Gram,
+Cramer, the `G1/G2/G3` determinant identities, and `lemma_2_4_proof` with `hMin`), `Chain.lean`
+(549: the numerical chain, `section2_mainSum_bound`, `…_of_cassels`, `…_of_section2`), and
+`Section4.lean` (1014: the `ℝ^{n²}` line family, `definable_lineFam`, `lemma_4_1_proof`).
+Two statements of the paper are assumed there and nowhere else: **Minkowski's second theorem**
+and **Cassels' Lemma 8**. Neither may become a silent assumption — if either is ever weakened
+or replaced, the two signatures that mention it say so.
 
 ### Warning state and module conventions
 
@@ -454,8 +543,11 @@ What has actually been run, as opposed to read off a README.
 - `Conditions` and the three main theorems `abs_latticeCount_sub_volume_le`, `…_le'` and
   `…_of_convex` take no `DecidableEq ι` argument; `…_le_sum_finset` keeps one, because its
   statement filters the subsets `s ≠ univ`.
-- The modules import only the parts of Mathlib they use (no `import Mathlib`), which cuts a
-  full build from 18367 to 5303 jobs.
+- The five Davenport modules import only the parts of Mathlib they use (no `import Mathlib`),
+  which is why the root library builds in 5287 jobs. The newer §2 and §4 files — `Statement/`
+  and `Section2/{Foundation,Lemma24,Chain}.lean` — do `import Mathlib`, so the proof library
+  costs part of the full Mathlib cone (18382 jobs). Narrowing those imports is an easy, purely
+  mechanical saving, and nothing else about the build depends on it.
 - All five Davenport modules use Lean's module system. They start with `module`, use public imports
   for their public dependency API, and use `@[expose] public section` where downstream modules
   need the definitions and theorems to remain definitionally transparent.

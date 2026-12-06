@@ -108,3 +108,23 @@ source (1024 modules, 479 s ≈ 0.5 s/module), even though its lakefile sets
 - Nothing here says the *semialgebraic* route compiles against TauCeti's
   `Semialgebraic/OMinimal.lean`: that module builds, but no lemma of the paper was stated
   against its API.
+
+## Outcome — read this before acting on the numbers above
+
+The measurement was superseded by the decision, in three steps:
+
+1. On these numbers D1 went to option 2: the repository moved to `v4.37.0-rc1` + Mathlib
+   `9a422c5b` (`02e8833`, 2026-12-05), and this file's 13/13-versus-6/13 was the reason.
+2. Then the author declined the TauCeti dependency altogether, so the reason for that move
+   disappeared, and the pin is to return to `v4.37.0-rc2` / `0c200c9b` — where Davenport was
+   written and which is the newer release candidate. That repin is queued behind two in-house
+   runs; the tree is still at rc1 (plan.md §5a).
+3. So nothing here is a live recommendation. It is the record of a road measured and not taken,
+   and it stays useful for two things: the per-module cost of a Lean toolchain swap on this VM
+   (10 s download, 3.4 GB, 51 s for Mathlib's cache, ~0.5 s per module of a foreign cone), and
+   the exact list of what breaks when a large third-party Lean project meets a different
+   Mathlib release candidate.
+
+Consequence worth keeping in view: with no dependency, **Minkowski's second theorem and
+Cassels' Lemma 8 are ours to prove**, and §2 currently states them as explicit hypotheses
+(`hMin`, `hCassels`) rather than silently importing them.

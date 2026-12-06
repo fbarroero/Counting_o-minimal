@@ -1,22 +1,34 @@
 # Next steps — plan
 
-Written against `de0fcff` (master, pushed, build green). Companion to
-[ingredients.md](ingredients.md), which stays the status table for the paper's items.
-§2 below corrects two of its entries and shrinks a third (its §4 pin dilemma), and §5 lists the
-decisions this plan needs.
+Written against `53ebbdd`; §5a records the decisions taken on 2026-12-04, §5b the state on
+2026-12-06 after `S0`, `S1` and `S2` landed. Companion to [ingredients.md](ingredients.md),
+which stays the status table for the paper's items. §2 below records what TauCeti offered and
+why §4 changed; it is history now, since D1 went the other way.
 
 ## 1. Where we are
 
-- Theorem 1.1 (Davenport) is proved in this repository, at Lean/Mathlib `v4.37.0-rc1`,
-  in `CountingOMinimal/Davenport/`. `#print axioms` on the four main theorems gives only
-  `[propext, Classical.choice, Quot.sound]`. Re-checked when this plan was written: `lake build`
-  completes (18367 jobs), the only warnings being the five `Copyright too short!` lints and the
-  `module`-header advisory on `Defs.lean`. Since then the Davenport modules import only the
-  parts of Mathlib they use, and `lake build` completes in 5303 jobs with no warnings.
-  Nothing else in the paper is formalized.
-- So the repository currently contains: one complete theorem of the paper, and one stale
-  hazard — `docs/ingredients.md` §4 still describes the pin question as it looked before
-  today's evidence (see §2).
+- Theorem 1.1 (Davenport) is proved in this repository, in `CountingOMinimal/Davenport/`.
+  `#print axioms` on the four main theorems gives only `[propext, Classical.choice, Quot.sound]`.
+- **§2 of the paper is proved too** (`b1b7b1a`, 2026-12-05), in `CountingOMinimal/Section2/`,
+  and Lemma 4.1 with it, in `CountingOMinimal/Section4.lean`. This is the paper's error term with
+  its quantifier order — one constant, uniform in the lattice — for a compact `D` and *any*
+  lattice, with no o-minimality anywhere. It is conditional on the two statements named two
+  bullets below and on Prop 6.1's conclusion (`L61`), and on nothing else; the axiom prints of
+  the conditional versions are clean.
+- **The statement layer exists** (`S1`, nine files under `CountingOMinimal/Statement/`) and holds
+  the paper-literal interface plus every numbered statement of the paper. 44 of them are
+  `sorry`-ed: everything in §§3, 5, 6, 7 and Theorem 1.3. They are deliberately outside the root
+  library's import cone, so the root's axiom audit stays clean.
+- Two statements are assumed and nothing else in §2: **Minkowski's second theorem** (as `hMin`
+  in `lemma_2_4_proof`) and **Cassels' Lemma 8** (as `exists_cassels_basis`/`hCassels`). Both
+  are being proved in house. Beyond §2, Lemma 4.1 and the chain take the conclusion of **Prop
+  6.1** (`L61`) as an explicit hypothesis.
+- Build state at the current pin: `lake build` = 18387 jobs, split as 5287 for the root library
+  and 18382 for `CountingOMinimal.Proofs` (they share Mathlib). Every number in this plan and in
+  [ingredients.md](ingredients.md) §5 was measured on this tree, 2026-12-06.
+- So the repository currently contains: two complete theorems of the paper (1.1 and the
+  conditional 1.3 of §2), one complete lemma of §4, the whole target surface as statements, and
+  a clean line where the open work starts (Minkowski II, Cassels, then §§3 and 5–7).
 - Everything the paper needs outside §1 lives in §§2–7. The dependency order is forced:
   §2 (lattice counting) needs no o-minimality; §5 (Hausdorff measure and rectifiability)
   and §6 (the `O_n(ℝ)` sup) need §3's stratification; §7 assembles. The main theorem is
@@ -27,7 +39,7 @@ decisions this plan needs.
 Checked today, 2026-12-04, by reading `TauCetiProject/TauCeti`'s tree and source on `main`
 (not by building it — see §6). Two facts:
 
-- TauCeti `main` is Lean `v4.37.0-rc1`, Mathlib `9a422c5b`; this repository is
+- TauCeti `main` is Lean `v4.37.0-rc1`, Mathlib `9a422c5b`; this repository was then
   `v4.37.0-rc2`, Mathlib `0c200c9b`. **One release candidate apart**, where lean-OMIN is
   seven releases behind and lattice-volume-interpolation eight.
 - It has, with zero `sorry` in every file I read:
@@ -175,11 +187,34 @@ Written after the decisions below were taken and the first two stages were start
   suppressed for now by turning `weak.linter.mathlibStandardSet` off in `774161f`, which is a
   workaround, not a decision.
 
+## 5b. Status, 2026-12-06
+
+After S0, S1 and S2.
+
+- **S0 — done.** [pin-probe.md](pin-probe.md): TauCeti's 13 relevant modules build 13/13 with 0
+  errors at its own pin, 6/13 at ours. Moot in the end, because D1 went the other way.
+- **S1 — done.** Nine statement files under `CountingOMinimal/Statement/`, 44 `sorry`s (the
+  inventory is in [ingredients.md](ingredients.md) §5), the paper-literal interface in
+  `Basic.lean`. Kept out of the root import; the root library's axiom audit is unaffected.
+- **S2 — done.** `b1b7b1a` lands §2's chain, Lemma 2.4 with `hMin`, Lemma 2.1, Lemma 4.1 with
+  the two §3 hypotheses, and the bookkeeping. `CountingOMinimal.Proofs` is the separate library
+  that holds them, because they consume the `sorry`-ed statement layer.
+- **What S2 did *not* do.** It did not prove Minkowski's second theorem or Cassels' Lemma 8 —
+  both are explicit hypotheses in the signatures that use them — and it did not touch Prop 6.1,
+  whose conclusion enters the chain as `L61`. Do not read "`lake build` succeeds" as "§2 is
+  unconditional"; read the signatures.
+- **Next, in order.** (1) Finish the two in-house geometry-of-numbers runs (Minkowski II,
+  Cassels) so that `hMin` and `hCassels` can be discharged; (2) the repin to `v4.37.0-rc2`,
+  queued in §5a; (3) then S3 (§5: Prop 5.2, Lemma 5.3, Thm 5.7, Lemma 5.8), which is where §3's
+  stratification first has to be cited.
+- **Open with the author.** D2 (licence and copyright holder) is still unanswered, and it is
+  the only decision that blocks nothing technically but everything administratively.
+
 ## 6. What I did not verify
 
 - I did not build TauCeti. Every statement in §2's table is read off its source at `main`, and
   its "no sorries" claim is grep plus its own `lakefile.toml` CI policy, not a local
-  `#print axioms`.
+  `#print axioms`. (S0 later built thirteen of its modules, not its axiom audit.)
 - I did not check that its statements have the shape our lemmas need: the area formula is
   stated over `μHE[k]` for a Lipschitz map on a `NullMeasurableSet`, and whether the
   coordinate-projection case of Federer 3.2.27 drops out of it directly is a question for S3,
@@ -192,7 +227,17 @@ Written after the decisions below were taken and the first two stages were start
   equivalent here, since Mathlib is module-designed and `Davenport/Defs.lean` imports it with
   only an advisory warning. TauCeti's own files carrying `module` should behave the same way.
 
-## 7. What I would start on
+## 7. What is next
 
-S0 as a background job (it is mostly waiting), and S1 in the same working session, because S1
-needs no decision and unblocks review of every later step.
+Not S0 and S1 — those are done (§5b). The order that costs least:
+
+1. **Close §2's frontier.** Minkowski's second theorem and Cassels' Lemma 8, both in house
+   already; when they land, `hMin` and `hCassels` fall out and §2 becomes unconditional. This is
+   the cheapest remaining step and it makes a self-contained publishable result (Theorem 1.3 for
+   Davenport sets over an arbitrary lattice).
+2. **The repin to `v4.37.0-rc2`** queued in §5a, before more files are written at rc1.
+3. **S3 (§5).** Prop 5.2 first, because Lemma 5.3, Prop 5.6 and Lemma 5.8 all cite it, and it is
+   the first place §3's stratification has to be quoted. That decision — forward-port lean-OMIN's
+   Chapter 2/4 files, or build a semialgebraic stratification on Mathlib — is the one worth a
+   swarm, and it should be taken *before* Prop 5.2 is written, not after.
+4. **S4 (§6–7)** afterwards, once S3 has fixed the shapes Lemma 6.2 and Prop 6.1 must fit.
