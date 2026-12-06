@@ -243,4 +243,88 @@ theorem localMinNCReal_finite {g : ℝ → ℝ} (hg : S.Definable 2 (graphF g)) 
   exact not_interval_localMin hu2 hcont
     (fun x hx => (mem_localMinNCReal.mp (hsub' hx)).1)
     (fun x hx => (mem_localMinNCReal.mp (hsub' hx)).2)
+
+/-! ## The closure of a definable subset of `ℝ`
+
+The transition points of the locally-constant set are its boundary, which is where a definable
+function can change from locally constant to locally injective without a discontinuity or a
+local extremum (`max(t, 0)` at `t = 0`).  This section makes that boundary definable. -/
+
+/-- Polynomial strict inequalities are definable. -/
+theorem definable_poly_lt {n : ℕ} (q : MvPolynomial (Fin n) ℝ) :
+    S.Definable n {x : Space n | MvPolynomial.eval x q < 0} :=
+  S.semialgebraic n (IsSemialgebraic.lt q)
+
+/-- `|p i - p j| < p k` is definable: it is the intersection of the two linear half-spaces
+`p i - p j < p k` and `p j - p i < p k`. -/
+theorem definable_abs_sub_lt {n : ℕ} (i j k : Fin n) :
+    S.Definable n {p : Space n | |p i - p j| < p k} := by
+  have h1 : S.Definable n {p : Space n | p i - p j < p k} := by
+    have h := definable_poly_lt S
+      (MvPolynomial.X i - MvPolynomial.X j - MvPolynomial.X k)
+    have hset : {x : Space n | MvPolynomial.eval x
+        (MvPolynomial.X i - MvPolynomial.X j - MvPolynomial.X k) < 0}
+        = {p : Space n | p i - p j < p k} := by
+      ext p
+      simp only [Set.mem_ofPred_eq, MvPolynomial.eval_sub, MvPolynomial.eval_X]
+      constructor <;> intro hp <;> linarith
+    rwa [hset] at h
+  have h2 : S.Definable n {p : Space n | p j - p i < p k} := by
+    have h := definable_poly_lt S
+      (MvPolynomial.X j - MvPolynomial.X i - MvPolynomial.X k)
+    have hset : {x : Space n | MvPolynomial.eval x
+        (MvPolynomial.X j - MvPolynomial.X i - MvPolynomial.X k) < 0}
+        = {p : Space n | p j - p i < p k} := by
+      ext p
+      simp only [Set.mem_ofPred_eq, MvPolynomial.eval_sub, MvPolynomial.eval_X]
+      constructor <;> intro hp <;> linarith
+    rwa [hset] at h
+  have h := lemma_3_1_i_proof S h1 h2
+  have hset : ({p : Space n | p i - p j < p k} ∩ {p : Space n | p j - p i < p k})
+      = {p : Space n | |p i - p j| < p k} := by
+    ext p
+    simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, abs_sub_lt_iff]
+  rwa [hset] at h
+
+/-- A definable subset of `ℝ`, read on a coordinate: `{x : Space n | fun _ => x i ∈ A}`. -/
+theorem definable_coordMem {n : ℕ} {A : Set (Space 1)} (hA : S.Definable 1 A)
+    (i : Fin n) : S.Definable n {x : Space n | (fun _ : Fin 1 => x i) ∈ A} := by
+  have h := definable_coordMap_preimage S (fun _ : Fin 1 => i) hA
+  have hset : {x : Space n | coordMap (fun _ : Fin 1 => i) x ∈ A}
+      = {x : Space n | (fun _ : Fin 1 => x i) ∈ A} := by
+    ext x
+    have hfun : coordMap (fun _ : Fin 1 => i) x = fun _ : Fin 1 => x i := by
+      funext j
+      simp [coordMap]
+    simp only [Set.mem_ofPred_eq]
+    rw [hfun]
+  rwa [hset] at h
+
+/-- The closure of a set of reals, in the form used for definability. -/
+theorem closure_eq_setOf_abs {A : Set ℝ} :
+    closure A = {x : ℝ | ∀ ε > 0, ∃ y ∈ A, |y - x| < ε} := by
+  ext x
+  rw [Metric.mem_closure_iff]
+  constructor
+  · intro h ε hε
+    obtain ⟨y, hy, hd⟩ := h ε hε
+    exact ⟨y, hy, by simpa [Real.dist_eq, abs_sub_comm] using hd⟩
+  · intro h ε hε
+    obtain ⟨y, hy, hd⟩ := h ε hε
+    exact ⟨y, hy, by simpa [Real.dist_eq, abs_sub_comm] using hd⟩
+
+/-- **A point is in the closure of `A` iff there is no gap around it**, in the form that is
+convenient for definability: no `ε > 0` separates `x` from `A`. -/
+theorem closure_iff_no_gap {A : Set ℝ} {x : ℝ} :
+    x ∈ closure A ↔ ¬ ∃ ε, 0 < ε ∧ ∀ y : ℝ, ¬ (|y - x| < ε ∧ y ∈ A) := by
+  rw [closure_eq_setOf_abs]
+  constructor
+  · rintro h ⟨ε, hε, hall⟩
+    obtain ⟨y, hyA, hyε⟩ := h ε hε
+    exact hall y ⟨hyε, hyA⟩
+  · intro h ε hε
+    by_contra hcon
+    push Not at hcon
+    exact h ⟨ε, hε, fun y hy => absurd hy.1 (not_lt.mpr (hcon y hy.2))⟩
+
 end
