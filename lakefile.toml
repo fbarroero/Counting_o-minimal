@@ -22,4 +22,4 @@ name = "CountingOMinimal"
 # stay clean) while still being built by `lake build`.
 [[lean_lib]]
 name = "CountingOMinimal.Proofs"
-roots = ["CountingOMinimal.Section2Proofs"]
+roots = ["CountingOMinimal.Section2Proofs", "CountingOMinimal.Section3Proofs"]
