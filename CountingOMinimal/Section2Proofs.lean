@@ -12,6 +12,7 @@ import CountingOMinimal.Section2.Shortest
 import CountingOMinimal.Section2.Boundary
 import CountingOMinimal.Section2.MinkowskiFinal
 import CountingOMinimal.Section2.Unconditional
+import CountingOMinimal.Section2.MinkowskiAlternate
 import CountingOMinimal.Section2.PrimitiveOrbit
 import CountingOMinimal.Section2.CovolumePartial
 import CountingOMinimal.Section2.Glue
