@@ -600,4 +600,296 @@ theorem exists_frontier_between' {Φ : Set ℝ} (hΦ : IsOpen Φ) {a b : ℝ} (h
       linarith
     exact closure_mono hsub this
 
+/-! ## The splitting theorem
+
+With the breakpoints finite and the boundary of the locally-constant set finite, the splitting
+is now an assembly: on a piece avoiding the breakpoints, the locally-constant set either
+contains the piece (and `f` is constant there) or misses it (and `f` is injective, hence
+strictly monotone). -/
+
+/-- The locally-constant set is open. -/
+theorem isOpen_localConstReal (f : ℝ → ℝ) : IsOpen (localConstReal f) := by
+  refine Metric.isOpen_iff.mpr fun x hx => ?_
+  obtain ⟨d, hd, hc⟩ := hx
+  refine ⟨d, hd, fun y hy => ?_⟩
+  rw [Metric.mem_ball, Real.dist_eq] at hy
+  refine ⟨d - |y - x|, by linarith, fun z hz => ?_⟩
+  have hzy : |z - y| < d - |y - x| := by simpa [Real.dist_eq] using hz
+  have hzx : |z - x| < d := by
+    have h2 : |z - x| ≤ |z - y| + |y - x| := by
+      rw [show z - x = (z - y) + (y - x) by ring]
+      exact abs_add_le _ _
+    linarith
+  rw [hc z hzx, hc y hy]
+
+/-- **A piece with no locally-constant point and no non-locally-constant local extremum is
+injective.**  Two points with the same value bound a closed interval on which `f` is either
+constant — making its interior locally constant — or has an interior extremum. -/
+theorem injOn_of_no_localConst_no_extremum {f : ℝ → ℝ} {x y : ℝ} (hxy : x < y)
+    (hcont : ContinuousOn f (Set.Ioo x y))
+    (hnoΦ : ∀ z ∈ Set.Ioo x y, ¬ IsLocalConst f z)
+    (hnoMax : ∀ z ∈ Set.Ioo x y, z ∉ localMaxNCReal f)
+    (hnoMin : ∀ z ∈ Set.Ioo x y, z ∉ localMinNCReal f) :
+    Set.InjOn f (Set.Ioo x y) := by
+  intro u hu v hv huv
+  by_contra hne
+  rcases lt_or_gt_of_ne hne with huvlt | hvult
+  · -- `u < v`
+    have huvIcc : Set.Icc u v ⊆ Set.Ioo x y := fun z hz =>
+      ⟨lt_of_lt_of_le hu.1 hz.1, lt_of_le_of_lt hz.2 hv.2⟩
+    have hcont' : ContinuousOn f (Set.Icc u v) := hcont.mono huvIcc
+    by_cases hconst : ∀ z ∈ Set.Icc u v, f z = f u
+    · -- constant on `[u,v]`: the interior is locally constant
+      have hmid : (u + v) / 2 ∈ Set.Ioo u v := ⟨by linarith, by linarith⟩
+      have hlc : IsLocalConst f ((u + v) / 2) := by
+        refine ⟨(v - u) / 2, by linarith, fun w hw => ?_⟩
+        have hwIcc : w ∈ Set.Icc u v := by
+          rw [abs_lt] at hw
+          exact ⟨by linarith [hw.1], by linarith [hw.2]⟩
+        rw [hconst w hwIcc, hconst _ ⟨le_of_lt hmid.1, le_of_lt hmid.2⟩]
+      exact hnoΦ _ (huvIcc ⟨by linarith, by linarith⟩) hlc
+    · -- not constant: an interior extremum
+      push Not at hconst
+      obtain ⟨z, hz, hzne⟩ := hconst
+      have hzu : z ≠ u := fun h => hzne (h ▸ rfl)
+      have hzv : z ≠ v := fun h => hzne (by rw [h, huv])
+      have hzIoo : z ∈ Set.Ioo u v := by
+        refine ⟨?_, ?_⟩
+        · rcases lt_or_eq_of_le hz.1 with h | h
+          · exact h
+          · exact absurd h.symm hzu
+        · rcases lt_or_eq_of_le hz.2 with h | h
+          · exact h
+          · exact absurd h hzv
+      rcases lt_or_gt_of_ne hzne with hlt | hlt
+      · -- `f z < f u`: an interior minimum
+        obtain ⟨p, hp, hpmin⟩ := isCompact_Icc.exists_isMinOn
+          (Set.nonempty_Icc.mpr (le_of_lt huvlt)) hcont'
+        have hple : f p ≤ f z := hpmin hz
+        have hpv : p ≠ u := fun h => by
+          rw [h] at hple; rw [huv] at hlt; linarith
+        have hpu : p ≠ v := fun h => by
+          rw [h] at hple; linarith
+        have hpIoo : p ∈ Set.Ioo u v := by
+          refine ⟨?_, ?_⟩
+          · rcases lt_or_eq_of_le hp.1 with h | h
+            · exact h
+            · exact absurd h.symm hpv
+          · rcases lt_or_eq_of_le hp.2 with h | h
+            · exact h
+            · exact absurd h hpu
+        have hlmin : IsLocalMin f p := by
+          refine ⟨min (p - u) (v - p), lt_min (by linarith [hpIoo.1]) (by linarith [hpIoo.2]), fun w hw => ?_⟩
+          rw [abs_lt] at hw
+          have hm1 : min (p - u) (v - p) ≤ p - u := min_le_left _ _
+          have hm2 : min (p - u) (v - p) ≤ v - p := min_le_right _ _
+          exact hpmin ⟨by linarith [hw.1, hm1], by linarith [hw.2, hm2]⟩
+        have hnc : ¬ IsLocalConst f p := hnoΦ p (huvIcc ⟨le_of_lt hpIoo.1, le_of_lt hpIoo.2⟩)
+        exact hnoMin p (huvIcc ⟨le_of_lt hpIoo.1, le_of_lt hpIoo.2⟩)
+          ((mem_localMinNCReal).mpr ⟨hlmin, hnc⟩)
+      · -- `f u < f z`: an interior maximum
+        obtain ⟨p, hp, hpmax⟩ := isCompact_Icc.exists_isMaxOn
+          (Set.nonempty_Icc.mpr (le_of_lt huvlt)) hcont'
+        have hple : f z ≤ f p := hpmax hz
+        have hpv : p ≠ u := fun h => by
+          rw [h] at hple; rw [huv] at hlt; linarith
+        have hpu : p ≠ v := fun h => by
+          rw [h] at hple; linarith
+        have hpIoo : p ∈ Set.Ioo u v := by
+          refine ⟨?_, ?_⟩
+          · rcases lt_or_eq_of_le hp.1 with h | h
+            · exact h
+            · exact absurd h.symm hpv
+          · rcases lt_or_eq_of_le hp.2 with h | h
+            · exact h
+            · exact absurd h hpu
+        have hlmax : IsLocalMax f p := by
+          refine ⟨min (p - u) (v - p), lt_min (by linarith [hpIoo.1]) (by linarith [hpIoo.2]), fun w hw => ?_⟩
+          rw [abs_lt] at hw
+          have hm1 : min (p - u) (v - p) ≤ p - u := min_le_left _ _
+          have hm2 : min (p - u) (v - p) ≤ v - p := min_le_right _ _
+          exact hpmax ⟨by linarith [hw.1, hm1], by linarith [hw.2, hm2]⟩
+        have hnc : ¬ IsLocalConst f p := hnoΦ p (huvIcc ⟨le_of_lt hpIoo.1, le_of_lt hpIoo.2⟩)
+        exact hnoMax p (huvIcc ⟨le_of_lt hpIoo.1, le_of_lt hpIoo.2⟩)
+          ((mem_localMaxNCReal).mpr ⟨hlmax, hnc⟩)
+  · -- `v < u`: the same argument with the roles exchanged
+    have hvuIcc : Set.Icc v u ⊆ Set.Ioo x y := fun z hz =>
+      ⟨lt_of_lt_of_le hv.1 hz.1, lt_of_le_of_lt hz.2 hu.2⟩
+    have hcont' : ContinuousOn f (Set.Icc v u) := hcont.mono hvuIcc
+    by_cases hconst : ∀ z ∈ Set.Icc v u, f z = f v
+    · have hmid : (v + u) / 2 ∈ Set.Ioo v u := ⟨by linarith, by linarith⟩
+      have hlc : IsLocalConst f ((v + u) / 2) := by
+        refine ⟨(u - v) / 2, by linarith, fun w hw => ?_⟩
+        have hwIcc : w ∈ Set.Icc v u := by
+          rw [abs_lt] at hw
+          exact ⟨by linarith [hw.1], by linarith [hw.2]⟩
+        rw [hconst w hwIcc, hconst _ ⟨le_of_lt hmid.1, le_of_lt hmid.2⟩]
+      exact hnoΦ _ (hvuIcc ⟨by linarith, by linarith⟩) hlc
+    · push Not at hconst
+      obtain ⟨z, hz, hzne⟩ := hconst
+      have hzv : z ≠ v := fun h => hzne (h ▸ rfl)
+      have hzu : z ≠ u := fun h => hzne (by rw [h, huv.symm])
+      have hzIoo : z ∈ Set.Ioo v u := by
+        refine ⟨?_, ?_⟩
+        · rcases lt_or_eq_of_le hz.1 with h | h
+          · exact h
+          · exact absurd h.symm hzv
+        · rcases lt_or_eq_of_le hz.2 with h | h
+          · exact h
+          · exact absurd h hzu
+      rcases lt_or_gt_of_ne hzne with hlt | hlt
+      · obtain ⟨p, hp, hpmin⟩ := isCompact_Icc.exists_isMinOn
+          (Set.nonempty_Icc.mpr (le_of_lt hvult)) hcont'
+        have hple : f p ≤ f z := hpmin hz
+        have hpv : p ≠ v := fun h => by rw [h] at hple; rw [← huv] at hlt; linarith
+        have hpu : p ≠ u := fun h => by rw [h] at hple; linarith
+        have hpIoo : p ∈ Set.Ioo v u := by
+          refine ⟨?_, ?_⟩
+          · rcases lt_or_eq_of_le hp.1 with h | h
+            · exact h
+            · exact absurd h.symm hpv
+          · rcases lt_or_eq_of_le hp.2 with h | h
+            · exact h
+            · exact absurd h hpu
+        have hlmin : IsLocalMin f p := by
+          refine ⟨min (p - v) (u - p), lt_min (by linarith [hpIoo.1]) (by linarith [hpIoo.2]), fun w hw => ?_⟩
+          rw [abs_lt] at hw
+          have hm1 : min (p - v) (u - p) ≤ p - v := min_le_left _ _
+          have hm2 : min (p - v) (u - p) ≤ u - p := min_le_right _ _
+          exact hpmin ⟨by linarith [hw.1, hm1], by linarith [hw.2, hm2]⟩
+        have hnc : ¬ IsLocalConst f p := hnoΦ p (hvuIcc ⟨le_of_lt hpIoo.1, le_of_lt hpIoo.2⟩)
+        exact hnoMin p (hvuIcc ⟨le_of_lt hpIoo.1, le_of_lt hpIoo.2⟩)
+          ((mem_localMinNCReal).mpr ⟨hlmin, hnc⟩)
+      · obtain ⟨p, hp, hpmax⟩ := isCompact_Icc.exists_isMaxOn
+          (Set.nonempty_Icc.mpr (le_of_lt hvult)) hcont'
+        have hple : f z ≤ f p := hpmax hz
+        have hpv : p ≠ v := fun h => by rw [h] at hple; rw [← huv] at hlt; linarith
+        have hpu : p ≠ u := fun h => by rw [h] at hple; linarith
+        have hpIoo : p ∈ Set.Ioo v u := by
+          refine ⟨?_, ?_⟩
+          · rcases lt_or_eq_of_le hp.1 with h | h
+            · exact h
+            · exact absurd h.symm hpv
+          · rcases lt_or_eq_of_le hp.2 with h | h
+            · exact h
+            · exact absurd h hpu
+        have hlmax : IsLocalMax f p := by
+          refine ⟨min (p - v) (u - p), lt_min (by linarith [hpIoo.1]) (by linarith [hpIoo.2]), fun w hw => ?_⟩
+          rw [abs_lt] at hw
+          have hm1 : min (p - v) (u - p) ≤ p - v := min_le_left _ _
+          have hm2 : min (p - v) (u - p) ≤ u - p := min_le_right _ _
+          exact hpmax ⟨by linarith [hw.1, hm1], by linarith [hw.2, hm2]⟩
+        have hnc : ¬ IsLocalConst f p := hnoΦ p (hvuIcc ⟨le_of_lt hpIoo.1, le_of_lt hpIoo.2⟩)
+        exact hnoMax p (hvuIcc ⟨le_of_lt hpIoo.1, le_of_lt hpIoo.2⟩)
+          ((mem_localMaxNCReal).mpr ⟨hlmax, hnc⟩)
+
+/-! ## The splitting theorem -/
+
+/-- **The monotonicity theorem of van den Dries (3.1.2), breakpoint form.**  For a definable
+`f : ℝ → ℝ` and `a < b` there is a finite set `F ⊆ (a,b)` such that on every open subinterval of
+`(a,b)` avoiding `F`, the function `f` is continuous and either constant or strictly
+monotone. -/
+theorem exists_breakpoints {f : ℝ → ℝ} (hf : S.Definable 2 (graphF f)) {a b : ℝ} (hab : a < b) :
+    ∃ F : Finset ℝ, (∀ z ∈ F, a < z ∧ z < b) ∧
+      ∀ x y : ℝ, a ≤ x → x < y → y ≤ b → (∀ z ∈ F, ¬ (x < z ∧ z < y)) →
+        ContinuousOn f (Set.Ioo x y) ∧
+          ((∀ u ∈ Set.Ioo x y, ∀ v ∈ Set.Ioo x y, f u = f v) ∨
+            StrictMonoOn f (Set.Ioo x y) ∨ StrictAntiOn f (Set.Ioo x y)) := by
+  classical
+  have hD : ({y : ℝ | ¬ ContinuousAt f y}).Finite := finite_discontinuities S hf
+  have hmax : (localMaxNCReal f).Finite := localMaxNCReal_finite S hf
+  have hmin : (localMinNCReal f).Finite := localMinNCReal_finite S hf
+  have htr : (transitionReal f).Finite := transitionReal_finite S hf
+  set F : Finset ℝ :=
+    (((hD.toFinset ∪ hmax.toFinset) ∪ hmin.toFinset) ∪ htr.toFinset).filter
+      (fun z => a < z ∧ z < b) with hF
+  refine ⟨F, ?_, ?_⟩
+  · intro z hz
+    rw [hF] at hz
+    exact (Finset.mem_filter.mp hz).2
+  intro x y hax hxy hyb havoid
+  have hmemF : ∀ z : ℝ, a < z → z < b →
+      (z ∈ ({y : ℝ | ¬ ContinuousAt f y}) ∨ z ∈ localMaxNCReal f ∨
+        z ∈ localMinNCReal f ∨ z ∈ transitionReal f) → z ∈ F := by
+    intro z h1 h2 hz
+    rw [hF]
+    refine Finset.mem_filter.mpr ⟨?_, h1, h2⟩
+    have hz' : z ∈ hD.toFinset ∨ z ∈ hmax.toFinset ∨ z ∈ hmin.toFinset ∨
+        z ∈ htr.toFinset := by
+      rcases hz with h | h | h | h
+      · exact Or.inl (hD.mem_toFinset.mpr h)
+      · exact Or.inr (Or.inl (hmax.mem_toFinset.mpr h))
+      · exact Or.inr (Or.inr (Or.inl (hmin.mem_toFinset.mpr h)))
+      · exact Or.inr (Or.inr (Or.inr (htr.mem_toFinset.mpr h)))
+    have hz'' : (z ∈ hD.toFinset ∪ hmax.toFinset ∪ hmin.toFinset ∪ htr.toFinset) := by
+      simp only [Finset.mem_union]
+      tauto
+    exact hz''
+  have hout : ∀ z : ℝ, x < z → z < y →
+      z ∉ ({y : ℝ | ¬ ContinuousAt f y}) ∧ z ∉ localMaxNCReal f ∧
+        z ∉ localMinNCReal f ∧ z ∉ transitionReal f := by
+    intro z h1 h2
+    have h1' : a < z := lt_of_le_of_lt hax h1
+    have h2' : z < b := lt_of_lt_of_le h2 hyb
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> intro hz
+    · exact havoid z (hmemF z h1' h2' (Or.inl hz)) ⟨h1, h2⟩
+    · exact havoid z (hmemF z h1' h2' (Or.inr (Or.inl hz))) ⟨h1, h2⟩
+    · exact havoid z (hmemF z h1' h2' (Or.inr (Or.inr (Or.inl hz)))) ⟨h1, h2⟩
+    · exact havoid z (hmemF z h1' h2' (Or.inr (Or.inr (Or.inr hz)))) ⟨h1, h2⟩
+  have hcont : ContinuousOn f (Set.Ioo x y) := by
+    intro z hz
+    have hzD : ¬ ¬ ContinuousAt f z := (hout z hz.1 hz.2).1
+    exact (Classical.not_not.mp hzD).continuousWithinAt
+  refine ⟨hcont, ?_⟩
+  by_cases hcase : ∃ p ∈ Set.Ioo x y, IsLocalConst f p
+  · -- the piece lies inside the locally-constant set, so `f` is constant on it
+    left
+    have hΦopen : IsOpen (localConstReal f) := isOpen_localConstReal f
+    have hall : ∀ z ∈ Set.Ioo x y, IsLocalConst f z := by
+      intro z hz
+      by_contra hznot
+      obtain ⟨p, hp, hplc⟩ := hcase
+      have hfr : ∃ r ∈ Set.Ioo x y, r ∉ localConstReal f ∧ r ∈ closure (localConstReal f) := by
+        rcases lt_trichotomy p z with h | h | h
+        · obtain ⟨r, hr, hr1, hr2⟩ := exists_frontier_between hΦopen h hplc hznot
+          exact ⟨r, ⟨lt_of_lt_of_le hp.1 hr.1, lt_of_le_of_lt hr.2 hz.2⟩, hr1, hr2⟩
+        · exact absurd (h ▸ hplc) hznot
+        · obtain ⟨r, hr, hr1, hr2⟩ := exists_frontier_between' hΦopen h hznot hplc
+          exact ⟨r, ⟨lt_of_lt_of_le hz.1 hr.1, lt_of_le_of_lt hr.2 hp.2⟩, hr1, hr2⟩
+      obtain ⟨r, hr, hr1, hr2⟩ := hfr
+      obtain ⟨-, -, -, htr'⟩ := hout r hr.1 hr.2
+      exact htr' ⟨hr1, hr2⟩
+    have hlc : IsLocallyConstant (fun q : ↥(Set.Ioo x y) => f q.1) := by
+      intro s
+      rw [isOpen_iff_mem_nhds]
+      intro q hq
+      obtain ⟨d, hd, hc⟩ := hall q.1 q.2
+      have hU : {q' : ↥(Set.Ioo x y) | q'.1 ∈ Set.Ioo (q.1 - d) (q.1 + d)} ∈ nhds q :=
+        IsOpen.mem_nhds (isOpen_Ioo.preimage continuous_subtype_val) ⟨by linarith, by linarith⟩
+      refine Filter.mem_of_superset hU ?_
+      intro q' hq'
+      have hfeq : f q'.1 = f q.1 :=
+        hc q'.1 (by rw [abs_lt]; constructor <;> linarith [hq'.1, hq'.2])
+      show f q'.1 ∈ s
+      rw [hfeq]
+      exact hq
+    intro u hu v hv
+    haveI : PreconnectedSpace ↥(Set.Ioo x y) :=
+      isPreconnected_iff_preconnectedSpace.mp isPreconnected_Ioo
+    exact hlc.apply_eq_of_isPreconnected (x := ⟨u, hu⟩) (y := ⟨v, hv⟩)
+      isPreconnected_univ (mem_univ _) (mem_univ _)
+  · -- no locally-constant point: injective, hence strictly monotone
+    right
+    have hnoΦ : ∀ z ∈ Set.Ioo x y, ¬ IsLocalConst f z := fun z hz h => hcase ⟨z, hz, h⟩
+    have hnoMax : ∀ z ∈ Set.Ioo x y, z ∉ localMaxNCReal f := by
+      intro z hz
+      obtain ⟨-, h⟩ := (hout z hz.1 hz.2).1, (hout z hz.1 hz.2).2.1
+      exact h
+    have hnoMin : ∀ z ∈ Set.Ioo x y, z ∉ localMinNCReal f := by
+      intro z hz
+      exact (hout z hz.1 hz.2).2.2.1
+    have hinj : Set.InjOn f (Set.Ioo x y) :=
+      injOn_of_no_localConst_no_extremum hxy hcont hnoΦ hnoMax hnoMin
+    exact ContinuousOn.strictMonoOn_of_injOn_Ioo hxy hcont hinj
+
 end
