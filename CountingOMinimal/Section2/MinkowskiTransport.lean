@@ -507,57 +507,244 @@ theorem succMin_one_le_covolume_one_dim (L : Submodule ℤ (EuclideanSpace ℝ (
 
 end Base
 
+/-! ## The induction step, from the inputs m2/d1 supplies -/
+
+section Step
+
+/-- The projected lattice, transported to orthonormal coordinates of the hyperplane. -/
+abbrev projCoords {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    (L : Submodule ℤ E) (x : E) {N : ℕ} (e : OrthonormalBasis (Fin N) ℝ (orthLat x)) :
+    Submodule ℤ (EuclideanSpace ℝ (Fin N)) :=
+  ZLattice.comap ℝ (projLat L x) (e.repr.symm).toLinearMap
+
+/-- The three inputs that d1/m2 supplies (its `discreteTopology_projLat`, `span_projLat` and the
+covolume identity `covol L = ‖y‖ · covol(π L)`, the last in the orthonormal-coordinate form in
+which the induction hypothesis can use it). -/
+structure ProjInputs where
+  /-- the projected lattice is discrete (m2: `discreteTopology_projLat`). -/
+  disc : ∀ {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    (L : Submodule ℤ E) [DiscreteTopology L], IsZLattice ℝ L → ∀ y ∈ L, y ≠ 0 →
+    (∀ v ∈ L, v ≠ 0 → ‖y‖ ≤ ‖v‖) → DiscreteTopology (projLat L y)
+  /-- the projected lattice spans the hyperplane (m2: `span_projLat`). -/
+  span : ∀ {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    (L : Submodule ℤ E) (y : E), Submodule.span ℝ (projLat L y : Set (orthLat y)) = ⊤
+  /-- the covolume identity, in orthonormal coordinates of the hyperplane. -/
+  covol : ∀ (N : ℕ) (L : Submodule ℤ (EuclideanSpace ℝ (Fin (N + 2)))), ∀ [DiscreteTopology L],
+    IsZLattice ℝ L → ∀ y ∈ L, y ≠ 0 → (∀ v ∈ L, v ≠ 0 → ‖y‖ ≤ ‖v‖) →
+    ∀ (e : OrthonormalBasis (Fin (N + 1)) ℝ (orthLat y)),
+    ZLattice.covolume L = ‖y‖ * ZLattice.covolume (projCoords L y e)
+
+set_option maxHeartbeats 1000000 in
+/-- **Attainment of the shortest vector.**  A lattice has a non-zero vector of minimal norm. -/
+theorem exists_shortest {N : ℕ} (L : Submodule ℤ (EuclideanSpace ℝ (Fin N)))
+    [DiscreteTopology L] [IsZLattice ℝ L] (hN : 0 < N) :
+    ∃ y ∈ L, y ≠ 0 ∧ ∀ v ∈ L, v ≠ 0 → ‖y‖ ≤ ‖v‖ := by
+  classical
+  have hne : (smSet L 1).Nonempty := smSet_nonempty_of_isZLattice L (by
+    rw [show finrank ℝ (EuclideanSpace ℝ (Fin N)) = N from by simp]
+    exact hN)
+  have hpos : 0 < succMin L 1 := succMin_pos L one_pos hne
+  obtain ⟨lam, hlam, hlt⟩ := exists_lt_succMin_add L hne hpos
+  obtain ⟨v, hvL, hli, hb⟩ := hlam
+  have hv0 : v ⟨0, one_pos⟩ ≠ 0 := LinearIndependent.ne_zero _ hli
+  set R : ℝ := 2 * succMin L 1 with hR
+  have hvR : ‖v ⟨0, one_pos⟩‖ ≤ R := by
+    have h1 := hb ⟨0, one_pos⟩
+    rw [hR]; linarith
+  -- the lattice points in the closed ball of radius `R` are finite
+  have hfin : Set.Finite ({w : EuclideanSpace ℝ (Fin N) | ‖w‖ ≤ R} ∩ (L : Set _)) := by
+    have hball : Metric.closedBall (0 : EuclideanSpace ℝ (Fin N)) R
+        = {w : EuclideanSpace ℝ (Fin N) | ‖w‖ ≤ R} := by
+      ext w
+      simp [Metric.mem_closedBall, dist_eq_norm]
+    rw [← hball]
+    change ((_ : Set (EuclideanSpace ℝ (Fin N))) ∩ L.toAddSubgroup).Finite
+    have : DiscreteTopology L.toAddSubgroup := (inferInstance : DiscreteTopology L)
+    exact Metric.finite_isBounded_inter_isClosed DiscreteTopology.isDiscrete
+      Metric.isBounded_closedBall inferInstance
+  -- minimise the norm over the non-zero lattice points of that ball
+  have hmem : v ⟨0, one_pos⟩ ∈ ({w : EuclideanSpace ℝ (Fin N) | ‖w‖ ≤ R} ∩ (L : Set _)) :=
+    ⟨hvR, hvL _⟩
+  have hfin' : Set.Finite (({w : EuclideanSpace ℝ (Fin N) | ‖w‖ ≤ R} ∩ (L : Set _)) \ ({0} : Set (EuclideanSpace ℝ (Fin N)))) :=
+    hfin.subset (fun w hw => hw.1)
+  obtain ⟨y, hy, hymin⟩ := Finset.exists_min_image hfin'.toFinset (fun w => ‖w‖)
+    ⟨v ⟨0, one_pos⟩, by
+      rw [hfin'.mem_toFinset]
+      exact ⟨hmem, by simpa using hv0⟩⟩
+  have hy1 : y ∈ (({w : EuclideanSpace ℝ (Fin N) | ‖w‖ ≤ R} ∩ (L : Set _)) \ ({0} : Set (EuclideanSpace ℝ (Fin N)))) := hfin'.mem_toFinset.mp hy
+  have hyR : ‖y‖ ≤ R := hy1.1.1
+  refine ⟨y, hy1.1.2, ?_, fun w hw hw0 => ?_⟩
+  · simpa using hy1.2
+  · by_cases hle : ‖w‖ ≤ R
+    · refine hymin w (hfin'.mem_toFinset.mpr ⟨⟨hle, hw⟩, by simpa using hw0⟩)
+    · have hRw : R < ‖w‖ := not_le.mp hle
+      linarith
+
+set_option maxHeartbeats 1000000 in
+/-- **The induction step**, with the shortest vector and the facts about the projected lattice
+given explicitly: from the theorem in dimension `N + 1` to dimension `N + 2`. -/
+theorem minkowski_step (N : ℕ)
+    (ih : ∀ (M : Submodule ℤ (EuclideanSpace ℝ (Fin (N + 1)))), ∀ [DiscreteTopology M],
+      IsZLattice ℝ M →
+      (∏ i : Fin (N + 1), succMin M (i.val + 1)) ≤ minkConst (N + 1) * ZLattice.covolume M)
+    (L : Submodule ℤ (EuclideanSpace ℝ (Fin (N + 2)))) (hdisc : DiscreteTopology L)
+    (hL : IsZLattice ℝ L) (y : EuclideanSpace ℝ (Fin (N + 2))) (hyL : y ∈ L) (hy0 : y ≠ 0)
+    (hmin : ∀ v ∈ L, v ≠ 0 → ‖y‖ ≤ ‖v‖)
+    (hdiscP : DiscreteTopology (projLat L y))
+    (hspanP : Submodule.span ℝ (projLat L y : Set (orthLat y)) = ⊤)
+    (e : OrthonormalBasis (Fin (N + 1)) ℝ (orthLat y))
+    (hcovol : ZLattice.covolume L = ‖y‖ * ZLattice.covolume (ZLattice.comap ℝ (projLat L y) (e.repr.symm).toLinearMap)) :
+    (∏ i : Fin (N + 2), succMin L (i.val + 1)) ≤ minkConst (N + 2) * ZLattice.covolume L := by
+  classical
+  haveI := hdisc
+  haveI := hdiscP
+  haveI hZL : IsZLattice ℝ (projLat L y) := ⟨hspanP⟩
+  haveI hMd : DiscreteTopology (ZLattice.comap ℝ (projLat L y) (e.repr.symm).toLinearMap) :=
+    ZLattice.comap_discreteTopology ℝ (projLat L y) (e.repr.symm).continuous
+      (e.repr.symm).injective
+  haveI hMZ : IsZLattice ℝ (ZLattice.comap ℝ (projLat L y) (e.repr.symm).toLinearMap) :=
+    instIsZLatticeComap (K := ℝ) (L := projLat L y) (e := e.repr.symm.toContinuousLinearEquiv)
+  have ihM := ih (ZLattice.comap ℝ (projLat L y) (e.repr.symm).toLinearMap) hMZ
+  -- `λ₁(L) = ‖y‖`
+  have hlam1 : succMin L 1 = ‖y‖ := by
+    refine le_antisymm (succMin_one_le_norm L hyL hy0) ?_
+    refine le_csInf (smSet_nonempty_of_isZLattice L (by simp)) ?_
+    rintro lam ⟨v, hv, hli, hb⟩
+    exact (hmin (v ⟨0, one_pos⟩) (hv _) (LinearIndependent.ne_zero _ hli)).trans (hb _)
+  -- product splitting
+  have hsplit : (∏ i : Fin (N + 2), succMin L (i.val + 1))
+      = succMin L 1 * ∏ j : Fin (N + 1), succMin L (j.val + 1 + 1) := by
+    rw [Fin.prod_univ_succ]
+    congr 2 with j
+  -- the rounding lemma, termwise
+  have hround : ∀ j : Fin (N + 1),
+      succMin L (j.val + 1 + 1) ≤ 4 / 3 * succMin (ZLattice.comap ℝ (projLat L y) (e.repr.symm).toLinearMap) (j.val + 1) := by
+    intro j
+    have hj1 : 1 ≤ j.val + 1 := Nat.succ_le_succ (Nat.zero_le _)
+    have hne' : (smSet (projLat L y) (j.val + 1)).Nonempty := by
+      rw [← smSet_comap (projLat L y) e.repr.symm]
+      have hdim : finrank ℝ (EuclideanSpace ℝ (Fin (N + 1))) = N + 1 := by simp
+      exact smSet_nonempty_of_isZLattice (ZLattice.comap ℝ (projLat L y) (e.repr.symm).toLinearMap)
+        (by rw [hdim]; exact Nat.succ_le_succ (Fin.is_le j))
+    have hy1 : ‖y‖ ≤ 11 / 10 * succMin L 1 := by rw [hlam1]; linarith [norm_nonneg y]
+    have h := succMin_projLat_le L hy0 hyL hy1 hj1 hne'
+    rwa [← succMin_comap (projLat L y) e.repr.symm (j.val + 1)] at h
+  -- assemble
+  have hfin2 : (4 / 3) ^ (N + 1) * minkConst (N + 1) = minkConst (N + 2) := by
+    simp only [minkConst]
+  rw [hsplit, hlam1]
+  -- the four estimates
+  have step1 : ‖y‖ * ∏ j : Fin (N + 1), succMin L (j.val + 1 + 1)
+      ≤ ‖y‖ * ∏ j : Fin (N + 1), (4 / 3 * succMin (ZLattice.comap ℝ (projLat L y) (e.repr.symm).toLinearMap) (j.val + 1)) := by
+    refine mul_le_mul_of_nonneg_left
+      (Finset.prod_le_prod₀ (fun i _ => succMin_nonneg L (Nat.succ_pos _))
+        (fun i _ => hround i)) (norm_nonneg y)
+  have step2 : ‖y‖ * ∏ j : Fin (N + 1), (4 / 3 * succMin (ZLattice.comap ℝ (projLat L y) (e.repr.symm).toLinearMap) (j.val + 1))
+      = ‖y‖ * ((4 / 3) ^ (N + 1)
+          * ∏ j : Fin (N + 1), succMin (ZLattice.comap ℝ (projLat L y) (e.repr.symm).toLinearMap) (j.val + 1)) := by
+    rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+  have step3 : ‖y‖ * ((4 / 3) ^ (N + 1)
+        * ∏ j : Fin (N + 1), succMin (ZLattice.comap ℝ (projLat L y) (e.repr.symm).toLinearMap) (j.val + 1))
+      ≤ ‖y‖ * ((4 / 3) ^ (N + 1)
+        * (minkConst (N + 1) * ZLattice.covolume (ZLattice.comap ℝ (projLat L y) (e.repr.symm).toLinearMap))) := by
+    have h1 : (0:ℝ) < (4/3)^(N+1) := by positivity
+    exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ihM h1.le) (norm_nonneg y)
+  have step4 : ‖y‖ * ((4 / 3) ^ (N + 1)
+        * (minkConst (N + 1) * ZLattice.covolume (ZLattice.comap ℝ (projLat L y) (e.repr.symm).toLinearMap)))
+      = ((4 / 3) ^ (N + 1) * minkConst (N + 1))
+        * (‖y‖ * ZLattice.covolume (ZLattice.comap ℝ (projLat L y) (e.repr.symm).toLinearMap)) := by
+    ring
+  have step5 : ((4 / 3) ^ (N + 1) * minkConst (N + 1))
+        * (‖y‖ * ZLattice.covolume (ZLattice.comap ℝ (projLat L y) (e.repr.symm).toLinearMap))
+      = minkConst (N + 2) * ZLattice.covolume L := by
+    rw [hcovol, hfin2]
+  linarith [step1, step2, step3, step4, step5]
+
+end Step
+
+/-! ## The abstract theorem by induction, and the final assembly -/
+
+section Abs
+
+set_option maxHeartbeats 1000000 in
+/-- **The abstract theorem in every dimension**, by induction on the dimension: the base case is
+proved (`succMin_one_le_covolume_one_dim`), the step is `minkowski_step`, whose only inputs beyond
+this file are the three facts about the projected lattice supplied by d1/m2. -/
+theorem minkowski_abs
+    (hdiscP : ∀ {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+      (L : Submodule ℤ E) [DiscreteTopology L], IsZLattice ℝ L → ∀ y ∈ L, y ≠ 0 →
+      (∀ v ∈ L, v ≠ 0 → ‖y‖ ≤ ‖v‖) → DiscreteTopology (projLat L y))
+    (hspanP : ∀ {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+      (L : Submodule ℤ E) (y : E), Submodule.span ℝ (projLat L y : Set (orthLat y)) = ⊤)
+    (hcovol : ∀ (N : ℕ) (L : Submodule ℤ (EuclideanSpace ℝ (Fin (N + 2)))), ∀ [DiscreteTopology L],
+      IsZLattice ℝ L → ∀ y ∈ L, y ≠ 0 → (∀ v ∈ L, v ≠ 0 → ‖y‖ ≤ ‖v‖) →
+      ∀ (e : OrthonormalBasis (Fin (N + 1)) ℝ (orthLat y)),
+      ZLattice.covolume L
+        = ‖y‖ * ZLattice.covolume (ZLattice.comap ℝ (projLat L y) (e.repr.symm).toLinearMap)) :
+    ∀ (N : ℕ) (L : Submodule ℤ (EuclideanSpace ℝ (Fin (N + 1)))), ∀ [DiscreteTopology L],
+      IsZLattice ℝ L →
+      (∏ i : Fin (N + 1), succMin L (i.val + 1)) ≤ minkConst (N + 1) * ZLattice.covolume L := by
+  intro N
+  induction N with
+  | zero =>
+    intro L hd hL
+    haveI := hd
+    have h := succMin_one_le_covolume_one_dim L
+    rw [Fin.prod_univ_one]
+    simpa [minkConst] using h
+  | succ N ih =>
+    intro L hd hL
+    haveI := hd
+    obtain ⟨y, hyL, hy0, hmin⟩ := exists_shortest L (by omega)
+    have hdim : finrank ℝ (EuclideanSpace ℝ (Fin (N + 1 + 1))) = N + 1 + 1 := by simp
+    haveI : Fact (finrank ℝ (EuclideanSpace ℝ (Fin (N + 1 + 1))) = (N + 1) + 1) := ⟨by rw [hdim]⟩
+    have hfin : finrank ℝ (orthLat y) = N + 1 :=
+      Submodule.finrank_orthogonal_span_singleton (𝕜 := ℝ) hy0
+    let e : OrthonormalBasis (Fin (N + 1)) ℝ (orthLat y) :=
+      (stdOrthonormalBasis ℝ (orthLat y)).reindex (finCongr hfin)
+    exact minkowski_step N ih L hd hL y hyL hy0 hmin (hdiscP L hL y hyL hy0 hmin) (hspanP L y) e
+      (hcovol N L hL y hyL hy0 hmin e)
+
+end Abs
+
 section Assembly
 
-/-- **Minkowski's second theorem for the repository's `Lattice`, from the abstract induction
-step.**
+set_option maxHeartbeats 1000000 in
+/-- **Minkowski's second theorem** for the repository's `Lattice`, in the form §2 of
+Barroero--Widmer needs:
 
-The single hypothesis `hstep` is the induction step, in an arbitrary finite-dimensional real
-inner product space `E` of dimension `N + 2`, with the explicit constant
-`minkConst N = (4/3)^(N(N-1)/2)`: it is what `succMin_projLat_le` + the projection bridge
-(discreteness of `πL`, and `covol(πL)·‖x‖ ≤ covol L`) + the induction hypothesis at `N + 1`
-give, the hyperplane case being discharged through the isometry `yᗮ ≃ EuclideanSpace ℝ (Fin N)`
-(`succMin_comap`).
+  `∏ i, λ_i(Λ) ≤ N₀ · det Λ`  with `N₀ = (4/3)^(n(n-1)/2)`.
 
-The one-dimensional case `n = 1` is **proved unconditionally** here
-(`succMin_one_le_covolume_one_dim`), so `hstep` is only needed from dimension `2` on.
-
-Everything else — the transport `Lattice n → Submodule ℤ (EuclideanSpace ℝ (Fin n))`, the
-identification of the successive minima (`succMin_subE`) and of the covolume (`covol_subE`),
-and the assembly — is proved here. The constant obtained is `N₀ = minkConst n = (4/3)^(n(n-1)/2)`. -/
+It is proved here from the three facts about the projected lattice `π_{y^⊥}(Λ)` that d1/m2
+supplies: discreteness, spanning, and the covolume identity `det L = ‖y‖ · det(π L)` for `y` a
+shortest vector.  Everything else in this file is unconditional: the rounding lemma with the
+explicit constant `4/3`, the transport between the repository's `Lattice n` and the Euclidean
+space (`succMin_subE`, `covol_subE`), the one-dimensional base case, the attainment of the
+shortest vector, and the induction. -/
 theorem exists_minkowski_second
-    (hstep : ∀ (N : ℕ) (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-      [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] (μ : Measure E)
-      [Measure.IsAddHaarMeasure μ] (L : Submodule ℤ E), ∀ [DiscreteTopology L], IsZLattice ℝ L →
-      finrank ℝ E = N + 2 →
-      (∏ i : Fin (N + 2), succMin L (i.val + 1)) ≤ minkConst (N + 2) * ZLattice.covolume L μ)
+    (hdiscP : ∀ {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+      (L : Submodule ℤ E) [DiscreteTopology L], IsZLattice ℝ L → ∀ y ∈ L, y ≠ 0 →
+      (∀ v ∈ L, v ≠ 0 → ‖y‖ ≤ ‖v‖) → DiscreteTopology (projLat L y))
+    (hspanP : ∀ {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+      (L : Submodule ℤ E) (y : E), Submodule.span ℝ (projLat L y : Set (orthLat y)) = ⊤)
+    (hcovol : ∀ (N : ℕ) (L : Submodule ℤ (EuclideanSpace ℝ (Fin (N + 2)))), ∀ [DiscreteTopology L],
+      IsZLattice ℝ L → ∀ y ∈ L, y ≠ 0 → (∀ v ∈ L, v ≠ 0 → ‖y‖ ≤ ‖v‖) →
+      ∀ (e : OrthonormalBasis (Fin (N + 1)) ℝ (orthLat y)),
+      ZLattice.covolume L
+        = ‖y‖ * ZLattice.covolume (ZLattice.comap ℝ (projLat L y) (e.repr.symm).toLinearMap))
     (n : ℕ) (hn : 0 < n) :
     ∃ N₀ : ℝ, 0 < N₀ ∧ ∀ Λ : Lattice n,
       (∏ i : Fin n, Λ.successiveMin i) ≤ N₀ * Λ.covol := by
-  rcases Nat.eq_or_lt_of_le hn with h1 | h2
-  · -- dimension one, proved unconditionally
-    subst h1
-    refine ⟨1, one_pos, fun Λ => ?_⟩
-    haveI := subE_discrete Λ
-    haveI := subE_isZLattice Λ
-    rw [Fin.prod_univ_one, one_mul]
-    calc Λ.successiveMin 0
-        = succMin (subE 1 Λ) (0 + 1) := (succMin_subE Λ 0).symm
-      _ ≤ ZLattice.covolume (subE 1 Λ) := succMin_one_le_covolume_one_dim (subE 1 Λ)
-      _ = Λ.covol := covol_subE Λ
-  · -- dimension at least two: the induction step
-    obtain ⟨N, rfl⟩ : ∃ N, n = N + 2 := ⟨n - 2, by omega⟩
-    refine ⟨minkConst (N + 2), minkConst_pos _, fun Λ => ?_⟩
-    haveI := subE_discrete Λ
-    haveI := subE_isZLattice Λ
-    have hdim : finrank ℝ (EuclideanSpace ℝ (Fin (N + 2))) = N + 2 := by simp
-    calc (∏ i : Fin (N + 2), Λ.successiveMin i)
-        = ∏ i : Fin (N + 2), succMin (subE (N + 2) Λ) (i.val + 1) :=
-          Finset.prod_congr rfl fun i _ => (succMin_subE Λ i).symm
-      _ ≤ minkConst (N + 2) * ZLattice.covolume (subE (N + 2) Λ) :=
-          hstep N (EuclideanSpace ℝ (Fin (N + 2))) volume (subE (N + 2) Λ)
-            (subE_isZLattice Λ) hdim
-      _ = minkConst (N + 2) * Λ.covol := by rw [covol_subE]
+  obtain ⟨N, rfl⟩ : ∃ N, n = N + 1 := ⟨n - 1, by omega⟩
+  refine ⟨minkConst (N + 1), minkConst_pos _, fun Λ => ?_⟩
+  haveI := subE_discrete Λ
+  haveI := subE_isZLattice Λ
+  have h := minkowski_abs hdiscP hspanP hcovol N (subE (N + 1) Λ) (subE_isZLattice Λ)
+  calc (∏ i : Fin (N + 1), Λ.successiveMin i)
+      = ∏ i : Fin (N + 1), succMin (subE (N + 1) Λ) (i.val + 1) :=
+        Finset.prod_congr rfl fun i _ => (succMin_subE Λ i).symm
+    _ ≤ minkConst (N + 1) * ZLattice.covolume (subE (N + 1) Λ) := h
+    _ = minkConst (N + 1) * Λ.covol := by rw [covol_subE]
 
 /-- **The same, with a free constant.**  If the abstract theorem holds in every dimension
 `N ≥ 2` with the constant `C ^ (N (N-1) / 2)` — which is what the induction step
@@ -620,6 +807,9 @@ section Audit
 #print axioms CountingOMinimal.subE_discrete
 #print axioms CountingOMinimal.subE_isZLattice
 #print axioms CountingOMinimal.eucNorm_eq_norm
+#print axioms CountingOMinimal.exists_shortest
+#print axioms CountingOMinimal.minkowski_step
+#print axioms CountingOMinimal.minkowski_abs
 #print axioms CountingOMinimal.exists_minkowski_second
 #print axioms CountingOMinimal.exists_minkowski_second_of_abs
 
