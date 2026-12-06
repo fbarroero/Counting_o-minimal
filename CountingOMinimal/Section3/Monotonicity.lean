@@ -1,26 +1,41 @@
 /-
 Copyright: TBD (the repository has no licence or copyright holder yet).
 
-# The monotonicity theorem of van den Dries (3.1.2): preparation
+# The monotonicity theorem of van den Dries (3.1.2): the breakpoints
 
 `CountingOMinimal/Section3/Continuity.lean` proves the first half of van den Dries,
 *Tame Topology and O-minimal Structures*, Theorem 3.1.2: a definable `f : ℝ → ℝ` has finitely
-many discontinuities, and no interval of local extrema.  This file supplies what the second
-half (the finite splitting into pieces on which `f` is continuous and constant or strictly
-monotone) rests on:
+many discontinuities, and no interval of local extrema.  This file supplies the finite
+breakpoint set of the second half — the finite splitting into pieces on which `f` is continuous
+and constant or strictly monotone.
 
-* (universal block elimination, `definable_forallBlock`, is in `Section3/Lemma315.lean`);
-* `isLocalConst_iff_localMax_localMin` and the definability of the locally-constant set;
-* the definability and **finiteness** of the sets of non-locally-constant local maxima and
-  local minima, which together with the discontinuities are the breakpoints of the splitting.
+The breakpoints are of three kinds, and all three sets are proved finite here or in
+`Continuity.lean`:
+
+* the discontinuities (`finite_discontinuities`);
+* the local maxima and minima at which `f` is not locally constant
+  (`localMaxNCReal_finite`, `localMinNCReal_finite`), by `not_interval_localMax`;
+* the **transition points** of the locally-constant set
+  (`transitionReal_finite`): points outside it but in its closure, where `f` can pass from
+  locally constant to locally injective without a discontinuity or a local extremum.  The
+  example is `max(t, 0)` at `t = 0`, which is why this third class cannot be omitted.
 
 ## Main results
 
-* `definable_localConstPts` — the locally-constant set is definable (it is the
-  intersection of the local-maximum and local-minimum sets);
-* `localMaxNCReal_finite`, `localMinNCReal_finite` — the non-locally-constant local maxima and
-  minima form finite sets.  These, with the discontinuities, are the breakpoints of the
-  monotonicity theorem's splitting, which is the next stage.
+* `isLocalConst_iff_localMax_localMin` — local constancy is "local max and local min", which
+  makes the locally-constant set definable for free;
+* `definable_localConstPts`, `definable_localMaxNC`, `definable_localMinNC`,
+  `localMaxNCReal_finite`, `localMinNCReal_finite`;
+* `closure_eq_setOf_abs`, `closure_iff_no_gap`, `definable_closureReal` — the closure of a
+  definable subset of `ℝ` is definable, through the metric formula and universal block
+  elimination (`definable_forallBlock`, in `Section3/Lemma315.lean`);
+* `definable_transitionReal`, `transitionReal_finite` — the boundary of the locally-constant
+  set is definable and finite.
+
+The remaining step of the monotonicity theorem is the splitting itself: on a piece avoiding
+the breakpoints, the locally-constant and locally-injective points are open and cover a
+connected interval, so one of them is everything, and `ContinuousOn.strictMonoOn_of_injOn_Ioo`
+finishes.
 -/
 import CountingOMinimal.Section3.Continuity
 import CountingOMinimal.Section3.Lemma315
@@ -326,5 +341,174 @@ theorem closure_iff_no_gap {A : Set ℝ} {x : ℝ} :
     by_contra hcon
     push Not at hcon
     exact h ⟨ε, hε, fun y hy => absurd hy.1 (not_lt.mpr (hcon y hy.2))⟩
+
+/-! ## Coordinate readings of the appended vectors -/
+
+theorem two0 (p : Space 2) (z : Space 1) : (pair p z) 0 = p 0 := by
+  show Fin.append p z (0 : Fin (2 + 1)) = p 0
+  rw [show (0 : Fin (2 + 1)) = Fin.castAdd 1 (0 : Fin 2) from rfl, Fin.append_left]
+
+theorem two1 (p : Space 2) (z : Space 1) : (pair p z) 1 = p 1 := by
+  show Fin.append p z (1 : Fin (2 + 1)) = p 1
+  rw [show (1 : Fin (2 + 1)) = Fin.castAdd 1 (1 : Fin 2) from rfl, Fin.append_left]
+
+theorem two2 (p : Space 2) (z : Space 1) : (pair p z) 2 = z 0 := by
+  show Fin.append p z (2 : Fin (2 + 1)) = z 0
+  rw [show (2 : Fin (2 + 1)) = Fin.natAdd 2 (0 : Fin 1) from rfl, Fin.append_right]
+
+theorem bin0 (p : Space 1) (e : Space 1) : (pair p e) 0 = p 0 := by
+  show Fin.append p e (0 : Fin (1 + 1)) = p 0
+  rw [show (0 : Fin (1 + 1)) = Fin.castAdd 1 (0 : Fin 1) from rfl, Fin.append_left]
+
+theorem bin1 (p : Space 1) (e : Space 1) : (pair p e) 1 = e 0 := by
+  show Fin.append p e (1 : Fin (1 + 1)) = e 0
+  rw [show (1 : Fin (1 + 1)) = Fin.natAdd 1 (0 : Fin 1) from rfl, Fin.append_right]
+
+/-! ## The gap set: `ε > 0` with no point of `A` within `ε` of `x` -/
+
+/-- The witness set "some point of `A` within `ε` of `x`", in the coordinates `(x, ε, y)`. -/
+def gapWitness (A : Set ℝ) : Set (Space 3) :=
+  {p | |p 2 - p 0| < p 1 ∧ (fun _ : Fin 1 => p 2) ∈ {x : Space 1 | x 0 ∈ A}}
+
+theorem definable_gapWitness {A : Set ℝ}
+    (hA : S.Definable 1 {x : Space 1 | x 0 ∈ A}) : S.Definable 3 (gapWitness A) :=
+  lemma_3_1_i_proof S (definable_abs_sub_lt S (2 : Fin 3) (0 : Fin 3) (1 : Fin 3))
+    (definable_coordMem S hA (2 : Fin 3))
+
+/-- The gap set in the coordinates `(x, ε)`: `ε > 0` and no point of `A` within `ε` of `x`. -/
+def gapSet (A : Set ℝ) : Set (Space 2) :=
+  {p | 0 < p 1 ∧ ∀ z : Space 1, pair p z ∈ (gapWitness A)ᶜ}
+
+theorem mem_gapSet {A : Set ℝ} {p : Space 2} :
+    p ∈ gapSet A ↔ 0 < p 1 ∧ ∀ z : Space 1, ¬ (|z 0 - p 0| < p 1 ∧ z 0 ∈ A) := by
+  have hcoord : ∀ z : Space 1,
+      (pair p z ∈ (gapWitness A)ᶜ)
+        ↔ ¬ (|z 0 - p 0| < p 1 ∧ z 0 ∈ A) := by
+    intro z
+    simp only [Set.mem_compl_iff, gapWitness, Set.mem_ofPred_eq, not_and]
+    rw [two0, two1, two2]
+  simp only [gapSet, Set.mem_ofPred_eq]
+  exact ⟨fun h => ⟨h.1, fun z => (hcoord z).mp (h.2 z)⟩,
+    fun h => ⟨h.1, fun z => (hcoord z).mpr (h.2 z)⟩⟩
+
+theorem definable_gapSet {A : Set ℝ}
+    (hA : S.Definable 1 {x : Space 1 | x 0 ∈ A}) : S.Definable 2 (gapSet A) := by
+  have hpos : S.Definable 2 {p : Space 2 | 0 < p 1} := by
+    have h := definable_poly_lt S (n := 2) (- MvPolynomial.X (1 : Fin 2))
+    have hset : {x : Space 2 | MvPolynomial.eval x (- MvPolynomial.X (1 : Fin 2)) < 0}
+        = {p : Space 2 | 0 < p 1} := by
+      ext p
+      simp only [Set.mem_ofPred_eq, MvPolynomial.eval_neg, MvPolynomial.eval_X]
+      constructor <;> intro hp <;> linarith
+    rwa [hset] at h
+  have hno : S.Definable 3 (gapWitness A)ᶜ :=
+    S.definable_compl 3 (definable_gapWitness S hA)
+  have hall : S.Definable 2 {p : Space 2 | ∀ z : Space 1, pair p z ∈ (gapWitness A)ᶜ} :=
+    definable_forallBlock S 1 hno
+  have h := lemma_3_1_i_proof S (by simpa using hpos) hall
+  have hset : ({p : Space 2 | 0 < p 1} ∩ {p : Space 2 | ∀ z : Space 1, pair p z ∈ (gapWitness A)ᶜ})
+      = gapSet A := rfl
+  rwa [hset] at h
+
+/-! ## The closure of a definable subset of `ℝ` is definable -/
+
+theorem definable_closureReal {A : Set ℝ}
+    (hA : S.Definable 1 {x : Space 1 | x 0 ∈ A}) :
+    S.Definable 1 {x : Space 1 | x 0 ∈ closure A} := by
+  have hgap := definable_gapSet S hA
+  have hex : S.Definable 1 {x : Space 1 | ∃ e : Space 1, pair x e ∈ gapSet A} :=
+    definable_projLast S 1 hgap
+  have hcomp := S.definable_compl 1 hex
+  have hset : {x : Space 1 | x 0 ∈ closure A}
+      = ({x : Space 1 | ∃ e : Space 1, pair x e ∈ gapSet A})ᶜ := by
+    ext p
+    simp only [Set.mem_ofPred_eq, Set.mem_compl_iff]
+    rw [closure_iff_no_gap]
+    constructor
+    · rintro h ⟨e, he⟩
+      rw [mem_gapSet, bin0, bin1] at he
+      exact h ⟨e 0, he.1, fun y hy => he.2 (fun _ => y) (by simpa using hy)⟩
+    · rintro h ⟨ε, hε, hall⟩
+      refine h ⟨fun _ => ε, ?_⟩
+      rw [mem_gapSet, bin0, bin1]
+      exact ⟨by simpa using hε, fun z => hall (z 0)⟩
+  rw [hset]
+  exact hcomp
+
+/-! ## The boundary of the locally-constant set is finite
+
+A transition point — where the function stops being locally constant without a discontinuity or
+a local extremum, as `max(t, 0)` does at `0` — is a point outside the locally-constant set that
+lies in its closure.  That set contains no interval: its complement contains the locally
+constant set, and the o-minimal cover of the latter consists of intervals, each of which must
+lie entirely to one side of an interval of transition points. -/
+
+/-- The locally-constant set, as a set of reals. -/
+def localConstReal (f : ℝ → ℝ) : Set ℝ := {x : ℝ | IsLocalConst f x}
+
+theorem definable_localConstReal {g : ℝ → ℝ} (hg : S.Definable 2 (graphF g)) :
+    S.Definable 1 {x : Space 1 | x 0 ∈ localConstReal g} := by
+  have hset : {x : Space 1 | x 0 ∈ localConstReal g} = localConstPts g := by
+    ext p
+    rw [space1_eq_apply_zero p]
+    exact (mem_localConstPts (g := g)).symm
+  rw [hset]
+  exact definable_localConstPts S hg
+
+/-- **The transition points of a definable function**: not locally constant, but in the closure
+of the locally-constant set. -/
+def transitionReal (f : ℝ → ℝ) : Set ℝ :=
+  {x : ℝ | ¬ IsLocalConst f x ∧ x ∈ closure (localConstReal f)}
+
+theorem definable_transitionReal {f : ℝ → ℝ} (hf : S.Definable 2 (graphF f)) :
+    S.Definable 1 {x : Space 1 | x 0 ∈ transitionReal f} := by
+  have hΦ := definable_localConstReal S hf
+  have hcl := definable_closureReal S hΦ
+  have h := lemma_3_1_i_proof S (S.definable_compl 1 hΦ) hcl
+  have hset : ({x : Space 1 | x 0 ∈ localConstReal f})ᶜ
+      ∩ {x : Space 1 | x 0 ∈ closure (localConstReal f)}
+      = {x : Space 1 | x 0 ∈ transitionReal f} := rfl
+  rwa [hset] at h
+
+/-- **The transition points of a definable function are finite.** -/
+theorem transitionReal_finite {f : ℝ → ℝ} (hf : S.Definable 2 (graphF f)) :
+    (transitionReal f).Finite := by
+  refine definable_finite_of_no_interval S (definable_transitionReal S hf) ?_
+  intro u v huv hsub
+  have hnotmem : ∀ x ∈ Set.Ioo u v, ¬ IsLocalConst f x := fun x hx => (hsub hx).1
+  have hclos : Set.Ioo u v ⊆ closure (localConstReal f) := fun x hx => (hsub hx).2
+  have hdisj : localConstReal f ∩ Set.Ioo u v = ∅ := by
+    rw [Set.eq_empty_iff_forall_notMem]
+    rintro x ⟨hxΦ, hx⟩
+    exact hnotmem x hx hxΦ
+  obtain ⟨h, J, hJ, hEq⟩ := ominimal_ordConnected S (definable_localConstReal S hf)
+  have hJsub : ∀ k, J k ⊆ Set.Iic u ∪ Set.Ici v := by
+    intro k x hx
+    by_cases h1 : x ≤ u
+    · exact Or.inl h1
+    rw [not_le] at h1
+    by_cases h2 : v ≤ x
+    · exact Or.inr h2
+    rw [not_le] at h2
+    exfalso
+    have hxΦ : x ∈ localConstReal f := by
+      rw [show localConstReal f = ⋃ k, J k from hEq]
+      exact Set.mem_iUnion.mpr ⟨k, hx⟩
+    exact Set.eq_empty_iff_forall_notMem.mp hdisj x ⟨hxΦ, ⟨h1, h2⟩⟩
+  have hΦsub : localConstReal f ⊆ Set.Iic u ∪ Set.Ici v := by
+    rw [show localConstReal f = ⋃ k, J k from hEq]
+    intro x hx
+    obtain ⟨k, hk⟩ := Set.mem_iUnion.mp hx
+    exact hJsub k hk
+  have hclosed : IsClosed (Set.Iic u ∪ Set.Ici v) := isClosed_Iic.union isClosed_Ici
+  have hclosure : closure (localConstReal f) ⊆ Set.Iic u ∪ Set.Ici v :=
+    hclosed.closure_subset_iff.mpr hΦsub
+  have hmem : (u + v) / 2 ∈ Set.Ioo u v := by
+    constructor <;> linarith
+  rcases hclosure (hclos hmem) with h1 | h1
+  · have h1' : (u + v) / 2 ≤ u := h1
+    linarith [hmem.1]
+  · have h1' : v ≤ (u + v) / 2 := h1
+    linarith [hmem.2]
 
 end
