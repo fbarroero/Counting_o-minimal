@@ -4,6 +4,8 @@ import CountingOMinimal.Section2.Cassels
 import CountingOMinimal.Section2.CasselsOrbit
 import CountingOMinimal.Section2.CasselsStatement
 import CountingOMinimal.Section2.MinkowskiTransport
+import CountingOMinimal.Section2.CovolumePartial
 import CountingOMinimal.Section2.Glue
 import CountingOMinimal.Section2.Chain
+import CountingOMinimal.Section2.ChainNoCassels
 import CountingOMinimal.Section4
