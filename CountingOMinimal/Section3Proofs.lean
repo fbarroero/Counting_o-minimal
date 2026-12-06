@@ -4,17 +4,42 @@ Copyright: TBD (the repository has no licence or copyright holder yet).
 # Proofs for §3 of Barroero--Widmer
 
 The statement layer for §3 is `CountingOMinimal/Statement/Section3.lean`, which is
-`sorry`-ed; this library holds the proofs of its items, one file per group, so that the
-statement layer stays free of proof dependencies and the root library's axiom audit stays
-clean.
+`sorry`-ed; this library holds the proofs of its items and of the lemmas they rest on, one
+file per group, so that the statement layer stays free of proof dependencies and the root
+library's axiom audit stays clean.
+
+## Proved outright
 
 * `CountingOMinimal.Section3.Cells` — Lemma 3.4: every cell (Definition 3.3) is connected.
 * `CountingOMinimal.Section3.Elementary` — Lemma 3.1 (i)--(vi), display (3.1) and Lemma 3.8
   (i)--(iii): the closure properties of definable sets, from the axioms alone.
+* `CountingOMinimal.Section3.Lemma315` — Lemma 3.15: the fibre-wise interior, closure and
+  boundary of a definable family are definable.
+* `CountingOMinimal.Section3.CellsDefinable` — every cell is definable, and definable
+  substitution (the composition of definable maps stays definable).
+* `CountingOMinimal.Section3.Ominimal1D`, `FibreCard`, `Continuity` — the one-dimensional
+  o-minimal toolkit, and the first half of the monotonicity theorem of van den Dries 3.1.2:
+  a definable `f : ℝ → ℝ` has only finitely many discontinuities, and no interval of local
+  extrema.
 
-Still unproved in §3: Lemma 3.8 (iv), Theorem 3.6 (cell decomposition),
-Proposition 3.12, Corollary 3.13, Proposition 3.14, Lemma 3.15, and Theorem 3.10 /
-Corollary 3.11 (Pila--Wilkie).
+## Proved from Theorem 3.6 (cell decomposition), which is the one open input
+
+* `CountingOMinimal.Section3.Corollary313` — Corollary 3.13 in all fibre dimensions, both
+  clauses, from `Theorem36Hypothesis`; and the paper's Lemma 4.1 with Theorem 3.6 as its only
+  §3 input.
+
+## What is left of §3
+
+Lemma 3.8 (iv), Theorem 3.6 (cell decomposition), Proposition 3.12 and Proposition 3.14 in
+general, and Theorem 3.10 / Corollary 3.11 (Pila--Wilkie). Uniform finiteness of finite fibres
+is *equivalent* to the component bound of Corollary 3.13, so Theorem 3.6 is the whole of the
+remaining difficulty.
 -/
 import CountingOMinimal.Section3.Cells
 import CountingOMinimal.Section3.Elementary
+import CountingOMinimal.Section3.Ominimal1D
+import CountingOMinimal.Section3.FibreCard
+import CountingOMinimal.Section3.Continuity
+import CountingOMinimal.Section3.Lemma315
+import CountingOMinimal.Section3.CellsDefinable
+import CountingOMinimal.Section3.Corollary313
