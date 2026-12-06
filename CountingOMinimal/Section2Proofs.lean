@@ -1,4 +1,5 @@
 import CountingOMinimal.Section2.Foundation
 import CountingOMinimal.Section2.Lemma24
+import CountingOMinimal.Section2.Cassels
 import CountingOMinimal.Section2.Chain
 import CountingOMinimal.Section4
