@@ -52,3 +52,4 @@ import CountingOMinimal.Section3.Derived
 import CountingOMinimal.Section3.LeftComp
 import CountingOMinimal.Section3.Section6Definability
 import CountingOMinimal.Section3.Obstructions
+import CountingOMinimal.Section3.Monotonicity
