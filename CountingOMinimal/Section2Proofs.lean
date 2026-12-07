@@ -18,6 +18,7 @@ import CountingOMinimal.Section2.CovolumePartial
 import CountingOMinimal.Section2.Glue
 import CountingOMinimal.Section2.Lemma22Reduction
 import CountingOMinimal.Section2.BallVolume
+import CountingOMinimal.Section2.FoldingCore
 import CountingOMinimal.Section2.Lemma22LowDimension
 import CountingOMinimal.Section2.Chain
 import CountingOMinimal.Section2.ChainNoCassels
