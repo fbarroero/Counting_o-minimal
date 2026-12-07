@@ -15,7 +15,8 @@ for a compact `D ⊆ ℝⁿ`, a `j`-element index set `I`, and `N₀` a Minkowsk
 Proved here, sorry-free:
 
 * `eucNorm_sq`, `eucNorm_nonneg`, `eucNorm_eq_zero_iff`, `eucNorm_smul`, `abs_dotProduct_le`
-  (the Euclidean norm written with sums, and Cauchy–Schwarz);
+  (the Euclidean norm written with sums, and Cauchy–Schwarz), and `eucNorm_le_sqrt_mul`
+  (`∀ i, ‖x i‖ ≤ R → eucNorm x ≤ √n · R`, used for the projection volumes);
 * `abs_det_le_sqrt_factorial_mul_prod_eucNorm_col/row` — **Hadamard's inequality** with the
   harmless extra factor `√(n!)`, deduced from Mathlib's `Matrix.det_le` applied to the
   column-normalised matrix (this replaces `Matrix.det_le`-versus-Hadamard of `docs/plan.md`);
@@ -86,6 +87,18 @@ theorem abs_dotProduct_le {n : ℕ} (x y : Space n) :
     rw [mul_pow, sq_abs]; exact h
   exact (abs_le_of_sq_le_sq' h2 (mul_nonneg (eucNorm_nonneg _) (eucNorm_nonneg _))).2
 
+theorem eucNorm_le_sqrt_mul {n : ℕ} {x : Space n} {R : ℝ} (hR : ∀ i, ‖x i‖ ≤ R)
+    (hR0 : 0 ≤ R) : eucNorm x ≤ Real.sqrt n * R := by
+  calc eucNorm x = Real.sqrt (∑ i, (x i) ^ 2) := rfl
+    _ ≤ Real.sqrt (∑ _i : Fin n, R ^ 2) := by
+        apply Real.sqrt_le_sqrt
+        refine Finset.sum_le_sum fun i _ => ?_
+        rw [← sq_abs]
+        exact pow_le_pow_left₀ (abs_nonneg _) (hR i) 2
+    _ = Real.sqrt n * R := by
+        rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
+        rw [Real.sqrt_mul (by positivity), Real.sqrt_sq hR0]
+
 /-! ## Hadamard's inequality -/
 
 /-- **Hadamard's inequality**, with the factor `√(n!)` that is harmless for the applications
@@ -126,8 +139,7 @@ theorem abs_det_le_sqrt_factorial_mul_prod_eucNorm_col {n : ℕ}
         _ = (∑ k, A k i * A k j) * (v i * v j) := by
             rw [Finset.sum_mul]
             exact Finset.sum_congr rfl fun k _ => by ring
-    have hvd : ∀ j, v j = (d j)⁻¹ := fun j => rfl
-    rw [h, hvd, hvd, abs_mul, abs_mul, abs_of_pos (inv_pos.mpr (hdpos i)),
+    rw [h, hv, abs_mul, abs_mul, abs_of_pos (inv_pos.mpr (hdpos i)),
       abs_of_pos (inv_pos.mpr (hdpos j))]
     have hcs : |∑ k, A k i * A k j| ≤ d i * d j := by
       calc |∑ k, A k i * A k j| ≤ eucNorm (fun k => A k i) * eucNorm (fun k => A k j) :=
@@ -142,9 +154,8 @@ theorem abs_det_le_sqrt_factorial_mul_prod_eucNorm_col {n : ℕ}
           have hj := (hdpos j).ne'
           field_simp
   have hdetB : |(B.transpose * B).det| ≤ (n.factorial : ℝ) * 1 ^ n := by
-    have h := Matrix.det_le (abv := AbsoluteValue.abs) (A := B.transpose * B) (x := (1 : ℝ))
+    simpa using Matrix.det_le (abv := AbsoluteValue.abs) (A := B.transpose * B) (x := (1 : ℝ))
       (by intro i j; simpa using hentry i j)
-    simpa using h
   -- conclude
   have hB2 : (B.transpose * B).det = B.det ^ 2 := by
     rw [Matrix.det_mul, Matrix.det_transpose, sq]
@@ -211,15 +222,12 @@ theorem abs_equivFun_mul_covol_le {n : ℕ} (Λ : Lattice n) (b : Basis (Fin n) 
     · refine Finset.prod_congr rfl fun p hp => ?_
       rw [Matrix.updateRow_ne (Finset.ne_of_mem_erase hp)]
       simp [hM]
-  have hbound : |(M.updateRow i z).det| ≤
-      Real.sqrt (n.factorial) * (eucNorm z * ∏ p ∈ Finset.univ.erase i, eucNorm (b p)) := by
-    rw [hprod] at hhad
-    exact hhad
   have hcov : Λ.covol = |M.det| := by rw [hM]; exact covol_eq_abs_det Λ b hΛ
   have habs : |b.equivFun z i| * Λ.covol = |(M.updateRow i z).det| := by
     rw [hcov, ← abs_mul, ← hcramer]
+  rw [hprod] at hhad
   rw [habs]
-  simpa only [mul_assoc] using hbound
+  simpa only [mul_assoc] using hhad
 
 /-! ## Successive minima and the volume of the Euclidean unit ball -/
 
@@ -248,14 +256,12 @@ theorem prod_eucNorm_le {n : ℕ} (Λ : Lattice n) (b : Basis (Fin n) ℝ (Space
     have h3 : (∏ p : Fin n, ((p : ℕ) + 1 : ℝ)) ≤ ∏ _p : Fin n, (n : ℝ) :=
       Finset.prod_le_prod₀ (fun i _ => by positivity) fun i _ => h2 i
     simpa using h3
-  have hprod : (∏ p : Fin n, Λ.successiveMin p) ≤ N₀ * Λ.covol := hMin
-  have hnn : (0 : ℝ) ≤ ∏ p : Fin n, ((p : ℕ) + 1 : ℝ) := Finset.prod_nonneg fun i _ => by positivity
   calc (∏ p : Fin n, eucNorm (b p))
       ≤ ∏ p : Fin n, (((p : ℕ) + 1) * Λ.successiveMin p) := h1
     _ = (∏ p : Fin n, ((p : ℕ) + 1 : ℝ)) * ∏ p : Fin n, Λ.successiveMin p := by
         rw [Finset.prod_mul_distrib]
     _ ≤ (n : ℝ) ^ n * (N₀ * Λ.covol) := by
-        refine mul_le_mul hfac hprod (Finset.prod_nonneg fun i _ => successiveMin_nonneg Λ i)
+        refine mul_le_mul hfac hMin (Finset.prod_nonneg fun i _ => successiveMin_nonneg Λ i)
           (by positivity)
     _ = (n : ℝ) ^ n * N₀ * Λ.covol := by ring
 
@@ -288,12 +294,12 @@ theorem det_gramFun_le {ι : Type*} [Fintype ι] [DecidableEq ι] (b : ι → Sp
       simp [gramFun_apply, hi]
     rw [hdet0]
     exact mul_nonneg (by positivity) (Finset.prod_nonneg fun j _ => by positivity)
-  push_neg at hzero
+  push Not at hzero
   set d : ι → ℝ := fun i => eucNorm (b i) with hd
   have hdpos : ∀ i, 0 < d i := fun i => lt_of_le_of_ne (eucNorm_nonneg _) (Ne.symm (by
     intro h; exact hzero i (eucNorm_eq_zero_iff.mp h)))
   -- the correlation matrix
-  set C : Matrix ι ι ℝ := Matrix.of fun i j => (∑ k, b i k * b j k) / (d i * d j) with hC
+  set C : Matrix ι ι ℝ := Matrix.of fun i j => (∑ k, b i k * b j k) / (d i * d j)
   have hCentry : ∀ i j, |C i j| ≤ 1 := by
     intro i j
     have h : C i j = (∑ k, b i k * b j k) / (d i * d j) := rfl
@@ -306,7 +312,7 @@ theorem det_gramFun_le {ι : Type*} [Fintype ι] [DecidableEq ι] (b : ι → Sp
     have hi := (hdpos i).ne'
     have hj := (hdpos j).ne'
     simp only [Matrix.mul_diagonal, Matrix.diagonal_mul]
-    set S := ∑ k, b i k * b j k with hS
+    set S := ∑ k, b i k * b j k
     show S = d i * (S / (d i * d j)) * d j
     field_simp
   have hdet' : (gramFun b).det = (∏ i, d i) * (∏ i, d i) * C.det := by
@@ -349,17 +355,22 @@ theorem eucNorm_projCoeff_le {n j : ℕ} (e : Fin j → Space n) (he : Orthonorm
         rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
         rw [Real.sqrt_mul (by positivity), Real.sqrt_sq (eucNorm_nonneg x)]
 
-/-- The volume of the cube `[-B,B]^j` is `(2B)^j`. -/
-theorem volume_pi_Icc_eq {j : ℕ} {B : ℝ} (hB : 0 ≤ B) :
-    volume (Set.pi Set.univ (fun _ : Fin j => Set.Icc (-B) B)) = ENNReal.ofReal ((2 * B) ^ j) := by
+theorem volume_pi_Icc_fintype {ι : Type*} [Fintype ι] {B : ℝ} (hB : 0 ≤ B) :
+    volume (Set.pi Set.univ (fun _ : ι => Set.Icc (-B) B))
+      = ENNReal.ofReal ((2 * B) ^ Fintype.card ι) := by
   rw [MeasureTheory.volume_pi_pi]
-  have h1 : ∀ _ : Fin j, volume (Set.Icc (-B) B) = ENNReal.ofReal (2 * B) := by
+  have h1 : ∀ _ : ι, volume (Set.Icc (-B) B) = ENNReal.ofReal (2 * B) := by
     intro _
     rw [Real.volume_Icc]
     congr 1
     ring
-  rw [Finset.prod_congr rfl (fun i _ => h1 i), Finset.prod_const, Finset.card_fin,
+  rw [Finset.prod_congr rfl (fun i _ => h1 i), Finset.prod_const, Finset.card_univ,
     ← ENNReal.ofReal_pow (show (0:ℝ) ≤ 2 * B by linarith)]
+
+/-- The volume of the cube `[-B,B]^j` is `(2B)^j`. -/
+theorem volume_pi_Icc_eq {j : ℕ} {B : ℝ} (hB : 0 ≤ B) :
+    volume (Set.pi Set.univ (fun _ : Fin j => Set.Icc (-B) B)) = ENNReal.ofReal ((2 * B) ^ j) := by
+  simpa using volume_pi_Icc_fintype (ι := Fin j) hB
 
 theorem volume_real_pi_Icc {j : ℕ} {B : ℝ} (hB : 0 ≤ B) :
     volume.real (Set.pi Set.univ (fun _ : Fin j => Set.Icc (-B) B)) = (2 * B) ^ j := by
@@ -371,17 +382,8 @@ theorem bddAbove_volume_projCoeff {n j : ℕ} (D : Set (Space n)) (hD : IsCompac
     BddAbove {t : ℝ | ∃ e : Fin j → Space n, OrthonormalSystem j n e ∧
       t = volume.real (projCoeff e '' D)} := by
   obtain ⟨R, hRpos, hR⟩ := hD.isBounded.exists_pos_norm_le
-  have hbound : ∀ x ∈ D, eucNorm x ≤ Real.sqrt n * R := by
-    intro x hx
-    calc eucNorm x = Real.sqrt (∑ i, (x i) ^ 2) := rfl
-      _ ≤ Real.sqrt (∑ _i : Fin n, R ^ 2) := by
-          apply Real.sqrt_le_sqrt
-          refine Finset.sum_le_sum fun i _ => ?_
-          rw [← sq_abs]
-          exact pow_le_pow_left₀ (abs_nonneg _) (le_trans (by simpa using norm_le_pi_norm x i) (hR x hx)) 2
-      _ = Real.sqrt n * R := by
-          rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
-          rw [Real.sqrt_mul (by positivity), Real.sqrt_sq hRpos.le]
+  have hbound : ∀ x ∈ D, eucNorm x ≤ Real.sqrt n * R := fun x hx =>
+    eucNorm_le_sqrt_mul (fun i => le_trans (by simpa using norm_le_pi_norm x i) (hR x hx)) hRpos.le
   refine ⟨(2 * (Real.sqrt j * (Real.sqrt n * R)) + 1) ^ j, ?_⟩
   rintro t ⟨e, he, rfl⟩
   set B := Real.sqrt j * (Real.sqrt n * R) with hBdef
@@ -417,7 +419,7 @@ volumes of a compact set (`bddAbove_volume_projCoeff`) is needed. -/
 theorem volume_real_projCoeff_le_V' {n j : ℕ} (hj : 0 < j) (D : Set (Space n))
     (hD : IsCompact D) (e : Fin j → Space n) (he : OrthonormalSystem j n e) :
     volume.real (projCoeff e '' D) ≤ V' n D j := by
-  rw [V', if_neg (by omega : j ≠ 0)]
+  rw [V', ite_eq_right hj.ne']
   exact le_csSup (bddAbove_volume_projCoeff D hD) ⟨e, he, rfl⟩
 
 
@@ -448,16 +450,14 @@ has that hypothesis.  The remaining piece for the main theorem is
 
 /-- **Lemma 2.4** (Barroero–Widmer), with the geometric input `hdist` isolated.
 
-`hMin` is Minkowski's second theorem for `Λ` (`N₀ = 2^n/B_n`); `hdist` is the change-of-variables
-step `Vol_j(D_I) ≤ (∏_p ‖b_p‖ / det Λ) · Vol_j(P_W D)` for an orthonormal basis `e` of
-`(Σ_{Iᶜ})^⊥`.  This is the historical reduction; `hdist` is now *derived*
+`hdist` is the change-of-variables step `Vol_j(D_I) ≤ (∏_p ‖b_p‖ / det Λ) · Vol_j(P_W D)` for an
+orthonormal basis `e` of `(Σ_{Iᶜ})^⊥`.  This is the historical reduction; `hdist` is now *derived*
 (`volDI_le_projCoeffF`), so `lemma_2_4_proof` below has no such hypothesis. -/
 theorem lemma_2_4_proof_hdist {n : ℕ} (j : ℕ) (hj : 1 ≤ j) (hjn : j < n)
     (N₀ : ℝ) (hN₀ : 0 < N₀)
-    (hMin : ∀ (Λ : Lattice n), (∏ i : Fin n, Λ.successiveMin i) ≤ N₀ * Λ.covol)
     (hdist : ∀ (Λ : Lattice n) (b : Basis (Fin n) ℝ (Space n))
-      (hΛ : Λ.toSubmodule = Submodule.span ℤ (Set.range b))
-      (hCassels : ∀ i : Fin n, eucNorm (b i) ≤ ((i : ℕ) + 1) * Λ.successiveMin i)
+      (_hΛ : Λ.toSubmodule = Submodule.span ℤ (Set.range b))
+      (_hCassels : ∀ i : Fin n, eucNorm (b i) ≤ ((i : ℕ) + 1) * Λ.successiveMin i)
       (D : Set (Space n)), ∀ (I : Finset (Fin n)), I.card = j →
       ∃ e : Fin j → Space n, OrthonormalSystem j n e ∧
         volDI b D I ≤ ((n.factorial : ℝ) * (n : ℝ) ^ n * N₀) * volume.real (projCoeff e '' D))
@@ -469,23 +469,13 @@ theorem lemma_2_4_proof_hdist {n : ℕ} (j : ℕ) (hj : 1 ≤ j) (hjn : j < n)
         volDI b D I ≤ c * V' n D j := by
   classical
   refine ⟨(n.factorial : ℝ) * (n : ℝ) ^ n * N₀, ?_, ?_⟩
-  · have hn : (0 : ℝ) < (n : ℝ) := by
-      have : 0 < n := by omega
-      exact_mod_cast this
-    have h1 : (0 : ℝ) < (n.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos n
-    have h2 : (0 : ℝ) < (n : ℝ) ^ n := pow_pos hn n
-    have h3 : (0 : ℝ) < N₀ := hN₀
+  · have hn : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.zero_lt_of_lt hjn
     positivity
   intro Λ b hΛ hCassels D hD I hI
   obtain ⟨e, he, hle⟩ := hdist Λ b hΛ hCassels D I hI
   have hVle : volume.real (projCoeff e '' D) ≤ V' n D j :=
-    volume_real_projCoeff_le_V' (by omega) D hD e he
-  have hc0 : (0 : ℝ) ≤ (n.factorial : ℝ) * (n : ℝ) ^ n * N₀ := by
-    refine mul_nonneg (mul_nonneg (by positivity) ?_) hN₀.le
-    have hn : (0 : ℝ) < (n : ℝ) := by
-      have : 0 < n := by omega
-      exact_mod_cast this
-    exact (pow_pos hn n).le
+    volume_real_projCoeff_le_V' (lt_of_lt_of_le Nat.zero_lt_one hj) D hD e he
+  have hc0 : (0 : ℝ) ≤ (n.factorial : ℝ) * (n : ℝ) ^ n * N₀ := by positivity
   calc volDI b D I ≤ ((n.factorial : ℝ) * (n : ℝ) ^ n * N₀) * volume.real (projCoeff e '' D) :=
         hle
     _ ≤ ((n.factorial : ℝ) * (n : ℝ) ^ n * N₀) * V' n D j := by
@@ -553,9 +543,7 @@ theorem finrank_orthogonal_sigmaCompl (hb : LinearIndependent ℝ b) {j : ℕ} (
   rw [finrank_sigmaCompl (I := I) hb, h3] at h1
   have h2 : (Iᶜ : Finset (Fin n)).card = n - I.card := by
     rw [Finset.card_compl, Fintype.card_fin]
-  have hle : I.card ≤ n := by
-    have := Finset.card_le_univ I
-    rwa [Fintype.card_fin] at this
+  have hle : I.card ≤ n := by simpa using Finset.card_le_univ I
   omega
 
 section G3
@@ -577,7 +565,7 @@ theorem abs_det_mul_volume_real_coordProjection_le (e : I → ES n)
         volume.real (coordProjection b D I) ≤ volume.real (projCoeffF e D) := by
   classical
   set A : Matrix I I ℝ := Matrix.of fun k i : I => inner ℝ (e k) (toEL n (b (i : Fin n))) with hA
-  set U : Set (I → ℝ) := coordProjection b D I with hU
+  set U : Set (I → ℝ) := coordProjection b D I
   set Φ : (I → ℝ) →ₗ[ℝ] (I → ℝ) := A.mulVecLin with hΦ
   have hsub : Φ '' U ⊆ projCoeffF e D := by
     rintro _ ⟨t, ht, rfl⟩
@@ -590,7 +578,7 @@ theorem abs_det_mul_volume_real_coordProjection_le (e : I → ES n)
     have hzE : toEL n z = (∑ i : I, t i • toEL n (b (i : Fin n))) +
         (∑ q : (Iᶜ : Finset (Fin n)), s q • toEL n (b (q : Fin n))) := by
       rw [hz, map_add, map_sum, map_sum]
-      congr 1 <;> exact Finset.sum_congr rfl fun i _ => by rw [map_smul]
+      congr 1
     have hkey : inner ℝ (e k) (toEL n z)
         = ∑ i : I, inner ℝ (e k) (toEL n (b (i : Fin n))) * t i := by
       rw [hzE, inner_add_right, inner_sum, inner_sum]
@@ -651,9 +639,7 @@ def sumEquiv (I : Finset (Fin n)) : I ⊕ (Iᶜ : Finset (Fin n)) ≃ Fin n :=
           exact congrArg Sum.inr (Subtype.ext h)
       · rw [Fintype.card_sum, Fintype.card_coe, Fintype.card_coe, Finset.card_compl,
           Fintype.card_fin]
-        have hle : I.card ≤ n := by
-          have := Finset.card_le_univ I
-          rwa [Fintype.card_fin] at this
+        have hle : I.card ≤ n := by simpa using Finset.card_le_univ I
         omega)
 
 theorem sumEquiv_inl (I : Finset (Fin n)) (i : I) :
@@ -742,7 +728,7 @@ theorem matQ_matM_eq (heorth : ∀ (k : I) (q : Fin n), q ∉ I → inner ℝ (e
   rcases r with k | p
   · rcases s with i | q
     · rw [Matrix.mul_apply]
-      simp only [Matrix.transpose_apply, matQ_inl, matM_inl, matA, Matrix.of_apply]
+      simp only [Matrix.transpose_apply, matQ_inl, matM_inl, matA]
       exact (inner_toEL_right (e k) (b (i : Fin n))).symm
     · rw [Matrix.mul_apply]
       simp only [Matrix.transpose_apply, matQ_inl, matM_inr]
@@ -750,10 +736,10 @@ theorem matQ_matM_eq (heorth : ∀ (k : I) (q : Fin n), q ∉ I → inner ℝ (e
       rfl
   · rcases s with i | q
     · rw [Matrix.mul_apply]
-      simp only [Matrix.transpose_apply, matQ_inr, matM_inl, matC, Matrix.of_apply]
+      simp only [Matrix.transpose_apply, matQ_inr, matM_inl, matC]
       exact (inner_toEL_right (f p) (b (i : Fin n))).symm
     · rw [Matrix.mul_apply]
-      simp only [Matrix.transpose_apply, matQ_inr, matM_inr, matD, Matrix.of_apply]
+      simp only [Matrix.transpose_apply, matQ_inr, matM_inr, matD]
       exact (inner_toEL_right (f p) (b (q : Fin n))).symm
 
 theorem matD_transpose_mul
@@ -802,7 +788,7 @@ theorem matQ_reindex_mul_transpose_eq
   rw [← h2, matQ_mul_transpose e f he hf hef, Matrix.one_apply]
   by_cases hrs : r = s
   · subst hrs; simp
-  · rw [if_neg hrs, if_neg (fun h => hrs ((sumEquiv I).symm.injective h))]
+  · rw [ite_eq_right hrs, ite_eq_right (fun h => hrs ((sumEquiv I).symm.injective h))]
 
 /-- **The projection-volume identity (G2)**: for an orthonormal system `e` orthogonal to
 `Σ_{Iᶜ}` and an orthonormal basis `f` of `Σ_{Iᶜ}`,
@@ -887,12 +873,8 @@ def fVec (hb : LinearIndependent ℝ b) (q : (Iᶜ : Finset (Fin n))) : ES n :=
 theorem fVec_inner (hb : LinearIndependent ℝ b) (q q' : (Iᶜ : Finset (Fin n))) :
     inner ℝ (fVec (b := b) (I := I) hb q) (fVec (b := b) (I := I) hb q')
       = if q = q' then 1 else 0 := by
-  have h := (onbCompl (b := b) (I := I) hb).orthonormal
-  rw [orthonormal_iff_ite] at h
-  show inner ℝ ((onbCompl (b := b) (I := I) hb q : sigmaCompl b I) : ES n)
-    ((onbCompl (b := b) (I := I) hb q' : sigmaCompl b I) : ES n) = _
-  rw [← Submodule.coe_inner]
-  exact h q q'
+  simpa only [fVec, ← Submodule.coe_inner] using
+    orthonormal_iff_ite.mp (onbCompl (b := b) (I := I) hb).orthonormal q q'
 
 theorem fVec_pars (hb : LinearIndependent ℝ b) (x y : ES n)
     (hx : x ∈ sigmaCompl b I) (hy : y ∈ sigmaCompl b I) :
@@ -926,12 +908,8 @@ def eVec (hb : LinearIndependent ℝ b) {j : ℕ} (hI : I.card = j) (k : I) : ES
 theorem eVec_inner (hb : LinearIndependent ℝ b) {j : ℕ} (hI : I.card = j) (k k' : I) :
     inner ℝ (eVec (b := b) (I := I) hb hI k) (eVec (b := b) (I := I) hb hI k')
       = if k = k' then 1 else 0 := by
-  have h := (onbW (b := b) (I := I) hb hI).orthonormal
-  rw [orthonormal_iff_ite] at h
-  show inner ℝ ((onbW (b := b) (I := I) hb hI k : (sigmaCompl b I)ᗮ) : ES n)
-    ((onbW (b := b) (I := I) hb hI k' : (sigmaCompl b I)ᗮ) : ES n) = _
-  rw [← Submodule.coe_inner]
-  exact h k k'
+  simpa only [eVec, ← Submodule.coe_inner] using
+    orthonormal_iff_ite.mp (onbW (b := b) (I := I) hb hI).orthonormal k k'
 
 theorem eVec_mem (hb : LinearIndependent ℝ b) {j : ℕ} (hI : I.card = j) (k : I) :
     eVec (b := b) (I := I) hb hI k ∈ (sigmaCompl b I)ᗮ := (onbW (b := b) (I := I) hb hI k).2
@@ -966,22 +944,16 @@ variable {n : ℕ} {Λ : Lattice n} {b : Basis (Fin n) ℝ (Space n)}
 variable {N₀ : ℝ}
 
 theorem prod_coe_fin {I : Finset (Fin n)} (f : Fin n → ℝ) :
-    (∏ i : I, f (i : Fin n)) = ∏ i ∈ I, f i := by
-  rw [show (Finset.univ : Finset ↥I) = I.attach from Finset.univ_eq_attach I]
-  exact Finset.prod_attach I (fun i => f i)
+    (∏ i : I, f (i : Fin n)) = ∏ i ∈ I, f i :=
+  Finset.prod_attach I (fun i => f i)
 
 /-- Hadamard for a subfamily: `√(det (gram b I)) ≤ √(n!) ∏_{i ∈ I} ‖b i‖`. -/
 theorem sqrt_det_gram_le {I : Finset (Fin n)} (b : Fin n → Space n) (hn : I.card ≤ n) :
     Real.sqrt (gram b I).det ≤ Real.sqrt (n.factorial : ℝ) * ∏ i ∈ I, eucNorm (b i) := by
   classical
-  have hbase : (gram b I).det ≤ (I.card.factorial : ℝ) * ∏ i : I, (eucNorm (b (i : Fin n))) ^ 2 := by
-    have h := det_gramFun_le (fun i : ↥I => b (i : Fin n))
-    rw [gram_eq_gramFun]
-    simpa using h
   have h1 : (gram b I).det ≤ (I.card.factorial : ℝ) * ∏ i ∈ I, (eucNorm (b i)) ^ 2 := by
-    refine hbase.trans_eq ?_
-    congr 1
-    exact prod_coe_fin (fun p => (eucNorm (b p)) ^ 2)
+    rw [gram_eq_gramFun, ← prod_coe_fin (fun p => (eucNorm (b p)) ^ 2)]
+    simpa using det_gramFun_le (fun i : ↥I => b (i : Fin n))
   have hnn1 : (0:ℝ) ≤ ∏ i ∈ I, eucNorm (b i) :=
     Finset.prod_nonneg (fun i _ => eucNorm_nonneg _)
   have h3 : (0:ℝ) ≤ (I.card.factorial : ℝ) := by positivity
@@ -1005,10 +977,7 @@ theorem sqrt_det_le_of_G2 {I : Finset (Fin n)} (hn : I.card ≤ n) (A : Matrix I
   classical
   have h1 := sqrt_det_gram_le (I := I) b hn
   have h2 := sqrt_det_gram_le (I := Iᶜ) b (by
-    rw [Finset.card_compl, Fintype.card_fin]
-    have := Finset.card_le_univ I
-    rw [Fintype.card_fin] at this
-    omega)
+    simpa using Finset.card_le_univ (Iᶜ : Finset (Fin n)))
   have hsplit : (∏ i ∈ I, eucNorm (b i)) * (∏ i ∈ Iᶜ, eucNorm (b i)) = ∏ p : Fin n, eucNorm (b p) :=
     Finset.prod_mul_prod_compl I (fun p : Fin n => eucNorm (b p))
   have hnn1 : (0:ℝ) ≤ ∏ i ∈ I, eucNorm (b i) :=
@@ -1022,12 +991,10 @@ theorem sqrt_det_le_of_G2 {I : Finset (Fin n)} (hn : I.card ≤ n) (A : Matrix I
   have hDsqrt : 0 < Real.sqrt (gram b Iᶜ).det := Real.sqrt_pos.mpr hDpos
   have hkey : Real.sqrt (gram b I).det * Real.sqrt (gram b Iᶜ).det
       ≤ (|A.det| * ((n.factorial : ℝ) * (n : ℝ) ^ n * N₀)) * Real.sqrt (gram b Iᶜ).det := by
-    have hA : (0:ℝ) ≤ Real.sqrt (n.factorial : ℝ) * ∏ i ∈ I, eucNorm (b i) :=
-      mul_nonneg (Real.sqrt_nonneg _) hnn1
     calc Real.sqrt (gram b I).det * Real.sqrt (gram b Iᶜ).det
         ≤ (Real.sqrt (n.factorial : ℝ) * ∏ i ∈ I, eucNorm (b i)) *
           (Real.sqrt (n.factorial : ℝ) * ∏ i ∈ Iᶜ, eucNorm (b i)) :=
-          mul_le_mul h1 h2 (Real.sqrt_nonneg _) hA
+          mul_le_mul h1 h2 (Real.sqrt_nonneg _) (mul_nonneg (Real.sqrt_nonneg _) hnn1)
       _ = (n.factorial : ℝ) * ∏ p : Fin n, eucNorm (b p) := by
           rw [← hsplit]
           calc (Real.sqrt (n.factorial : ℝ) * ∏ i ∈ I, eucNorm (b i)) *
@@ -1051,18 +1018,6 @@ section Fin
 
 variable {b : Fin n → Space n} {I : Finset (Fin n)}
 
-theorem volume_pi_Icc_fintype {ι : Type*} [Fintype ι] {B : ℝ} (hB : 0 ≤ B) :
-    volume (Set.pi Set.univ (fun _ : ι => Set.Icc (-B) B))
-      = ENNReal.ofReal ((2 * B) ^ Fintype.card ι) := by
-  rw [MeasureTheory.volume_pi_pi]
-  have h1 : ∀ _ : ι, volume (Set.Icc (-B) B) = ENNReal.ofReal (2 * B) := by
-    intro _
-    rw [Real.volume_Icc]
-    congr 1
-    ring
-  rw [Finset.prod_congr rfl (fun i _ => h1 i), Finset.prod_const, Finset.card_univ,
-    ← ENNReal.ofReal_pow (show (0:ℝ) ≤ 2 * B by linarith)]
-
 /-- The coordinate projection of a compact set has finite volume. -/
 theorem volume_projCoeffF_ne_top (e : I → ES n)
     (he : ∀ k k' : I, inner ℝ (e k) (e k') = if k = k' then 1 else 0)
@@ -1074,29 +1029,20 @@ theorem volume_projCoeffF_ne_top (e : I → ES n)
   have hk : ∀ k : I, ‖e k‖ = 1 := by
     intro k
     have h := he k k
-    rw [if_pos rfl, real_inner_self_eq_norm_mul_norm] at h
+    rw [ite_eq_left rfl, real_inner_self_eq_norm_mul_norm] at h
     nlinarith [norm_nonneg (e k)]
   have hsub : projCoeffF e D ⊆ Set.pi Set.univ (fun _ : I => Set.Icc (-B) B) := by
     intro y hy
     obtain ⟨z, hz, hyz⟩ := hy
-    have hzk : eucNorm z ≤ Real.sqrt n * R := by
-      calc eucNorm z = Real.sqrt (∑ i, (z i) ^ 2) := rfl
-        _ ≤ Real.sqrt (∑ _i : Fin n, R ^ 2) := by
-            apply Real.sqrt_le_sqrt
-            refine Finset.sum_le_sum fun i _ => ?_
-            rw [← sq_abs]
-            exact pow_le_pow_left₀ (abs_nonneg _)
-              (le_trans (by simpa using norm_le_pi_norm z i) (hR z hz)) 2
-        _ = Real.sqrt n * R := by
-            rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
-            rw [Real.sqrt_mul (by positivity), Real.sqrt_sq hRpos.le]
+    have hzk : eucNorm z ≤ Real.sqrt n * R :=
+      eucNorm_le_sqrt_mul (fun i => le_trans (by simpa using norm_le_pi_norm z i) (hR z hz))
+        hRpos.le
     have hbound : ∀ k : I, |∑ l, (e k : Fin n → ℝ) l * z l| ≤ B := by
       intro k
       rw [show (∑ l, (e k : Fin n → ℝ) l * z l) = inner ℝ (e k) (toEL n z) from by
         rw [inner_ES]; rfl]
       calc |inner ℝ (e k) (toEL n z)| ≤ ‖e k‖ * ‖toEL n z‖ := abs_real_inner_le_norm _ _
-        _ = 1 * eucNorm z := by rw [hk k, norm_toEL]
-        _ = eucNorm z := one_mul _
+        _ = eucNorm z := by rw [hk k, norm_toEL, one_mul]
         _ ≤ Real.sqrt n * R := hzk
         _ = B := hBdef.symm
     rw [Set.mem_pi]
@@ -1122,15 +1068,12 @@ theorem volDI_le_projCoeffF (hΛ : Λ.toSubmodule = Submodule.span ℤ (Set.rang
     (hCassels : ∀ i : Fin n, eucNorm (b i) ≤ ((i : ℕ) + 1) * Λ.successiveMin i)
     {N₀ : ℝ} (hN₀ : 0 < N₀)
     (hMin : (∏ i : Fin n, Λ.successiveMin i) ≤ N₀ * Λ.covol)
-    {j : ℕ} (hj : 1 ≤ j) (hjn : j < n) {I : Finset (Fin n)} (hI : I.card = j)
+    {j : ℕ} {I : Finset (Fin n)} (hI : I.card = j)
     {D : Set (Space n)} (hD : IsCompact D) :
     volDI b D I ≤ ((n.factorial : ℝ) * (n : ℝ) ^ n * N₀) *
       volume.real (projCoeffF (eVec (b := ⇑b) (I := I) b.linearIndependent hI) D) := by
   classical
-  have hn : I.card ≤ n := by
-    have := Finset.card_le_univ I
-    rw [Fintype.card_fin] at this
-    exact this
+  have hn : I.card ≤ n := by simpa using Finset.card_le_univ I
   -- the orthonormal basis of the orthogonal complement
   have he := eVec_inner (b := ⇑b) (I := I) b.linearIndependent hI
   have hef := eVec_orth_fVec (b := ⇑b) (I := I) b.linearIndependent hI
@@ -1161,19 +1104,15 @@ theorem volDI_le_projCoeffF (hΛ : Λ.toSubmodule = Submodule.span ℤ (Set.rang
     have hsq : (gram (⇑b) Iᶜ).det = (matD (⇑b) I (fVec (b := ⇑b) (I := I) b.linearIndependent)).det ^ 2 := by
       rw [← hDD, Matrix.det_mul, Matrix.det_transpose]
       ring
-    have hne : (gram (⇑b) Iᶜ).det ≠ 0 := by
-      rintro h0
+    have hne : (matD (⇑b) I (fVec (b := ⇑b) (I := I) b.linearIndependent)).det ≠ 0 := by
+      intro h0
       apply hcovne
       have h := hG2
       rw [show (Matrix.of (fun k i : I => inner ℝ (eVec (b := ⇑b) (I := I) b.linearIndependent hI k)
-        (toEL n (b (i : Fin n))))) = A from rfl] at h
-      rw [h0, mul_zero] at h
+        (toEL n (b (i : Fin n))))) = A from rfl, hsq, h0] at h
       nlinarith [h]
-    have hne' : (matD (⇑b) I (fVec (b := ⇑b) (I := I) b.linearIndependent)).det ≠ 0 := by
-      intro h0
-      exact hne (by rw [hsq, h0]; norm_num)
     rw [hsq, sq]
-    exact mul_self_pos.mpr hne'
+    exact mul_self_pos.mpr hne
   -- the Hadamard/Cassels/Minkowski arithmetic
   have hprod := prod_eucNorm_le Λ b N₀ hCassels hMin
   have hsqrt := sqrt_det_le_of_G2 (I := I) (Λ := Λ) (b := b) hn A hG2 hDpos
@@ -1207,15 +1146,6 @@ theorem volume_real_reindex {ι ι' : Type*} [Fintype ι] [Fintype ι'] (σ : ι
   classical
   set π : (ι' → ℝ) → (ι → ℝ) := fun y i => y (σ i) with hπ
   set πinv : (ι → ℝ) → (ι' → ℝ) := fun x i' => x (σ.symm i') with hπinv
-  have hfun : π = ⇑(Equiv.piCongrLeft (fun _ : ι => ℝ) (σ.symm : ι' ≃ ι)) := by
-    funext y i
-    show y (σ i) = (Equiv.piCongrLeft (fun _ : ι => ℝ) (σ.symm : ι' ≃ ι) y) i
-    conv_rhs => rw [← Equiv.symm_apply_apply σ i]
-    rw [Equiv.piCongrLeft_apply_apply]
-  have hMP : MeasurePreserving π volume volume := by
-    have h := MeasureTheory.volume_measurePreserving_piCongrLeft (fun _ : ι => ℝ)
-      (σ.symm : ι' ≃ ι)
-    exact hfun ▸ h
   have hfun' : πinv = ⇑(Equiv.piCongrLeft (fun _ : ι' => ℝ) (σ : ι ≃ ι')) := by
     funext x i'
     show x (σ.symm i') = (Equiv.piCongrLeft (fun _ : ι' => ℝ) (σ : ι ≃ ι') x) i'
@@ -1263,10 +1193,7 @@ theorem volume_real_projCoeffF_eVec_le_V' {n : ℕ} (j : ℕ) (hj : 1 ≤ j)
         = ∑ i : Fin n, (eVec (b := ⇑b) (I := I) hb hI (σ k) : Fin n → ℝ) i
             * (eVec (b := ⇑b) (I := I) hb hI (σ l) : Fin n → ℝ) i := rfl
     rw [hsum, ← inner_ES, eVec_inner hb hI (σ k) (σ l)]
-    by_cases h : k = l
-    · subst h
-      rw [if_pos rfl, if_pos rfl]
-    · rw [if_neg h, if_neg (fun hh => h (σ.injective hh))]
+    simp only [σ.injective.eq_iff]
   -- the coordinate projection is continuous, so its image of the compact `D` is measurable
   set P : Set (I → ℝ) := projCoeffF (eVec (b := ⇑b) (I := I) hb hI) D with hP
   have hPmeas : MeasurableSet P := by
@@ -1308,7 +1235,7 @@ theorem volume_real_projCoeffF_eVec_le_V' {n : ℕ} (j : ℕ) (hj : 1 ≤ j)
     rw [← hset]
     exact volume_real_reindex σ P hPmeas
   rw [← hvol]
-  exact volume_real_projCoeff_le_V' (by omega) D hD e' hON
+  exact volume_real_projCoeff_le_V' (lt_of_lt_of_le Nat.zero_lt_one hj) D hD e' hON
 
 end HVprime
 
@@ -1328,12 +1255,10 @@ theorem lemma_2_4_proof {n : ℕ} (j : ℕ) (hj : 1 ≤ j) (hjn : j < n)
         volDI b D I ≤ c * V' n D j := by
   classical
   refine ⟨(n.factorial : ℝ) * (n : ℝ) ^ n * N₀, ?_, ?_⟩
-  · have hn : (0:ℝ) < (n : ℝ) := by
-      have : 0 < n := by omega
-      exact_mod_cast this
+  · have hn : (0:ℝ) < (n : ℝ) := by exact_mod_cast Nat.zero_lt_of_lt hjn
     positivity
   intro Λ b hΛ hCassels D hD I hI
-  have hmain := volDI_le_projCoeffF (b := b) hΛ hCassels hN₀ (hMin Λ) hj hjn hI hD
+  have hmain := volDI_le_projCoeffF (b := b) hΛ hCassels hN₀ (hMin Λ) hI hD
   have hV := volume_real_projCoeffF_eVec_le_V' j hj b b.linearIndependent I hI D hD
   have hc0 : (0:ℝ) ≤ (n.factorial : ℝ) * (n : ℝ) ^ n * N₀ := by positivity
   calc volDI b D I ≤ ((n.factorial : ℝ) * (n : ℝ) ^ n * N₀) *
