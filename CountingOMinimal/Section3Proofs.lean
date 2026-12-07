@@ -95,3 +95,6 @@ import CountingOMinimal.Section3.Discrete
 import CountingOMinimal.Section3.GoodDenseMerged
 import CountingOMinimal.Section3.FamAdapt
 import CountingOMinimal.Section3.LevelZero
+import CountingOMinimal.Section3.ContinuityDim
+import CountingOMinimal.Section3.CellChart
+import CountingOMinimal.Section3.CellGeometry

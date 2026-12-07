@@ -1418,3 +1418,20 @@ State of §3, stated plainly so that no one re-derives it: everything is proved 
 `PC_1`, `PC_2`, `OC_1`–`OC_3`, `CD_1`–`CD_3`, `UF_0`–`UF_2`, `RefinedBase 1`, `RefinedBase 2` and
 Theorem 3.6 at `n = 3` are unconditional; `∀ m, PiecewiseContinuity S (m+1)` gives
 `∀ m, HasUniformFiniteness S m`, Theorem 3.6 in every dimension and Lemma 4.1 (`.ultramath/smxdajm59/m1/S7.lean`).
+
+### 5o-decies. The build pathology is fixed, and three files are in the build
+
+`lake build` had been unusable for landing: it re-emitted the
+`Statement/Basic.lean: imports Mathlib … module system` warning once per replayed job, tens of
+millions of lines and a message accumulator large enough to be OOM-killed (a 10 GB log, then two
+kills). The warning is Lake's, and Lake documents the opt-out: `allowNonModules` on the importing
+code unit (`Lake/Config/LeanConfig.lean:276`, `requiresModuleSystem` being what Mathlib sets).
+`lakefile.toml` now sets `allowNonModules = true` on both libraries. `lake build` is 31 s from
+scratch, 18579 jobs, no storm.
+
+With that resolved, the files that had been kept out of the build (§5o-quater) are in it, and three
+more are added: `Section3/ContinuityDim.lean` (the o-minimal continuity theorem
+`dim (discLocus f) ≤ n - 1`, and `RefinedBase S n → CellRefine S n`), `Section3/CellChart.lean`
+(`IsCell.exists_cellChart`, the compressed `Ω` chart), and `Section3/CellGeometry.lean`
+(`IsCell.exists_dmapOn_surjection`, `exists_continuousPieces_of_chart`) — the last with four
+declarations renamed because `Regress2.lean` already carries them. All axiom-clean.
