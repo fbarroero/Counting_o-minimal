@@ -16,71 +16,131 @@ orthogonal projections onto the `j`-dimensional coordinate subspaces.
 
 ## Status
 
-| what | state |
+`lake build` is green at `1c7b7c0` (18509 jobs, mostly Mathlib; the root library's import cone is
+5303). **Theorem 1.3 is not proved.** What is proved is the lattice-counting half of the paper
+(§§2 and 4, complete) and most of the o-minimal preparation in §3; §§5–7 and with them the main
+theorem are statements so far.
+
+Two Lean libraries, and the split is deliberate:
+
+* `CountingOMinimal` — Davenport's theorem and nothing else. Its import cone contains no
+  `sorry`, so its axiom audit stays clean.
+* `CountingOMinimal.Proofs` — the proofs of §§2–4 and the §3 material they rest on. They consume
+  the `sorry`-ed statement layer, so they live in a second library rather than in the first.
+
+| paper item | state |
 |---|---|
-| Davenport's counting theorem (paper, Thm 1.1) | **proved**, `CountingOMinimal/Davenport/` |
-| Davenport for an arbitrary lattice `Λ` (Lemma 2.1) | not started |
-| the rest of the paper (§§2, 4–7) | not started |
-| plan for the above, with sources | [docs/ingredients.md](docs/ingredients.md) |
+| Theorem 1.1 (Davenport) | **proved**, `CountingOMinimal/Davenport/` |
+| Lemma 2.1 | **proved**, `Statement/Section2.lean` |
+| Lemma 2.2 | **proved** with a constant `N_j` in place of `2^j/B_j` (`lemma_2_2_crude`), which is what §2 consumes |
+| Cassels' Lemma 8 | **proved**, three independent proofs (`Section2/Cassels*.lean`) |
+| Lemma 2.4 | **proved**, `Section2/Lemma24.lean` |
+| Minkowski's second theorem | **proved** (`Section2/MinkowskiFinal.lean`); it is an input to §2, not a paper statement |
+| §2's error term, one constant uniform in `Λ` | **proved** (`section2_mainSum_bound_unconditional`, `Section2/Unconditional.lean`) |
+| Lemmas 3.1, 3.4, 3.8 (i)–(iii), 3.15; Proposition 3.12 (fibres of cells are cells); Proposition 3.14 (both clauses) | **proved**, `CountingOMinimal/Section3/` |
+| uniform finiteness of finite fibres over a 1-dimensional base | **proved**, three independent proofs (`Section3/UniformFiniteness.lean`, `Section3/WindowLocus.lean`) |
+| Theorem 3.6 (cell decomposition) at `n = 1` and `n = 2` | **proved** |
+| Corollary 3.13 | **proved** with Theorem 3.6 as its only input (`corollary_3_13_one`, `h313_of_theorem_3_6`) |
+| Lemma 4.1 | **proved** from the component clause of Corollary 3.13 as one explicit hypothesis `h313` (`Section4.lean`) |
+| the two definability facts of §6 (`O_n(ℝ)` is definable; the incidence set of (6.2) is definable) | **proved**, `Section3/Section6Definability.lean` |
+| Theorem 3.6 for `n ≥ 3`; Corollary 3.13's component clause in general | open |
+| Lemma 3.8 (iv) | **false** as written in the statement layer; the corrected version is open (`Section3/DimCell.lean`) |
+| Theorem 3.10, Corollary 3.11 (Pila–Wilkie) | open; carried as an explicit hypothesis where used |
+| §5 (Lemmas 5.1, 5.3, 5.4, 5.8; Propositions 5.2, 5.6; Theorem 5.7) | statements only |
+| §6 (Lemma 6.2, Proposition 6.1) | statements only |
+| §7 and Theorem 1.3, in both forms | statements only |
 
-## Davenport's theorem
+Every theorem above marked proved has axiom print exactly `[propext, Classical.choice,
+Quot.sound]`; they were checked with `#print axioms` at this commit.
 
-`Davenport.abs_latticeCount_sub_volume_le`. For a compact `R ⊆ ι → ℝ` (`ι` finite,
-`n = #ι`) satisfying Davenport's condition for `h`,
+The §2 error term still carries two hypotheses of the paper's own: a Davenport constant for the
+transformed set, and Proposition 6.1's estimate `V'_j ≤ B · V_j`. The second one is a theorem of
+§6 that is not proved here yet.
 
-    |N(R) − V(R)| ≤ Σ_{m<n} h^{n−m} · V_m(R),
+### What is still missing, and in what order
 
-where `N(R) = latticeCount R`, `V(R) = volume.real R` and `V_m(R) = projVolume R m` is the
-sum of the `m`-volumes of the projections of `R` onto the `m`-dimensional coordinate
-subspaces. The paper's convention `V_0 = 1` is the variant
-`Davenport.abs_latticeCount_sub_volume_le'`; a third form sums over proper subsets of the
-coordinates. The convex case (`h = 1`) is `abs_latticeCount_sub_volume_le_of_convex`.
+Theorem 1.3 needs §7's assembly, which needs §6 (Lemma 6.2, Proposition 6.1) and §5 (Lemmas
+5.3/5.4 and the rectifiability behind Propositions 5.2/5.6), which need §3's decomposition and
+stratification. So the open frontier of the whole project is, in order:
 
-Davenport's condition is `Davenport.Conditions h R`, with the single field `line`: for every set
-`S` of coordinates and every `i ∈ S`, any line parallel to the `i`-th axis meets the projection
-of `R` onto the coordinates in `S` in at most `h` intervals. That is Davenport's conditions (1)
-and (2) at once — `S` all coordinates, and `S` a proper subset — written with the cylinder
-`Davenport.cyl S R` over the projection. The section of a set by a line is
-`Davenport.lineSection E i x`, the set of `t` such that the point obtained from `x` by replacing
-its `i`-th coordinate with `t` lies in `E`; it is phrased without `Function.update`, so the
-theorem needs no `DecidableEq` instance on the index type. The merge loses nothing, and this is checked in Lean:
-`Conditions.iff_pair` is the equivalence between the single field and the paper's pair of
-conditions — `Conditions.line_univ` and `Conditions.proj_line` recover (1) and (2) verbatim, and
-`Conditions.of_line_proj_line` derives the merged condition from the pair.
+1. Theorem 3.6 for `n ≥ 3` — cell decomposition in dimension 3 and above. Equivalently, uniform
+   finiteness of finite fibres over a base of dimension `≥ 2`, which is what the component clause
+   of Corollary 3.13 and hence Lemma 4.1 need. In the plane this is proved; the step from a
+   base of dimension `k` to `k + 1` is the remaining content of §3.
+2. §5 and §6, on top of (1).
+3. §7's assembly, i.e. Theorem 1.3.
 
-`CountingOMinimal/Davenport/Convex.lean` ends with `#print axioms` for the four main
-theorems, so a build reports their axiom sets and a `sorry` anywhere upstream would show up
-there.
+Pila–Wilkie's reparameterization theorem (Theorem 3.10 / Corollary 3.11) is deliberately not
+formalized: the semialgebraic form of Theorem 1.3 (`theorem_1_3`) is unconditional, and the
+o-minimal form (`theorem_1_3_ominimal`) takes Corollary 3.11 as an explicit hypothesis
+(`ReparameterizationHypothesis`), never as a `sorry`-theorem and never as an axiom.
+
+## The statement layer
+
+`CountingOMinimal/Statement/` is the paper's interface plus its numbered statements:
+`Basic.lean` holds the definitions (`Space`, `OMinStructure`, `IsCell`, `dim`, `IsParameterization`,
+…), and `Section2.lean` … `Section7.lean` plus `Theorem13.lean` hold the paper's items as
+`theorem … := by sorry`, 44 of them. The docstring of each opens with the paper's numbering, and
+the statements were audited line by line against the paper; the defects found that way are
+recorded in [docs/plan.md](docs/plan.md). Two of them are worth knowing before reading the code:
+Lemma 3.8 (iv) is false as the paper's phrasing suggests and carries `0 < n`, `0 < k` here (a
+machine-checked refutation sits beside the correction), and Proposition 5.2 bounds the Hausdorff
+measure of `A` under an explicit `IsBounded A`, because it is false for unbounded `A`.
+
+The statement layer is not imported by the root library, so `sorryAx` never enters
+`CountingOMinimal`.
 
 ## Layout
 
-    CountingOMinimal.lean             root module
-    CountingOMinimal/Davenport/
-      Defs.lean                       IsUnionOfIntervals, cyl, lineSection, Conditions,
-                                      latticeCount, projVolume
-      OneDim.lean                     the counting measure of ℤ in ℝ; unions of ≤ h intervals
-      Mixed.lean                      mixed measures (counting in A, Lebesgue in L)
-      Main.lean                       Davenport's theorem
-      Convex.lean                     the convex case, h = 1
+    CountingOMinimal.lean             root library: Davenport's theorem only
+    CountingOMinimal/
+      Davenport/                      Theorem 1.1: Defs, OneDim, Mixed, Main, Convex
+      Statement/                      the paper's interface and its numbered statements
+      Section2/                       §2: sublattices, Lemma 2.4, Cassels, Minkowski II, the chain
+      Section3/                       §3: cells, monotonicity, cell decomposition, uniform finiteness
+      Section4.lean                   Lemma 4.1
+      Section2Proofs.lean             library root of CountingOMinimal.Proofs
+      Section3Proofs.lean             library root of CountingOMinimal.Proofs
+    docs/                             plan.md, ingredients.md, pin-probe.md, minkowski-blueprint.md
 
 ## Toolchain
 
-Lean and Mathlib `v4.37.0-rc1`, pinned in `lean-toolchain` and `lakefile.toml`.
+Lean and Mathlib `v4.37.0-rc2`, pinned in `lean-toolchain`, `lakefile.toml` and
+`lake-manifest.json`.
 
 ## Building
 
     lake exe cache get
     lake build
 
-CI (`.github/workflows/lean_action_ci.yml`) builds on every push and pull request, and
-publishes API documentation to GitHub Pages — which requires Pages to be enabled with
-"GitHub Actions" as the source in the repository settings; without that the documentation
-step fails even when the build succeeds.
+`lake build` builds both libraries (`defaultTargets` in `lakefile.toml`); the 18509 jobs are
+almost all Mathlib. There is no CI — the workflow files were removed on purpose, and builds are
+run locally. The pinned toolchain has to be the one on `PATH` (`lake --version` says
+`4.37.0-rc2`); with `elan` installed, `lean-toolchain` arranges that, and without it a different
+Lean will corrupt the build. A single file can be checked without a full build, from the
+repository root:
+
+    lake env lean CountingOMinimal/Section3/UniformFiniteness.lean
+
+## Documentation
+
+* [docs/plan.md](docs/plan.md) — the running record: what is proved, what is open, why, and the
+  formulations that turned out to be false on the way. Read §5j–§5l for the state of §3.
+* [docs/ingredients.md](docs/ingredients.md) — item-by-item status against the paper, with
+  sources and sizes.
+* [docs/minkowski-blueprint.md](docs/minkowski-blueprint.md) — the proof of Minkowski's second
+  theorem as formalized here.
+* [docs/pin-probe.md](docs/pin-probe.md) — the measurement behind the toolchain pin.
 
 ## Contributions
 
-`master` is the default branch. Keep one mathematical topic per file, import the leaves from
-`CountingOMinimal.lean`, and keep the import graph acyclic (`Defs → OneDim → Mixed → Main →
-Convex`).
+`master` is the default branch. Keep one mathematical topic per file and the import graph
+acyclic. New paper statements go into `CountingOMinimal/Statement/` with the paper's numbering
+opening the docstring; their proofs go into `CountingOMinimal/Section*/` and are imported from
+`CountingOMinimal/Section2Proofs.lean` or `CountingOMinimal/Section3Proofs.lean`. A proof may use
+the statement layer's definitions but not its `sorry`-ed theorems, and nothing `sorry`-ed or
+`axiom`-ed may enter the root library's import cone.
 
-No license has been chosen yet.
+## Licence
+
+No licence has been chosen yet; the source files carry `Copyright: TBD`.
