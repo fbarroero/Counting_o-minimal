@@ -32,10 +32,10 @@ Two Lean libraries, and the split is deliberate:
 |---|---|
 | Theorem 1.1 (Davenport) | **proved**, `CountingOMinimal/Davenport/` |
 | Lemma 2.1 | **proved**, `Statement/Section2.lean` |
-| Lemma 2.2 | **proved** with a constant `N_j` in place of `2^j/B_j` (`lemma_2_2_crude`), which is what §2 consumes |
+| Lemma 2.2 | **proved** with the paper's constant `2^j/B_j`, `Statement/Section2.lean` |
 | Cassels' Lemma 8 | **proved**, three independent proofs (`Section2/Cassels*.lean`) |
 | Lemma 2.4 | **proved**, `Section2/Lemma24.lean` |
-| Minkowski's second theorem | **proved** (`Section2/MinkowskiFinal.lean`); it is an input to §2, not a paper statement |
+| Minkowski's second theorem | **proved**, both with the sharp constant `2^n/B_n` (`Section2/MinkowskiSharp.lean`, by Davenport's folding argument) and via the rounding induction (`Section2/MinkowskiFinal.lean`); an input to §2, not a paper statement |
 | §2's error term, one constant uniform in `Λ` | **proved** (`section2_mainSum_bound_unconditional`, `Section2/Unconditional.lean`) |
 | Lemmas 3.1, 3.4, 3.8 (i)–(iii), 3.15; Proposition 3.12 (fibres of cells are cells); Proposition 3.14 (both clauses) | **proved**, `CountingOMinimal/Section3/` |
 | uniform finiteness of finite fibres over a 1-dimensional base | **proved**, three independent proofs (`Section3/UniformFiniteness.lean`, `Section3/WindowLocus.lean`) |
@@ -80,7 +80,7 @@ o-minimal form (`theorem_1_3_ominimal`) takes Corollary 3.11 as an explicit hypo
 `CountingOMinimal/Statement/` is the paper's interface plus its numbered statements:
 `Basic.lean` holds the definitions (`Space`, `OMinStructure`, `IsCell`, `dim`, `IsParameterization`,
 …), and `Section2.lean` … `Section7.lean` plus `Theorem13.lean` hold the paper's items as
-`theorem … := by sorry`, 42 of them. The docstring of each opens with the paper's numbering, and
+`theorem … := by sorry`, 41 of them — §2's are all proved, see below. The docstring of each opens with the paper's numbering, and
 the statements were audited line by line against the paper; the defects found that way are
 recorded in [docs/plan.md](docs/plan.md). Two of them are worth knowing before reading the code:
 Lemma 3.8 (iv) is false as the paper's phrasing suggests and carries `0 < n`, `0 < k` here (a
@@ -90,14 +90,22 @@ measure of `A` under an explicit `IsBounded A`, because it is false for unbounde
 The statement layer is not imported by the root library, so `sorryAx` never enters
 `CountingOMinimal`.
 
-§2 is the one section where the direction has been turned around. `Statement/Section2.lean`
-imports its own proofs (`Section2/Lemma24`, `Section2/MinkowskiFinal`, `Section2/Cassels`),
-because the objects those proofs need — `Σ_I`, `gram`, `coordProjection`, `volDI` — were split out
-into `Statement/Section2Defs.lean`; three of §2's four numbered lemmas are theorems there, and
-`lemma_2_2` is the one still `sorry`: its constant `2^j/B_j` is Minkowski's second theorem in
-sharp form, which the repo proves only with `(4/3)^(n(n-1)/2)`. `Section2/Lemma22Reduction.lean`
-machine-checks that the two are equivalent, and `Section2/BallVolume.lean` has the ball-volume
-arithmetic a sharp proof would need.
+**§2 is sorry-free, and it is the one section whose statement file imports its proofs.**
+`Statement/Section2.lean` imports `Section2/Lemma24`, `Section2/MinkowskiSharp` and
+`Section2/Cassels`, because the objects those proofs need — `Σ_I`, `gram`, `coordProjection`,
+`volDI` — were split out into `Statement/Section2Defs.lean`. So `lemma_2_1`, `lemma_2_2`,
+`lemma_2_4` and `exists_cassels_basis` are theorems there, and nothing in §2 depends on
+`sorryAx`.
+
+The last of them was the interesting one. Lemma 2.2's constant `2^j/B_j` is Minkowski's second
+theorem in *sharp* form, and the rounding induction of `Section2/MinkowskiTransport.lean` cannot
+reach it — its constant grows like `C^(n(n-1)/2)` while the sharp one grows like `2^n/B_n`.
+`Section2/Lemma22Reduction.lean` machine-checks that Lemma 2.2 is *equivalent* to that sharp bound,
+so there was no way around it. The sharp bound is proved in `Section2/MinkowskiSharp.lean` by
+Davenport's folding argument, ported from TauCeti: `Section2/FoldingCore.lean` folds a set modulo
+`ℤⁿ` into the unit cube and trades an unfolding estimate against a dilation estimate, and
+`Section2/AdaptedBasis.lean` supplies the `ℤ`-basis of an arbitrary lattice adapted to the real flag
+spanned by its successive-minima vectors.
 
 ## Layout
 
