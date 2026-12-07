@@ -1504,3 +1504,53 @@ Remaining, and now the whole of the open part of §3:
 3. **`CellRefine n` from `PC_d`** at `d = index < n`, through `cellDecompositionFam_of_piecewiseContinuity`,
    which is what breaks the `PC → CDfam → PC` cycle;
 4. **`PC_{n+1}` by induction**, with `PC_1` and `PC_2` as the base.
+
+### 5o-terdecies. §3 is closed: Lemma 4.1 of the paper, unconditionally
+
+`Section3/CR/` contains the cell-preservation and `CellRefine` chain, and `Section3/CR/Main.lean`
+the induction. In the tree, with `lake build` green and every axiom print
+`[propext, Classical.choice, Quot.sound]`:
+
+```
+CountingOMinimal.IsCell.isCellImg                     (lemma 2: chart + cell preservation)
+CountingOMinimal.lemma_2_cell_preservation
+CountingOMinimal.cellRefine_of_pc_lt_all              (lemma 3)
+CountingOMinimal.piecewiseContinuity_succ_unconditional   ∀ m, PiecewiseContinuity S (m+1)
+CountingOMinimal.hasUniformFiniteness_all_unconditional    ∀ m, HasUniformFiniteness S m
+CountingOMinimal.cellDecomposition_pos_unconditional       ∀ k ≥ 1, CellDecomposition S k
+CountingOMinimal.theorem36Hypothesis_unconditional         Theorem 3.6 in every dimension
+CountingOMinimal.lemma_4_1_unconditional                   Lemma 4.1 of the paper
+```
+
+`lemma_4_1_unconditional {m n} (Z) (hZ : S.IsDefinableFamily Z) : ∃ M, ∀ T Ψ, IsDavenportConstant M
+(Ψ '' fiber Z T)` — no hypotheses beyond the definable family. `h313` follows the same way from
+`theorem36Hypothesis_unconditional` through `h313_of_theorem36`, so Barroero--Widmer's Corollary 3.13
+is now unconditional in the tree as well.
+
+How it closed, in the order that worked: the chart (§5o-decies) needed its *definability*, which is
+lemma 1 (`CellChartDefinable.lean`, §5o-duodecies); the chart then had to send cells to cells — lemma
+2 — and to make `CellRefine n` follow from `PiecewiseContinuity S d` at `d < n`, lemma 3, which is
+the step that breaks the `PC → CDfam → PC` cycle (§5o-octies); and the last piece was the strong
+induction `P k = CD_k ∧ OC_k ∧ PC_k ∧ UF_k`, in which every step uses only level `j`, level `j+1` and
+`PC_d` for `d < j+1`:
+
+```
+RefinedBase j ← PC_j                          (FamAdapt)
+CD_{j+1}     ← RefinedBase j + UF_j           (CellDecomp3)
+OC_{j+1}     ← OC_j + CD_{j+1}                (OCStep)
+CellRefine_{j+1} ← PC_d, d < j+1              (lemma 3)
+PC_{j+1}     ← CD_{j+1} + OC_{j+1} + CellRefine_{j+1}   (PCStep)
+UF_{j+1}     ← OC_{j+1} + CD_{j+1} + UF_{≤j}  (Regress2's chain step, good-locus definability discharged)
+```
+
+Base `P 1` from the unconditional `CD_1`, `OC_1`, `PC_1`, `UF_1`.
+
+Two remarks worth keeping. First: the chart at the heart of it is *not* the one I specified in the
+swarm task (§5o-undecies) — the height-keeping map fails `mapsTo` and two members proved that before
+building the right one. Second: lemmas 2 and 3 were proved twice, independently, by `m3` and `m4` of
+swarm `smxdhmcy3`; the copies landed are `m4`'s, byte-identical to the verified originals.
+
+What §3 does not give, and what is left in the paper: §5 (Proposition 5.2, Lemma 5.3/5.4, Theorem
+5.7's area formula, Lemma 5.8), §6 (Proposition 6.1, whose `L61` is the constant §2's error term
+needs), §7, and Theorem 1.3 itself. Pila--Wilkie (Theorem 3.10, Corollary 3.11) is still carried as a
+hypothesis by an earlier decision of the person's, and is not needed for the statements landed here.
