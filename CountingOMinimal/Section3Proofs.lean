@@ -61,6 +61,9 @@ import CountingOMinimal.Section3.Planar
 import CountingOMinimal.Section3.Core
 import CountingOMinimal.Section3.Peak
 import CountingOMinimal.Section3.Normal
+import CountingOMinimal.Section3.LocBoundedOneSided
+import CountingOMinimal.Section3.LocBoundedSeparation
+import CountingOMinimal.Section3.LocBoundedStripTransport
 import CountingOMinimal.Section3.NoPeak
 import CountingOMinimal.Section3.LayerConst
 import CountingOMinimal.Section3.Step36
