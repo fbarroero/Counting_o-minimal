@@ -873,3 +873,27 @@ not claiming it.
 `OpenSubsetContinuity`, `HasVerticalEndpoints`, `HasUniformFiniteness`, `rfib`, `mem_rfib` all
 existed already. They are suffixed `OC` now. Worth remembering for the next merge: the `Section3/`
 namespace is crowded and a member working in isolation will not hit this.)
+
+## 5n. The capstone: Lemma 4.1 modulo two dimension-indexed inputs
+
+`Section3/Capstone.lean` assembles the whole downstream chain, so the project's remaining obligation
+is now a single explicit statement rather than a web of partial aims:
+
+```
+theorem h313_of_uniformFiniteness (hUF : ∀ m, HasUniformFiniteness S m)
+    (hRB : ∀ m, RefinedBase S m) : h313
+
+theorem lemma_4_1_of_uniformFiniteness (hUF : ∀ k, HasUniformFiniteness S k)
+    (hRB : ∀ k, RefinedBase S k) :
+    ∃ M, ∀ (T : Space m) (Ψ : Space n →ₗ[ℝ] Space n), IsDavenportConstant M (Ψ '' fiber Z T)
+```
+
+**Lemma 4.1 — the paper's §4 — from two families of inputs indexed by the base dimension.** Nothing
+else. Plus `refinedBase_of_refinedCD` / `refinedCD_of_refinedBase` showing the two formulations of
+the refined decomposition are equivalent, and `hasUniformFiniteness_one` deriving `UF_1` from the
+tree's `u1` as an interface check.
+
+Honest reading: `∀ m, RefinedBase S m` is not free — it composes `CD_m` and `PC_m` at every
+dimension, which is the simultaneous induction. So Lemma 4.1 is now reduced to the reference's
+`chapter2` (uniform finiteness + cell decomposition + piecewise continuity, together) and not
+further. That is the right place for the dependency to sit, and it is worth having it stated once.
