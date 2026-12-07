@@ -208,9 +208,9 @@ Line numbers are the paper's; `§` are its sections.
 | Lemma 3.15 | `{(T,x) : x ∈ int/cl/bd(Z_T)}` definable | ❌ | closure part in lean-OMIN; packaging missing, small |
 | **Thm 1.1** | **Davenport's counting theorem** | ✅ | this repository: `Davenport.abs_latticeCount_sub_volume_le` (three variants), `…_of_convex`; see §5 |
 | Lemma 2.1 | transport to `ℤ^n` via `Ψ` | ✅ | proved (`4ac4b04`): `Statement.lemma_2_1`, axiom-free, character-identical to the paper with no extra hypothesis |
-| Cassels Lemma 8 | lattice basis with `\|v_i\| ≤ i·λ_i` | ❌ | in neither lvi nor TauCeti; being proved in house, `Statement.exists_cassels_basis` still `sorry` |
-| Minkowski 2nd thm | `det Λ_I ≥ (B_j/2^j)·λ_1···λ_j` | ❌ | not a dependency any more (D1, §4); being proved in house. §2's Lemma 2.4 takes it as the single hypothesis `hMin` |
-| Lemma 2.2 | Thunder: `V_j(Ψ(D)) ≤ Σ_I (2^j/B_j)·Vol_j(D_I)/(λ_1···λ_j)` | ❌ | statement `sorry`; the bookkeeping half is done — `V_eq_sum_coordProjection` reduces it to Minkowski II for `Λ_I` |
+| Cassels Lemma 8 | lattice basis with `\|v_i\| ≤ i·λ_i` | ✅ | proved in house, three independent proofs (`Section2/Cassels*.lean`); `Statement.exists_cassels_basis` is a theorem |
+| Minkowski 2nd thm | `det Λ_I ≥ (B_j/2^j)·λ_1···λ_j` | ✅ | proved in house with the **sharp** constant, `Section2/MinkowskiSharp.lean` (via Davenport's folding argument, ported from TauCeti: `Section2/FoldingCore.lean` + `Section2/AdaptedBasis.lean`), and for a general convex body in `Section2/MinkowskiGeneralBody.lean`; the crude rounding-induction form in `Section2/MinkowskiFinal.lean` stays as an independent proof |
+| Lemma 2.2 | Thunder: `V_j(Ψ(D)) ≤ Σ_I (2^j/B_j)·Vol_j(D_I)/(λ_1···λ_j)` | ✅ | proved with the paper's constant (`Statement.lemma_2_2`, from `MinkowskiSharp`); `Section2/Lemma22Reduction.lean` machine-checks that it is *equivalent* to the sharp Minkowski bound, and records the unconditional cases `j ≤ 4` / `n ≤ 5` (`Section2/Lemma22LowDimension.lean`) |
 | Lemma 2.4 | `Vol_j(D_I) ≤ c(n,j)·V'_j(D)` | ✅ | proved (`b1b7b1a`): `lemma_2_4_proof`, axiom-free, with `hMin` (Minkowski II) as its only hypothesis and `c = n!·n^n·N₀` |
 | Def 2.3 | `V'_j(D)`: sup over *all* `j`-subspaces | ✅ | defined in `Statement/Basic.lean` as `V'` |
 | Def 4 (Davenport const.), **Lemma 4.1** | uniform Davenport constant `M_Z` | ✅ | proved (`b1b7b1a`): `lemma_4_1_proof` axiom-free with two §3 statements as hypotheses; `lemma_4_1_of_section3` is the paper's lemma, and carries `sorryAx` through those two |
@@ -295,20 +295,25 @@ foundations from §1 are imported and compile.
    and the `sup` over the orthogonal group must be handled as a sup over a definable family,
    not by choosing `φ` externally. **L–XL**
 
-9. **Successive minima and Minkowski's second theorem.** Successive minima and their elementary
-    properties are in `Statement/Basic.lean` and used throughout §2 (`successiveMin`,
-    `lambdaProd`, positivity from a Lebesgue number). **Minkowski's second theorem itself is
-    still open and is being proved in house**, with **Cassels' Lemma 8** (`|v_i| ≤ i·λ_i`):
-    since D1 dropped TauCeti there is no library to import them from. Everything in §2 is
-    parameterised so that these two are visible, never silent: Lemma 2.4 takes Minkowski II as
-    `hMin`, and the chain takes Cassels as `hCassels`/`exists_cassels_basis`. **M** in total.
+9. ~~**Successive minima and Minkowski's second theorem.**~~ **Done.** Successive minima and
+    their elementary properties are in `Statement/Basic.lean` and `Section2/Foundation.lean`
+    (`successiveMin`, `lambdaProd`, positivity from a Lebesgue number). **Minkowski's second
+    theorem is proved with the sharp constant** — `Section2/MinkowskiSharp.lean`, by Davenport's
+    folding argument ported from TauCeti (`Section2/FoldingCore.lean` for the `ℤⁿ` coordinate
+    form, `Section2/AdaptedBasis.lean` for the `ℤ`-basis adapted to the successive-minima flag) —
+    and for a general convex body in `Section2/MinkowskiGeneralBody.lean`; the crude
+    rounding-induction proof stays as an independent one in `Section2/MinkowskiFinal.lean`.
+    **Cassels' Lemma 8** (`|v_i| ≤ i·λ_i`) is proved three times over. Neither is assumed
+    anywhere: `lemma_2_2`, `lemma_2_4` and `exists_cassels_basis` in `Statement/Section2.lean`
+    are theorems, and §2 carries no `sorryAx`.
 
-10. ~~**Thunder's Lemmas 2.2 and 2.4 with explicit constants.**~~ **Half done.** Lemma 2.4 is
-    proved (`lemma_2_4_proof`, axiom-free, `c = n!·n^n·N₀` from `hMin`), including the analytic
-    estimate `‖φ^{-1}‖ ≤ j·n!·2^n/B_n` and the Hadamard step via `Matrix.det_le`. Lemma 2.2 is
-    reduced by `V_eq_sum_coordProjection` to Minkowski II applied to the lattice `Λ_I`, with the
-    coordinate bookkeeping (`restrict_image_equivFun`, `volDI`) done; what is left is the
-    statement's own `sorry` and its assembly. **S–M**.
+10. ~~**Thunder's Lemmas 2.2 and 2.4 with explicit constants.**~~ **Done.** Lemma 2.4 is proved
+    (`lemma_2_4_proof`, axiom-free, `c = n!·n^n·N₀`), including the analytic estimate
+    `‖φ^{-1}‖ ≤ j·n!·2^n/B_n` and the Hadamard step via `Matrix.det_le`. Lemma 2.2 is proved with
+    the paper's constant `2^j/B_j` as `Statement.lemma_2_2`, from the sharp Minkowski bound;
+    `Section2/Lemma22Reduction.lean` machine-checks that the two are *equivalent*, so the constant
+    was never avoidable, and `Section2/Lemma22LowDimension.lean` records the unconditional cases
+    `j ≤ 4` and `n ≤ 5` that follow from the sharpened `(6/5)^(n(n-1)/2)` transport.
 
 11. ~~**Uniform Davenport constant (Lemma 4.1).**~~ **Done** (`Section4.lean`, 1014 lines,
     `lemma_4_1_proof`, axiom-free): the line-section family `B_{I,(i₀)}` is built over
@@ -519,9 +524,12 @@ successive minima, `V_eq_sum_coordProjection`), `Lemma24.lean` (1362 lines: Hada
 Cramer, the `G1/G2/G3` determinant identities, and `lemma_2_4_proof` with `hMin`), `Chain.lean`
 (549: the numerical chain, `section2_mainSum_bound`, `…_of_cassels`, `…_of_section2`), and
 `Section4.lean` (1014: the `ℝ^{n²}` line family, `definable_lineFam`, `lemma_4_1_proof`).
-Two statements of the paper are assumed there and nowhere else: **Minkowski's second theorem**
-and **Cassels' Lemma 8**. Neither may become a silent assumption — if either is ever weakened
-or replaced, the two signatures that mention it say so.
+The two statements of the paper that were once assumed there — **Minkowski's second theorem** and
+**Cassels' Lemma 8** — are now proved (`Section2/MinkowskiSharp.lean`,
+`Section2/Cassels*.lean`), so §2's statement layer has no `sorry` and the library has no
+`sorryAx`. The hypothesis-taking signatures are kept: `lemma_2_4_proof` still takes Minkowski II
+as `hMin`, because that is how the paper uses it, and `Chain.lean`'s `L21/L22/L24` still expose
+the three lemmas as hypotheses.
 
 ### Warning state and module conventions
 

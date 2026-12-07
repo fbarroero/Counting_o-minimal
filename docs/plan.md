@@ -19,10 +19,11 @@ why §4 changed; it is history now, since D1 went the other way.
   the paper-literal interface plus every numbered statement of the paper. 44 of them are
   `sorry`-ed: everything in §§3, 5, 6, 7 and Theorem 1.3. They are deliberately outside the root
   library's import cone, so the root's axiom audit stays clean.
-- Two statements are assumed and nothing else in §2: **Minkowski's second theorem** (as `hMin`
-  in `lemma_2_4_proof`) and **Cassels' Lemma 8** (as `exists_cassels_basis`/`hCassels`). Both
-  are being proved in house. Beyond §2, Lemma 4.1 and the chain take the conclusion of **Prop
-  6.1** (`L61`) as an explicit hypothesis.
+- Nothing is assumed in §2: **Minkowski's second theorem** (with its sharp constant,
+  `Section2/MinkowskiSharp.lean`) and **Cassels' Lemma 8** are both proved, and
+  `Statement/Section2.lean` has no `sorry`. The hypothesis-taking signatures are kept because
+  they mirror the paper (`lemma_2_4_proof` takes Minkowski II as `hMin`). Beyond §2, Lemma 4.1
+  and the chain take the conclusion of **Prop 6.1** (`L61`) as an explicit hypothesis.
 - Build state at the current pin: `lake build` = 18387 jobs, split as 5287 for the root library
   and 18382 for `CountingOMinimal.Proofs` (they share Mathlib). Every number in this plan and in
   [ingredients.md](ingredients.md) §5 was measured on this tree, 2026-12-06.
