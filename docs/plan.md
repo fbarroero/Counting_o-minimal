@@ -696,3 +696,21 @@ The missing step is the **induction over the ambient dimension**, which is lean-
 `Chapter2/UniformFinitenessStep.lean` (`hasUniformFiniteness_of_lowerDimensions`) plus
 `Chapter2Induction.lean` — 4.8 KB and 6.1 KB, the smallest files in their chain and the last of
 it. The port is one step from finished, and the step is small.
+
+## 5l. Result of the lean-OMIN adaptation
+
+The port worked, and it went better than a port: `u1` ended up with three proofs.
+
+| proof | file | source | size |
+|---|---|---|---|
+| `u1_target`, `u1_target_fiber` | `Section3/UniformFiniteness.lean` | ported from lean-OMIN | 1885 lines |
+| `u1`, `u1_norm` | `Section3/WindowLocus.lean` | **our own earlier material** | 1175 lines |
+| (third, not landed) | `.ultramath/smxd4hr63/m7/UniformFiniteness.lean` | independent assembly | 2042 lines |
+
+All axiom-clean, all verified by me in-tree.
+
+**The idea that unlocked it**, and it went into `WindowLocus.lean`: the residual had been stated as "prove the good locus definable", which is blocked because `Good` quantifies over `k : ℕ` and `ℕ` is not definable. Inverting it — define a *larger* set `windowLocus A = {x | ∃ z, pair x z ∈ winBody₃ A}` from explicit **real** witnesses, so it is first-order, then prove `Good ⊆ windowLocus` (hence dense, since `dense_good` is unconditional) and `windowLocus ⊆ {locally constant count}` — is the trade that works. It is the design the reference uses, reached independently.
+
+**Also earned, and worth keeping**: `exists_breakpoints_family` (van den Dries 3.1.2 for a finite family, which our single-function version could not give), `openSubsetContinuity_one` (a named input of the reference's induction), and the **escape counterexample** — the naive bridge from normal heights to a locally constant count is false, because `A = {xy = 1}` has an empty fibre at `x = 0` while nearby fibres have one point and every box around `(0,t)`, `t ≠ 0`, misses `A`. That is why the squash map is essential and not cosmetic.
+
+**What is still open, unchanged**: uniform finiteness at every base dimension, which `h313` needs and hence Lemma 4.1. Its gate is cell decomposition of the base in dimension 3 and above — the simultaneous induction. Ingredients now in place: `OpenSubsetContinuity 1`, family breakpoints, the height-normal gate, cell charts (`Param.lean`), definable choice (`Prop314.lean`). Missing: cell decomposition at general dimension, and the map calculus to transport definability along a chart.
