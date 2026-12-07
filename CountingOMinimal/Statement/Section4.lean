@@ -5,21 +5,27 @@ import Mathlib
 import CountingOMinimal.Davenport.Defs
 import CountingOMinimal.Davenport.Main
 import CountingOMinimal.Statement.Basic
+import CountingOMinimal.Section3.CR.Main
 
 /-!
-# Section 4 of Barroero–Widmer: statements, against the merged interface
+# Section 4 of Barroero–Widmer: the paper's Lemma 4.1, proved
 
-This is the merge-ready form of `Statement/Section4.lean`: it imports the interface file
-`CountingOMinimal/Statement/Basic.lean` (direction d1 of the swarm) and states Lemma 4.1 for the
-o-minimal structure `S : OMinStructure` of that file, whose `Definable` field is Definition 1.2.
+§4 of the paper contains the unnumbered definition "`h` is a Davenport constant for `D`" and
+Lemma 4.1, and nothing else.
 
-`Statement/Section4.lean` is the self-contained version of the same statement: it elaborates with
-nothing but `Mathlib` and `CountingOMinimal.Davenport`, which that file must do while
-`Basic.lean` is not yet in the tree; it uses an opaque predicate in place of `S.Definable`.
+* The definition is `CountingOMinimal.IsDavenportConstant` in `Statement/Basic.lean`: it is the
+  paper's conditions (1) and (2) of Theorem 1.1, i.e. `Davenport.Conditions`, whose equivalence
+  with the literal pair of conditions is `Davenport.Conditions.iff_pair`.
+* Lemma 4.1 is the theorem below, in the paper's quantifier order `∃ M, ∀ T, ∀ Ψ`.
 
-§4 contains, besides this lemma, only the unnumbered definition "`h` is a Davenport constant for
-`D`", which is `CountingOMinimal.IsDavenportConstant` in `Basic.lean` (the paper's conditions (1)
-and (2) of Theorem 1.1 are `Davenport.Conditions`, see `Davenport.Conditions.iff_pair`).
+Following the convention of `Statement/Section2.lean`, this file states the paper's claim and
+imports its proof rather than carrying a `sorry`: the proof is
+`CountingOMinimal.lemma_4_1_unconditional` (`Section3/CR/Main.lean`), which has no hypotheses
+beyond the definable family.  There is a second, independent proof that does not use cell
+decomposition at all — `CountingOMinimal.lemma_4_1_of_uniformFiniteness_alone`
+(`Section4Uniform.lean`), from uniform finiteness of finite fibres alone — and a third from
+`Theorem36Hypothesis` (`Section3/Corollary313.lean`).  All three have the same statement and the
+same clean axiom print.
 -/
 
 open MeasureTheory Set Module
@@ -41,9 +47,13 @@ and `Ψ` ranges over *all* linear endomorphisms of `ℝⁿ`, not only the invert
 theorem lemma_4_1 {m n : ℕ} (S : OMinStructure) (Z : Set (Space (m + n)))
     (hZ : S.IsDefinableFamily Z) :
     ∃ M : ℕ, ∀ (T : Space m) (Ψ : Space n →ₗ[ℝ] Space n),
-      IsDavenportConstant M (Ψ '' fiber Z T) := by
-  sorry
+      IsDavenportConstant M (Ψ '' fiber Z T) :=
+  lemma_4_1_unconditional (S := S) Z hZ
 
 end
 
 end CountingOMinimal.Statement
+
+/-! ## Axiom audit -/
+
+#print axioms CountingOMinimal.Statement.lemma_4_1
