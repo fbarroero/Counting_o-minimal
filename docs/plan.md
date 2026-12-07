@@ -1166,3 +1166,14 @@ stale `.olean`, now removed). Landing it is a merge — deduplicate against `Goo
 Remaining: `PC_{m+1}` itself — `OC_{m+1}` + single-set `CD_{m+1}` + `PC_m` — which `Chart.lean`'s
 `exists_continuousPieces_of_chart` and `OpenBoxContinuity.lean` are the two halves of. Nothing in
 §5 or §6 moves until that is closed.
+
+### 5q-bis. How §5o-ter's route compares
+
+§5o-ter derives Lemma 4.1 from `UF` together with positive-level `PC` (piecewise continuity).
+That is strictly more than §4 needs: §5q's `lemma_4_1_of_uniformFiniteness_alone` takes `UF`
+alone, because the paper's own route through Corollary 3.13 can be replaced by the boundary
+count (`#components(S) ≤ #(frontier S) + 1`, `Section3/Frontier.lean`) applied to the boundary
+family, and `UF` bounds that family's fibres uniformly.  So for §4's sake `PC` is not needed; it
+remains needed for §7's assembly, which wants `Theorem 3.6` itself and not only its component
+consequence.  `uniform_component_bound_of_uniformFiniteness_at` records the sharp form: the
+component bound for families over `Space k` uses `HasUniformFiniteness S k` only.
