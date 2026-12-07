@@ -1217,3 +1217,39 @@ a change to the statement layer and not one to make casually.
 With `UFTwo.lean`, the only thing missing between the tree and an unconditional `HasUniformFiniteness S m`
 for all `m` is `PiecewiseContinuity` at positive levels — one step, still running at the time of
 writing.
+
+### 5o-quinquies. The piecewise-continuity step: the residual is now one statement
+
+The last step of the induction did not close, and what it reduces to is worth recording precisely,
+because it is the chart-free framework's real boundary rather than a gap in the work.
+
+`.ultramath/smxdajm59/m2/PCStep.lean` (verified: compiles at the pin, no `sorryAx`, imports only
+`CountingOMinimal.Section3.*`) proves
+
+```
+piecewiseContinuity_of_cellRefine : CellDecomposition S n → OpenSubsetContinuityOC S n →
+    CellRefine S n → PiecewiseContinuity S n
+```
+
+where `CellRefine S n` says: for a cell `C` of index `d < n` and a definable `g : Space n → ℝ`,
+`C` admits a sub-decomposition into cells of the same ambient space, each inside `C`, on which `g`
+is continuous. The reduction needs **no** piecewise continuity at lower levels — that is an
+improvement on the reference's `hasRecursivePiecewiseContinuity_of_lowerDimensions` — and
+`cellRefine_one` proves the residual at `n = 1`, so it is inhabited where the tree already knows the
+answer. It also adds `definable_continuousAt_locus` at general `n` (the tree had it at `m = 1`).
+
+So `PC_{m+1}` follows from `OC_{m+1}`, single-set `CD_{m+1}` and `CellRefine S (m+1)`, and the whole
+of §3 now hangs on `CellRefine`. That statement is exactly what the reference's cylindrical cells
+give for free — a cell there comes with a homeomorphism to `Rn shape.dim`, so you pull `g` back to
+the cube, decompose the cube, and transport the decomposition back along a chart that maps cells to
+cells. This tree has no charts, and `CellRefine` says in one line what that costs.
+
+What the attack on it now has that it did not before: `FamAdapt.lean`'s
+`PiecewiseContinuity → CellDecompositionFam` (the family-adapted re-decomposition the chart route
+uses), and `Chart.lean`'s `IsCell.exists_dmapOn_surjection` plus `exists_continuousPieces_of_chart`
+(definable pieces of a cell on which a definable function is continuous, from `PC` at the cell's own
+index). The pieces are not cells, and the tree cannot refine a cell by intersecting — so either the
+`IsCell` constructors can be refined directly (`graph`, `ivl`, product and the lower-cell cases are
+different problems), or `CellRefine` is genuinely stronger than what the framework provides, in
+which case a machine-checked refutation is the answer that matters. Member `m2` is on that
+question.
