@@ -387,13 +387,17 @@ input for `n = 2` (the point case is `hasLayerDescr_of_pointCell`).  `theorem36_
 is Theorem 3.6 at `n = 2` from that input alone; `theorem36Hypothesis_of_layer` is the general
 assembly, Theorem 3.6 in all dimensions from the layer description in all dimensions. -/
 
-/-- **The interval case of the layer description.**  For every definable `A ⊆ ℝ²` lying over an
-open interval `(l,u) ⊆ ℝ` (endpoints in `EReal`), a finite strictly increasing family of
-continuous definable level functions on `(l,u)` whose graphs and gaps `A` is a union of.
-
-This is the residue of the induction step at `n = 1`: unlike the point case
-(`hasLayerDescr_of_pointCell`, proved), it needs the uniformity in the parameter which the
-simultaneous induction supplies. -/
+/-- **WARNING: this statement is FALSE**, for every o-minimal structure — see
+`CountingOMinimal/Section3/LayerConst.lean`, `not_intervalLayer`.  A layer description over one
+whole cell forces the fibre cardinality to be *constant* there
+(`fibCard_eq_of_hasLayerDescr`), which fails for `{y = 0} ∪ {y = 1}` on one half of the base and
+`{y = 0} ∪ {y = -1}` on the other: the count stays `2` but the two levels cannot be ordered and
+continuous at once.  The theorems below that take `IntervalLayer` as a hypothesis are therefore
+vacuously true; the correct hypothesis is the layer description over each cell of a *finite
+partition* of the base (`FibreDecompositionGap` in `Section3/Theorem36Induction.lean`, and
+`LayerConst`'s repaired form), which does imply `u1`
+(`exists_fibCard_le_of_hasLayerDescr`).  Kept as stated because the reduction below is the correct
+implication from a finite partition; only this single-cell specialisation is empty. -/
 def IntervalLayer (S : OMinStructure) : Prop :=
   ∀ (l u : EReal) (hlu : l < u) (A : Set (Space (1 + 1))), S.Definable (1 + 1) A →
     (∀ p ∈ A, init p ∈ eivl l u) → HasLayerDescr S (eivl l u) A

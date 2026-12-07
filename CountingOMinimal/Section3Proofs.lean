@@ -58,6 +58,9 @@ import CountingOMinimal.Section3.BaseCase36
 import CountingOMinimal.Section3.CellFibre
 import CountingOMinimal.Section3.Theorem36Induction
 import CountingOMinimal.Section3.Planar
+import CountingOMinimal.Section3.Core
+import CountingOMinimal.Section3.NoPeak
+import CountingOMinimal.Section3.LayerConst
 import CountingOMinimal.Section3.Step36
 import CountingOMinimal.Section3.DimCell
 import CountingOMinimal.Section3.Prop312

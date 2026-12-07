@@ -489,6 +489,28 @@ The one published route that does produce uniformity is van den Dries 3.2.13 via
 continuity and open by normalcy, hence constant on a cell. That is what `IntervalLayer` should be
 proved by.
 
+## 5g-bis. `IntervalLayer` is FALSE — correction to §5g
+
+`Section3/LayerConst.lean` proves, for **every** o-minimal structure, `¬ IntervalLayer S`, and more
+usefully `fibCard_eq_of_hasLayerDescr`: **a layer description over a cell forces the fibre
+cardinality to be constant on that cell.** The reason is short — the pieces of the cylinder over a
+strictly ordered tuple of continuous levels are the graphs and the open regions between consecutive
+levels, and a region piece is a nonempty open interval in every fibre, so for finite fibres only
+graph pieces occur, each contributing exactly one point at every parameter.
+
+Counterexample: over `C = (0,1)` let `A = {y = 0} ∪ ({y = 1} for `x < 1/2`) ∪ ({y = -1} for
+`x ≥ 1/2`)`. The fibre count is `2` everywhere, yet the two levels would have to jump from
+`(0, 1)` to `(-1, 0)` at `x = 1/2`, which continuity forbids. `A` is semialgebraic, hence definable
+in every structure.
+
+**Consequence for §5g**: `theorem36_two_of_intervalLayer` and `theorem36Hypothesis_of_layer` are
+*vacuously true* — their hypothesis never holds. They are not wrong, but they carry no information,
+and §5g's claim that "§3 reduces to `IntervalLayer`" was wrong. The correct reducee is the layer
+description over each cell of a **finite partition** of the base, which is `FibreDecompositionGap`
+(m1's form already in the tree) and which does imply `u1`
+(`exists_fibCard_le_of_hasDescr`, `LayerConst`). The end-to-end statement is unchanged: §3's
+remaining content is still uniform finiteness, `u1` = van den Dries 3.2.13 at `n = 2`.
+
 ## 5h. Why uniform finiteness is the hard statement, and what its standard proof needs
 
 Read against the sources rather than guessed, because the earlier sections of this plan contained
