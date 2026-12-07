@@ -69,9 +69,9 @@ theorem sqrt_three_div_two_mul_norm_le_of_mem_projLat {L : Submodule ℤ E} {y :
   obtain ⟨m, hm⟩ := exists_int_norm_sub_proj_le_half y w
   -- the rounded-down lattice vector
   set g : E := w - (m : ℝ) • y with hgE
-  have hgz : g = w - (m : ℤ) • y := by rw [hgE, Int.cast_smul_eq_zsmul]
   have hgL : g ∈ L := by
-    rw [hgz]; exact L.sub_mem hwL (L.smul_mem m hy)
+    rw [hgE, Int.cast_smul_eq_zsmul]
+    exact L.sub_mem hwL (L.smul_mem m hy)
   have hπg : (orthLat y).orthogonalProjectionOnto g = v := by
     rw [hgE, map_sub, map_smul,
       orthogonalProjectionOnto_apply_of_mem_orthogonal (K := orthLat y) mem_orthogonal_orthLat,
@@ -82,8 +82,7 @@ theorem sqrt_three_div_two_mul_norm_le_of_mem_projLat {L : Submodule ℤ E} {y :
     rw [← hπg, h0, map_zero]
   -- Pythagoras plus minimality of `y`
   have hpyth := norm_sq_decomp (y := y) (w := g)
-  have hvc : ‖(v : E)‖ = ‖v‖ := (Submodule.norm_coe v).symm
-  rw [hπg, hvc] at hpyth
+  rw [hπg, Submodule.norm_coe] at hpyth
   have hshortg : ‖y‖ ≤ ‖g‖ := hshort g hgL hg0
   have hg2b : ‖y‖ ^ 2 ≤ ‖g‖ ^ 2 := pow_le_pow_left₀ (norm_nonneg y) hshortg 2
   have hcomp2 : ‖g - (v : E)‖ ^ 2 ≤ (‖y‖ / 2) ^ 2 := by
@@ -99,8 +98,7 @@ theorem sqrt_three_div_two_mul_norm_le_of_mem_projLat {L : Submodule ℤ E} {y :
       norm_num
     rw [e]; exact hv2
   have hnn : 0 ≤ Real.sqrt 3 / 2 * ‖y‖ := by positivity
-  have habs : |Real.sqrt 3 / 2 * ‖y‖| ≤ |‖v‖| := sq_le_sq.mp hsq
-  simpa [abs_of_nonneg hnn, abs_of_nonneg (norm_nonneg v)] using habs
+  simpa [abs_of_nonneg hnn, abs_of_nonneg (norm_nonneg v)] using sq_le_sq.mp hsq
 
 /-- **The projection of a lattice onto the orthogonal complement of a shortest vector is
 discrete.**  No discreteness of `L` is needed: the shortest vector `y` is a hypothesis. -/

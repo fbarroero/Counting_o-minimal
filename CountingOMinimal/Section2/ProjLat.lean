@@ -22,7 +22,7 @@ open Submodule
 
 namespace CountingOMinimal
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- **The projection spans.** For any `ℤ`-submodule `L` of `E` that spans `E` over `ℝ`, the
 orthogonal projection of `L` onto `y^⊥` spans `y^⊥` over `ℝ`. No hypothesis on `y`, and none on
@@ -72,8 +72,6 @@ theorem norm_sq_decomp {y : E} {w : E} :
 
 section Assembly
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-
 /-- **Minkowski's second theorem with the span hypothesis discharged.** What remains is exactly
 two statements about the projected lattice: that it is discrete, and the covolume identity. -/
 theorem exists_minkowski_second_of_disc_covol
@@ -88,7 +86,7 @@ theorem exists_minkowski_second_of_disc_covol
     (n : ℕ) (hn : 0 < n) :
     ∃ N₀ : ℝ, 0 < N₀ ∧ ∀ Λ : Lattice n,
       (∏ i : Fin n, Λ.successiveMin i) ≤ N₀ * Λ.covol :=
-  exists_minkowski_second hdiscP (fun L hL _ y => span_projLat L y) hcovol n hn
+  exists_minkowski_second hdiscP (fun L _ _ y => span_projLat L y) hcovol n hn
 
 end Assembly
 

@@ -13,8 +13,6 @@ The proof is the quotient argument: `M = L ⧸ ℤ • y` is a finitely generate
 -/
 import Mathlib
 
-set_option linter.style.haveILetI false
-
 open Submodule Module
 
 namespace CountingOMinimal
@@ -41,10 +39,9 @@ theorem exists_zbasis_cons [NeZero (finrank ℝ E)] (L : Submodule ℤ E) [Discr
   have hyker : Zy.mkQ (⟨y, hy⟩ : L) = 0 := by
     rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
     exact Submodule.subset_span (Set.mem_singleton _)
-  have hLfin : Module.Finite ℤ L := inferInstance
   have hMfin : Module.Finite ℤ M :=
     Module.Finite.of_surjective (Submodule.mkQ Zy) (Submodule.mkQ_surjective Zy)
-  haveI := hMfin
+  have := hMfin
   -- ## `M` is torsion-free, because `y` is primitive
   have hMtors : Module.IsTorsionFree ℤ M := by
     refine Module.IsTorsionFree.of_smul_eq_zero ?_
@@ -75,7 +72,7 @@ theorem exists_zbasis_cons [NeZero (finrank ℝ E)] (L : Submodule ℤ E) [Discr
       show (x' : E) = (m : ℤ) • y
       rw [hx'E, hm, Int.cast_smul_eq_zsmul ℝ m y]
     rw [hx'm, map_zsmul, hyker, smul_zero]
-  haveI := hMtors
+  have := hMtors
   -- ## A `ℤ`-basis of `M`, and lifts of its vectors to `L`
   obtain ⟨n, c⟩ := Module.basisOfFiniteTypeTorsionFree' (R := ℤ) (M := M)
   choose z hz using fun i : Fin n => Zy.mkQ_surjective (c i)
@@ -139,17 +136,13 @@ theorem exists_zbasis_cons [NeZero (finrank ℝ E)] (L : Submodule ℤ E) [Discr
       · exact Int.cast_eq_zero.mp h
       · exact absurd h (by rw [hv_zero]; exact hy0)
     intro j
-    match j with
-    | ⟨0, _⟩ => exact hg0
-    | ⟨k + 1, hk⟩ => exact hc ⟨k, by omega⟩
+    exact Fin.cases hg0 (fun k => hc k) j
   -- ## The basis of `L` and its index type
   set b : Basis (Fin (n + 1)) ℤ L := Basis.mk hli hspan with hb
   have hbcoe : ∀ i, b i = v i := fun i => by rw [hb, Basis.coe_mk]
   have hb0 : (b 0 : E) = y := by rw [hbcoe 0, hv_zero]
   have hcard : n + 1 = finrank ℝ E := by
-    have h1 : finrank ℤ L = Fintype.card (Fin (n + 1)) := Module.finrank_eq_card_basis b
-    have h2 : finrank ℤ L = finrank ℝ E := ZLattice.rank ℝ L
-    simpa using h1.symm.trans h2
+    simpa using (Module.finrank_eq_card_basis b).symm.trans (ZLattice.rank ℝ L)
   refine ⟨b.reindex (finCongr hcard), ?_⟩
   have h0 : (finCongr hcard).symm (0 : Fin (finrank ℝ E)) = (0 : Fin (n + 1)) := by
     simp [finCongr]
@@ -162,9 +155,8 @@ theorem exists_zbasis_cons' (L : Submodule ℤ E) [DiscreteTopology L] [IsZLatti
     {y : E} (hy : y ∈ L) (hy0 : y ≠ 0)
     (hprim : ∀ z ∈ L, ∀ c : ℝ, z = c • y → ∃ m : ℤ, c = m) :
     ∃ b : Basis (Fin (finrank ℝ E)) ℤ L, ∀ h : 0 < finrank ℝ E, ((b ⟨0, h⟩ : L) : E) = y := by
-  haveI : Nontrivial E := ⟨⟨y, 0, hy0⟩⟩
-  have hpos : 0 < finrank ℝ E := Module.finrank_pos
-  haveI : NeZero (finrank ℝ E) := ⟨hpos.ne'⟩
+  have : Nontrivial E := ⟨⟨y, 0, hy0⟩⟩
+  have : NeZero (finrank ℝ E) := ⟨Module.finrank_pos.ne'⟩
   obtain ⟨b, hb⟩ := exists_zbasis_cons L hy hy0 hprim
   exact ⟨b, fun _ => hb⟩
 
@@ -188,8 +180,8 @@ theorem exists_zbasis_cons_orthLat (L : Submodule ℤ E) [DiscreteTopology L]
     have h := Submodule.finrank_add_finrank_orthogonal (K := ℝ ∙ y) (𝕜 := ℝ)
     rw [finrank_span_singleton hy0] at h
     omega
-  haveI : Nontrivial E := ⟨⟨y, 0, hy0⟩⟩
-  haveI : NeZero (finrank ℝ E) := ⟨Module.finrank_pos.ne'⟩
+  have : Nontrivial E := ⟨⟨y, 0, hy0⟩⟩
+  have : NeZero (finrank ℝ E) := ⟨Module.finrank_pos.ne'⟩
   obtain ⟨b, hb⟩ := exists_zbasis_cons L hy hy0 hprim
   refine ⟨b.reindex (finCongr hfr.symm), ?_⟩
   have h0 : (finCongr hfr.symm).symm (0 : Fin (finrank ℝ ↥((ℝ ∙ y)ᗮ) + 1))

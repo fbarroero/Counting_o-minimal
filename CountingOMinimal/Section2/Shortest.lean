@@ -23,8 +23,6 @@ import CountingOMinimal.Section2.MinkowskiTransport
 
 open Submodule
 
-set_option linter.unusedSectionVars false
-
 namespace CountingOMinimal
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
@@ -32,6 +30,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- The non-zero points of the closed ball of radius `r` around `0`. -/
 def puncturedBall (r : ℝ) : Set E := Metric.closedBall (0 : E) r \ {0}
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 theorem mem_puncturedBall {r : ℝ} {x : E} :
     x ∈ puncturedBall (E := E) r ↔ ‖x‖ ≤ r ∧ x ≠ 0 := by
   simp [puncturedBall, Metric.mem_closedBall, dist_eq_norm]

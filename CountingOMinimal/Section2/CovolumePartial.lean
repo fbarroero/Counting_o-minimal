@@ -45,14 +45,12 @@ theorem finrank_orthLat {y : E} (hy : y ≠ 0) :
 
 /-! ## The projection kills `y` -/
 
+omit [FiniteDimensional ℝ E] in
 theorem proj_y_eq_zero_local (y : E) :
     ((ℝ ∙ y)ᗮ).orthogonalProjectionOnto y = 0 := by
-  have hy' : y ∈ ((ℝ ∙ y)ᗮ)ᗮ := by
-    rw [Submodule.orthogonal_orthogonal]
-    exact Submodule.mem_span_singleton_self y
   have hsp : ((ℝ ∙ y)ᗮ).starProjection y = 0 :=
     Submodule.eq_starProjection_of_mem_orthogonal (K := (ℝ ∙ y)ᗮ) (v := 0) (zero_mem _)
-      (by simpa using hy')
+      (by simp)
   refine Subtype.ext ?_
   rw [Submodule.coe_orthogonalProjectionOnto_apply, hsp]
   rfl

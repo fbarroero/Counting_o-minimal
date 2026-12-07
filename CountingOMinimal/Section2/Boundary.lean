@@ -42,7 +42,7 @@ This is what makes the index `0 : Fin (finrank ℝ E)` of the target statement w
 only `y ∈ L` and `y ≠ 0`, which are hypotheses of the target statement. -/
 theorem finrank_pos_of_mem_of_ne_zero (L : Submodule ℤ E) {y : E} (hy : y ∈ L) (hy0 : y ≠ 0) :
     0 < finrank ℝ E := by
-  haveI : Nontrivial E := ⟨⟨y, 0, hy0⟩⟩
+  have h : Nontrivial E := ⟨⟨y, 0, hy0⟩⟩
   exact Module.finrank_pos
 
 /-- The same, in the form of the type class instance `NeZero (finrank ℝ E)`, which is what the
@@ -77,8 +77,8 @@ def ExistsZBasisConsStatement' : Prop :=
 
 /-- The two well-typed readings of the target statement agree: the numeral `0 : Fin (finrank ℝ E)`
 (available under `[NeZero (finrank ℝ E)]`) and the explicit index `⟨0, h⟩` pick the same index. -/
-theorem exists_zbasis_cons_iff (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
-    [NeZero (finrank ℝ E)] {y : E} (hy : y ∈ L) (hy0 : y ≠ 0) :
+theorem exists_zbasis_cons_iff (L : Submodule ℤ E) [NeZero (finrank ℝ E)] {y : E} (hy : y ∈ L)
+    (hy0 : y ≠ 0) :
     (∃ b : Basis (Fin (finrank ℝ E)) ℤ L, (b 0 : E) = y) ↔
     (∃ b : Basis (Fin (finrank ℝ E)) ℤ L,
       (b ⟨0, finrank_pos_of_mem_of_ne_zero L hy hy0⟩ : E) = y) := by
@@ -93,15 +93,12 @@ theorem exists_zbasis_cons_iff (L : Submodule ℤ E) [DiscreteTopology L] [IsZLa
 
 /-! ## `(b i : E) = y` versus `b i = ⟨y, hy⟩` -/
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- For a basis of `L` the two formulations agree: `L ↪ E` is injective. -/
 theorem basis_coe_eq_iff (L : Submodule ℤ E) {ι : Type*} (b : Basis ι ℤ L) {y : E} (hy : y ∈ L)
     (i : ι) :
-    ((b i : L) : E) = y ↔ b i = ⟨y, hy⟩ := by
-  constructor
-  · intro h
-    exact Subtype.ext h
-  · intro h
-    rw [h]
+    ((b i : L) : E) = y ↔ b i = ⟨y, hy⟩ :=
+  ⟨fun h => Subtype.ext h, fun h => by rw [h]⟩
 
 /-! ## Necessity: a basis starting at `y` forces `y` to be primitive -/
 
@@ -109,7 +106,7 @@ theorem basis_coe_eq_iff (L : Submodule ℤ E) {ι : Type*} (b : Basis ι ℤ L)
 `i₀`-th coordinate of a real multiple of the `i₀`-th vector is that real multiple itself.  Hence a
 real multiple of `b i₀` that lies in `L` is an integer multiple. -/
 theorem exists_int_of_eq_smul_of_basis (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
-    {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Basis ι ℤ L) (i₀ : ι) (w : L) {c : ℝ}
+    {ι : Type*} (b : Basis ι ℤ L) (i₀ : ι) (w : L) {c : ℝ}
     (hc : ((w : L) : E) = c • ((b i₀ : L) : E)) : ∃ m : ℤ, c = m := by
   classical
   have hcoord : (b.ofZLatticeBasis ℝ L).repr ((b i₀ : L) : E) = Finsupp.single i₀ (1 : ℝ) := by
@@ -130,7 +127,7 @@ of `L`, then `y` is primitive.  So the hypothesis `hprim` of `exists_zbasis_cons
 sufficient but necessary: the target lemma is an exact characterisation, and no hypothesis is
 missing from it. -/
 theorem hprim_of_basis (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
-    {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Basis ι ℤ L) {i₀ : ι} {y : E}
+    {ι : Type*} (b : Basis ι ℤ L) {i₀ : ι} {y : E}
     (hby : (b i₀ : E) = y) :
     ∀ z ∈ L, ∀ c : ℝ, z = c • y → ∃ m : ℤ, c = m := by
   intro z hz c hc
@@ -163,7 +160,7 @@ theorem exists_zbasis_cons_noNeZero (L : Submodule ℤ E) [DiscreteTopology L] [
     (hprim : ∀ z ∈ L, ∀ c : ℝ, z = c • y → ∃ m : ℤ, c = m) :
     ∃ b : Basis (Fin (finrank ℝ E)) ℤ L,
       (b ⟨0, finrank_pos_of_mem_of_ne_zero L hy hy0⟩ : E) = y := by
-  haveI : NeZero (finrank ℝ E) := neZero_finrank_of_mem_of_ne_zero L hy hy0
+  have h : NeZero (finrank ℝ E) := neZero_finrank_of_mem_of_ne_zero L hy hy0
   obtain ⟨b, hb⟩ := exists_zbasis_cons (E := E) L hy hy0 hprim
   have h0 : (⟨0, finrank_pos_of_mem_of_ne_zero L hy hy0⟩ : Fin (finrank ℝ E)) = 0 :=
     fin_mk_zero_eq _ _
@@ -193,6 +190,7 @@ project needs it.  In Minkowski's second theorem the vector `y` is a shortest no
 `L`, not one known in advance to be primitive; `hprim_of_forall_norm_le` below derives `hprim` from
 minimality (round `c` to the nearest integer), so the extension lemma applies to it. -/
 
+omit [FiniteDimensional ℝ E] in
 /-- **A shortest vector is primitive**, in the exact shape of the hypothesis `hprim` of
 `exists_zbasis_cons`: if `y ∈ L` has minimal norm among the non-zero vectors of `L`, then every
 real multiple of `y` that lies in `L` is an integer multiple. -/
@@ -201,12 +199,7 @@ theorem hprim_of_forall_norm_le (L : Submodule ℤ E) {y : E} (hy : y ∈ L) (hy
     ∀ z ∈ L, ∀ c : ℝ, z = c • y → ∃ m : ℤ, c = m := by
   intro z hz c hc
   -- the nearest integer to `c`
-  obtain ⟨m, hm⟩ : ∃ m : ℤ, |c - (m : ℝ)| ≤ 1 / 2 := by
-    refine ⟨⌊c + 1 / 2⌋, ?_⟩
-    have h1 := Int.floor_le (c + 1 / 2)
-    have h2 := Int.lt_floor_add_one (c + 1 / 2)
-    rw [abs_le]
-    constructor <;> push_cast <;> linarith
+  obtain ⟨m, hm⟩ : ∃ m : ℤ, |c - (m : ℝ)| ≤ 1 / 2 := ⟨round c, abs_sub_round c⟩
   have hmem : z - (m : ℝ) • y ∈ L := by
     refine L.sub_mem hz ?_
     rw [Int.cast_smul_eq_zsmul]
@@ -243,10 +236,11 @@ theorem exists_zbasis_cons_of_forall_norm_le (L : Submodule ℤ E) [DiscreteTopo
 
 /-! ## The hypothesis `hprim` in the two languages used in the project -/
 
+omit [FiniteDimensional ℝ E] in
 /-- The hypothesis `hprim` of the target lemma is exactly the saturation statement
 `L ⊓ ℝ∙y ⊆ ℤ∙y` ("`L ∩ ℝy = ℤy`") that the blueprint and `Section2/CovolumePartial.lean` use for
 primitivity.  So a proof may pass from one to the other in either direction. -/
-theorem hprim_iff (L : Submodule ℤ E) {y : E} (hy : y ∈ L) (hy0 : y ≠ 0) :
+theorem hprim_iff (L : Submodule ℤ E) {y : E} (hy0 : y ≠ 0) :
     (∀ z ∈ L, ∀ c : ℝ, z = c • y → ∃ m : ℤ, c = m) ↔
       ∀ z : E, z ∈ L → z ∈ Submodule.span ℝ ({y} : Set E) →
         z ∈ Submodule.span ℤ ({y} : Set E) := by

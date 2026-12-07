@@ -3,8 +3,6 @@ import CountingOMinimal.Statement.Basic
 import CountingOMinimal.Statement.Section2
 import CountingOMinimal.Section2.Foundation
 
-set_option maxHeartbeats 1000000
-
 /-!
 # The §2 glue: the sublattice `Λ_I` of Barroero–Widmer, Lemma 2.2
 
@@ -52,11 +50,8 @@ def bv (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n)) (k : Fin I.card) :
   b ((iIdx I k : ↥I) : Fin n)
 
 theorem bv_indep (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n)) :
-    LinearIndependent ℝ (bv b I) := by
-  have hf : Function.Injective (fun k : Fin I.card => ((iIdx I k : ↥I) : Fin n)) := by
-    intro a c hac
-    exact (iIdx I).injective (Subtype.ext hac)
-  exact b.linearIndependent.comp _ hf
+    LinearIndependent ℝ (bv b I) :=
+  b.linearIndependent.comp _ fun _ _ hac => (iIdx I).injective (Subtype.ext hac)
 
 /-- `Fin |I| → Fin n`: the index of the `k`-th element of `I`. -/
 def emb (I : Finset (Fin n)) (i : Fin I.card) : Fin n :=
@@ -105,9 +100,8 @@ abbrev subLat (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n)) : Submodule
   Submodule.span ℤ (Set.range (wbasis b I))
 
 instance subLatDiscrete (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n)) :
-    DiscreteTopology ↥(subLat b I) := by
-  rw [subLat]
-  infer_instance
+    DiscreteTopology ↥(subLat b I) :=
+  inferInstance
 
 theorem subLat_span_top (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n)) :
     Submodule.span ℝ (subLat b I : Set (Space I.card)) = ⊤ := by
@@ -123,6 +117,11 @@ def subLattice (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n)) : Lattice 
   discrete := subLatDiscrete b I
   span_top := subLat_span_top b I
   covol_pos := ZLattice.covolume_pos (subLat b I)
+
+theorem toE_wbasis (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n)) (k : Fin I.card) :
+    toE (wbasis b I k) = (onbE b I).repr (bE b I k) := by
+  simp only [wbasis, Basis.map_apply, LinearEquiv.trans_apply, toE_apply, toE_symm_apply]
+  exact WithLp.toLp_ofLp 2 _
 
 /-! ## The isometry from the coordinates to `Σ_I` -/
 
@@ -148,11 +147,7 @@ theorem eucNorm_TonbLin (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n))
 theorem TonbLin_wbasis (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n)) (k : Fin I.card) :
     TonbLin b I (wbasis b I k) = bv b I k := by
   apply toE.injective
-  rw [toE_TonbLin]
-  have h1 : toE (wbasis b I k) = (onbE b I).repr (bE b I k) := by
-    simp only [wbasis, Basis.map_apply, LinearEquiv.trans_apply, toE_apply, toE_symm_apply]
-    exact WithLp.toLp_ofLp 2 _
-  rw [h1, LinearIsometryEquiv.symm_apply_apply, bE_apply]
+  rw [toE_TonbLin, toE_wbasis, LinearIsometryEquiv.symm_apply_apply, bE_apply]
 
 theorem TonbLin_injective (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n)) :
     Function.Injective (TonbLin b I) := by
@@ -161,18 +156,11 @@ theorem TonbLin_injective (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n))
   have hnorm : eucNorm (x - y) = 0 := by
     rw [← eucNorm_TonbLin b I (x - y), hzero]
     simp [eucNorm]
-  have hsum : (∑ k : Fin I.card, ((x - y) k) ^ 2) = 0 := by
-    have hle : (∑ k : Fin I.card, ((x - y) k) ^ 2) ≤ 0 := by
-      rw [eucNorm] at hnorm
-      exact Real.sqrt_eq_zero'.mp hnorm
-    exact le_antisymm hle (Finset.sum_nonneg fun i _ => sq_nonneg _)
-  funext k
-  have hk : ((x - y) k) ^ 2 = 0 :=
-    (Finset.sum_eq_zero_iff_of_nonneg (fun i _ => sq_nonneg ((x - y) i))).mp hsum k
-      (Finset.mem_univ k)
-  have h0 : (x - y) k = 0 := by
-    simpa using pow_eq_zero_iff (n := 2) (by norm_num) |>.mp hk
-  simpa using sub_eq_zero.mp h0
+  have h0 : x - y = 0 := by
+    apply toE.injective
+    rw [map_zero]
+    exact norm_eq_zero.mp (by rw [← eucNorm_eq]; exact hnorm)
+  exact sub_eq_zero.mp h0
 
 /-! ## `TonbLin` maps `Λ_I` into `Λ` -/
 
@@ -197,11 +185,6 @@ theorem inner_toE (x y : Space n) : inner ℝ (toE x) (toE y) = ∑ i, x i * y i
   rw [PiLp.inner_apply]
   refine Finset.sum_congr rfl fun i _ => ?_
   simp [RCLike.inner_apply, mul_comm]
-
-theorem toE_wbasis (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n)) (k : Fin I.card) :
-    toE (wbasis b I k) = (onbE b I).repr (bE b I k) := by
-  simp only [wbasis, Basis.map_apply, LinearEquiv.trans_apply, toE_apply, toE_symm_apply]
-  exact WithLp.toLp_ofLp 2 _
 
 theorem inner_toE_wbasis (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n))
     (a c : Fin I.card) :
@@ -264,7 +247,7 @@ theorem successiveMin_le_subLat (b : Basis (Fin n) ℝ (Space n)) (I : Finset (F
 `∏_{i<j} λ_i(Λ) ≤ N_j √det (gram b I)` for the sublattice `Λ_I` of `Λ` spanned by the basis
 vectors indexed by `I` (`j = |I|`).  Applied to Minkowski's second theorem this is the paper's
 `det Λ_I ≥ (1/N_j) λ_1⋯λ_j`. -/
-theorem prod_successiveMin_le_sqrt_det_gram (N : ℕ → ℝ) (hN : ∀ j, 0 < N j)
+theorem prod_successiveMin_le_sqrt_det_gram (N : ℕ → ℝ)
     (hMin : ∀ (j : ℕ), 0 < j → ∀ L : Lattice j,
       (∏ i : Fin j, L.successiveMin i) ≤ N j * L.covol)
     (Λ : Lattice n) (b : Basis (Fin n) ℝ (Space n))
@@ -289,14 +272,14 @@ theorem sqrt_det_gram_ge_inv (N : ℕ → ℝ) (hN : ∀ j, 0 < N j)
     (N I.card)⁻¹ * (∏ i : Fin I.card, Λ.successiveMin (emb I i))
       ≤ √(Matrix.det (Statement.gram b I)) := by
   have hNpos : 0 < N I.card := hN _
-  have hmain := prod_successiveMin_le_sqrt_det_gram N hN hMin Λ b hΛ I hI
+  have hmain := prod_successiveMin_le_sqrt_det_gram N hMin Λ b hΛ I hI
   rw [inv_mul_le_iff₀ hNpos]
   simpa [mul_comm] using hmain
 
 /-! ## The paper's Lemma 2.2 with a crude Minkowski constant -/
 
 /-- The glue with the dimension `j` passed as an explicit parameter (`j = |I|`). -/
-theorem prod_successiveMin_le_sqrt_det_gram' (N : ℕ → ℝ) (hN : ∀ j, 0 < N j)
+theorem prod_successiveMin_le_sqrt_det_gram' (N : ℕ → ℝ)
     (hMin : ∀ (j : ℕ), 0 < j → ∀ L : Lattice j,
       (∏ i : Fin j, L.successiveMin i) ≤ N j * L.covol)
     (Λ : Lattice n) (b : Basis (Fin n) ℝ (Space n))
@@ -305,7 +288,7 @@ theorem prod_successiveMin_le_sqrt_det_gram' (N : ℕ → ℝ) (hN : ∀ j, 0 < 
     (∏ i : Fin j, Λ.successiveMin ⟨i.val, by omega⟩)
       ≤ N j * √(Matrix.det (Statement.gram b I)) := by
   subst hj
-  exact prod_successiveMin_le_sqrt_det_gram N hN hMin Λ b hΛ I (by omega)
+  exact prod_successiveMin_le_sqrt_det_gram N hMin Λ b hΛ I (by omega)
 
 /-- **Lemma 2.2 with a crude constant.** If `N` is a Minkowski constant in every dimension, then
 
@@ -330,7 +313,7 @@ theorem lemma_2_2_crude (N : ℕ → ℝ) (hN : ∀ j, 0 < N j)
   have hIcard : I.card = j := (Finset.mem_powersetCard.mp hI).2
   have hmem : ∀ k : Fin n, b k ∈ Λ.toSubmodule := fun k =>
     hΛ ▸ Submodule.subset_span (Set.mem_range_self k)
-  have hkey := prod_successiveMin_le_sqrt_det_gram' N hN hMin Λ b hmem I j hIcard hj0 (by omega)
+  have hkey := prod_successiveMin_le_sqrt_det_gram' N hMin Λ b hmem I j hIcard hj0 (by omega)
   have hvol_nonneg : 0 ≤ volume.real (Statement.coordProjection b D I) := measureReal_nonneg
   have hlam_pos : 0 < ∏ i : Fin j, Λ.successiveMin ⟨i.val, by omega⟩ :=
     Finset.prod_pos fun i _ => successiveMin_pos Λ _
