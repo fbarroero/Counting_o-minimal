@@ -136,6 +136,49 @@ theorem lemma_4_1_of_uniformFiniteness_alone {m n : ℕ} (Z : Set (Space (m + n)
       IsDavenportConstant M (Ψ '' fiber Z T) :=
   lemma_4_1_proof S Z hZ (uniform_component_bound_of_uniformFiniteness (S := S) hUF)
 
+/-! ## 5. The reduction is lossless
+
+The component clause of Corollary 3.13 for one-dimensional fibres over `Space k` is *equivalent*
+to uniform finiteness of finite fibres over `Space k` (one direction is §3, the other is: a finite
+subset of a `T1` space is discrete, so its components are its points).  So §4's remaining §3
+obligation is exactly `∀ k, HasUniformFiniteness S k`: no weaker statement suffices. -/
+
+/-- **A finite subset of a `T1` space has as many connected components as points.**  `↥s` is then
+a finite `T1` space, hence discrete, hence totally disconnected. -/
+theorem encard_connectedComponents_of_finite {α : Type*} [TopologicalSpace α] [T1Space α]
+    {s : Set α} (hs : s.Finite) : ENat.card (ConnectedComponents ↥s) = s.encard := by
+  have : Finite ↥s := hs.to_subtype
+  have : TotallyDisconnectedSpace ↥s := inferInstance
+  have hbij : Function.Bijective (fun x : ↥s => (⟦x⟧ : ConnectedComponents ↥s)) := by
+    refine ⟨fun x y h => ?_, fun C => ?_⟩
+    · have h1 : connectedComponent x = connectedComponent y := Quotient.exact h
+      rw [connectedComponent_eq_singleton, connectedComponent_eq_singleton] at h1
+      simpa using h1
+    · obtain ⟨x, hx⟩ := Quot.exists_rep C
+      exact ⟨x, hx⟩
+  calc ENat.card (ConnectedComponents ↥s)
+      = ENat.card ↥s := ENat.card_congr (Equiv.ofBijective _ hbij).symm
+    _ = s.encard := ENat.card_coe_set_eq s
+
+/-- **The component bound at level `k` is equivalent to uniform finiteness at level `k`.**  The
+forward direction is the boundary reduction of §2; the converse applies the component bound to a
+family with finite fibres, where the components are the points. -/
+theorem uniformFiniteness_iff_componentBound (k : ℕ) :
+    HasUniformFiniteness S k ↔
+      ∀ (W : Set (Space (k + 1))), S.Definable (k + 1) W →
+        ∃ M : ℕ, ∀ a : Space k,
+          ENat.card (ConnectedComponents ↥(fiber W a)) ≤ (M : ENat) := by
+  refine ⟨fun hUF W hW => uniform_component_bound_of_uniformFiniteness_at k hUF W hW,
+    fun h A hA hfin => ?_⟩
+  obtain ⟨M, hM⟩ := h A hA
+  refine ⟨M, fun x => ?_⟩
+  have : Finite ↥(fiber A x) := (hfin x).to_subtype
+  have hcard : ENat.card (ConnectedComponents ↥(fiber A x)) = ((fiber A x).ncard : ENat) := by
+    rw [encard_connectedComponents_of_finite (hfin x), Set.coe_ncard_eq_encard]
+  have hx := hM x
+  rw [hcard] at hx
+  exact_mod_cast hx
+
 end
 end CountingOMinimal
 
@@ -147,3 +190,5 @@ end CountingOMinimal
 #print axioms CountingOMinimal.uniform_component_bound_of_uniformFiniteness_at
 #print axioms CountingOMinimal.uniform_component_bound_of_uniformFiniteness
 #print axioms CountingOMinimal.lemma_4_1_of_uniformFiniteness_alone
+#print axioms CountingOMinimal.encard_connectedComponents_of_finite
+#print axioms CountingOMinimal.uniformFiniteness_iff_componentBound

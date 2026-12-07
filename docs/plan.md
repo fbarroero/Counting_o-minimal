@@ -1177,3 +1177,9 @@ family, and `UF` bounds that family's fibres uniformly.  So for §4's sake `PC` 
 remains needed for §7's assembly, which wants `Theorem 3.6` itself and not only its component
 consequence.  `uniform_component_bound_of_uniformFiniteness_at` records the sharp form: the
 component bound for families over `Space k` uses `HasUniformFiniteness S k` only.
+
+The reduction is also **lossless** (`uniformFiniteness_iff_componentBound`): the component clause
+of Corollary 3.13 for one-dimensional fibres over `Space k` is *equivalent* to
+`HasUniformFiniteness S k`, the converse being that a finite subset of a `T1` space is discrete,
+so `#components = #points` (`encard_connectedComponents_of_finite`).  Hence no weaker §3 statement
+than uniform finiteness can give §4, and §5o-ter's `PC` route cannot be traded for one.
