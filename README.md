@@ -39,7 +39,7 @@ outside that cone.
 | §2's error term, one constant uniform in `Λ` | **proved** (`section2_mainSum_bound_unconditional`, `Section2/Unconditional.lean`) |
 | Lemmas 3.1, 3.4, 3.8 (i)–(iii), 3.15; Proposition 3.12 (fibres of cells are cells); Proposition 3.14 (both clauses) | **proved**, `CountingOMinimal/Section3/` |
 | uniform finiteness of finite fibres over a 1-dimensional base | **proved**, three independent proofs (`Section3/UniformFiniteness.lean`, `Section3/WindowLocus.lean`) |
-| Theorem 3.6 (cell decomposition) | **proved in every dimension** (`theorem36Hypothesis_unconditional`, `Section3/CR/Main.lean`) |
+| Theorem 3.6 (cell decomposition) | **proved in every dimension in the form Corollary 3.13 consumes** — `IsCellPartitionAdapted`, `theorem36Hypothesis_unconditional`, `Section3/CR/Main.lean`. The paper-literal `IsDecomposition` form is open for `n ≥ 2` and does **not** follow from the adapted one (machine-checked: `Section3/Bridge.lean`'s `cellPartition_not_isDecomposition`) |
 | Corollary 3.13 | **proved**, both clauses, with Theorem 3.6 as its only input (`h313_of_theorem_3_6`) |
 | Lemma 4.1 | **proved** unconditionally (`lemma_4_1_unconditional`, `Section3/CR/Main.lean`); paper-literal statement in `Section4.lean`, proofs in `Section4/` |
 | the two definability facts of §6 (`O_n(ℝ)` is definable; the incidence set of (6.2) is definable) | **proved**, `Section3/Section6Definability.lean` |
@@ -60,8 +60,9 @@ transformed set, and Proposition 6.1's estimate `V'_j ≤ B · V_j`. The second 
 
 Theorem 1.3 needs §7's assembly, which needs §6 (Lemma 6.2, Proposition 6.1) and §5 (Lemmas
 5.3/5.4 and the rectifiability behind Propositions 5.2/5.6). §3's decomposition, which both
-rested on, is done: Theorem 3.6 holds in every dimension. So the open frontier of the whole
-project is, in order:
+rested on, is done in the form they consume — Theorem 3.6 as a cell partition; its paper-literal
+`IsDecomposition` form is open, but nothing in the paper's chain needs it. So the open frontier
+of the whole project is, in order:
 
 1. §6 — Proposition 6.1 with Lemma 6.2, the `V'_j ≤ B · V_j` estimate. This is the largest
    remaining risk and the one §2's error term already consumes as a hypothesis.

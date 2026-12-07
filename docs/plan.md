@@ -1582,8 +1582,9 @@ cone and had only ever been built by hand.
   reader.
 * Their docstrings — the §2 and §3 module maps, the statement-layer map — moved to
   `Section2.lean`, `Section3.lean` and `Basic.lean`, where they are reachable without importing
-  anything. `README.md`'s status table was brought up to date in the same pass (it still said
-  Theorem 3.6 was open for `n ≥ 3`, which `3d45e0c` had closed).
+  anything. `README.md`'s status table was brought up to date in the same pass; it had still said
+  Theorem 3.6 was open for `n ≥ 3`. What `3d45e0c` closed is the *adapted* form of that theorem,
+  not the paper-literal one — §5s below has the distinction.
 
 **Why §4's two files could not literally become one module.** `Section4.lean`'s `lemma_4_1_proof`
 takes the component clause `h313` of Corollary 3.13 as a hypothesis and is *upstream* of §3 —
@@ -1601,3 +1602,71 @@ the tree unchanged (`[propext, Classical.choice, Quot.sound]` on the §2/§3/§4
 including `theorem36Hypothesis_unconditional` and `lemma_4_1_unconditional`); 40 `sorry` warnings,
 counted off the build — 22 (§3) + 10 (§5) + 4 (§6) + 2 (§7) + 2 (Theorem 1.3). The figure of 41
 in the earlier notes predates §4's landing.
+
+## 5s. Which form of Theorem 3.6 is proved (status correction, 2026-12-08)
+
+Found while drafting the Minkowski II report, and it corrects a claim that had drifted into
+`README.md` and into the notes: **the paper-literal Theorem 3.6 is not proved.** What is proved in
+every dimension is the form the rest of §3 consumes.
+
+* The tree's `Theorem36Hypothesis S` is `∀ n ≥ 1, ∀ A` definable, `∃ D, IsCellPartitionAdapted S n
+  D A` — a finite family of pairwise disjoint cells covering `ℝⁿ` and partitioning `A`, with **no
+  condition on the projections** `π(C)`. `theorem36Hypothesis_unconditional`
+  (`Section3/CR/Main.lean`) proves exactly that, and `CellDecomposition`/`cellDecomposition_pos_unconditional`
+  are the same predicate.
+* The paper's Definition 3.5 (2) additionally requires the projections `π(C) = init '' C` to form a
+  decomposition of `ℝⁿ⁻¹`. `IsDecomposition` is that literal predicate, and the statement layer's
+  `theorem_3_6` is stated with it.
+* `IsDecomposition → IsCellPartitionAdapted` holds for `n ≥ 1`
+  (`isCellPartitionAdapted_of_isDecomposition_all`, `Section3/BaseCase36.lean`). The converse is
+  **false for `n ≥ 2`**, machine-checked: `cellPartition_not_isDecomposition` (`Section3/Bridge.lean`)
+  exhibits a 7-cell adapted partition of `ℝ²` whose projections are not pairwise disjoint. So the
+  §3 induction, which carries `IsCellPartitionAdapted` at every level, cannot be shortened into the
+  literal theorem; an induction carrying `IsDecomposition.succ` is needed.
+* The literal form is proved at `n = 1` (`theorem_3_6_one`, `Section3/BaseCase36.lean`); it is
+  open from `n ≥ 2`.
+* **Nothing in the paper's chain needs it.** Corollary 3.13's cell clause, its component clause,
+  `h313` and hence Lemma 4.1 all consume the adapted form. The literal form is used only by
+  `corollary_3_13_decomposition`, which is the stronger *non-paper* form of Corollary 3.13 kept as
+  a cross-check, and by nothing else.
+
+So the §3 statement layer's genuinely open items are: `theorem_3_6` (literal), Proposition 3.12
+(second claim), Lemma 3.8 (iv) (false as stated), Theorem 3.10 and Corollary 3.11 (Pila--Wilkie,
+deliberately not formalized). Everything else in `Section3.lean` already has a proof in the tree
+under a `stmt_*` name, `_proof` name or `_gen` name — see §5s-bis.
+
+## 5s-bis. The statement layer's ledger: 18 of the 40 `sorry`s already have proofs
+
+Counted off the build (40 `sorry` warnings, list in §5r), and matched against the proof layer.
+Eighteen statement-layer items already have a theorem in the tree with the same statement, under
+a `stmt_*`, `_proof` or `_gen` name; they are `sorry`-ed only because the statement file sits
+*upstream* of its proofs, so it cannot import them.
+
+| statement item | where its proof already is |
+|---|---|
+| `lemma_3_1_i` … `lemma_3_1_vi` (6) | `stmt_lemma_3_1_i` … `stmt_lemma_3_1_vi`, `Section3/Bridge.lean` |
+| `endGraph_isDefinable` | `stmt_endGraph_isDefinable`, `Section3/Bridge.lean` |
+| `lemma_3_4` | `stmt_lemma_3_4`, `Section3/Bridge.lean` |
+| `lemma_3_8_i`, `_ii`, `_iii` (3) | `stmt_lemma_3_8_i/ii/iii`, `Section3/Bridge.lean` |
+| `lemma_3_15` | `stmt_lemma_3_15`, `Section3/Bridge.lean` |
+| `proposition_3_12_cell` | `stmt_proposition_3_12_cell`, `Section3/Bridge.lean` |
+| `proposition_3_14` | `Prop314.proposition_3_14_proof`, `Section3/Prop314.lean` |
+| `proposition_3_14_graph` | `Prop314.proposition_3_14_graph_proof`, same file |
+| `corollary_3_13` | `corollary_3_13_gen` + `theorem36Hypothesis_unconditional` |
+| `orthogonalGroup_isDefinable` | `orthogonalGroup_isDefinable_proof`, `Section3/Section6Definability.lean` |
+| `definableSet_6_2` | `definableSet_6_2_proof`, same file |
+
+The remaining 22: §3's five genuinely open items above; §5's ten; §6's `lemma_6_2` and
+`proposition_6_1`; §7's two; Theorem 1.3's two.
+
+Discharging the eighteen is a refactor, not mathematics, and it is the same refactor §4 already
+had (§5r): the statement file must import its proofs, so the *definitions* the proofs use have to
+move out first — `Section3Defs.lean`, the §2 analogue (`Section2Defs.lean`). For §3 those
+definitions are `IsDecomposition`, `Partitions`, `cellsOfCut`, `decompEndLeft/Right`,
+`fibreDecomp`, `IsPartitionOf`, `projSpace`, `graphOnSet`, `intFamily`, `clFamily`, `bdFamily`;
+for §6 they are all in `Basic.lean` already, so §6 needs only the import.
+
+Do **not** do this by renaming the proofs: `CountingOMinimal.Statement.lemma_2_1` and friends are
+the names the docs and the audit tables use, and `Statement.MinkowskiSharp` is referred to from the
+§2 proofs. The wiring should keep the statement names and let the proofs keep their `_proof` names,
+with the statement file re-exporting (or restating) them.
