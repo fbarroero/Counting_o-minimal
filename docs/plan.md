@@ -442,3 +442,49 @@ strictly increasing at each point, whose graphs and the regions between them are
 `theorem36_succ_of_fibreData` proves the induction step is analytic-free given that data. So §3's
 remaining content is one lemma about fibre descriptions. `(II₁)` is proved, in three forms; `(IIₙ)`
 for `n ≥ 2` is not, and is subsumed by `FibreData` — nobody should prove it separately.
+
+## 5g. The reduction of Theorem 3.6 to `IntervalLayer`, and what is left
+
+The `smxd04pvv` run closed the reduction. Two files carry it.
+
+**`Section3/Step36.lean`.** `exists_isCellPartitionAdapted_succ`: from a cell partition of the base
+adapted to the projection, plus `HasLayerDescr` over every base cell, produce an adapted cell
+partition of `Space (n+1)`. `HasLayerDescr S C A` is the fibre description in its *correct* form:
+finitely many continuous definable `t 0 < ⋯ < t (k-1)` on `C`, **`StrictMono (fun i => t i x)` at
+every point of `C`** — the coincidence condition that a counterexample shows cannot be dropped — and
+the graphs and the open regions between consecutive levels each inside `A` or disjoint from it.
+Point cells are discharged outright (`hasLayerDescr_of_pointCell`), so:
+
+* `IntervalLayer S` — the layer description over an open interval base, i.e. the `n = 2` case;
+* `theorem36_two_of_intervalLayer : IntervalLayer S → Theorem 3.6 at n = 2`;
+* `theorem36Hypothesis_of_layer : (layer descriptions in every dimension) → Theorem36Hypothesis`;
+* `component_bound_of_layerDescr` — the component bound of Corollary 3.13 from a layer description.
+
+**`Section3/Planar.lean`** gives the independent planar route: `theorem36_two_of_fibre_bound`
+(Theorem 3.6 at `n = 2` from a uniform bound on the vertical fibres) and
+`cellDecomp_two_iff_fibreBound` (the equivalence, at `n = 2`).
+
+**So §3 is now**: `IntervalLayer`, equivalently a uniform bound on the vertical fibres of a definable
+`A ⊆ ℝ²` over an interval base, and nothing else. Everything upstream and downstream of that one
+statement is machine-checked.
+
+### Why the obvious attacks at `IntervalLayer` fail — all machine-checked
+
+1. *Baire category plus dimension descent.* The complement of a relatively open subset of a cell has
+   the **same** cell index, so there is no descent.
+2. *Descent on the cell index at all.* `(0,1) ⊆ (0,2)` are both cells of index 1 with strict
+   containment, so no well-founded descent on indices exists.
+3. *The per-cell fibre description.* False: for `C = (-1,1)` and
+   `A = ({x ∈ C : 0 < x} × (0,1)) ∪ (C × (2,3))` the fibre is `(0,1) ∪ (2,3)` for `x > 0` and
+   `(2,3)` for `x ≤ 0`, and continuity of the levels forces `0` and `1` across all of `C`.
+4. *"The count is constant on a cell".* False at a coincidence: `A = {y = 0} ∪ {y = x}` over
+   `univ ⊆ ℝ` is two continuous graphs with finite fibres, and the fibre has 1 point at `x = 0` and 2
+   at `x = 1`. Openness fails where the sheets meet. **This is why `StrictMono` is in
+   `HasLayerDescr`**, and it is the sharpest statement of what `IntervalLayer` must contend with.
+5. *Monotone branch limits.* Limits of nested branches need not lie in the fibre — a branch may
+   escape to `±∞`, or branches may collapse onto one height.
+
+The one published route that does produce uniformity is van den Dries 3.2.13 via **normal points**
+(a box around `(a,b)` meets `A` in nothing or in a single continuous graph); the count is closed by
+continuity and open by normalcy, hence constant on a cell. That is what `IntervalLayer` should be
+proved by.
