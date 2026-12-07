@@ -1392,3 +1392,29 @@ the tree yet (build reason, §5o-quater).
 **The shortest path from here**: prove the pairing lemma, then `DMapOn S univ φ` for the
 height-keeping chart, then its cell preservation, then `CellRefine n` from `PC_d` (`d < n`) and
 `PC_{n+1}` by induction with `PC_1`/`PC_2` as base. That is four lemmas and it closes §3.
+
+### 5o-nonies. `BlockCalc.lean` landed: the chart's definability has its missing brick
+
+`Section3/BlockCalc.lean` (verified at the pin, axiom-clean) is the piece every earlier attempt at
+chart definability stalled on:
+
+```
+pairIdxA / pairIdxB          coordMap_pairIdxA (q,z) = pair q (init z)
+                             coordMap_pairIdxB (q,z) = snocPt q (lastCoord z)
+definable_snocPtPair         DMapOn S D a → graphOn s definable → DMapOn S D (fun u => snocPt (a u) (s u))
+definable_graphOn_lastCoord  the graph of lastCoord is definable
+```
+
+With it, the height-keeping chart of §5o-octies — `point` constant, `interval` identity, `graph`
+`u ↦ snocPt (φ' u) (f (φ' u))`, `ivl` `u ↦ snocPt (φ' (init u)) (lastCoord u)` — should be
+`DMapOn S univ φ` by the *same* induction that already proves `IsCell.exists_cellChart`
+(`.ultramath/smxdcm4f9/m1/Chart.lean`), with `definable_substitution` for `f ∘ φ'` and the
+`DMapOn` preimage lemmas for the index maps. Then, in order: cell preservation for that `φ` (the
+paper-checked statement earlier in this section), and `CellRefine n` from `PC_d` at `d = index < n`
+through `cellDecompositionFam_of_piecewiseContinuity`, which breaks the `PC → CDfam → PC` cycle.
+
+State of §3, stated plainly so that no one re-derives it: everything is proved except
+`PiecewiseContinuity S n` for `n ≥ 3`, and the shortest route to it is the four lemmas above.
+`PC_1`, `PC_2`, `OC_1`–`OC_3`, `CD_1`–`CD_3`, `UF_0`–`UF_2`, `RefinedBase 1`, `RefinedBase 2` and
+Theorem 3.6 at `n = 3` are unconditional; `∀ m, PiecewiseContinuity S (m+1)` gives
+`∀ m, HasUniformFiniteness S m`, Theorem 3.6 in every dimension and Lemma 4.1 (`.ultramath/smxdajm59/m1/S7.lean`).
