@@ -1435,3 +1435,40 @@ more are added: `Section3/ContinuityDim.lean` (the o-minimal continuity theorem
 (`IsCell.exists_cellChart`, the compressed `Ω` chart), and `Section3/CellGeometry.lean`
 (`IsCell.exists_dmapOn_surjection`, `exists_continuousPieces_of_chart`) — the last with four
 declarations renamed because `Regress2.lean` already carries them. All axiom-clean.
+
+### 5o-undecies. Lemma 1 is down to one constructor, and the height-keeping chart is refuted
+
+Two corrections and a result.
+
+**The height-keeping chart of §5o-octies does not exist.** `CellChart.mapsTo` demands
+`φ u ∈ C` for *all* `u : Space d`, so `φ` must be a bijection `Space d → C`, not an embedding of the
+cell's own coordinate system. Concretely: `interval` cannot take `φ = id` (it lands outside `(a,b)`),
+and the `ivl` map `u ↦ snocPt (φ' (init u)) (lastCoord u)` has image the whole cylinder over the base
+cell, not the strip between `f` and `g`. Both were machine-checked by swarm members
+(`.ultramath/smxdglr5e/m1/Obstruction.lean`, and independently by m2). The compressed `Ω` chart of
+`CellChart.lean` is therefore the *only* one available, and its definability is what lemma 1 has to
+prove — the height coordinate must be pushed through `κ` and pulled back inside `(f x, g x)`.
+
+**Lemma 1 is three quarters done.** `.ultramath/smxdglr5e/m2/` (verified, axiom-clean):
+
+* `exists_definableCellChart_point`, `..._interval` (the `Ω` chart with `graphOf φ` definable, via the
+  semialgebraic graphs of `ccSig`, `ccK`, `ccKinv` and an affine map), `..._graph'`;
+* `IvlCase S` — the `ivl` constructor's step with the induction hypothesis in, and nothing else;
+* `IsCell.exists_definableCellChart_of (hivl : IvlCase S) : ∀ {n d C}, IsCell S n C d → ∃ c : CellChart n d C, DMapOn S univ c.φ`
+  — the whole induction, `ivl` the only hypothesis; `..._of_graphOf` in the `graphOf` shape the
+  consumer wants;
+* `regression_graph_d1` — the chart's `DMapOn` fed to `definable_substitution` end to end, which is
+  what makes the chart *usable* rather than merely definable.
+
+**`IvlCase` needs two lemmas**, both now reduced to concrete statements:
+1. `DMapOn S X (fun x => ccEK (f x))` from the definability of `f`'s graph and `f < g` on `X`
+   (which rules out `f = ⊤` there) — a coordMap-preimage construction on the graph of `f`;
+2. definability of `graphOn (fun u => snocPt (φ' (init u)) (ccOmega (A (init u)) (B (init u)) (lastCoord u)))`
+   with `A = ccEK ∘ f ∘ φ'`, `B = ccEK ∘ g ∘ φ'`. `ccK_eq_iff` (`t = ccK s ↔ t·(1+|s|) = s`) and the
+   relation `t = ccOmega a b l ↔ 2·(κ t − a) = (κ l + 1)·(b − a)` reduce this to two
+   `definable_ccK_graph` preimages plus one projection, the side conditions `−1 ≤ a`, `b ≤ 1`,
+   `a < b` coming from `ccEK_mem` and `ccEK_strictMono`.
+
+So lemma 1 of the four is: three constructors plus the induction proved, one constructor reduced to
+two named lemmas. Lemmas 2–4 (cell preservation, `CellRefine n` from `PC_d` at `d < n`, and
+`PC_{n+1}` by induction) are untouched.
