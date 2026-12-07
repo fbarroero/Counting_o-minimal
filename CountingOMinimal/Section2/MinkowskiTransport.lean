@@ -39,7 +39,6 @@ its hypothesis `(smSet (projLat L x) j).Nonempty` is the only requirement on `π
 * `succMin_comap`: `λ_k` is invariant under linear isometries.
 -/
 import CountingOMinimal.Section2.Foundation
-import CountingOMinimal.Section2.Foundation
 
 open MeasureTheory Set Submodule Module
 open scoped Pointwise
@@ -91,6 +90,7 @@ theorem succMin_one_le_norm (L : Submodule ℤ E) {y : E} (hy : y ∈ L) (hy0 : 
   refine succMin_le L one_pos ?_
   exact ⟨fun _ => y, fun _ => hy, linearIndependent_unique_iff.mpr hy0, fun _ => le_rfl⟩
 
+omit [InnerProductSpace ℝ E] in
 /-- A lattice has no non-zero vector of arbitrarily small length. -/
 theorem exists_norm_pos_submodule (L : Submodule ℤ E) [DiscreteTopology L] :
     ∃ r : ℝ, 0 < r ∧ ∀ x : E, x ∈ L → ‖x‖ < r → x = 0 := by
@@ -116,8 +116,7 @@ theorem succMin_pos (L : Submodule ℤ E) [DiscreteTopology L] {k : ℕ} (hk : 0
     refine le_csInf hne ?_
     rintro lam ⟨v, hv, hli, hb⟩
     have hne0 : v ⟨0, hk⟩ ≠ 0 := LinearIndependent.ne_zero _ hli
-    have h1 : r ≤ ‖v ⟨0, hk⟩‖ := le_of_not_gt fun hcon => hne0 (hzero _ (hv _) hcon)
-    exact h1.trans (hb _)
+    exact (le_of_not_gt fun hcon => hne0 (hzero _ (hv _) hcon)).trans (hb _)
   linarith
 
 /-- If `L` is a lattice then `k` independent vectors of `L` exist for `k ≤ finrank`. -/
@@ -144,7 +143,7 @@ theorem smSet_nonempty_of_isZLattice (L : Submodule ℤ E) [DiscreteTopology L] 
 
 section Rounding
 
-variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
 
 /-- The hyperplane orthogonal to `x`. -/
 abbrev orthLat (x : F) : Submodule ℝ F := (Submodule.span ℝ {x})ᗮ
@@ -154,9 +153,8 @@ def projLat (L : Submodule ℤ F) (x : F) : Submodule ℤ (orthLat x) :=
   L.map ((orthLat x).orthogonalProjectionOnto.toLinearMap.restrictScalars ℤ)
 
 theorem mem_projLat {L : Submodule ℤ F} {x : F} {y : orthLat x} :
-    y ∈ projLat L x ↔ ∃ z ∈ L, (orthLat x).orthogonalProjectionOnto z = y := by
-  rw [projLat, Submodule.mem_map]
-  exact ⟨fun ⟨z, hz, hzy⟩ => ⟨z, hz, hzy⟩, fun ⟨z, hz, hzy⟩ => ⟨z, hz, hzy⟩⟩
+    y ∈ projLat L x ↔ ∃ z ∈ L, (orthLat x).orthogonalProjectionOnto z = y :=
+  Iff.rfl
 
 theorem orthLat_orthogonal (x : F) : (orthLat x)ᗮ = Submodule.span ℝ {x} :=
   Submodule.orthogonal_orthogonal _
@@ -169,7 +167,7 @@ theorem inner_orthLat_eq_zero {x p : F} (hp : p ∈ orthLat x) : inner ℝ p x =
 /-- **The rounding lemma.**  If `x ∈ L` has norm at most `11/10` times the first successive
 minimum, then the `(j+1)`-st successive minimum of `L` is at most `4/3` times the `j`-th
 successive minimum of the orthogonal projection of `L` onto `x^⊥`. -/
-theorem succMin_projLat_le (L : Submodule ℤ F) [DiscreteTopology L] {x : F} (hx : x ≠ 0)
+theorem succMin_projLat_le (L : Submodule ℤ F) {x : F} (hx : x ≠ 0)
     (hxL : x ∈ L) (hx1 : ‖x‖ ≤ 11 / 10 * succMin L 1) {j : ℕ} (hj : 1 ≤ j)
     (hne : (smSet (projLat L x) j).Nonempty) :
     succMin L (j + 1) ≤ 4 / 3 * succMin (projLat L x) j := by
@@ -226,7 +224,6 @@ theorem succMin_projLat_le (L : Submodule ℤ F) [DiscreteTopology L] {x : F} (h
     have hwnorm : ∀ i, ‖w i‖ ^ 2 ≤ ‖((m i : orthLat x) : F)‖ ^ 2 + ‖x‖ ^ 2 / 4 := by
       intro i
       have hw_eq : w i = ((m i : orthLat x) : F) + (r i - (c i : ℝ)) • x := by
-        have hwi : w i = y i - (c i : ℝ) • x := rfl
         have h1 : y i - (c i : ℝ) • x = ((m i : orthLat x) : F) + (r i - (c i : ℝ)) • x := by
           rw [hmy i, sub_smul, add_sub_assoc]
         exact h1
@@ -288,18 +285,12 @@ theorem succMin_projLat_le (L : Submodule ℤ F) [DiscreteTopology L] {x : F} (h
       have h2 := hwnorm ⟨0, hj⟩
       have h3 : ‖((m ⟨0, hj⟩ : orthLat x) : F)‖ ≤ δ := hmδ _
       nlinarith [norm_nonneg ((m ⟨0, hj⟩ : orthLat x) : F)]
-    have hxb : ‖x‖ ≤ 4 / 3 * δ := by
-      have h5 : ‖x‖ ^ 2 ≤ (4 / 3 * δ) ^ 2 := by nlinarith
-      have h6 := sq_le_sq.mp h5
-      rwa [abs_of_nonneg (norm_nonneg _), abs_of_nonneg (by positivity)] at h6
-    have hwb : ∀ i, ‖w i‖ ≤ 4 / 3 * δ := by
-      intro i
-      have h1 := hwnorm i
-      have h3 : ‖((m i : orthLat x) : F)‖ ≤ δ := hmδ i
-      have h5 : ‖w i‖ ^ 2 ≤ (4 / 3 * δ) ^ 2 := by
-        nlinarith [norm_nonneg ((m i : orthLat x) : F)]
-      have h6 := sq_le_sq.mp h5
-      rwa [abs_of_nonneg (norm_nonneg _), abs_of_nonneg (by positivity)] at h6
+    have sq_le_of_sq_le {a : ℝ} (ha : 0 ≤ a) (h : a ^ 2 ≤ (4 / 3 * δ) ^ 2) : a ≤ 4 / 3 * δ := by
+      have h6 := sq_le_sq.mp h
+      rwa [abs_of_nonneg ha, abs_of_nonneg (by positivity)] at h6
+    have hxb : ‖x‖ ≤ 4 / 3 * δ := sq_le_of_sq_le (norm_nonneg x) (by nlinarith)
+    have hwb : ∀ i, ‖w i‖ ≤ 4 / 3 * δ := fun i =>
+      sq_le_of_sq_le (norm_nonneg _) (by nlinarith [hwnorm i, hmδ i, norm_nonneg ((m i : orthLat x) : F)])
     refine succMin_le L (Nat.succ_pos j) ⟨Fin.snoc w x, ?_, hind, ?_⟩
     · intro i
       refine Fin.lastCases ?_ (fun k => ?_) i
@@ -445,7 +436,7 @@ end Transport
 section Base
 
 /-- The fundamental domain of an orthonormal basis of `EuclideanSpace ℝ ι` has volume `1`. -/
-theorem volumeReal_fundamentalDomain_orthonormalBasis {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem volumeReal_fundamentalDomain_orthonormalBasis {ι : Type*} [Fintype ι]
     (b : OrthonormalBasis ι ℝ (EuclideanSpace ℝ ι)) :
     volume.real (ZSpan.fundamentalDomain b.toBasis) = 1 := by
   have hpre : ZSpan.fundamentalDomain b.toBasis
@@ -534,7 +525,6 @@ structure ProjInputs where
     ∀ (e : OrthonormalBasis (Fin (N + 1)) ℝ (orthLat y)),
     ZLattice.covolume L = ‖y‖ * ZLattice.covolume (projCoords L y e)
 
-set_option maxHeartbeats 1000000 in
 /-- **Attainment of the shortest vector.**  A lattice has a non-zero vector of minimal norm. -/
 theorem exists_shortest {N : ℕ} (L : Submodule ℤ (EuclideanSpace ℝ (Fin N)))
     [DiscreteTopology L] [IsZLattice ℝ L] (hN : 0 < N) :
@@ -559,7 +549,6 @@ theorem exists_shortest {N : ℕ} (L : Submodule ℤ (EuclideanSpace ℝ (Fin N)
       simp [Metric.mem_closedBall, dist_eq_norm]
     rw [← hball]
     change ((_ : Set (EuclideanSpace ℝ (Fin N))) ∩ L.toAddSubgroup).Finite
-    have : DiscreteTopology L.toAddSubgroup := (inferInstance : DiscreteTopology L)
     exact Metric.finite_isBounded_inter_isClosed DiscreteTopology.isDiscrete
       Metric.isBounded_closedBall inferInstance
   -- minimise the norm over the non-zero lattice points of that ball
@@ -580,7 +569,6 @@ theorem exists_shortest {N : ℕ} (L : Submodule ℤ (EuclideanSpace ℝ (Fin N)
     · have hRw : R < ‖w‖ := not_le.mp hle
       linarith
 
-set_option maxHeartbeats 1000000 in
 /-- **The induction step**, with the shortest vector and the facts about the projected lattice
 given explicitly: from the theorem in dimension `N + 1` to dimension `N + 2`. -/
 theorem minkowski_step (N : ℕ)
@@ -666,7 +654,6 @@ end Step
 
 section Abs
 
-set_option maxHeartbeats 1000000 in
 /-- **The abstract theorem in every dimension**, by induction on the dimension: the base case is
 proved (`succMin_one_le_covolume_one_dim`), the step is `minkowski_step`, whose only inputs beyond
 this file are the three facts about the projected lattice supplied by d1/m2. -/
@@ -710,7 +697,6 @@ end Abs
 
 section Assembly
 
-set_option maxHeartbeats 1000000 in
 /-- **Minkowski's second theorem** for the repository's `Lattice`, in the form §2 of
 Barroero--Widmer needs:
 

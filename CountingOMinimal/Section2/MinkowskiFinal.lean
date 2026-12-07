@@ -33,7 +33,6 @@ theorem exists_zbasis_cons [NeZero (finrank ℝ E)] (L : Submodule ℤ E) [Discr
   have hyker : Zy.mkQ (⟨y, hy⟩ : L) = 0 := by
     rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
     exact Submodule.subset_span (Set.mem_singleton _)
-  have hLfin : Module.Finite ℤ L := inferInstance
   have hMfin : Module.Finite ℤ M :=
     Module.Finite.of_surjective (Submodule.mkQ Zy) (Submodule.mkQ_surjective Zy)
   haveI := hMfin
@@ -316,12 +315,6 @@ end CountingOMinimal.MinkowskiFinal
 
 open MeasureTheory Module Submodule
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-set_option linter.style.haveILetI false
-set_option linter.unnecessarySimpa false
-set_option linter.unusedSimpArgs false
-set_option linter.deprecated false
 
 namespace CountingOMinimal.MinkowskiFinal
 
@@ -331,6 +324,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-! ## Stage 1: a shortest non-zero vector is primitive -/
 
+omit [FiniteDimensional ℝ E] in
 /-- **A shortest non-zero vector is primitive.** If `y ∈ L` minimises the norm among the
 non-zero vectors of `L`, then `L ∩ ℝ•y = ℤ•y`: every `z ∈ L` on the line `ℝ•y` is an integer
 multiple of `y`. -/
@@ -340,10 +334,8 @@ theorem primitive_of_shortest {L : Submodule ℤ E} {y : E} (hy : y ∈ L) (hy0 
   intro z hz c hc
   obtain ⟨m, hm⟩ : ∃ m : ℤ, |c - (m : ℝ)| ≤ 1 / 2 := by
     refine ⟨⌊c + 1 / 2⌋, ?_⟩
-    have h1 : ((⌊c + 1 / 2⌋ : ℤ) : ℝ) ≤ c + 1 / 2 := Int.floor_le _
-    have h2 : c + 1 / 2 < ((⌊c + 1 / 2⌋ : ℤ) : ℝ) + 1 := Int.lt_floor_add_one _
     rw [abs_le]
-    constructor <;> linarith
+    constructor <;> linarith [Int.floor_le (c + 1 / 2), Int.lt_floor_add_one (c + 1 / 2)]
   refine ⟨m, ?_⟩
   set g : E := z - (m : ℤ) • y with hg
   have hgL : g ∈ L := L.sub_mem hz (L.smul_mem m hy)
@@ -355,14 +347,11 @@ theorem primitive_of_shortest {L : Submodule ℤ E} {y : E} (hy : y ∈ L) (hy0 
     · linarith [sub_eq_zero.mp h]
     · exact absurd h hy0
   · exfalso
-    have hnorm : ‖g‖ = |c - (m : ℝ)| * ‖y‖ := by
-      rw [hgy, norm_smul, Real.norm_eq_abs]
     have hle : ‖g‖ ≤ 1 / 2 * ‖y‖ := by
-      rw [hnorm]
+      rw [hgy, norm_smul, Real.norm_eq_abs]
       exact mul_le_mul_of_nonneg_right hm (norm_nonneg y)
     have hpos : 0 < ‖y‖ := norm_pos_iff.mpr hy0
-    have := hmin g hgL hzero
-    nlinarith
+    nlinarith [hmin g hgL hzero]
 
 /-! ## Stage 2: the fundamental domain of an orthonormal basis has volume `1` -/
 
@@ -370,7 +359,7 @@ theorem primitive_of_shortest {L : Submodule ℤ E} {y : E} (hy : y ∈ L) (hy0 
 space has volume `1`. (The fundamental domain agrees almost everywhere with the parallelepiped
 spanned by the basis, and that has volume `1` by
 `OrthonormalBasis.volume_parallelepiped`.) -/
-theorem volume_real_fundamentalDomain_orthonormalBasis {ι F : Type*} [Fintype ι] [DecidableEq ι]
+theorem volume_real_fundamentalDomain_orthonormalBasis {ι F : Type*} [Fintype ι]
     [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
     [MeasurableSpace F] [BorelSpace F] (b : OrthonormalBasis ι ℝ F) :
     volume.real (ZSpan.fundamentalDomain b.toBasis) = 1 := by
@@ -498,12 +487,12 @@ theorem exists_onb_cons {n : ℕ} {y : E} (hy0 : y ≠ 0) (e : OrthonormalBasis 
       | zero => simpa [hv0] using h00
       | succ j =>
         rw [hv0, hvs j, h0s j]
-        exact (if_neg (Ne.symm (Fin.succ_ne_zero j))).symm
+        exact (ite_eq_right (Ne.symm (Fin.succ_ne_zero j))).symm
     | succ i =>
       induction j using Fin.cases with
       | zero =>
         rw [hv0, hvs i, hs0 i]
-        exact (if_neg (Fin.succ_ne_zero i)).symm
+        exact (ite_eq_right (Fin.succ_ne_zero i)).symm
       | succ j => rw [hvs i, hvs j, hss i j]; simp [Fin.succ_inj]
   have hspan : ⊤ ≤ Submodule.span ℝ (Set.range v) := by
     have hmem : ∀ w ∈ (orthLat y : Submodule ℝ E), w ∈ Submodule.span ℝ (Set.range v) := by
@@ -587,7 +576,6 @@ theorem det_split {n : ℕ} {y : F} (hy0 : y ≠ 0) {L : Submodule ℤ F}
     (u.toBasis.toMatrix fun i => ((b i : L) : F)).det =
       ‖y‖ * (e.toBasis.toMatrix fun i => ((bp i : projLat L y) : orthLat y)).det := by
   classical
-  have hy : (‖y‖ : ℝ) ≠ 0 := by simpa using hy0
   set B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
     u.toBasis.toMatrix fun i => ((b i : L) : F) with hBdef
   set D : Matrix (Fin n) (Fin n) ℝ :=
@@ -661,7 +649,7 @@ primitive-vector extension lemma `hext`. -/
 theorem covolume_eq_norm_mul_covolume_of_primitive
     (hext : ∀ {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
       [NeZero (finrank ℝ E)]
-      (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] {y : E} (hy : y ∈ L) (hy0 : y ≠ 0),
+    (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] {y : E} (_hy : y ∈ L) (_hy0 : y ≠ 0),
       (∀ z ∈ L, ∀ c : ℝ, z = c • y → ∃ m : ℤ, c = m) →
       ∃ b : Basis (Fin (finrank ℝ E)) ℤ L, (b 0 : E) = y)
     {N : ℕ} {L : Submodule ℤ (EuclideanSpace ℝ (Fin (N + 2)))} [DiscreteTopology L]
@@ -753,7 +741,7 @@ theorem covolume_eq_norm_mul_covolume_of_primitive
       have hv_val : (v : orthLat y) = e.repr.symm x := rfl
       have h1 := bp.sum_repr v
       have h2 := congrArg (fun t : projLat L y => e.repr (t : orthLat y)) h1
-      simp only [hv_val, map_sum, map_smul, LinearIsometryEquiv.apply_symm_apply,
+      simp only [hv_val, map_sum, LinearIsometryEquiv.apply_symm_apply,
         Submodule.coe_sum, Submodule.coe_smul] at h2
       rw [← h2]
       simp only [map_zsmul]
@@ -767,7 +755,7 @@ theorem covolume_eq_norm_mul_covolume_of_primitive
     haveI : IsZLattice ℝ (Submodule.span ℤ (Set.range ⇑c)) := by
       refine IsZLattice.mk ?_
       rw [eq_top_iff, ← c.span_eq]
-      exact Submodule.span_le.mpr fun x hx => by simpa using Submodule.subset_span hx
+      exact Submodule.span_le.mpr fun x _ => by simp
     rw [ZLattice.covolume_eq_measure_fundamentalDomain _ volume
       (ZSpan.isAddFundamentalDomain c volume)]
     rw [ZSpan.measureReal_fundamentalDomain c volume
@@ -790,7 +778,7 @@ derive primitivity. -/
 theorem covolume_eq_norm_mul_covolume_of_shortest
     (hext : ∀ {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
       [NeZero (finrank ℝ E)]
-      (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] {y : E} (hy : y ∈ L) (hy0 : y ≠ 0),
+    (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] {y : E} (_hy : y ∈ L) (_hy0 : y ≠ 0),
       (∀ z ∈ L, ∀ c : ℝ, z = c • y → ∃ m : ℤ, c = m) →
       ∃ b : Basis (Fin (finrank ℝ E)) ℤ L, (b 0 : E) = y)
     {N : ℕ} {L : Submodule ℤ (EuclideanSpace ℝ (Fin (N + 2)))} [DiscreteTopology L]
@@ -807,7 +795,7 @@ extension lemma `hext`. -/
 theorem hcovol_holds
     (hext : ∀ {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
       [NeZero (finrank ℝ E)]
-      (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] {y : E} (hy : y ∈ L) (hy0 : y ≠ 0),
+    (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] {y : E} (_hy : y ∈ L) (_hy0 : y ≠ 0),
       (∀ z ∈ L, ∀ c : ℝ, z = c • y → ∃ m : ℤ, c = m) →
       ∃ b : Basis (Fin (finrank ℝ E)) ℤ L, (b 0 : E) = y) :
     ∀ (N : ℕ) (L : Submodule ℤ (EuclideanSpace ℝ (Fin (N + 2)))), ∀ [DiscreteTopology L],
@@ -823,7 +811,7 @@ theorem hcovol_holds
 theorem exists_minkowski_second_of_disc_and_extension
     (hext : ∀ {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
       [NeZero (finrank ℝ E)]
-      (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] {y : E} (hy : y ∈ L) (hy0 : y ≠ 0),
+    (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] {y : E} (_hy : y ∈ L) (_hy0 : y ≠ 0),
       (∀ z ∈ L, ∀ c : ℝ, z = c • y → ∃ m : ℤ, c = m) →
       ∃ b : Basis (Fin (finrank ℝ E)) ℤ L, (b 0 : E) = y)
     (hdiscP : ∀ {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
@@ -839,7 +827,7 @@ lemma is available in the form `∃ b, ∀ h : 0 < finrank ℝ E, (b ⟨0, h⟩ 
 `NeZero` instance), this is the covolume identity. -/
 theorem hcovol_holds_of_ext_zero
     (hext : ∀ {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-      (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] {y : E} (hy : y ∈ L) (hy0 : y ≠ 0),
+    (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] {y : E} (_hy : y ∈ L) (_hy0 : y ≠ 0),
       (∀ z ∈ L, ∀ c : ℝ, z = c • y → ∃ m : ℤ, c = m) →
       ∃ b : Basis (Fin (finrank ℝ E)) ℤ L, ∀ h : 0 < finrank ℝ E, (b ⟨0, h⟩ : E) = y) :
     ∀ (N : ℕ) (L : Submodule ℤ (EuclideanSpace ℝ (Fin (N + 2)))), ∀ [DiscreteTopology L],
@@ -876,7 +864,7 @@ theorem hcovol_unconditional :
       ZLattice.covolume L =
         ‖y‖ * ZLattice.covolume (ZLattice.comap ℝ (projLat L y) (e.repr.symm).toLinearMap) :=
   hcovol_holds_of_ext_zero
-    (fun {E} _ _ _ L _ _ {y} hy hy0 hprim => exists_zbasis_cons' L hy hy0 hprim)
+  (fun {_E} _ _ _ L _ _ {_y} hy hy0 hprim => exists_zbasis_cons' L hy hy0 hprim)
 
 /-- **Minkowski's second theorem, unconditionally** (in this compilation unit). -/
 theorem exists_minkowski_second_unconditional (n : ℕ) (hn : 0 < n) :
