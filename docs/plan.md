@@ -399,8 +399,34 @@ that makes the count constant on a cell uses connectedness of cells (`IsCell.isP
 the finiteness of the decomposition, and the base case of uniform finiteness is a separate direct
 argument.
 
-**What is still missing for `theorem36` itself**: producing the adapted partition. That needs, over
-each cell `C` of a decomposition of the base, finitely many continuous definable functions
-describing `A ∩ (C × ℝ)` — the (II) piecewise-continuity half of the induction, which the
-monotonicity theorem `exists_breakpoints` feeds. A swarm (`smxd04pvv`) is on it; a previous run's
-attempt failed precisely because it tried to get uniformity from a fibre bound instead.
+**Two corrections to the paragraph above, both machine-checked by the follow-up run.**
+
+1. The *Baire-category / dimension-descent* route that was suggested as an alternative engine is
+   **not sound as stated**. If `{x ∈ C : #components(A_x) ≤ k}` contains a relatively open `U ⊆ C`,
+   its complement `C \ U` still has the *same* cell-dimension index — a dimension-descent needs a
+   properly smaller-dimensional subset, which is not what a Baire argument produces. And descent on
+   the cell index alone is impossible: `(0,1)` sits inside `(0,2)` and both have index 1. The
+   cardinality route above needs no descent at all, which is why it is the one that is proved.
+2. The *per-cell* form of the fibre description is **false**. For `C = (-1,1)` and
+   `A = ({x ∈ C : 0 < x} × (0,1)) ∪ (C × (2,3))` the fibre is `(0,1) ∪ (2,3)` for `x > 0` and
+   `(2,3)` for `x ≤ 0`; continuity of the level functions then forces the levels `0` and `1` across
+   all of `C`, contradicting the fibre at `x = 0`. So the base must itself be decomposed further,
+   and the fibre description has to be stated over a partition adapted to the projection.
+
+**What is still missing for `theorem36`, exactly.** `Section3/Theorem36Induction.lean` reduces the
+whole of Theorem 3.6 to **one named statement**:
+
+```
+def FibreDecompositionGap (S : OMinStructure) : Prop :=
+  ∀ (n : ℕ), 0 < n → ∀ (A : Set (Space (n + 1))), S.Definable (n + 1) A →
+    ∃ D : Finset (Set (Space n)),
+      IsCellPartitionAdapted S n D (fibreProj A) ∧ ∀ C ∈ D, Nonempty (FibreData S n C A)
+
+theorem theorem36_of_fibreGap (hgap : FibreDecompositionGap S) : Theorem36Hypothesis S
+```
+
+with `FibreData` the data "finitely many continuous definable functions `t 0 < ⋯ < t (k-1)` on `C`,
+strictly increasing at each point, whose graphs and the regions between them are adapted to `A`".
+`theorem36_succ_of_fibreData` proves the induction step is analytic-free given that data. So §3's
+remaining content is one lemma about fibre descriptions. `(II₁)` is proved, in three forms; `(IIₙ)`
+for `n ≥ 2` is not, and is subsumed by `FibreData` — nobody should prove it separately.
