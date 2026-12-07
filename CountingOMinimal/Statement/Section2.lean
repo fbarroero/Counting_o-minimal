@@ -9,6 +9,7 @@ import CountingOMinimal.Statement.Section2Defs
 import CountingOMinimal.Section2.Lemma24
 import CountingOMinimal.Section2.MinkowskiFinal
 import CountingOMinimal.Section2.Cassels
+import CountingOMinimal.Section2.MinkowskiSharp
 
 /-!
 # Section 2 of Barroero–Widmer: the statements
@@ -86,8 +87,8 @@ theorem lemma_2_2 {n : ℕ} (Λ : Lattice n) (b : Basis (Fin n) ℝ (Space n))
     V n (b.equivFun '' D) j ≤
       ∑ I ∈ Finset.powersetCard j Finset.univ,
         (2 : ℝ) ^ j * volDI b D I /
-          (unitBallVolume j * ∏ i : Fin j, Λ.successiveMin (Fin.castLE (by omega) i)) := by
-  sorry
+          (unitBallVolume j * ∏ i : Fin j, Λ.successiveMin (Fin.castLE (by omega) i)) :=
+  lemma_2_2_of_minkowskiSharp CountingOMinimal.minkowskiSharp Λ b hΛ hCassels D hD j hj hjn
 
 /-! ## Lemma 2.4 -/
 
