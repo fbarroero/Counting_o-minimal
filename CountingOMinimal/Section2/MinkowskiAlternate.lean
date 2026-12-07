@@ -58,7 +58,7 @@ theorem proj_orthLat_self_eq_zero_covol {E : Type*} [NormedAddCommGroup E] [Inne
 /-- The orthogonal projection of a `ℤ`-basis `(b 0, b 1, …)` of `L` with `b 0 = y` to `yᗮ` is a
 `ℤ`-basis of the projected lattice `projLat L y`. -/
 theorem projLat_basis {L : Submodule ℤ (EuclideanSpace ℝ (Fin (N + 2)))}
-    {y : EuclideanSpace ℝ (Fin (N + 2))} (hy : y ∈ L) (hy0 : y ≠ 0)
+    {y : EuclideanSpace ℝ (Fin (N + 2))}
     (hprim : ∀ z ∈ L, ∀ c : ℝ, z = c • y → ∃ m : ℤ, c = m)
     (b : Basis (Fin (N + 2)) ℤ L) (hb : (b 0 : EuclideanSpace ℝ (Fin (N + 2))) = y) :
     ∃ c : Basis (Fin (N + 1)) ℤ (projLat L y),
@@ -101,8 +101,7 @@ theorem projLat_basis {L : Submodule ℤ (EuclideanSpace ℝ (Fin (N + 2)))}
     set k : Fin (N + 2) → ℤ := fun j => b.repr ⟨w, hw⟩ j with hk
     have hsumE : (∑ j : Fin (N + 2), k j • ((b j : L) : EuclideanSpace ℝ (Fin (N + 2)))) = w := by
       rw [← hcoe_sum (ι := Fin (N + 2)) k (fun j => b j)]
-      have h := congrArg (fun t : L => (t : EuclideanSpace ℝ (Fin (N + 2)))) (b.sum_repr ⟨w, hw⟩)
-      simpa [hk] using h
+      simp [hk]
     have hPw : (orthLat y).orthogonalProjectionOnto w
         = ∑ j : Fin (N + 2), k j •
             (orthLat y).orthogonalProjectionOnto ((b j : L) : EuclideanSpace ℝ (Fin (N + 2))) := by
@@ -147,7 +146,7 @@ theorem projLat_basis {L : Submodule ℤ (EuclideanSpace ℝ (Fin (N + 2)))}
             rw [hgL]
             exact hcoe_sum (ι := Fin (N + 1)) x (fun i => b i.succ)
           rw [hcoe2, map_sum]
-          simp [hz, map_smul]
+          simp [hz]
         rw [h2, ← h1]
       -- hence the lift lies on the line `ℝy`
       have hline : ((gL : L) : EuclideanSpace ℝ (Fin (N + 2))) ∈ Submodule.span ℝ {y} := by
@@ -248,12 +247,12 @@ theorem exists_onb_cons_covol {n : ℕ} {y : E} (hy0 : y ≠ 0) (e : Orthonormal
       | zero => simpa [hv0] using h00
       | succ j =>
         rw [hv0, hvs j, h0s j]
-        exact (if_neg (Ne.symm (Fin.succ_ne_zero j))).symm
+        exact (ite_eq_right (Ne.symm (Fin.succ_ne_zero j))).symm
     | succ i =>
       induction j using Fin.cases with
       | zero =>
         rw [hv0, hvs i, hs0 i]
-        exact (if_neg (Fin.succ_ne_zero i)).symm
+        exact (ite_eq_right (Fin.succ_ne_zero i)).symm
       | succ j => rw [hvs i, hvs j, hss i j]; simp [Fin.succ_inj]
   have hspan : ⊤ ≤ Submodule.span ℝ (Set.range v) := by
     have hmem : ∀ w ∈ (orthLat y : Submodule ℝ E), w ∈ Submodule.span ℝ (Set.range v) := by
@@ -294,7 +293,7 @@ theorem exists_zbasis_of_shortest (hext : ExtLemma) {N : ℕ}
     {y : EuclideanSpace ℝ (Fin (N + 2))} (hy : y ∈ L) (hy0 : y ≠ 0)
     (hmin : ∀ v ∈ L, v ≠ 0 → ‖y‖ ≤ ‖v‖) :
     ∃ b : Basis (Fin (N + 2)) ℤ L, (b 0 : EuclideanSpace ℝ (Fin (N + 2))) = y := by
-  haveI : NeZero (finrank ℝ (EuclideanSpace ℝ (Fin (N + 2)))) := ⟨by simp⟩
+  have : NeZero (finrank ℝ (EuclideanSpace ℝ (Fin (N + 2)))) := ⟨by simp⟩
   obtain ⟨b, hb⟩ := hext (EuclideanSpace ℝ (Fin (N + 2))) (L := L) (y := y) hy hy0
     (primitive_of_shortest (L := L) (y := y) hy hy0 hmin)
   refine ⟨b.reindex (finCongr ?_), ?_⟩
@@ -316,7 +315,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- **The quantitative core of the discreteness proof.** If `y` is a shortest non-zero vector of
 `L`, the projection onto `yᗮ` of any element of `L` whose projection is non-zero has norm at
 least `‖y‖ / 2` (rounding the `y`-coordinate). -/
-theorem half_norm_le_norm_proj_covol {L : Submodule ℤ E} {y w : E} (hy : y ∈ L) (hy0 : y ≠ 0)
+theorem half_norm_le_norm_proj_covol {L : Submodule ℤ E} {y w : E} (hy : y ∈ L)
     (hmin : ∀ v ∈ L, v ≠ 0 → ‖y‖ ≤ ‖v‖) (hw : w ∈ L)
     (hne : (orthLat y).orthogonalProjectionOnto w ≠ 0) :
     ‖y‖ / 2 ≤ ‖(orthLat y).orthogonalProjectionOnto w‖ := by
@@ -380,7 +379,7 @@ theorem discreteTopology_projLat_covol (L : Submodule ℤ E) [DiscreteTopology L
     obtain ⟨w, hw, hwv⟩ := mem_projLat.mp v.2
     have hne : (orthLat y).orthogonalProjectionOnto w ≠ 0 := by
       rw [hwv]; exact hvne
-    have hkey := half_norm_le_norm_proj_covol hy hy0 hmin hw hne
+    have hkey := half_norm_le_norm_proj_covol hy hmin hw hne
     rw [hwv, Submodule.norm_coe] at hkey
     have hv' : ‖v‖ < ‖y‖ / 2 := by simpa using hv
     linarith
@@ -452,7 +451,7 @@ theorem covolume_eq_norm_mul_covolume (hext : ExtLemma)
       (fun v _ => ⟨e.repr v, by simp⟩)
   have hprim := primitive_of_shortest (L := L) (y := y) hy hy0 hmin
   obtain ⟨b, hb⟩ := exists_zbasis_of_shortest hext L hy hy0 hmin
-  obtain ⟨c, hc⟩ := projLat_basis (N := N) hy hy0 hprim b hb
+  obtain ⟨c, hc⟩ := projLat_basis (N := N) hprim b hb
   obtain ⟨u, hu0, hus⟩ := exists_onb_cons_covol (n := N + 1) hy0 e
   -- ## The two matrices
   set M : Matrix (Fin (N + 2)) (Fin (N + 2)) ℝ :=
