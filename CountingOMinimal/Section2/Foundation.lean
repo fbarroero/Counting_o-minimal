@@ -102,20 +102,13 @@ theorem V_nonneg {n : ℕ} (D : Set (Space n)) (j : ℕ) : 0 ≤ V n D j := by
 homogeneous of degree `j` (used to normalise by the successive minima). -/
 theorem volume_real_smul_pi {ι : Type*} [Fintype ι] (c : ℝ) (X : Set (ι → ℝ)) :
     volume.real (c • X) = |c| ^ Fintype.card ι * volume.real X := by
-  simp only [measureReal_def]
-  rw [Measure.addHaar_smul, ENNReal.toReal_mul,
-    ENNReal.toReal_ofReal (abs_nonneg (c ^ finrank ℝ (ι → ℝ))), abs_pow,
-    finrank_fintype_fun_eq_card]
+  simp [measureReal_def, abs_pow, finrank_fintype_fun_eq_card]
 
 /-- Restricting to a set of coordinates commutes with scaling. -/
 theorem restrict_smul_image {n : ℕ} (I : Finset (Fin n)) (c : ℝ) (D : Set (Space n)) :
     I.restrict '' (c • D) = c • (I.restrict '' D) := by
-  ext t
-  constructor
-  · rintro ⟨x, ⟨y, hy, rfl⟩, rfl⟩
-    exact ⟨I.restrict y, ⟨y, hy, rfl⟩, by ext i; rfl⟩
-  · rintro ⟨u, ⟨y, hy, rfl⟩, rfl⟩
-    exact ⟨c • y, ⟨y, hy, rfl⟩, by ext i; rfl⟩
+  rw [← Set.image_smul, ← Set.image_smul, Set.image_image, Set.image_image]
+  rfl
 
 /-- **`V_m` is homogeneous of degree `m`**: `V_m(c • D) = |c|^m V_m(D)`. -/
 theorem projVolume_smul {n : ℕ} (c : ℝ) (D : Set (Space n)) (m : ℕ) :
@@ -212,88 +205,44 @@ theorem abs_apply_le_eucNorm {n : ℕ} (x : Space n) (i : Fin n) : |x i| ≤ euc
   rw [← Real.sqrt_sq_eq_abs]
   exact Real.sqrt_le_sqrt (Finset.single_le_sum (fun _ _ => sq_nonneg _) (Finset.mem_univ i))
 
-/-- The volume of the `j`-dimensional Euclidean unit ball `B_j` is positive: it contains the cube
-of side `2/√j`.  (Needed for the constants of Lemmas 2.2 and 2.4, in which `B_j` occurs in a
-denominator.) -/
+/-- The volume of the `j`-dimensional Euclidean unit ball `B_j` is positive: it contains the open
+set where `∑ xᵢ² < 1` and is contained in the cube `[-1, 1]^j`.  (Needed for the constants of
+Lemmas 2.2 and 2.4, in which `B_j` occurs in a denominator.) -/
 theorem unitBallVolume_pos (j : ℕ) : 0 < unitBallVolume j := by
-  rcases Nat.eq_zero_or_pos j with rfl | hj
-  · have huniv : {x : Space 0 | eucNorm x ≤ 1} = Set.univ := by
-      ext x
-      simp [eucNorm]
-    rw [unitBallVolume, huniv, measureReal_def, volume_pi, Measure.pi_univ]
-    simp
-  · have hj' : (0 : ℝ) < (j : ℝ) := by exact_mod_cast hj
-    have hsqrt : 0 < Real.sqrt (j : ℝ) := Real.sqrt_pos.mpr hj'
-    have hpos : 0 < 1 / Real.sqrt (j : ℝ) := div_pos one_pos hsqrt
-    set a : Space j := fun _ => -(1 / Real.sqrt (j : ℝ)) with ha
-    set b : Space j := fun _ => 1 / Real.sqrt (j : ℝ) with hb
-    have hle : a ≤ b := by
-      intro i
-      simp only [ha, hb]
-      linarith
-    have hbox : Set.Icc a b ⊆ {x : Space j | eucNorm x ≤ 1} := by
-      rintro x hx
-      simp only [Set.mem_Icc, Set.mem_ofPred_eq] at hx ⊢
-      have hx2 : ∀ i, (x i) ^ 2 ≤ 1 / (j : ℝ) := by
-        intro i
-        have h1 : -(1 / Real.sqrt (j : ℝ)) ≤ x i := hx.1 i
-        have h2 : x i ≤ 1 / Real.sqrt (j : ℝ) := hx.2 i
-        have habs : |x i| ≤ 1 / Real.sqrt (j : ℝ) := abs_le.mpr ⟨by linarith, h2⟩
-        have hsq : (x i) ^ 2 = |x i| ^ 2 := (sq_abs _).symm
-        rw [hsq]
-        calc |x i| ^ 2 ≤ (1 / Real.sqrt (j : ℝ)) ^ 2 := by
-              exact pow_le_pow_left₀ (abs_nonneg _) habs 2
-          _ = 1 / (j : ℝ) := by
-              rw [div_pow, one_pow, Real.sq_sqrt hj'.le]
+  have hopen : IsOpen {x : Space j | ∑ i, (x i) ^ 2 < 1} :=
+    isOpen_lt (by fun_prop) continuous_const
+  have hpos : 0 < volume {x : Space j | eucNorm x ≤ 1} :=
+    lt_of_lt_of_le (hopen.measure_pos volume ⟨0, by simp⟩) (measure_mono fun x hx => by
+      simp only [Set.mem_ofPred_eq] at hx ⊢
       calc eucNorm x = Real.sqrt (∑ i, (x i) ^ 2) := rfl
-        _ ≤ Real.sqrt (∑ _i : Fin j, 1 / (j : ℝ)) :=
-            Real.sqrt_le_sqrt (Finset.sum_le_sum fun i _ => hx2 i)
-        _ = Real.sqrt ((j : ℝ) * (1 / (j : ℝ))) := by
-            simp [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-        _ = 1 := by rw [mul_one_div, div_self hj'.ne', Real.sqrt_one]
-    have hfin : volume ({x : Space j | eucNorm x ≤ 1}) ≠ ⊤ := by
-      have hbig : volume (Set.Icc (fun _ : Fin j => -(1 : ℝ)) (fun _ => 1)) ≠ ⊤ := by
-        rw [Real.volume_Icc_pi]
-        simp
-      have hsub2 : {x : Space j | eucNorm x ≤ 1} ⊆ Set.Icc (fun _ => -(1 : ℝ)) (fun _ => 1) := by
-        intro x hx
-        simp only [Set.mem_ofPred_eq] at hx
-        have h1 : ∀ i, |x i| ≤ 1 := fun i => (abs_apply_le_eucNorm x i).trans hx
-        exact ⟨fun i => (abs_le.mp (h1 i)).1, fun i => (abs_le.mp (h1 i)).2⟩
-      exact ne_top_of_le_ne_top hbig (measure_mono hsub2)
-    have hreal : volume.real (Set.Icc a b) = ∏ i, (b i - a i) := by
-      simp only [measureReal_def]
-      rw [Real.volume_Icc_pi_toReal hle]
-    calc 0 < volume.real (Set.Icc a b) := by
-          rw [hreal]
-          refine Finset.prod_pos fun i _ => ?_
-          simp only [ha, hb]
-          linarith
-      _ ≤ volume.real {x : Space j | eucNorm x ≤ 1} := measureReal_mono hbox hfin
+        _ ≤ 1 := Real.sqrt_le_one.mpr hx.le)
+  have hfin : volume {x : Space j | eucNorm x ≤ 1} ≠ ⊤ := by
+    refine ne_top_of_le_ne_top (b := volume (Set.Icc (fun _ : Fin j => (-1 : ℝ))
+      (fun _ => 1))) ?_ (measure_mono ?_)
+    · rw [Real.volume_Icc_pi]
+      simp
+    · intro x hx
+      have h1 : ∀ i, |x i| ≤ 1 := fun i => (abs_apply_le_eucNorm x i).trans hx
+      exact ⟨fun i => (abs_le.mp (h1 i)).1, fun i => (abs_le.mp (h1 i)).2⟩
+  rw [unitBallVolume, measureReal_def]
+  exact ENNReal.toReal_pos hpos.ne' hfin
 
 /-- The sup norm of a point of `ℝⁿ` is bounded by its Euclidean length. -/
-theorem norm_le_eucNorm {n : ℕ} (x : Space n) : ‖x‖ ≤ eucNorm x := by
-  refine (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).mpr fun i => ?_
-  rw [Real.norm_eq_abs, ← Real.sqrt_sq_eq_abs]
-  exact Real.sqrt_le_sqrt (Finset.single_le_sum (fun _ _ => sq_nonneg _) (Finset.mem_univ i))
+theorem norm_le_eucNorm {n : ℕ} (x : Space n) : ‖x‖ ≤ eucNorm x :=
+  (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).mpr fun i => abs_apply_le_eucNorm x i
 
 /-- **A lattice has no non-zero vector of arbitrarily small length**: discreteness of `Λ` gives a
 radius `r > 0` such that `0` is the only vector of `Λ` of length `< r`. -/
 theorem exists_norm_pos {n : ℕ} (Λ : Lattice n) :
     ∃ r : ℝ, 0 < r ∧ ∀ x : Space n, x ∈ Λ.toSubmodule → ‖x‖ < r → x = 0 := by
-  have hopen : IsOpen ({0} : Set ↥Λ.toSubmodule) := isOpen_discrete _
-  rw [isOpen_induced_iff] at hopen
-  obtain ⟨U, hU, hUeq⟩ := hopen
-  have h0 : (⟨0, Λ.toSubmodule.zero_mem⟩ : Λ.toSubmodule) ∈ Subtype.val ⁻¹' U := by
-    rw [hUeq]; exact rfl
-  obtain ⟨r, hr, hrU⟩ := Metric.isOpen_iff.mp hU 0 h0
+  have hmem : ({0} : Set Λ.toSubmodule) ∈ nhds (0 : Λ.toSubmodule) := by
+    rw [nhds_discrete Λ.toSubmodule]
+    simp
+  obtain ⟨r, hr, hrU⟩ := Metric.mem_nhds_iff.mp hmem
   refine ⟨r, hr, fun x hx hlt => ?_⟩
-  have hx' : x ∈ Metric.ball (0 : Space n) r := by
+  have hx' : (⟨x, hx⟩ : Λ.toSubmodule) ∈ Metric.ball (0 : Λ.toSubmodule) r := by
     simpa [Metric.mem_ball, dist_eq_norm] using hlt
-  have hxU : x ∈ U := hrU hx'
-  have hx0 : (⟨x, hx⟩ : ↥Λ.toSubmodule) ∈ ({0} : Set ↥Λ.toSubmodule) := by
-    rw [← hUeq]; exact hxU
-  simpa using hx0
+  simpa using hrU hx'
 
 /-- `λ_i > 0` (paper §1). -/
 theorem successiveMin_pos {n : ℕ} (Λ : Lattice n) (i : Fin n) :
@@ -305,9 +254,8 @@ theorem successiveMin_pos {n : ℕ} (Λ : Lattice n) (i : Fin n) :
   by_contra hlt
   rw [not_le] at hlt
   have hne : v ⟨0, Nat.succ_pos _⟩ ≠ 0 := LinearIndependent.ne_zero _ hli
-  have hsmall : ‖v ⟨0, Nat.succ_pos _⟩‖ < r :=
-    lt_of_le_of_lt (norm_le_eucNorm _) (lt_of_le_of_lt (hb _) hlt)
-  exact hne (hzero _ (hv _) hsmall)
+  exact hne (hzero _ (hv _) (lt_of_le_of_lt (norm_le_eucNorm _)
+    (lt_of_le_of_lt (hb _) hlt)))
 
 /-- `λ_1 ⋯ λ_0 = 1`: the empty product. -/
 @[simp]
@@ -344,25 +292,8 @@ theorem isCompact_equivFun_image {n : ℕ} (b : Basis (Fin n) ℝ (Space n)) {D 
 
 /-- A `ℤ`-basis of `Λ` from a `ℝ`-basis `b` of `ℝⁿ` whose `ℤ`-span is `Λ`. -/
 noncomputable def zBasis {n : ℕ} (Λ : Lattice n) (b : Basis (Fin n) ℝ (Space n))
-    (hΛ : Λ.toSubmodule = Submodule.span ℤ (Set.range b)) : Basis (Fin n) ℤ Λ.toSubmodule := by
-  have hmem : ∀ i, b i ∈ Λ.toSubmodule := fun i => by
-    rw [hΛ]; exact Submodule.subset_span (Set.mem_range_self i)
-  set v : Fin n → Λ.toSubmodule := fun i => ⟨b i, hmem i⟩ with hv
-  have hliZ : LinearIndependent ℤ (fun i => ((v i : Λ.toSubmodule) : Space n)) :=
-    b.linearIndependent.restrict_scalars' (R := ℤ)
-  have hli : LinearIndependent ℤ v := LinearIndependent.of_comp Λ.toSubmodule.subtype hliZ
-  have hsp : ⊤ ≤ Submodule.span ℤ (Set.range v) := by
-    intro x _
-    have hx : (x : Space n) ∈ Submodule.span ℤ (Set.range b) := hΛ ▸ x.2
-    have hle : Submodule.span ℤ (Set.range b) ≤
-        Submodule.map Λ.toSubmodule.subtype (Submodule.span ℤ (Set.range v)) := by
-      rw [Submodule.span_le]
-      rintro _ ⟨i, rfl⟩
-      exact ⟨v i, Submodule.subset_span ⟨i, rfl⟩, rfl⟩
-    obtain ⟨y, hy, hyx⟩ := hle hx
-    have hyx' : y = x := Subtype.ext hyx
-    rwa [← hyx']
-  exact Basis.mk hli hsp
+    (hΛ : Λ.toSubmodule = Submodule.span ℤ (Set.range b)) : Basis (Fin n) ℤ Λ.toSubmodule :=
+  (Basis.span (b.linearIndependent.restrict_scalars' (R := ℤ))).map (LinearEquiv.ofEq _ _ hΛ.symm)
 
 /-- **The covolume is the determinant of a `ℤ`-basis**: `det Λ = |det(v₁, …, vₙ)|`
 (`ZLattice.covolume_eq_det`).  In the proof of Lemma 2.1 this is `|det Ψ|⁻¹ = det Λ`, since the
@@ -372,7 +303,7 @@ theorem covol_eq_abs_det {n : ℕ} (Λ : Lattice n) (b : Basis (Fin n) ℝ (Spac
     Λ.covol = |(Matrix.of b).det| := by
   have hmat : (Matrix.of ((↑) ∘ zBasis Λ b hΛ)) = Matrix.of b := by
     ext i j
-    simp [zBasis, Basis.coe_mk]
+    simp [zBasis]
   rw [Lattice.covol, ZLattice.covolume_eq_det Λ.toSubmodule (zBasis Λ b hΛ), hmat]
 
 /-! ## Davenport constants and the error term `mainSum` -/
@@ -399,9 +330,7 @@ theorem mainSum_pos {n : ℕ} (hn : 0 < n) (Λ : Lattice n) (D : Set (Space n)) 
     0 < mainSum Λ D := by
   have h := Finset.single_le_sum (f := fun i : Fin n => V n D i.val / Lattice.lambdaProd Λ i)
     (fun i _ => mainSum_term_nonneg Λ D i) (Finset.mem_univ (⟨0, hn⟩ : Fin n))
-  have h0 : V n D (⟨0, hn⟩ : Fin n).val / Lattice.lambdaProd Λ ⟨0, hn⟩ = 1 := by
-    rw [show (⟨0, hn⟩ : Fin n).val = 0 from rfl, V_apply_zero,
-      lambdaProd_of_val_eq_zero Λ ⟨0, hn⟩ rfl, div_one]
+  have h0 : V n D (⟨0, hn⟩ : Fin n).val / Lattice.lambdaProd Λ ⟨0, hn⟩ = 1 := by simp
   rw [h0] at h
   exact lt_of_lt_of_le one_pos (by simpa [mainSum] using h)
 
@@ -417,7 +346,7 @@ variable {n : ℕ}
 theorem sum_coe_add_sum_coe_compl (I : Finset (Fin n)) (c : Fin n → Space n) :
     (∑ i : I, c i) + (∑ j : (Iᶜ : Finset (Fin n)), c j) = ∑ k, c k := by
   rw [Finset.sum_coe_sort, Finset.sum_coe_sort]
-  rw [← Finset.sum_union (disjoint_compl_right : Disjoint I Iᶜ), Finset.union_compl]
+  exact Finset.sum_add_sum_compl I c
 
 /-- The coordinates of a vector of the coordinate subspace `Σ_I`. -/
 theorem equivFun_sum_apply (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n)) (t : I → ℝ)
@@ -460,13 +389,7 @@ theorem equivFun_combine (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n)) 
     (s : (Iᶜ : Finset (Fin n)) → ℝ) :
     b.equivFun (combine b I t s) = fun k =>
       if h : k ∈ I then t ⟨k, h⟩ else s ⟨k, Finset.mem_compl.mpr h⟩ := by
-  rw [combine_eq_sum, map_add]
-  funext k
-  rw [Pi.add_apply, equivFun_sum_apply, equivFun_sum_apply]
-  simp only [Finset.mem_compl]
-  split_ifs with h
-  · simp
-  · simp
+  rw [combine, ← Basis.equivFun_symm_apply, LinearEquiv.apply_symm_apply]
 
 /-- **The projections of `Ψ(D)` are the sets `D_I` of §2**: the projection of `Ψ(D) = b.equivFun ''
 D` onto the coordinates in `I` is the projection `D_I` of `D` to `Σ_I` along `Σ_{Iᶜ}`, written in
@@ -500,8 +423,7 @@ theorem V_eq_sum_coordProjection (b : Basis (Fin n) ℝ (Space n)) (D : Set (Spa
     (hj : j ≠ 0) :
     V n (b.equivFun '' D) j =
       ∑ I ∈ Finset.powersetCard j Finset.univ, volume.real (coordProjection b D I) := by
-  rw [V, ite_eq_right hj, Davenport.projVolume]
-  exact Finset.sum_congr rfl fun I _ => by rw [restrict_image_equivFun]
+  simp [V, hj, Davenport.projVolume, restrict_image_equivFun]
 
 /-- `Vol_j(D_I) ≥ 0`. -/
 theorem volDI_nonneg (b : Basis (Fin n) ℝ (Space n)) (D : Set (Space n)) (I : Finset (Fin n)) :
