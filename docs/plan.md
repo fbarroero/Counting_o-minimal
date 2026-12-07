@@ -1092,3 +1092,42 @@ single-set `CD_{m+1}` and `PC_m` (member `m2` of the swarm, still running), and 
 discharge of `Chapter2Steps`. The UF half needs `CellDecomposition S m` at positive levels and
 `OC S m`; the run's `S7` deliverable was rejected only because it was indexed at every `m`,
 including the false `m = 0`.
+
+## 5q. §4 needs uniform finiteness alone: cell decomposition is out of the dependency
+
+The paper's §4 is the definition of a Davenport constant plus Lemma 4.1 (a definable family has
+one constant `M` that works for every `T` and every endomorphism `Ψ`).  It was formalized in
+`CountingOMinimal/Section4.lean` early, from Corollary 3.13's component clause for
+one-dimensional fibres (`lemma_4_1_proof`, hypothesis `h313`), and §5n reduced `h313` to two
+dimension-indexed inputs: uniform finiteness `∀ m, HasUniformFiniteness S m` *and* the refined
+base decomposition `∀ m, RefinedBase S m`.
+
+**`CountingOMinimal/Section4Uniform.lean` (new, roots at `CountingOMinimal.Section4Proofs`)
+removes the second input.**  The lemma is now
+
+```
+theorem lemma_4_1_of_uniformFiniteness_alone (Z : Set (Space (m + n)))
+    (hZ : S.IsDefinableFamily Z) (hUF : ∀ k, HasUniformFiniteness S k) :
+    ∃ M, ∀ (T : Space m) (Ψ : Space n →ₗ[ℝ] Space n), IsDavenportConstant M (Ψ '' fiber Z T)
+```
+
+with `#print axioms = [propext, Classical.choice, Quot.sound]` and no `sorryAx`.  The route does
+not mention cells at all; it is the one the tree had already prepared in three pieces:
+
+* `Section3/FiniteBoundary.lean`: a definable subset of `ℝ` is a finite union of order-convex
+  sets, so it has at most `2 * h` boundary points (`bdSet_encard_le_of_definable`);
+* `Section3/Boundary.lean`: the boundary family `{(a,t) : t ∈ bd(W_a)}` is definable
+  (`definable_bdFam`), so `HasUniformFiniteness` applies to it — its fibres are finite by the
+  previous point — and gives `∃ M, ∀ a, #(bd(W_a)) ≤ M` (`exists_boundary_bound_of_uniformFiniteness`);
+* `Section3/Frontier.lean` + `Section3/FrontierReduction.lean`: for **every** `S ⊆ ℝ`,
+  `#components(S) ≤ #(frontier S) + 1`, hence that boundary bound gives `h313`
+  (`uniform_component_bound_of_uniformFiniteness`).
+
+So the remaining §3 obligation of the paper's §4 is exactly `∀ k, HasUniformFiniteness S k` —
+uniform finiteness of families with finite fibres — and no cell decomposition, no piecewise
+continuity, no `RefinedBase`.  (`UF_0` and `UF_1` are already unconditional:
+`hasUniformFiniteness_zero`, `hasUniformFiniteness_one`.)  The two conditional assemblies in the
+tree stay as they are and are superseded for §4's purposes: `Capstone.lemma_4_1_of_uniformFiniteness`
+(still taking `∀ k, RefinedBase S (k + 1)`) and `Corollary313.lemma_4_1_of_theorem36`
+(still taking `Theorem36Hypothesis`); the latter is what §7's assembly wants, and that is the
+subject of §5o–§5p, not of §4.
