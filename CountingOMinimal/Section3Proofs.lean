@@ -62,6 +62,7 @@ import CountingOMinimal.Section3.Core
 import CountingOMinimal.Section3.Peak
 import CountingOMinimal.Section3.Normal
 import CountingOMinimal.Section3.GoodDense
+import CountingOMinimal.Section3.UniformFiniteness
 import CountingOMinimal.Section3.LocBoundedOneSided
 import CountingOMinimal.Section3.LocBoundedSeparation
 import CountingOMinimal.Section3.LocBoundedStripTransport

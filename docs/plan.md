@@ -660,3 +660,39 @@ Their `normalFiberPoint` (`Chapter2/NormalFibers.lean`) is the height version �
 `(x,t)` meets `A` in `∅` or one continuous graph — and it is an explicit first-order formula, so
 its definability is the same style of argument as our `definable_normalSet`
 (`Section3/Normal.lean`, for points of `A`). That is the first brick of the port.
+
+## 5k. Uniform finiteness is PROVED — for the plane. What that does and does not give
+
+`Section3/UniformFiniteness.lean` (ported from lean-OMIN, re-proved against our interface,
+axiom-clean, no `sorry`) proves:
+
+```
+theorem u1_target_fiber (S : OMinStructure) {A : Set (Space 2)} (hA : S.Definable 2 A)
+    (hfin : ∀ x : Space 1, (fiber A x).Finite) :
+    ∃ M : ℕ, ∀ x : Space 1, (fiber A x).ncard ≤ M
+```
+
+with the real chain behind it: `definable_normalHeights` (normal heights definable),
+`normalAt_of_normalHeight` / `normalHeight_of_normalAt` (the height↔point normality bridge),
+`dense_normalAtLocus` (**every height in `[-1,1]` is normal at a dense set of parameters** — the
+β argument), `u1_of_heightBounded` (heights squashed into `[-1,1]`), then `u1_target`, then
+`theorem36_two_unconditional` — **Theorem 3.6 at `n = 2`, unconditionally**.
+
+**What this closes.** §3's uniform finiteness in base dimension 1, and cell decomposition in the
+plane. Those were the last two §3 statements not gated on Pila–Wilkie.
+
+**What it does not close, and this matters.** `h313` — the input to §4's Lemma 4.1 — needs
+
+```
+∀ {k : ℕ} (W : Set (Space (k + 1))), S.Definable (k + 1) W →
+  ∃ M, ∀ a : Space k, (fiber (bdFam W) a).encard ≤ M
+```
+
+which is uniform finiteness at **every** base dimension `k`, not just `k = 1`
+(`Section3/FrontierReduction.lean`, `h313_of_boundary`, whose hypothesis is exactly that). So
+Lemma 4.1 is *not* yet unconditional, and neither is Corollary 3.13 at general fibre dimension.
+
+The missing step is the **induction over the ambient dimension**, which is lean-OMIN's
+`Chapter2/UniformFinitenessStep.lean` (`hasUniformFiniteness_of_lowerDimensions`) plus
+`Chapter2Induction.lean` — 4.8 KB and 6.1 KB, the smallest files in their chain and the last of
+it. The port is one step from finished, and the step is small.
