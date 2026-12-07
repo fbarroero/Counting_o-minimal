@@ -594,3 +594,24 @@ an interval. That is van den Dries 3.2.12–3.2.13's `β = liminf` argument, and
 where the two runs' work has not reached. `GoodDefinable` (m8's form) and this form are equivalent
 in practice, but this one is stated in terms of normal points, which are already definable here, so
 it is the form to attack.
+
+### 5i-bis. Which formulation of the residual to use
+
+A third run direction settled this, and it matters: `goodSetDense_iff_of_goodSetDefinable`
+(`.ultramath/smxd1yjce/m3/Main.lean`) shows that if "good" means the *strong* condition — the fibre
+is exactly described by finitely many continuous levels on a neighbourhood — then **the density of
+the good points is equivalent to uniform finiteness**. So with the strong notion, density is not a
+weakening of the target; it *is* the target, and attempting it is circular.
+
+The weak notion is the one to use. `LocConstCount A a` — the fibre count is locally constant at `a`
+— is **dense unconditionally** (`Section3/GoodDense.lean`, `dense_locConstCount`), and open
+(`isOpen_goodSet`). So with the weak notion the only gap is **definability** of that set, and
+`definable_finite_of_no_interval` then finishes. That is the residual of §5i, and it is strictly
+better than every earlier formulation: one formula, not a density statement.
+
+A note on the repository, for whoever reads it next: several files under `Section3/` carry
+*reductions* of `u1` to a named statement rather than proofs of `u1` — `Core`, `NoPeak`, `Peak`,
+`Normal`, `GoodDense`, `LocBounded*`. They are kept because the bricks in them are used
+(`peakSet_finite`, `definable_normalSet`, `dense_locConstCount`, `u1_of_locallyBounded`), but a
+reader should not mistake the number of files for progress on `u1`: **`u1` is a single open
+statement and none of these files proves it.**
