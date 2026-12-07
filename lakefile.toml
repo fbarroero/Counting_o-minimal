@@ -28,4 +28,4 @@ allowNonModules = true
 name = "CountingOMinimal.Proofs"
 allowNonModules = true
 roots = ["CountingOMinimal.Section2Proofs", "CountingOMinimal.Section3Proofs",
-          "CountingOMinimal.Section4Proofs"]
+          "CountingOMinimal.Section4Proofs", "CountingOMinimal.StatementProofs"]
