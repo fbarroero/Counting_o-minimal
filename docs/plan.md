@@ -1131,3 +1131,38 @@ tree stay as they are and are superseded for §4's purposes: `Capstone.lemma_4_1
 (still taking `∀ k, RefinedBase S (k + 1)`) and `Corollary313.lemma_4_1_of_theorem36`
 (still taking `Theorem36Hypothesis`); the latter is what §7's assembly wants, and that is the
 subject of §5o–§5p, not of §4.
+
+### 5o-ter. §3's obligation is now one dimensionless hypothesis
+
+The swarm's positive-indexed UF chain closes the loop that §5o-bis left open. In
+`.ultramath/smxdajm59/m1/S7.lean` (verified: compiles at the pin, no `sorryAx`, axioms
+`[propext, Classical.choice, Quot.sound]`):
+
+```
+hasUniformFiniteness_all_of_piecewiseContinuity_succ
+    (hpc : ∀ m, PiecewiseContinuity S (m + 1)) (hdef) : ∀ m, HasUniformFiniteness S m
+theorem36Hypothesis_of_piecewiseContinuity_succ
+    (hpc : ∀ m, PiecewiseContinuity S (m + 1)) : Theorem36Hypothesis S
+lemma_4_1_of_piecewiseContinuity_succ
+    (hZ) (hpc : ∀ m, PiecewiseContinuity S (m + 1)) :
+    ∃ M, ∀ T Ψ, IsDavenportConstant M (Ψ '' fiber Z T)
+```
+
+So **Lemma 4.1 of the paper follows from `∀ m, PiecewiseContinuity S (m + 1)` and nothing else** —
+no uniform finiteness, no cell decomposition, no refined base decomposition as a hypothesis. The
+`n = 1` case of Theorem 3.6 comes from `cellDecompositionFam_one`, the rest from
+`PiecewiseContinuity → RefinedBase` (`FamAdapt.lean`). This is the sharpest form the §3 obligation
+has had: one statement, indexed on positive levels only, and `PiecewiseContinuity` is the natural
+induction target because `PC_{m+1}` follows from `OC_{m+1}`, single-set `CD_{m+1}` and `PC_m`.
+
+Not yet landed: `S7.lean` is 3093 lines whose Parts I–X are the UF chain of §5o and which inline the
+`FamAdapt` argument, so it overlaps two modules that are already in the tree, and it imports
+`CountingOMinimal.Section3.DenseMain`, a module that no longer exists (it compiles only against a
+stale `.olean`, now removed). Landing it is a merge — deduplicate against `GoodDenseMerged.lean` and
+`FamAdapt.lean`, repoint the imports — not a copy. The same applies to
+`.ultramath/smxdajm59/m8/` (good-locus definability and the normal-point bridge) and
+`.ultramath/smxdajm59/m4/OpenBoxContinuity.lean` (the open-subset-continuity step).
+
+Remaining: `PC_{m+1}` itself — `OC_{m+1}` + single-set `CD_{m+1}` + `PC_m` — which `Chart.lean`'s
+`exists_continuousPieces_of_chart` and `OpenBoxContinuity.lean` are the two halves of. Nothing in
+§5 or §6 moves until that is closed.
