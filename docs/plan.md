@@ -488,3 +488,53 @@ The one published route that does produce uniformity is van den Dries 3.2.13 via
 (a box around `(a,b)` meets `A` in nothing or in a single continuous graph); the count is closed by
 continuity and open by normalcy, hence constant on a cell. That is what `IntervalLayer` should be
 proved by.
+
+## 5h. Why uniform finiteness is the hard statement, and what its standard proof needs
+
+Read against the sources rather than guessed, because the earlier sections of this plan contained
+two wrong mechanisms and a task brief built on a third. The statement left in §3 — a uniform bound
+on the number of points of the fibres of a definable `A ⊆ ℝ²` (`u1`), equivalently `IntervalLayer`
+(`Section3/Planar.lean`: `cellDecomp_two_iff_fibreBound`) — is the `n = 2` case of
+
+> **`(U_n)`.** Let `A ⊆ ℝⁿ` be definable and suppose `A_x = {y : (x,y) ∈ A} ⊆ ℝ` is finite for
+> every `x ∈ ℝⁿ⁻¹`. Then there is `l` with `#A_x ≤ l` for all `x`.
+
+(T. Lê Loi, *Lecture 1: O-minimal structures*, Theorem 2.10; van den Dries, *Tame Topology*,
+3.2.13.) Note the indexing: **`(U_1)` is trivial** — over a point there is one fibre — so the
+statement this project needs is `(U_2)`, and it is the induction step of the three-way simultaneous
+induction `(U_n)`, `(I_n)`, `(II_n)`, not a base case.
+
+**The standard proof, as reported by the sources.**
+1. Replace `A` by its image under `(x,y) ↦ (x, y/(1+y²))` (or any definable injection
+   `ℝ → (-1,1)`), so that all fibres are contained in `(-1,1)`; cardinalities are preserved.
+2. For `x` with `A_x = {f_1(x) < ⋯ < f_k(x)}`, the `f_i` are definable on their domains. Call `a`
+   **good** if `f_1, …, f_{#A_a}` are defined and continuous on an open box around `a`.
+3. Conclude by a contradiction argument that uses `(U_m)`, `(I_m)`, `(II_m)` for `m < n`.
+
+**What the sources say the difficulty is, and what it means here.** The Scanlon notes describe the
+step as: "the boundaries of the fibres `A_{i,b}` are finite sets which **by the compactness theorem**
+and strong o-minimality must have size bounded by some `B`." That is *first-order compactness* — a
+metatheoretic property of the theory. **The abstract interface `OMinStructure` has no syntax and no
+compactness theorem**: it is a family of sets closed under boolean operations, cylinders,
+projections, coordinate hyperplanes, with the one-dimensional o-minimality axiom. So the compactness
+route is not available, and neither is the "types over a saturated model" route. What remains is the
+"intricate direct argument" the Lê Loi notes refer to and decline to give, and its formalization is a
+genuine research-level effort, not a bookkeeping exercise.
+
+**What is nevertheless available, and the shape any proof here must take.** The contradiction in the
+good-points argument is local, and the tools for it are all in this repository:
+
+* `(II_1)` is proved (`Section3/Theorem36Induction.lean`, `piecewise_continuous_one`): the `i`-th
+  fibre point, as a partial definable function, is continuous off a finite set. Since `#A_a = m`
+  bounds which `f_i` are relevant at `a`, the points `a` that are bad *with `#A_a = m`* form a finite
+  set — for each `m` separately.
+* `(U_1)`, `(I_1)` are proved. So the induction hypotheses the classical step needs are present.
+* The obstruction to the naive completion is exactly the "peak": `⋂_j cl{x : #A_x ≥ j}` is nonempty
+  (`Section3/FibreCard.lean`, `exists_peak_of_unbounded`), and at a peak the fibre points *collide*,
+  which is why the count is not upper or lower semicontinuous (`Section3/CountMechanism` in the run's
+  directory: `{y=0} ∪ {y=x}` has `c = 1` at `0` and `c = 2` elsewhere).
+
+So: §3's remaining statement is `(U_2)` = van den Dries 3.2.13 at `n = 2`, whose published proofs
+use a tool the interface does not provide. Anyone attempting it should go through the good-point
+analysis with `(II_1)` supplying continuity, and should expect the difficulty to be the peak, not the
+definitions.
