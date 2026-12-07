@@ -936,3 +936,48 @@ Two more pieces landed, and with them the geometry the port needs no longer has 
 With `FibreExtremaK` (lo/hi at general base dimension, §5n-ter above) and `OCHpc` (open-subset
 continuity discharged from `RefinedCD`, §5n-bis), three of the four ingredients of
 `dense_goodFiberLocus` are in the tree. The fourth is the assembling argument itself.
+
+## 5o. The density theorem at every base dimension is in the tree; what is left is the induction
+
+`Section3/GoodDenseMerged.lean` now contains the whole of lean-OMIN's good-locus density argument
+at **general** base dimension `m`, ported to this tree's interface:
+
+```
+theorem GFD.dense_goodFiberLocus (S) (m) (hpc : OpenSubsetContinuityOC S m)
+    (hA) (hfin) (hbounded) :
+    Dense {x : Space m | ∀ t ∈ Icc (-1) 1, NormalHeightG A x t}
+```
+
+The normal-point predicate is `EmptySlab ∨ GraphSlab`, with `GraphSlab` carrying an explicit ε-δ
+continuity clause (so no closure and no cell chart is involved); the non-normal heights are closed
+and compact in the height window, `β = sInf (nonNormalHeights A x)` is definable **globally**
+(off the bad locus `β = sInf ∅ = 0`, which is what makes the *unrestricted* graph definable),
+the indicator of the bad locus is definable, and the four applications of open-subset continuity
+close the argument against `normalPt_of_continuous_gap`.
+
+Verified at the pin: `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for
+`dense_goodFiberLocus`, `dense_normalHeight`, `definable_normalHeightPair`, `definable_beta_global`,
+`beta_isLeast`, `not_bad_iff` and `definable_chiGraph`; `lake build` is green at 18555 jobs.
+
+**A build pathology, and why the port is one module.** The ten files the port arrived in form a
+chain in which each imports only the previous one. With that chain in the library, `lake build`
+aborts ("Stack overflow detected") while generating the module-system setup of any module importing
+it, and emits ~26 million repeated `Statement/Basic.lean … module system` warnings per run; the
+module at the *top* of the chain still builds on its own. The repository's other modules are flat,
+and flattening the chain — one module, ten `/-! # part -/` sections — builds cleanly. Nothing of the
+content depends on the split.
+
+**What this does and does not close.** `GFD.hasUniformFiniteness_all_of_dense_normal` (in
+`.ultramath/smxd8mulu/m4/UFm.lean`, not yet landed) turns density into `∀ m, HasUniformFiniteness S m`
+given two further inputs: definability of `{x | ∀ t ∈ Icc (-1) 1, NormalHeightG A x t}` (a `∀`-block
+over the definable pair set, `definable_normalHeightPair` is here) and `∀ m, RefinedCD S m`.
+
+**The remaining blocker is family-adapted cell decomposition.** The reference obtains it by
+refining cylindrical cells with charts (`PlaneDecomposition.lean:326`); this tree has no charts and
+cannot refine inside a cell (§5g-bis). The substitute under test: a cell is preconnected
+(`IsCell.isPreconnected`), so a partition making a single ℕ-valued definable function continuous
+forces that function constant on every cell — hence, for `f = Σ 3^i χ_{A_i}`, a partition adapted to
+the whole finite family. That would give `PiecewiseContinuity S m → CellDecompositionFam S m →
+RefinedBase S m`, and with `RefinedCD → OpenSubsetContinuityOC` (§5n-bis) and the reference's
+piecewise-continuity step the induction closes at each level with no circularity. Swarm
+`smxdajm59` is working that chain; the directions and their interfaces are on its board.
