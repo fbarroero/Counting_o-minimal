@@ -560,3 +560,37 @@ So: §3's remaining statement is `(U_2)` = van den Dries 3.2.13 at `n = 2`, whos
 use a tool the interface does not provide. Anyone attempting it should go through the good-point
 analysis with `(II_1)` supplying continuity, and should expect the difficulty to be the peak, not the
 definitions.
+
+## 5i. The residual, after two runs on it: `GoodDefinable`, and a sharper form of it
+
+Two runs (16 directions) attacked `u1`. None proved it. What they produced is a precise account of
+what is missing, and it is worth recording in the sharpest available form rather than as a list.
+
+**Proved and in the tree.** `Section3/Normal.lean`: the set of *normal* points — those around which
+a box meets `A` in the graph of a continuous function — is **definable** in the abstract interface
+(`definable_normalSet`, with `normal_iff_graph` certifying the definition), and the normal-point
+route reduces `u1` to local constancy of the fibre count off a finite set. `Section3/GoodDense.lean`:
+the set of base points at which the fibre count is locally constant is **open and dense**,
+unconditionally (`dense_locConstCount`, `isOpen_goodSet`, `interior_notGood`). `Section3/Peak.lean`:
+the set of parameters where the count is unbounded in every neighbourhood is **finite**
+(`peakSet_finite`). `Section3/Core.lean`: `u1` ⟺ the same statement at a single base point.
+`Section3/LocBounded*.lean`: `u1` ⟺ the count is locally bounded at each point.
+
+**The sharpest form of the residual.** Write `ClFib A a = {b : ∀ε>0 ∃y, (a,y) ∈ A ∧ |y − b| < ε}`,
+the closed fibre, which is definable (an `∀ε∃y` block). Call `a` *fully normal* if **every** point
+of `ClFib A a` is normal. Then:
+
+* the set of fully normal `a` is **definable** — it is built from `definable_normalSet` and the
+  definability of `ClFib`, with a universal block over `b`;
+* fully normal ⟹ the count is locally constant: the closed fibre is finite, each of its points has
+  a box meeting `A` in a single graph, and finitely many such boxes around a compact set swallow
+  every point of every nearby fibre. So `Bad ⊆ {a : ¬ fully normal}`;
+* hence **`u1` follows from "the set of `a` over which some point of the closed fibre is non-normal
+  is finite"** — and that set is definable, so by `definable_finite_of_no_interval` it suffices for
+  it to have empty interior.
+
+So the gap is now a single geometric statement about **non-normal points**: they do not project onto
+an interval. That is van den Dries 3.2.12–3.2.13's `β = liminf` argument, and it is the one place
+where the two runs' work has not reached. `GoodDefinable` (m8's form) and this form are equivalent
+in practice, but this one is stated in terms of normal points, which are already definable here, so
+it is the form to attack.
