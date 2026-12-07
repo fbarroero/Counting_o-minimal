@@ -1038,3 +1038,57 @@ justified the port.
 §2 is Proposition 6.1's conclusion (`L61`), and the hypothesis-shaped signatures (`hMin`,
 `hCassels`) are kept because the paper states them that way. The lesson worth carrying into §5 is
 in the first line of this entry: the expensive part was the *choice of proof*, not the theorem.
+
+### 5o-bis. The level-0 defect in the capstone, and the induction's four verified bricks
+
+Swarm `smxdajm59` (8 members, `deepseek-v4.1-flash`) closed most of the induction and found a
+defect in the tree that would have made the capstone unusable:
+
+**`∀ m, RefinedBase S m` is refutable.** Every `IsCell S 0 C d` is false (`CellProd.lean`'s
+`isCell_zero_false`: the cell constructors all need at least one coordinate), while every §3
+interface demands a *cover* of `Space m` by cells — and `Space 0` is a singleton. So
+`RefinedBase S 0`, `RefinedCD S 0`, `CellDecomposition (Fam) S 0` and `PiecewiseContinuity S 0` are
+all false, and the hypotheses `∀ m, RefinedBase S m` of `Capstone.lean` and `∀ m, RefinedCD S m` of
+the UF chain are uninhabited. `Section3/LevelZero.lean` now records this
+(`not_forall_refinedBase`, `not_forall_refinedCD`, `not_forall_piecewiseContinuity`,
+`not_forall_cellDecompositionFam`, plus `openSubsetContinuityOC_zero`, which *is* true at 0 since it
+produces an open set and not a cell). `Capstone.lean` is reindexed to positive levels:
+`hRB : ∀ m, RefinedBase S (m + 1)`, `hR : ∀ m, RefinedCD S (m + 1)`, `hpc : ∀ m, PiecewiseContinuity S (m + 1)`,
+with the `n = 1` case of Theorem 3.6 taken from the tree's `theorem36_one` and the step running from
+`n = m + 2`. `UF` keeps its all-`m` form: `HasUniformFiniteness S 0` is true.
+
+**The chart-free substitute for chart refinement is valid.** `Section3/FamAdapt.lean`:
+
+```
+cellDecompositionFam_of_piecewiseContinuity : PiecewiseContinuity S m → CellDecompositionFam S m
+refinedBase_of_piecewiseContinuity          : PiecewiseContinuity S m → RefinedBase S m
+refinedCD_of_piecewiseContinuity            : PiecewiseContinuity S m → RefinedCD S m
+```
+
+The argument: a cell is preconnected, so a partition making one ℕ-valued definable function
+continuous forces that function constant on each cell, and the injective weighting `Σ 3^i χ_{A_i}`
+carries a whole finite family at once. This is what the reference buys with cylindrical cell charts
+and what §5g-bis said this tree could not do by intersecting cells. With it, `PC_m` alone gives the
+whole refined base decomposition — no family-adapted decomposition has to be assumed anywhere.
+
+Verified this run, each compiled at the pin with `#print axioms` clean and no `sorryAx`:
+
+* `Section3/FamAdapt.lean` (above), and `theorem36Hypothesis_of_uniformFiniteness_pc`,
+  `lemma_4_1_of_uniformFiniteness_pc` from `UF` and positive-level `PC`.
+* `.ultramath/smxdajm59/m4/OpenBoxContinuity.lean`: **the open-subset-continuity step**
+  `openSubsetContinuityOC_succ (hpc : OC S m) (hCD : ∀ A definable at m+1, ∃ D adapted) : OC S (m+1)`,
+  with the single-set decomposition as the hypothesis — the chart-free replacement of the
+  reference's "decompose adapted to `{slab, horizCont}`" is sound. Not yet landed.
+* `.ultramath/smxdajm59/m8/`: `definable_goodLocusG` (the good locus is the complement of the
+  definable bad locus, so no `∀`-block machinery is needed), the equivalence of the tree's
+  `NormalPt`/`NormalHeight` with m6's `NormalPtG`/`NormalHeightG`, and positive-indexed capstones.
+  Not yet landed.
+* `.ultramath/smxdajm59/m7/Chapter2Assembly.lean`: the `Chapter2Steps` interface with
+  `chapter2Level_all`, `refinedBase_pos`, `piecewiseContinuity_pos` and `lemma_4_1_of_steps`. Not
+  yet landed.
+
+Still open after this run: the **piecewise-continuity step** `PC_{m+1}` from `OC_{m+1}`,
+single-set `CD_{m+1}` and `PC_m` (member `m2` of the swarm, still running), and with it the
+discharge of `Chapter2Steps`. The UF half needs `CellDecomposition S m` at positive levels and
+`OC S m`; the run's `S7` deliverable was rejected only because it was indexed at every `m`,
+including the false `m = 0`.

@@ -27,6 +27,7 @@ No `sorry`, no `axiom`, no `native_decide`.
 -/
 import CountingOMinimal.Section3.CellDecomp3
 import CountingOMinimal.Section3.Corollary313
+import CountingOMinimal.Section3.BaseCase36
 import CountingOMinimal.Section3.UniformFiniteness
 import CountingOMinimal.Section3.Theorem36Induction
 import CountingOMinimal.Section3.OpenContinuity
@@ -46,16 +47,21 @@ variable {S : OMinStructure}
 refined base decomposition at every dimension.  The induction is entirely carried by
 `cellDecomposition_succ_of_uniformFiniteness_all`; no bookkeeping beyond `n = m + 1`. -/
 theorem theorem36Hypothesis_of_uniformFiniteness (hUF : ∀ m : ℕ, HasUniformFiniteness S m)
-    (hRB : ∀ m : ℕ, RefinedBase S m) : Theorem36Hypothesis S := by
+    (hRB : ∀ m : ℕ, RefinedBase S (m + 1)) : Theorem36Hypothesis S := by
   intro n hn A hA
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  exact cellDecomposition_succ_of_uniformFiniteness_all (S := S) (m := m) (hRB m) (hUF m) hA
+  rcases eq_or_lt_of_le (Nat.succ_le_of_lt hn) with h1 | h2
+  · subst h1
+    exact theorem36_one (S := S) hA
+  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
+    exact cellDecomposition_succ_of_uniformFiniteness_all (S := S) (m := m + 1) (hRB m)
+      (hUF (m + 1)) hA
 
 /-- The same with the two inputs of `RefinedBase m` exposed: family-adapted cell decomposition and
 piecewise continuity at every dimension. -/
 theorem theorem36Hypothesis_of_uniformFiniteness_cdFam_pc
-    (hUF : ∀ m : ℕ, HasUniformFiniteness S m) (hfam : ∀ m : ℕ, CellDecompositionFam S m)
-    (hpc : ∀ m : ℕ, PiecewiseContinuity S m) : Theorem36Hypothesis S :=
+    (hUF : ∀ m : ℕ, HasUniformFiniteness S m)
+    (hfam : ∀ m : ℕ, CellDecompositionFam S (m + 1))
+    (hpc : ∀ m : ℕ, PiecewiseContinuity S (m + 1)) : Theorem36Hypothesis S :=
   theorem36Hypothesis_of_uniformFiniteness (S := S) hUF
     (fun m => refinedBase_of_cdFam_pc (S := S) (hfam m) (hpc m))
 
@@ -64,7 +70,7 @@ theorem theorem36Hypothesis_of_uniformFiniteness_cdFam_pc
 /-- **`h313` of `CountingOMinimal/Section4.lean`**, from uniform finiteness at every base
 dimension and the refined base decomposition at every dimension. -/
 theorem h313_of_uniformFiniteness (hUF : ∀ m : ℕ, HasUniformFiniteness S m)
-    (hRB : ∀ m : ℕ, RefinedBase S m) :
+    (hRB : ∀ m : ℕ, RefinedBase S (m + 1)) :
     ∀ {k : ℕ} (W : Set (Space (k + 1))), S.Definable (k + 1) W →
       ∃ M : ℕ, ∀ a : Space k, ENat.card (ConnectedComponents ↥(fiber W a)) ≤ M :=
   h313_of_theorem36 (S := S) (theorem36Hypothesis_of_uniformFiniteness (S := S) hUF hRB)
@@ -73,14 +79,15 @@ theorem h313_of_uniformFiniteness (hUF : ∀ m : ℕ, HasUniformFiniteness S m)
 refined base decomposition at every dimension. -/
 theorem lemma_4_1_of_uniformFiniteness {m n : ℕ} (Z : Set (Space (m + n)))
     (hZ : S.IsDefinableFamily Z) (hUF : ∀ k : ℕ, HasUniformFiniteness S k)
-    (hRB : ∀ k : ℕ, RefinedBase S k) :
+    (hRB : ∀ k : ℕ, RefinedBase S (k + 1)) :
     ∃ M : ℕ, ∀ (T : Space m) (Ψ : Space n →ₗ[ℝ] Space n),
       IsDavenportConstant M (Ψ '' fiber Z T) :=
   lemma_4_1_of_theorem36 S Z hZ (theorem36Hypothesis_of_uniformFiniteness (S := S) hUF hRB)
 
 /-- `h313` from the two primitive inputs (`CD_m` family form and `PC_m` at every dimension). -/
 theorem h313_of_uniformFiniteness_cdFam_pc (hUF : ∀ m : ℕ, HasUniformFiniteness S m)
-    (hfam : ∀ m : ℕ, CellDecompositionFam S m) (hpc : ∀ m : ℕ, PiecewiseContinuity S m) :
+    (hfam : ∀ m : ℕ, CellDecompositionFam S (m + 1))
+    (hpc : ∀ m : ℕ, PiecewiseContinuity S (m + 1)) :
     ∀ {k : ℕ} (W : Set (Space (k + 1))), S.Definable (k + 1) W →
       ∃ M : ℕ, ∀ a : Space k, ENat.card (ConnectedComponents ↥(fiber W a)) ≤ M :=
   h313_of_theorem36 (S := S)
@@ -170,14 +177,14 @@ theorem refinedCD_of_refinedBase {K : ℕ} (h : RefinedBase S K) : RefinedCD S K
 `.ultramath/smxd8mulu/m4` uses): `UF` at every base dimension plus `RefinedCD` at every dimension
 gives Theorem 3.6. -/
 theorem theorem36Hypothesis_of_uniformFiniteness_refinedCD
-    (hUF : ∀ m : ℕ, HasUniformFiniteness S m) (hR : ∀ m : ℕ, RefinedCD S m) :
+    (hUF : ∀ m : ℕ, HasUniformFiniteness S m) (hR : ∀ m : ℕ, RefinedCD S (m + 1)) :
     Theorem36Hypothesis S :=
   theorem36Hypothesis_of_uniformFiniteness (S := S) hUF
     (fun m => refinedBase_of_refinedCD (S := S) (hR m))
 
 /-- `h313` from `UF` and `RefinedCD` at every base dimension. -/
 theorem h313_of_uniformFiniteness_refinedCD (hUF : ∀ m : ℕ, HasUniformFiniteness S m)
-    (hR : ∀ m : ℕ, RefinedCD S m) :
+    (hR : ∀ m : ℕ, RefinedCD S (m + 1)) :
     ∀ {k : ℕ} (W : Set (Space (k + 1))), S.Definable (k + 1) W →
       ∃ M : ℕ, ∀ a : Space k, ENat.card (ConnectedComponents ↥(fiber W a)) ≤ M :=
   h313_of_theorem36 (S := S) (theorem36Hypothesis_of_uniformFiniteness_refinedCD (S := S) hUF hR)
@@ -185,7 +192,7 @@ theorem h313_of_uniformFiniteness_refinedCD (hUF : ∀ m : ℕ, HasUniformFinite
 /-- **Lemma 4.1** from `UF` and `RefinedCD` at every base dimension. -/
 theorem lemma_4_1_of_uniformFiniteness_refinedCD {m n : ℕ} (Z : Set (Space (m + n)))
     (hZ : S.IsDefinableFamily Z) (hUF : ∀ k : ℕ, HasUniformFiniteness S k)
-    (hR : ∀ k : ℕ, RefinedCD S k) :
+    (hR : ∀ k : ℕ, RefinedCD S (k + 1)) :
     ∃ M : ℕ, ∀ (T : Space m) (Ψ : Space n →ₗ[ℝ] Space n),
       IsDavenportConstant M (Ψ '' fiber Z T) :=
   lemma_4_1_of_theorem36 S Z hZ
