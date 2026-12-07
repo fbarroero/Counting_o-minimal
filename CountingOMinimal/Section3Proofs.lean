@@ -76,6 +76,8 @@ import CountingOMinimal.Section3.VerticalEndpoints
 import CountingOMinimal.Section3.Capstone
 import CountingOMinimal.Section3.OCHpc
 import CountingOMinimal.Section3.FibreExtremaK
+import CountingOMinimal.Section3.CubeImage
+import CountingOMinimal.Section3.NormalWindow
 import CountingOMinimal.Section3.GoodLocus2
 import CountingOMinimal.Section3.LocBoundedOneSided
 import CountingOMinimal.Section3.LocBoundedSeparation

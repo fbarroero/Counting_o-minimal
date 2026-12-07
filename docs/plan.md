@@ -918,3 +918,21 @@ continuity.
 
 So the target for `UF_m` is now: `dense_goodFiberLocus` with `hpc` derived, composed with the two
 capstone inputs.
+
+### 5n-ter. The chart-free geometry is complete; the density ingredients are nearly all in
+
+Two more pieces landed, and with them the geometry the port needs no longer has any residual.
+
+* `Section3/CubeImage.lean` — **`isCell_isCubeImage`**: every cell is the definable image of the
+  open cube of its own index, at every dimension, hence also `IsCubeImageRegionStep` — the statement
+  `ChartFree.lean` isolated as its residual, with the full induction derived from it. That residual
+  is now discharged, so `Section3/` needs nothing of the reference's `CellShape`/homeomorphism
+  representation.
+* `Section3/NormalWindow.lean` — `normalWindow_of_continuous_gap` and
+  `false_of_continuous_gap_of_lim`: the lemmas the density argument turns on. If β sits inside a
+  continuous gap between the fibre-neighbour functions, the points of the gap are normal — which
+  contradicts β's defining property.
+
+With `FibreExtremaK` (lo/hi at general base dimension, §5n-ter above) and `OCHpc` (open-subset
+continuity discharged from `RefinedCD`, §5n-bis), three of the four ingredients of
+`dense_goodFiberLocus` are in the tree. The fourth is the assembling argument itself.
