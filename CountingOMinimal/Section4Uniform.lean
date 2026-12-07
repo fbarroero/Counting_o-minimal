@@ -80,22 +80,39 @@ theorem bdFam_fiber_finite {k : ℕ} {W : Set (Space (k + 1))} (hW : S.Definable
 
 /-! ## 2. Uniform finiteness of finite fibres bounds the boundary uniformly -/
 
-/-- **The boundary bound**, which is the exact hypothesis of
+/-- **The boundary bound at a fixed parameter dimension**, which is the exact hypothesis of
 `uniform_component_bound_of_boundary`: uniformity in `a` of `#(bd(W_a))`.  It is
 `HasUniformFiniteness S k` applied to the boundary family, whose fibres are finite by
 `bdFam_fiber_finite`. -/
-theorem exists_boundary_bound_of_uniformFiniteness
-    (hUF : ∀ m : ℕ, HasUniformFiniteness S m) :
-    ∀ {k : ℕ} (W : Set (Space (k + 1))), S.Definable (k + 1) W →
+theorem exists_boundary_bound_at {k : ℕ} (hUF : HasUniformFiniteness S k) :
+    ∀ (W : Set (Space (k + 1))), S.Definable (k + 1) W →
       ∃ M : ℕ, ∀ a : Space k, (fiber (bdFam W) a).encard ≤ M := by
-  intro k W hW
-  obtain ⟨M, hM⟩ := hUF k (definable_bdFam S hW) (fun a => bdFam_fiber_finite (S := S) hW a)
+  intro W hW
+  obtain ⟨M, hM⟩ := hUF (definable_bdFam S hW) (fun a => bdFam_fiber_finite (S := S) hW a)
   refine ⟨M, fun a => ?_⟩
   have : Finite ↥(fiber (bdFam W) a) := (bdFam_fiber_finite (S := S) hW a).to_subtype
   rw [← Set.coe_ncard_eq_encard]
   exact_mod_cast hM a
 
+/-- **The boundary bound at every parameter dimension.**  §4 consumes only the instance at the
+parameter dimension `k`, but the family of §4 ranges over all `k`, so this is the form used
+below. -/
+theorem exists_boundary_bound_of_uniformFiniteness
+    (hUF : ∀ m : ℕ, HasUniformFiniteness S m) :
+    ∀ {k : ℕ} (W : Set (Space (k + 1))), S.Definable (k + 1) W →
+      ∃ M : ℕ, ∀ a : Space k, (fiber (bdFam W) a).encard ≤ M :=
+  fun W hW => exists_boundary_bound_at (S := S) (hUF _) W hW
+
 /-! ## 3. The component bound of Corollary 3.13 for one-dimensional fibres -/
+
+/-- **`h313` of `CountingOMinimal/Section4.lean` at one base dimension**, from the single instance
+`HasUniformFiniteness S k`: the component bound for the fibres of a definable
+`W ⊆ ℝ^{k+1}` uses only uniform finiteness at the parameter dimension. -/
+theorem uniform_component_bound_of_uniformFiniteness_at (k : ℕ)
+    (hUF : HasUniformFiniteness S k) :
+    ∀ (W : Set (Space (k + 1))), S.Definable (k + 1) W →
+      ∃ M : ℕ, ∀ a : Space k, ENat.card (ConnectedComponents ↥(fiber W a)) ≤ M :=
+  fun W hW => uniform_component_bound_of_boundary (exists_boundary_bound_at (S := S) hUF W hW)
 
 /-- **`h313` of `CountingOMinimal/Section4.lean`**, from uniform finiteness alone.  Compare
 `Capstone.h313_of_uniformFiniteness`, which additionally needs `∀ m, RefinedBase S (m + 1)`. -/
@@ -125,6 +142,8 @@ end CountingOMinimal
 /-! ## Axiom audit -/
 
 #print axioms CountingOMinimal.bdFam_fiber_finite
+#print axioms CountingOMinimal.exists_boundary_bound_at
 #print axioms CountingOMinimal.exists_boundary_bound_of_uniformFiniteness
+#print axioms CountingOMinimal.uniform_component_bound_of_uniformFiniteness_at
 #print axioms CountingOMinimal.uniform_component_bound_of_uniformFiniteness
 #print axioms CountingOMinimal.lemma_4_1_of_uniformFiniteness_alone
