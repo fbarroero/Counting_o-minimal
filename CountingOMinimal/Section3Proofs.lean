@@ -100,3 +100,4 @@ import CountingOMinimal.Section3.CellChart
 import CountingOMinimal.Section3.CellGeometry
 import CountingOMinimal.Section3.CellChartDefinable
 import CountingOMinimal.Section3.CR.Main
+import CountingOMinimal.Section3.CR.Compose
