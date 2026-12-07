@@ -28,9 +28,10 @@ sublattice `Λ_I`, whose covolume is `√det (gram b I)`; and `(M)` is not weake
 route can avoid the sharp constant.
 
 **What is already unconditional.** The sharp bound at rank `1` (`sharp_minkowski_rank_one`, from
-the tree's `succMin_one_le_covolume_one_dim`, since `λ₁ = covol` and `B₁ = 2`), hence target 1 for
-every `n` when `j = 1` (`lemma_2_2_j_one`) and in rank `n = 2` (`lemma_2_2_two`).  The ranks still
-open are `2, …, n-1`.
+the tree's `succMin_one_le_covolume_one_dim`, since `λ₁ = covol` and `B₁ = 2`).  The instances of
+target 1 that this yields — every `n` when `j = 1`, and in full for `n ≤ 5` — are in
+`Section2/Lemma22LowDimension.lean`, which also sharpens the tree's Minkowski constant from
+`(4/3)^(n(n-1)/2)` to `(6/5)^(n(n-1)/2)`.
 
 Complete; `#print axioms` at the end of the file.
 -/
@@ -199,32 +200,6 @@ theorem sharp_minkowski_rank_one (L : Lattice 1) :
   exact h
 
 /-! ## Target 1 unconditionally: the case `j = 1`, any rank -/
-
-/-- **Target 1 for `j = 1`, in every rank `n`.**  The only Minkowski input the glue needs is the
-sharp bound at rank `j = 1`, which is unconditional, so Lemma 2.2 holds as stated whenever
-`j = 1`. -/
-theorem lemma_2_2_j_one {n : ℕ} (Λ : Lattice n) (b : Basis (Fin n) ℝ (Space n))
-    (hΛ : Λ.toSubmodule = Submodule.span ℤ (Set.range b))
-    (hCassels : ∀ i : Fin n, eucNorm (b i) ≤ ((i : ℕ) + 1) * Λ.successiveMin i)
-    (D : Set (Space n)) (hD : IsCompact D) (j : ℕ) (hj : j = 1) (hjn : j ≤ n - 1) :
-    V n (b.equivFun '' D) j ≤
-      ∑ I ∈ Finset.powersetCard j Finset.univ,
-        (2 : ℝ) ^ j * volDI b D I /
-          (unitBallVolume j * ∏ i : Fin j, Λ.successiveMin (Fin.castLE (by omega) i)) := by
-  subst hj
-  exact lemma_2_2_of_sharp_at_rank Λ b hΛ hCassels D hD 1 le_rfl hjn
-    (fun L => sharp_minkowski_rank_one L)
-
-/-- **Target 1 in rank `n = 2`, unconditionally.**  Here `hjn : j ≤ 2 - 1` forces `j = 1`. -/
-theorem lemma_2_2_two (Λ : Lattice 2) (b : Basis (Fin 2) ℝ (Space 2))
-    (hΛ : Λ.toSubmodule = Submodule.span ℤ (Set.range b))
-    (hCassels : ∀ i : Fin 2, eucNorm (b i) ≤ ((i : ℕ) + 1) * Λ.successiveMin i)
-    (D : Set (Space 2)) (hD : IsCompact D) (j : ℕ) (hj : 1 ≤ j) (hjn : j ≤ 2 - 1) :
-    V 2 (b.equivFun '' D) j ≤
-      ∑ I ∈ Finset.powersetCard j Finset.univ,
-        (2 : ℝ) ^ j * volDI b D I /
-          (unitBallVolume j * ∏ i : Fin j, Λ.successiveMin (Fin.castLE (by omega) i)) :=
-  lemma_2_2_j_one Λ b hΛ hCassels D hD j (by omega) hjn
 
 /-- The closed unit cube in the coordinates of `I` and `0` in all other coordinates. -/
 def cubeOn {n : ℕ} (I : Finset (Fin n)) : Set (Space n) :=
@@ -458,8 +433,6 @@ end CountingOMinimal.Statement
 #print axioms CountingOMinimal.Statement.lemma_2_2_of_minkowskiSharp
 #print axioms CountingOMinimal.Statement.unitBallVolume_one
 #print axioms CountingOMinimal.Statement.sharp_minkowski_rank_one
-#print axioms CountingOMinimal.Statement.lemma_2_2_j_one
-#print axioms CountingOMinimal.Statement.lemma_2_2_two
 #print axioms CountingOMinimal.Statement.isCompact_cubeOn
 #print axioms CountingOMinimal.Statement.volume_real_restrict_cubeOn_self
 #print axioms CountingOMinimal.Statement.volume_real_restrict_cubeOn_ne
