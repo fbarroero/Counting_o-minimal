@@ -800,3 +800,25 @@ directions, which is evidence that it is the right residual rather than an artef
 
 Together with §5m-bis (the chart-free cell geometry) the "port forty files" estimate is dead: the
 m = 3 step needed neither the reference's chart structure nor its cylindrical machinery.
+
+### 5m-quater. The chart gap is closed at every dimension
+
+`Section3/ChartFree.lean` gives the dimension dichotomy for our cells, chart-free and at general
+`n`:
+
+```
+theorem IsCell.dimension_dichotomy (hC : IsCell S n C d) :
+    (d = n ∧ IsOpen C) ∨ (d < n ∧ interior (closure C) = ∅)
+```
+
+with `isOpen_ivlCell`, `interior_closure_graphCell`, `interior_closure_ivlCell`,
+`lastCoord_eq_of_mem_closure_graph` and the metric bookkeeping behind it.
+
+Those are exactly the two facts the reference takes from `CellOf.homeomorph`
+(`isOpen_iff_dimension_eq` and `dense_fullDimension`). So from here on, `UF_m` for any `m` needs no
+representation change: our `IsCell` is enough. Together with `Section3/U2LowDim.lean` (the
+low-dimensional cells of `UF_2`) and `Section3/GoodLocus2.lean` (the earlier chart-free geometry),
+the "port the cylindrical structure" plan is dead for good.
+
+The residual the member isolates, `IsCubeImageRegionStep`, is the remaining geometric input with
+the full induction derived from it.
