@@ -54,6 +54,8 @@ import CountingOMinimal.Section3.Section6Definability
 import CountingOMinimal.Section3.Obstructions
 import CountingOMinimal.Section3.Monotonicity
 import CountingOMinimal.Section3.Bridge
+import CountingOMinimal.Section3.BaseCase36
+import CountingOMinimal.Section3.CellFibre
 import CountingOMinimal.Section3.DimCell
 import CountingOMinimal.Section3.Prop312
 import CountingOMinimal.Section3.CellIntersect

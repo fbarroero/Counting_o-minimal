@@ -365,3 +365,42 @@ interface — and the one open question is exactly the one the task named: **how
 uniformity in the parameter**. One member's run on the induction ended without a result, so it is
 the hard step rather than bookkeeping. Also outstanding, deliberately: Theorem 3.10 and Corollary
 3.11 (Pila–Wilkie), kept as hypotheses.
+
+## 5f. Theorem 3.6 for n ≥ 2: where uniformity comes from
+
+The one open question in the induction — "how does the `n → n+1` step produce uniformity in the
+parameter?" — is answered, and the answer is machine-checked in
+`CountingOMinimal/Section3/CellFibre.lean`.
+
+**The wrong idea** is to bound the fibres. The number of pieces of a fibre `A_x ⊆ ℝ` can be
+unbounded in `x`, and a uniform bound cannot be assumed: uniform finiteness of finite fibres is
+provably equivalent to the component bound of Corollary 3.13 (`Section3/Obstructions.lean`,
+`Section3/Derived.lean`). Every argument that starts from "the fibres are finitely many, so
+uniformly many" is circular.
+
+**The right idea**, and the classical one: uniformity comes from the *finiteness of a cell
+partition*, never from a numerical bound on a fibre. The chain is
+
+* a cell partition adapted to `A` consists of cells inside `A` or disjoint from it;
+* a cell inside `A` has finite fibres, its fibres being contained in those of `A`;
+* **a cell of `ℝⁿ⁺¹` with `0 < n` whose fibres are all finite is a graph cell**
+  (`IsCell.fiber_finite_graph`): the region constructor `(f,g)_X` has fibre `(f x, g x)` at every
+  `x ∈ X`, a nonempty open interval of `ℝ`, hence infinite (`infinite_fiber_EReal`,
+  `fiber_ivl_infinite`);
+* a graph cell contributes **at most one point** to each fibre (`fiber_graph_subsingleton`);
+* hence `#(A_x) ≤ |D|` for every `x` (`ncard_fiber_le_card_of_adapted`) — a cardinality bound
+  obtained with no bound on any fibre assumed.
+
+So the induction may assume a uniform bound **only in the harmless direction**: an adapted cell
+partition gives one for free. The corresponding three-way simultaneous induction of the literature
+(cell decomposition, piecewise continuity, uniform finiteness — T. Lê Loi, *Lecture 1: O-minimal
+structures*, Theorem 2.10; van den Dries, *Tame Topology*, §3.2) is consistent with this: the step
+that makes the count constant on a cell uses connectedness of cells (`IsCell.isPreconnected`) and
+the finiteness of the decomposition, and the base case of uniform finiteness is a separate direct
+argument.
+
+**What is still missing for `theorem36` itself**: producing the adapted partition. That needs, over
+each cell `C` of a decomposition of the base, finitely many continuous definable functions
+describing `A ∩ (C × ℝ)` — the (II) piecewise-continuity half of the induction, which the
+monotonicity theorem `exists_breakpoints` feeds. A swarm (`smxd04pvv`) is on it; a previous run's
+attempt failed precisely because it tried to get uniformity from a fibre bound instead.
