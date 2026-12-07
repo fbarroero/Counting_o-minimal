@@ -897,3 +897,23 @@ Honest reading: `∀ m, RefinedBase S m` is not free — it composes `CD_m` and 
 dimension, which is the simultaneous induction. So Lemma 4.1 is now reduced to the reference's
 `chapter2` (uniform finiteness + cell decomposition + piecewise continuity, together) and not
 further. That is the right place for the dependency to sit, and it is worth having it stated once.
+
+### 5n-bis. The density theorem loses its hypothesis
+
+`dense_goodFiberLocus` has `hpc : OpenSubsetContinuity S m` as a hypothesis. `Section3/OCHpc.lean`
+shows that hypothesis is not an assumption:
+
+```
+theorem openSubsetContinuityOC_of_refinedCD  : RefinedCD S m  → OpenSubsetContinuityOC S m
+theorem openSubsetContinuityOC_of_pcsingle   : PCsingle S m   → OpenSubsetContinuityOC S m
+```
+
+`RefinedCD` is already one of the two inputs in the capstone's statement of Lemma 4.1 (§5n), so
+discharging `hpc` this way does not add a dependency — it removes one. The mechanism: reduce the
+graph of `f` over the open definable `U` to a definable extended-real function, take a
+full-dimensional cell meeting `U` in a partition adapted to it, and use
+`exists_mem_open_of_fullCellSet` (the chart-free `dense_fullDimension`) to get an open piece of
+continuity.
+
+So the target for `UF_m` is now: `dense_goodFiberLocus` with `hpc` derived, composed with the two
+capstone inputs.
