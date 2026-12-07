@@ -850,3 +850,26 @@ So the state of `UF_m` is now sharp and attributable to exactly one ingredient:
 
 That is a better place to stop than a list of partial constructions: the remaining problem is one
 analytic argument, not a mixture of geometry, representation and analysis.
+
+### 5m-sexies. Vertical endpoints, at every dimension
+
+`Section3/{OpenContinuity,VertSup,VerticalEndpoints}.lean`: the `OC`/`PC`/`HeightEndpoints`
+interface in our vocabulary, and — the reusable part —
+
+```
+theorem hasVerticalEndpoints (S : OMinStructure) (m : ℕ) : HasVerticalEndpoints S m
+```
+
+**proved unconditionally at every `m`**, from definable choice (`Prop314`) plus the
+`Candidates`/sup machinery. That is one of the inputs of lean-OMIN's
+`openSubsetContinuity_step_of_verticalEndpoints`, and it is the piece that makes `OC_{m+1}` from
+`OC_m` mechanical.
+
+With it and `openSubsetContinuity_one'` (`OC_1`), the `OC_2` chain is one step from done: the
+member proved 4 of the 5 inputs and ran out of budget on the fifth, so `OC_2` is not proved and I am
+not claiming it.
+
+(Landing these three cost five rounds of identifier clashes — `CellDecomposition`,
+`OpenSubsetContinuity`, `HasVerticalEndpoints`, `HasUniformFiniteness`, `rfib`, `mem_rfib` all
+existed already. They are suffixed `OC` now. Worth remembering for the next merge: the `Section3/`
+namespace is crowded and a member working in isolation will not hit this.)

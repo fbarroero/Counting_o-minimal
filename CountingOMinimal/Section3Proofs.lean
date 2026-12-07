@@ -70,6 +70,9 @@ import CountingOMinimal.Section3.LevelStep
 import CountingOMinimal.Section3.CellDecomp3
 import CountingOMinimal.Section3.U2LowDim
 import CountingOMinimal.Section3.ChartFree
+import CountingOMinimal.Section3.OpenContinuity
+import CountingOMinimal.Section3.VertSup
+import CountingOMinimal.Section3.VerticalEndpoints
 import CountingOMinimal.Section3.GoodLocus2
 import CountingOMinimal.Section3.LocBoundedOneSided
 import CountingOMinimal.Section3.LocBoundedSeparation
