@@ -21,6 +21,7 @@ import CountingOMinimal.Section2.BallVolume
 import CountingOMinimal.Section2.FoldingCore
 import CountingOMinimal.Section2.AdaptedBasis
 import CountingOMinimal.Section2.MinkowskiSharp
+import CountingOMinimal.Section2.Blichfeldt
 import CountingOMinimal.Section2.Lemma22LowDimension
 import CountingOMinimal.Section2.Chain
 import CountingOMinimal.Section2.ChainNoCassels
