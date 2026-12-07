@@ -1287,11 +1287,16 @@ stepped level, and `FamAdapt` supplies that only from `PiecewiseContinuity` at t
 `PC → CDfam → PC` is circular. Recursion on the cell index does not terminate either, since a cell
 and a sub-cell can share an index.
 
-The hypothesis under test, and the reason a new swarm (`smxdcm4f9`) is running: the tree's
-`IsCell.ivl` requires only that the endpoints be *definable* on the base cell, while the paper
-requires them **continuous** (`C_∞(X)`); this is statement-layer defect (d), whose patch
-`.ultramath/smx9inx6d/m2/InterfaceFix.lean` has never been landed. With continuous endpoints every
-cell should be the image of a cube under a definable homeomorphism onto its image, the chart *is* the
-recursive cell construction (so it maps cells to cells), and `CellRefine` should follow by induction
-on the dimension with `PC` at the cell's own index. If that works, the interface change is the price
-of §3, and it is the paper's own hypothesis.
+**Correction to an earlier draft of this section** (and to the handover note it came from): the
+tree's `IsCell` does **not** omit the paper's continuity hypothesis. `Statement/Basic.lean:228`
+already carries `ContinuousOn f X` in the `graph` constructor and `ContinuousOn f X`,
+`ContinuousOn g X`, `f < g` in `ivl` (commits `9362ff8`, `b0b92b0`); "defect (d)" was fixed and the
+patch `.ultramath/smx9inx6d/m2/InterfaceFix.lean` is no longer needed. So the interface must not be
+changed, and the obstruction is *not* a missing hypothesis.
+
+What is missing is the **chart**: nothing in the tree produces a continuous inverse (or section) of
+`isCell_isCubeImage`'s surjection. With `ContinuousOn` available for the endpoints it should be
+constructible by induction on the constructors — the chart *is* the recursive cell construction, so
+it maps cells to cells — and then `CellRefine` should follow by induction on the dimension with `PC`
+at the cell's own index. That is what swarm `smxdcm4f9` is testing, with the premise corrected
+mid-run.
