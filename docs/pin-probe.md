@@ -126,5 +126,7 @@ The measurement was superseded by the decision, in three steps:
    Mathlib release candidate.
 
 Consequence worth keeping in view: with no dependency, **Minkowski's second theorem and
-Cassels' Lemma 8 are ours to prove**, and §2 currently states them as explicit hypotheses
-(`hMin`, `hCassels`) rather than silently importing them.
+Cassels' Lemma 8 were ours to prove**. Both now are — Minkowski's second theorem with the sharp
+constant, in `Section2/MinkowskiSharp.lean`, by the *folding* argument read off TauCeti's
+`MinkowskiSecond.lean` and re-formalised here (plan.md §5p) — and §2 states them as explicit
+hypotheses (`hMin`, `hCassels`) rather than silently importing them.

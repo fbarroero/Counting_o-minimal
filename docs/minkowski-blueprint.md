@@ -1,121 +1,107 @@
-# Minkowski's second theorem — where it stands, and how to finish it
+# Minkowski's second theorem — how it is proved here, and what is left
 
-Companion to [plan.md](plan.md) §5a and `CountingOMinimal/Section2/MinkowskiTransport.lean`.
-Written 2026-12-06 after the two in-house geometry-of-numbers runs; every Mathlib name below was
-checked against the pin (`v4.37.0-rc2`, Mathlib `0c200c9b`), not from memory.
+Companion to [plan.md](plan.md) and to `CountingOMinimal/Section2/`. This file was a *blueprint*
+until 2026-12-07, when the theorem was proved; it now records the two proofs in the tree, why the
+sharper one was unavoidable, and the one half that is still missing.
 
-## The target
+## The two forms
 
 ```
-theorem exists_minkowski_second (n : ℕ) (hn : 0 < n) :
+-- crude, any constant depending only on n: Section2/MinkowskiFinal.lean
+exists_minkowski_second_unconditional (n : ℕ) (hn : 0 < n) :
     ∃ N₀ : ℝ, 0 < N₀ ∧ ∀ Λ : Lattice n, (∏ i : Fin n, Λ.successiveMin i) ≤ N₀ * Λ.covol
+
+-- sharp, the paper's constant: Section2/MinkowskiSharp.lean
+MinkowskiSharp : ∀ (j : ℕ), 0 < j → ∀ L : Lattice j,
+    (∏ i : Fin j, L.successiveMin i) ≤ ((2 : ℝ) ^ j / unitBallVolume j) * L.covol
 ```
 
-Any `N₀` depending only on `n` is enough: the paper's `c_Z` absorbs it (§2's Lemma 2.2 then
-carries `N_j` in place of `2^j / B_j`; see `Section2/Glue.lean`).
-
-## What is proved
-
-`Section2/MinkowskiTransport.lean`, all axiom-free and importable:
-
-* the abstract `smSet`/`succMin` API in an arbitrary finite-dimensional real inner product space,
-  with `succMin_mono`, `succMin_pos`, `succMin_le`, `exists_lt_succMin_add`;
-* the rounding lemma `succMin_projLat_le`: for `0 ≠ x ∈ L`, `‖x‖ ≤ 11/10 λ₁(L)` and `j ≥ 1`,
-  `λ_{j+1}(L) ≤ (4/3) λ_j(π_{x^⊥} L)` — and it needs no discreteness of `π(L)`;
-* the transport to the interface: `subE n Λ`, `covol_subE`, and the bridge
-  `succMin_subE : succMin (subE n Λ) (i+1) = Λ.successiveMin i`;
-* the base cases (`n = 1` unconditional, `n = 0` normalisation) and
-  `exists_minkowski_second_of_abs`, the assembly.
-
-So the theorem is reduced to **three hypotheses about the projected lattice `projLat L y`**, in
-the form in which `exists_minkowski_second` now states them:
-
-| id | statement |
-|---|---|
-| `hdiscP` | `π(L)` is discrete, for `L` a `ZLattice` and `y` a shortest non-zero vector |
-| `hspanP` | `span_ℝ (π(L)) = ⊤` in `y^⊥` |
-| `hcovol` | `covolume L = ‖y‖ * covolume (comap (projLat L y) e.repr.symm)`, `e` an ONB of `y^⊥` |
-
-The rest of this file is how to prove them.
-
-## `hspanP` — the easy one
-
-For any `Submodule ℤ E` with `y ∈ L`, `span_ℝ (π L) = π '' span_ℝ L` because `π` is `ℝ`-linear
-(`Submodule.map_span`), and `π(E) = ⊤` in `y^⊥` whenever `y ≠ 0`. With `IsZLattice.span_top`,
-this is immediate. Expect no difficulty; do it first.
-
-## `hdiscP` — discreteness of the projection
-
-Two routes, both standard.
-
-**(a) Quotient.** `π(L) ≅ L / (L ∩ ℝy)` as topological groups, and every quotient of a discrete
-group is discrete. Needs the quotient topology to be transported correctly; the cheapest form is
-`Submodule.Quotient` machinery plus the fact that the map `L → π(L)` is open.
-
-**(b) Direct, with the rounding adjustment.** Show `0` is isolated in `π(L)`: given `ε > 0`, if
-`v ∈ L` has `0 < ‖π v‖ < ε`, replace `v` by `w = v - m y` with `m ∈ ℤ` chosen so that
-`|⟨w, ŷ⟩| ≤ ‖y‖/2`. Then `‖w‖ ≤ ‖π v‖ + ‖y‖/2` is bounded, so `w` ranges over a bounded subset of
-the discrete set `L`, which is finite (`Metric.finite_isBounded_inter_isClosed
-DiscreteTopology.isDiscrete` — the pattern is in `ZLattice.setFinite_inter` and in
-`CountingOMinimal.CasselsInduction.discreteTopology_of_forall_le`). If `‖π v‖ → 0` along a
-sequence, some `w` recurs infinitely often, and then `π w = 0`, i.e. `w ∈ L ∩ ℝy = ℤy`, so
-`π v = 0`. Hence `π(L)` has a gap at `0`.
-
-Route (b) is closer to what is already formalised in this repository; `discreteTopology_of_forall_le`
-in `Section2/CasselsInduction.lean` is the same statement in the `Space n` model with an explicit
-lower bound `ρ`, and it can be adapted.
-
-## `hcovol` — the determinant computation
-
-This is the only real piece of work. The mathematics is three lines; the formalisation is the
-extension of a primitive vector to a basis.
-
-**Step 1 (the extension).** For `0 ≠ y ∈ L` primitive (`L ∩ ℝy = ℤy`),
-`∃ b : Basis (Fin (finrank ℝ E)) ℤ L, (b 0 : E) = y`. Prime `y` is primitive: if
-`z = c • y ∈ L` with `c ∈ ℝ`, round `c` to `m ∈ ℤ` with `|c - m| ≤ 1/2`; then `z - m y` has norm
-`≤ ‖y‖/2 < ‖y‖`, hence is `0`, hence `c = m`. Two candidate proofs of the extension:
-
-* *via the quotient*: `L / ℤy` is a finitely generated torsion-free `ℤ`-module, hence free
-  (`Module.free_iff_isTorsionFree`); take a `ℤ`-basis `c`, lift to `zᵢ ∈ L`, and check that
-  `(y, z₁, …, zₘ)` generates and is independent — generating because `x - Σ mᵢ zᵢ ∈ L ∩ ℝy`, via
-  `Submodule.mem_span` and `Basis.ofRepr`-style assembly. **This is the step that resisted every
-  attempt in the runs** (see `Section2/CovolumePartial.lean` and `covolume.md` in the swarm
-  directory for the write-up).
-* *via unimodular completion*: write `y` in an arbitrary `ℤ`-basis `c` of `L`; primitivity says
-  the coordinate vector is primitive, and a primitive integer vector is the first column of a
-  matrix in `GL_n(ℤ)`. This route additionally needs that `ℤ`-statement, which Mathlib does not
-  appear to have.
-
-**Step 2 (both covolumes as determinants).** With `b` from Step 1 and `b₀` the orthonormal basis
-of `E` obtained by adjoining `ŷ = ‖y‖⁻¹ • y` to an ONB `e` of `y^⊥`:
+§2's Lemma 2.2 used to be stated with an arbitrary `N_j` in place of `2^j/B_j`
+(`Section2/Glue.lean`'s `lemma_2_2_crude`), and that was enough for the paper's error term. The
+paper states the sharp form, and `Section2/Lemma22Reduction.lean` settles that it is not a
+convenience:
 
 ```
-ZLattice.covolume_eq_det_mul_measureReal (b : Basis ι ℤ L) (b₀ : Basis ι ℝ E) :
-  covolume L μ = |b₀.det ((↑) ∘ b)| * μ.real (fundamentalDomain b₀)
+lemma_2_2_iff_prod_bound :   (Lemma 2.2 with 2^j/B_j)  ↔  (∏_{i<j} λ_i ≤ (2^j/B_j)·√det (gram b I))
 ```
 
-and both fundamental-domain factors are `1` because the bases are orthonormal. Likewise for
-`π(L)` with the ONB `e` of `y^⊥` and the `ℤ`-basis `π ∘ b` of the projected lattice.
+— for each fixed `(Λ, b, j)`, the paper's constant is *exactly* the sharp product bound on the
+sublattice `Λ_I`. So `Statement.lemma_2_2` could only be proved by proving Minkowski's second
+theorem sharply.
 
-**Step 3 (the block determinant).** In the basis `b₀ = (ŷ, e)`, the first column of
-`b₀.det b` is `(‖y‖, 0, …, 0)` and the bottom-right block is the matrix of `π bᵢ` in `e`, so
+## The sharp proof: folding
 
-```
-|b₀.det b| = ‖y‖ * |det (bottom-right)|
-```
+`Section2/MinkowskiSharp.lean`, from three inputs.
 
-by `Matrix.det_fromBlocks_zero₂₁` (`Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean:699`).
-That is `hcovol`.
+1. **`Section2/FoldingCore.lean`** — Davenport's folding argument for `ℤⁿ ⊆ ℝⁿ`. For `C` measurable
+   and convex, `g` positive and monotone, and the separation hypothesis that two points of
+   `g j • C` whose difference is an integer vector agree in coordinate `j`:
+
+   ```
+   prod_mul_volume_le_one :  ENNReal.ofReal (∏ i ∈ range n, g i) * volume C ≤ 1
+   ```
+
+   Three volume estimates, chained: *folding* modulo `ℤⁿ` into the unit cube has volume at most 1
+   (`volume_fold_le_one`); *unfolding* — below `g j` the translates of the `j`-fold by the `j`-th
+   coordinate vector are disjoint, so folding that coordinate loses nothing
+   (`volume_fold_le_fold_succ`); *dilation* — a `ρ ≥ 1` dilate of a convex set has `ρ^(n-m)` times
+   the `m`-folded volume, fibrewise (`ofReal_pow_mul_volume_fold_le_volume_fold_smul`). No
+   Brunn–Minkowski, no convex-body section theory.
+2. **`Section2/AdaptedBasis.lean`** — a `ℤ`-basis `b` of the lattice with the same real flag as
+   given lattice vectors `e 0, …, e (n-1)`:
+   `span ℝ (b 0..b (k-1)) = span ℝ (e 0..e (k-1))`. This is what moves the coordinate statement to
+   an arbitrary lattice; `exists_repr_generator` supplies, for each `j`, a lattice vector whose
+   coordinates above `j` vanish and whose `j`-th coordinate generates the `j`-th step of the flag.
+3. **The successive-minima bridge** (`Section2/MinkowskiSharp.lean`, interface `SuccMinBridge`) —
+   the minima are attained by independent lattice vectors `a`, and a lattice vector shorter than
+   `λ_j` lies in `span (a 0, …, a (j-1))`. That is the gap hypothesis the folding core consumes,
+   with `g = λ` and `C` the unit ball.
+
+`Section2/MinkowskiGeneralBody.lean` repeats the last step for an **arbitrary convex symmetric
+body**, with the gauge in place of the norm:
+`prod_mul_volumeReal_interior_le_two_pow_mul_covol : (∏ i, g i) · volume.real (interior K) ≤ 2^n · covol`.
+
+## The crude proof, kept
+
+`Section2/MinkowskiTransport.lean` and `Section2/MinkowskiFinal.lean` prove the `∃ N₀` form by
+induction on the dimension, one successive minimum at a time, through the rounding lemma
+`succMin_projLat_le : succMin L (j+1) ≤ (4/3) · succMin (projLat L x) j`; that gives
+`minkConst n = (4/3)^(n(n-1)/2)`. The three facts it once assumed about the projected lattice —
+`hdiscP` (discreteness), `hspanP` (spanning) and `hcovol` (`det L = ‖y‖·det(π L)`) — are themselves
+proved now (`hcovol_unconditional`, from the primitive-vector extension lemma), so this route is
+unconditional too. It is kept as an independent proof and because `Section2/Blichfeldt.lean`
+(Minkowski's *first* theorem, sharp) is built beside it.
+
+## Why the crude route cannot be tuned to the sharp one
+
+The constant this induction produces is `C^(n(n-1)/2)`, with `C` the loss in the per-step
+rounding; its logarithm is `Θ(n² log C)`, while `log(2^n/B_n) = O(n log n)`. So no improvement of
+`C` reaches the paper's constant for all `n`. Quantitatively (`Section2/Lemma22LowDimension.lean`):
+
+* the slack `‖x‖ ≤ 11/10 · λ₁` in the rounding hypothesis can be removed by taking an *exact*
+  shortest vector, which improves `4/3` to `6/5`, and `6/5 = 1.2 < 1.2732 = 4/π` — enough for
+  Lemma 2.2 at `j ≤ 4`, hence in full for `n ≤ 5`;
+* with the optimal `2/√3` the same argument reaches `j = 8` and fails from `j = 9`;
+* and `minkConst 2 = 4/3 > 4/π = 2^2/B_2` is machine-checked (`Section2/BallVolume.lean`), so
+  the tree's constant is provably not the paper's already in dimension two.
+
+## What is not proved: the lower bound
+
+`2^n / n! · covol L ≤ λ_0 ⋯ λ_{n-1} · volume.real K` (the other half of the classical two-sided
+statement) is **not** in the tree, and nothing in the paper needs it. The route is the weighted
+cross-polytope: for a lattice basis `b` with `gauge K (b i) ≤ λ_i`, `K` contains
+`conv {± b i / λ_i}`, of volume `2^n / (n! ∏ λ_i) · |det b| ≥ 2^n/n! · covol L`. Partial
+ingredients — independent lattice vectors of norm `≤ λ_i + ε`, and `covol ≤ |det b|` — were
+developed by swarm member m7 of `smxd8n6qb` and are recorded there.
 
 ## Practical notes
 
 * `lake env lean <file>` must be run **from the repository root**; from a subdirectory it resolves
   the system Mathlib and fails with `incompatible header`.
-* Everything under `CountingOMinimal/Statement/` is `sorry`-ed on purpose and must not be imported
-  by proofs; `CountingOMinimal/Section2/` is the proved layer, in the library
-  `CountingOMinimal.Proofs` (see `lakefile.toml`).
-* `covolume_div_covolume_eq_relIndex'` is available if an index-theoretic route turns out shorter
-  than the determinant one.
-* The sharp constant `2^n / B_n` was never obtained; nothing in the paper needs it, but if it is
-  wanted, the "linear folding" argument (swarm direction d10) is the only route that claimed it,
-  and it was never formalised.
+* `CountingOMinimal/Statement/` holds the paper's statements. §2's are *proved* there and the file
+  imports the proofs it needs (`Section2/Lemma24`, `Section2/MinkowskiSharp`, `Section2/Cassels`);
+  the other sections' are still `sorry`-ed and must not be imported by proofs.
+* The sharp constant's proof is a port of TauCeti's argument
+  (`NumberTheory/GeometryOfNumbers/MinkowskiSecond.lean`, Apache 2.0, Lean `v4.37.0-rc1`) —
+  the argument, not the code: TauCeti is not a dependency and its source does not compile against
+  this pin.

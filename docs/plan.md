@@ -1,7 +1,9 @@
 # Next steps — plan
 
 Written against `53ebbdd`; §5a records the decisions taken on 2026-12-04, §5b the state on
-2026-12-06 after `S0`, `S1` and `S2` landed. Companion to [ingredients.md](ingredients.md),
+2026-12-06 after `S0`, `S1` and `S2` landed. **§1 below is kept current** (last refreshed
+2026-12-07, when §2 became sorry-free); everything from §2 onwards is a dated entry and is not
+rewritten. Companion to [ingredients.md](ingredients.md),
 which stays the status table for the paper's items. §2 below records what TauCeti offered and
 why §4 changed; it is history now, since D1 went the other way.
 
@@ -16,20 +18,22 @@ why §4 changed; it is history now, since D1 went the other way.
   bullets below and on Prop 6.1's conclusion (`L61`), and on nothing else; the axiom prints of
   the conditional versions are clean.
 - **The statement layer exists** (`S1`, nine files under `CountingOMinimal/Statement/`) and holds
-  the paper-literal interface plus every numbered statement of the paper. 44 of them are
-  `sorry`-ed: everything in §§3, 5, 6, 7 and Theorem 1.3. They are deliberately outside the root
-  library's import cone, so the root's axiom audit stays clean.
+  the paper-literal interface plus every numbered statement of the paper. 41 of them are
+  `sorry`-ed (2026-12-07: §3 22, §5 10, §6 4, §7 2, Theorem 1.3 2, §4 1 — §2 has none). They are
+  deliberately outside the root library's import cone, so the root's axiom audit stays clean.
 - Nothing is assumed in §2: **Minkowski's second theorem** (with its sharp constant,
   `Section2/MinkowskiSharp.lean`) and **Cassels' Lemma 8** are both proved, and
   `Statement/Section2.lean` has no `sorry`. The hypothesis-taking signatures are kept because
   they mirror the paper (`lemma_2_4_proof` takes Minkowski II as `hMin`). Beyond §2, Lemma 4.1
   and the chain take the conclusion of **Prop 6.1** (`L61`) as an explicit hypothesis.
-- Build state at the current pin: `lake build` = 18387 jobs, split as 5287 for the root library
-  and 18382 for `CountingOMinimal.Proofs` (they share Mathlib). Every number in this plan and in
-  [ingredients.md](ingredients.md) §5 was measured on this tree, 2026-12-06.
+- Build state at the current pin, measured 2026-12-07: `lake build` = 18 555 jobs, split as 5 303
+  for the root library and 18 550 for `CountingOMinimal.Proofs` (they share Mathlib). Earlier
+  numbers in this file are the ones measured on their own date.
 - So the repository currently contains: two complete theorems of the paper (1.1 and the
   conditional 1.3 of §2), one complete lemma of §4, the whole target surface as statements, and
-  a clean line where the open work starts (Minkowski II, Cassels, then §§3 and 5–7).
+  a clean line where the open work starts: §3 (Theorem 3.6 for `n ≥ 3`), then §§5–7. The two
+  geometry-of-numbers inputs that used to be assumed — Minkowski's second theorem and Cassels'
+  Lemma 8 — are proved.
 - Everything the paper needs outside §1 lives in §§2–7. The dependency order is forced:
   §2 (lattice counting) needs no o-minimality; §5 (Hausdorff measure and rectifiability)
   and §6 (the `O_n(ℝ)` sup) need §3's stratification; §7 assembles. The main theorem is
@@ -981,3 +985,56 @@ the whole finite family. That would give `PiecewiseContinuity S m → CellDecomp
 RefinedBase S m`, and with `RefinedCD → OpenSubsetContinuityOC` (§5n-bis) and the reference's
 piecewise-continuity step the induction closes at each level with no circularity. Swarm
 `smxdajm59` is working that chain; the directions and their interfaces are on its board.
+
+## 5p. §2 is closed: the sharp Minkowski constant, by folding
+
+**Status 2026-12-07: `Statement/Section2.lean` has no `sorry`, and §2 carries no `sorryAx`.** The
+three open statements were `lemma_2_2`, `lemma_2_4` and `exists_cassels_basis`. The last two were
+composition — `lemma_2_4` from `Lemma24.lemma_2_4_proof` plus the `∃ N₀` form of Minkowski II,
+`exists_cassels_basis` from `Cassels.exists_cassels_basis` — once the file's import direction was
+turned around: it *defined* `Σ_I`, `gram`, `coordProjection`, `volDI`, so the proofs in
+`Section2/` had to import it and it could not import them. The objects moved to
+`Statement/Section2Defs.lean`; `Foundation`, `Glue` and `Lemma24` import that instead, and
+`Statement/Section2.lean` imports the proofs. This exposed a latent duplicate —
+`Statement.successiveMin_nonneg` was declared in both `Chain` and `Lemma24`, invisible while they
+were never in one import cone — and Lemma24's copy was removed.
+
+**`lemma_2_2` was the real problem, and it was not a plumbing problem.** Its constant `2^j/B_j` is
+Minkowski's second theorem in *sharp* form. §5b recorded the state of the art then: the theorem
+was reduced to three facts about a projected lattice, and the constant produced by the rounding
+induction was `(4/3)^(n(n-1)/2)`. Two swarms then established that this route cannot be repaired
+(`smxd6py5a`, `smxd8n6qb`): the induction's constant has `log = Θ(n² log C)` against
+`log(2^n/B_n) = O(n log n)`, so *no* improvement of the rounding factor reaches the paper's
+constant — with the optimal `2/√3` it reaches `j = 8` and fails at `j = 9`. And
+`Section2/Lemma22Reduction.lean` proves the equivalence
+`Lemma 2.2 ↔ ∏_{i<j} λ_i ≤ (2^j/B_j)·√det (gram b I)`, so the constant could not be argued away.
+
+**The turn was reading TauCeti again.** Its `NumberTheory/GeometryOfNumbers/MinkowskiSecond.lean`
+has the sharp bound, and — the point that mattered — its proof is *elementary*: Davenport's
+folding argument, not Brunn–Minkowski. The earlier verdict ("needs infrastructure Mathlib lacks")
+was true of the projection induction we had chosen and false of the theorem. `smxd8n6qb` ported it
+in one run:
+
+| file | lines | content |
+|---|---|---|
+| `Section2/FoldingCore.lean` | 804 | fold modulo `ℤⁿ` into the unit cube; unfolding vs dilation; `(∏ i<n, g i)·vol C ≤ 1` |
+| `Section2/AdaptedBasis.lean` | 337 | a `ℤ`-basis with the same real flag as given lattice vectors |
+| `Section2/MinkowskiSharp.lean` | 918 | the successive-minima bridge, the assembly, `minkowskiSharp : Statement.MinkowskiSharp` |
+| `Section2/MinkowskiGeneralBody.lean` | 472 | the same for an arbitrary convex symmetric body, via the gauge |
+| `Section2/Blichfeldt.lean` | 336 | Blichfeldt and Minkowski's *first* theorem, sharp |
+
+The argument is TauCeti's, the code is ours: no dependency, nothing copied, and the port is
+against `Space n = Fin n → ℝ` with Lebesgue measure rather than a general normed space with a Haar
+measure. `Statement/Section2.lean` closes with
+`lemma_2_2_of_minkowskiSharp CountingOMinimal.minkowskiSharp …`.
+
+**Independent confirmation.** Five proofs of `MinkowskiSharp` were built in the swarm (by m1, m3,
+m4, m6 and m8) from different interfaces, all reporting `[propext, Classical.choice, Quot.sound]`;
+m7 separately compiled the landed tree and printed `minkowskiSharp` clean. Two members abandoned
+the projection-induction route with the same diagnosis, which is the negative result that
+justified the port.
+
+**What this leaves as §2's frontier:** nothing. The one hypothesis the chain still takes beyond
+§2 is Proposition 6.1's conclusion (`L61`), and the hypothesis-shaped signatures (`hMin`,
+`hCassels`) are kept because the paper states them that way. The lesson worth carrying into §5 is
+in the first line of this entry: the expensive part was the *choice of proof*, not the theorem.

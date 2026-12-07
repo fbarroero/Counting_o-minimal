@@ -16,9 +16,11 @@ orthogonal projections onto the `j`-dimensional coordinate subspaces.
 
 ## Status
 
-`lake build` is green at `1c7b7c0` (18509 jobs, mostly Mathlib; the root library's import cone is
-5303). **Theorem 1.3 is not proved.** What is proved is the lattice-counting half of the paper
-(§§2 and 4, complete) and most of the o-minimal preparation in §3; §§5–7 and with them the main
+`lake build` is green: 18 555 jobs, of which 5 303 are the root library's import cone and the
+rest are Mathlib and the proof library (the exact count moves as work lands; this one was
+measured at the §2 closure). **Theorem 1.3 is not proved.** What is proved is the
+lattice-counting half of the paper (§§2 and 4, complete, with no `sorry` and no `sorryAx`
+anywhere in §2) and much of the o-minimal preparation in §3; §§5–7 and with them the main
 theorem are statements so far.
 
 Two Lean libraries, and the split is deliberate:
@@ -130,8 +132,8 @@ Lean and Mathlib `v4.37.0-rc2`, pinned in `lean-toolchain`, `lakefile.toml` and
     lake exe cache get
     lake build
 
-`lake build` builds both libraries (`defaultTargets` in `lakefile.toml`); the 18509 jobs are
-almost all Mathlib. There is no CI — the workflow files were removed on purpose, and builds are
+`lake build` builds both libraries (`defaultTargets` in `lakefile.toml`); of its 18 555 jobs
+almost all are Mathlib. There is no CI — the workflow files were removed on purpose, and builds are
 run locally. The pinned toolchain has to be the one on `PATH` (`lake --version` says
 `4.37.0-rc2`); with `elan` installed, `lean-toolchain` arranges that, and without it a different
 Lean will corrupt the build. A single file can be checked without a full build, from the
@@ -142,11 +144,13 @@ repository root:
 ## Documentation
 
 * [docs/plan.md](docs/plan.md) — the running record: what is proved, what is open, why, and the
-  formulations that turned out to be false on the way. Read §5j–§5l for the state of §3.
+  formulations that turned out to be false on the way. §5a–§5b are the early decisions, §5c
+  onwards the dated log, newest last. §5p records how §2 was closed; §5j onwards is the current
+  state of §3.
 * [docs/ingredients.md](docs/ingredients.md) — item-by-item status against the paper, with
   sources and sizes.
-* [docs/minkowski-blueprint.md](docs/minkowski-blueprint.md) — the proof of Minkowski's second
-  theorem as formalized here.
+* [docs/minkowski-blueprint.md](docs/minkowski-blueprint.md) — Minkowski's second theorem: the two
+  proofs in the tree, why the sharper one was unavoidable, and what remains (the lower bound).
 * [docs/pin-probe.md](docs/pin-probe.md) — the measurement behind the toolchain pin.
 
 ## Contributions

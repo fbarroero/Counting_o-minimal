@@ -7,15 +7,15 @@ were verified by `#check` / `rg` against the read-only Mathlib `4.33.1` at `/opt
 this VM, not from memory — so §1.1 records **4.33.1**, not this repository's pin. The verdicts
 about this repository (§5) come from an actual build at the pin.
 
-> **Status (2026-12-06).** Two things are proved here, both at Lean/Mathlib `v4.37.0-rc1`:
-> Davenport's theorem (§3 item 3) in `CountingOMinimal/Davenport/`, and §2 of the paper in
-> `CountingOMinimal/Section2/` together with Lemma 4.1 in `CountingOMinimal/Section4.lean`.
-> `lake build` succeeds and `#print axioms` on every theorem that is supposed to be clean
-> reports only `propext, Classical.choice, Quot.sound`. What §2 still rests on is named
-> explicitly below — Minkowski's second theorem, Cassels' Lemma 8, and the conclusion of
-> Proposition 6.1 — and no `sorry` sits behind them. The other 44 statements of the paper
-> (everything in §§3, 5, 6, 7 and Theorem 1.3) exist as declarations with `sorry` proofs in
-> `CountingOMinimal/Statement/`, kept out of the root library. Evidence for all of this: §5.
+> **Status (2026-12-07).** At Lean/Mathlib `v4.37.0-rc2`, `lake build` succeeds and `#print
+> axioms` on every theorem that is supposed to be clean reports only `propext, Classical.choice,
+> Quot.sound`. Three things are proved: Davenport's theorem (§3 item 3) in
+> `CountingOMinimal/Davenport/`; **all of §2**, including Minkowski's second theorem with its
+> sharp constant and Cassels' Lemma 8, so that `Statement/Section2.lean` has no `sorry` and §2
+> carries no `sorryAx`; and Lemma 4.1 in `CountingOMinimal/Section4.lean`. Beyond §2 the chain
+> assumes the conclusion of **Proposition 6.1** (`L61`) and nothing else. The other 41 statements
+> of the paper (everything in §§3, 5, 6, 7 and Theorem 1.3) exist as declarations with `sorry`
+> proofs in `CountingOMinimal/Statement/`, kept out of the root library. Evidence: §5.
 
 Status legend
 
@@ -145,10 +145,13 @@ that PR.
 
 **Not adopted.** TauCeti was read, and the S0 probe measured it ([pin-probe.md](pin-probe.md)),
 but the author declined the dependency (D1 in [plan.md](plan.md) §5a): this project takes no
-third-party package beyond Mathlib. The consequences are that Minkowski's second theorem and
-Cassels' Lemma 8 are being proved **in this repository** rather than imported, and that §2's
-Lemma 2.4 carries Minkowski II as the named hypothesis `hMin` instead of citing a library. §1.3
-and §1.5 are prior art we keep on file, not dependencies either.
+third-party package beyond Mathlib. The consequences were that Minkowski's second theorem and
+Cassels' Lemma 8 had to be proved **in this repository** rather than imported — both now are —
+and that §2's Lemma 2.4 carries Minkowski II as the named hypothesis `hMin` instead of citing a
+library, which is kept because it is how the paper uses it. TauCeti's *argument* for the sharp
+constant was read and re-formalised here (`Section2/FoldingCore.lean`,
+`Section2/AdaptedBasis.lean`); none of its code is used. §1.3 and §1.5 are prior art we keep on
+file, not dependencies either.
 
 ### 1.5 `ZhengyangZhang06/gmt-formalize` + pinned package `simongmt` — fallback only
 
@@ -195,7 +198,7 @@ Line numbers are the paper's; `§` are its sections.
 | Def 1.2 | o-minimal structure `(S_n)` | 🟡 | lean-OMIN `OMinStructure` |
 | §1, after 1.2 | `S` contains the semialgebraic sets | 🟡 | lean-OMIN `OMinStructure.semialgebraic` + Tarski–Seidenberg |
 | Def (fibers) | definable family `Z ⊆ ℝ^{m+n}`, `Z_T` | 🟡 | lean-OMIN definability API |
-| §1 | successive minima `λ_i` w.r.t. the unit ball | ✅ | ours (`Statement/Basic.lean` `successiveMin`, `lambdaProd`) with the elementary theory in `Section2/Foundation.lean`: `successiveMin_pos`, `lambdaProd_pos`, monotonicity. Minkowski's second theorem is item 9 of §3 and is not among them |
+| §1 | successive minima `λ_i` w.r.t. the unit ball | ✅ | ours (`Statement/Basic.lean` `successiveMin`, `lambdaProd`) with the elementary theory in `Section2/Foundation.lean`: `successiveMin_pos`, `lambdaProd_pos`, monotonicity; Minkowski's second theorem on top of them is item 9 below and is proved |
 | §1 | `det Λ`, `Λ` a lattice in `ℝ^n` | ✅ | `ZLattice.covolume`, `IsZLattice` |
 | §1 | `V_j(Z_T)`: sum of `j`-volumes of coordinate projections | ✅ | `Statement/Basic.lean` `V`, `V'`, `volDI`, with the bookkeeping in `Section2/Foundation.lean` (`V_eq_sum_coordProjection`) |
 | Lemma 3.1 | closure properties of definable sets | 🟡 | lean-OMIN ch. 1 |
@@ -395,10 +398,11 @@ is checked, and 4.30 predates several Mathlib measure-theory conveniences used i
 
 ### Phases
 
-Status as of 2026-12-06; the finer-grained S-labels are in [plan.md](plan.md).
+Status as of 2026-12-07; the finer-grained S-labels are in [plan.md](plan.md).
 
 - **P0 — statements first. DONE.** `CountingOMinimal/Statement/` — nine files, the paper-literal
-  interface, every numbered statement of the paper, 44 `sorry`s, kept out of the root import.
+  interface, every numbered statement of the paper, 41 `sorry`s (§2's are proved), kept out of the
+  root import.
 - **P1 — Theorem 1.3 conditional on Davenport. DONE for §2 and §4; OPEN for §6–§7.** The
   counting framework, `V_j`/`V'_j`, the `Ψ` transport and the numerical chain are proved
   (`section2_mainSum_bound`); the geometric inequality (Prop 6.1, Lemma 6.2) and §7's assembly
@@ -424,9 +428,10 @@ local check, not an automated one.
 
 What has actually been run, as opposed to read off a README.
 
-- **Build.** `lake build` succeeds: `Build completed successfully (18387 jobs)` — the two
-  libraries together. Individually, `lake build CountingOMinimal` is `5287 jobs` and
-  `lake build CountingOMinimal.Proofs` is `18382`; the difference is Mathlib, which both share.
+- **Build.** `lake build` succeeds: `Build completed successfully (18555 jobs)` — the two
+  libraries together, measured 2026-12-07. Individually, `lake build CountingOMinimal` is
+  `5303 jobs` and `lake build CountingOMinimal.Proofs` is `18550`; the difference is Mathlib,
+  which both share.
   Mathlib is `9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52`, matching `lean-toolchain`
   (`v4.37.0-rc1`), `lakefile.toml` and `lake-manifest.json`. Incremental rebuilds are seconds,
   so re-checking costs nothing. Toolchains are cached in `.scratch/` (gitignored): rc1 at
@@ -447,15 +452,16 @@ What has actually been run, as opposed to read off a README.
   | `Statement.section2_mainSum_bound` | `[propext, Classical.choice, Quot.sound]` |
   | `Statement.section2_mainSum_bound_of_cassels` | `[propext, Classical.choice, Quot.sound]` |
   | `lemma_4_1_proof` | `[propext, Classical.choice, Quot.sound]` |
-  | `Statement.section2_mainSum_bound_of_section2` | `[propext, sorryAx, Classical.choice, Quot.sound]` |
+  | `Statement.section2_mainSum_bound_of_section2` | `[propext, Classical.choice, Quot.sound]` |
   | `lemma_4_1_of_section3` | `[propext, sorryAx, Classical.choice, Quot.sound]` |
 
-  The last two are deliberate. `section2_mainSum_bound_of_section2` discharges §2's three
-  numbered lemmas from `Statement/Section2.lean`, where they are `sorry`-ed, so its `sorryAx` is
-  a pointer to exactly those three; `lemma_4_1_of_section3` does the same for the two §3
-  statements it needs. Neither is a proof that slipped. Which is why §2's honest frontier is
-  stated as hypotheses in the clean versions: Minkowski II (`hMin`), Cassels (`hCassels`), and
-  Prop 6.1's conclusion (`L61`).
+  The first six are the §2 and §4 entries; `section2_mainSum_bound_of_section2` used to report
+  `sorryAx` and no longer does, because the three statements of §2 it discharges are theorems
+  now (`lemma_2_2` was the last). `lemma_4_1_of_section3` is deliberate: it discharges the two
+  §3 statements it needs from `Statement/Section3.lean`, where they are still `sorry`-ed, so its
+  `sorryAx` is a pointer to exactly those two — not a proof that slipped. §2's honest frontier is
+  therefore a single named hypothesis left, Prop 6.1's conclusion (`L61`), and the hypothesis
+  shapes `hMin`/`hCassels` kept because the paper states them.
 - **Statement fidelity**, audited line by line against paper Theorem 1.1: `Conditions.line` is
   the single field: for every finite set `S` of coordinates — proper or all of them — and every
   `i ∈ S`, the section of the projection `S.restrict '' R` along `i` is a union of at most `h`
@@ -495,22 +501,23 @@ What has actually been run, as opposed to read off a README.
 - `CountingOMinimal` (the root module `CountingOMinimal.lean`) imports the five `Davenport/`
   modules and nothing else. Its axiom audit is meant to stay clean, so **no statement file is
   imported here** and `sorryAx` never enters the root library.
-- `CountingOMinimal.Proofs` (`roots = ["CountingOMinimal.Section2Proofs"]`,
-  `Section2Proofs.lean` importing `Section2/{Foundation,Lemma24,Chain}.lean` and `Section4.lean`)
-  holds §2's and Lemma 4.1's proofs. They consume the `sorry`-ed statement layer, which is
-  exactly why they live in a second library instead of being folded into the first. Both are in
-  `defaultTargets`, so `lake build` builds everything.
+- `CountingOMinimal.Proofs` (`roots = ["CountingOMinimal.Section2Proofs",
+  "CountingOMinimal.Section3Proofs"]`) holds §2's and Lemma 4.1's proofs, and the §3 material
+  they and §4 rest on. Most of them consume the `sorry`-ed parts of the statement layer, which is
+  why they live in a second library instead of being folded into the first; §2 is the exception —
+  its statements are proved, and `Statement/Section2.lean` imports the proofs rather than the other
+  way round. Both libraries are in `defaultTargets`, so `lake build` builds everything.
 - `CountingOMinimal/Statement/` — nine files (`Basic`, `Section2`, `Section3`, `Section4`,
   `Section5Sets`, `Section5Area`, `Section6`, `Section7`, `Theorem13`) holding the paper-literal
   interface (`Space`, `Lattice`, `successiveMin`, `V`, `V'`, `mainSum`, `OMinStructure`,
   `fiber`, `IsPParameterization`) and every numbered statement of the paper, `sorry`-ed
   where unproved.
 
-The 44 remaining `sorry`s, by file, counted from the sources on 2026-12-06:
+The 41 remaining `sorry`s, by file, counted from the sources on 2026-12-07:
 
 | file | `sorry`s | what is still open |
 |---|---|---|
-| `Statement/Section2.lean` | 3 | `lemma_2_2`, `lemma_2_4` (statement), `exists_cassels_basis` |
+| `Statement/Section2.lean` | 0 | — §2 is complete |
 | `Statement/Section3.lean` | 22 | the whole o-minimal chapter: Lemma 3.1 (i–vi), 3.4, Thm 3.6, Lemma 3.8 (i–iv), Thm 3.10, Cor 3.11, Prop 3.12 (×2), Cor 3.13 (×2), Prop 3.14 (×2), Lemma 3.15 |
 | `Statement/Section4.lean` | 1 | `lemma_4_1` (statement; the proof is in `Section4.lean`) |
 | `Statement/Section5Sets.lean` | 5 | Lemma 5.1, Prop 5.2, Lemmas 5.3, 5.4, Prop 5.6 |
@@ -519,11 +526,17 @@ The 44 remaining `sorry`s, by file, counted from the sources on 2026-12-06:
 | `Statement/Section7.lean` | 2 | `theorem_1_3_closed_fibres`, `theorem_1_3_of_closed_fibres` |
 | `Statement/Theorem13.lean` | 2 | `theorem_1_3`, `theorem_1_3_ominimal` |
 
-§2's proofs are three files plus one: `Foundation.lean` (513 lines: `V_j` bookkeeping, covolume,
-successive minima, `V_eq_sum_coordProjection`), `Lemma24.lean` (1362 lines: Hadamard, Gram,
-Cramer, the `G1/G2/G3` determinant identities, and `lemma_2_4_proof` with `hMin`), `Chain.lean`
-(549: the numerical chain, `section2_mainSum_bound`, `…_of_cassels`, `…_of_section2`), and
-`Section4.lean` (1014: the `ℝ^{n²}` line family, `definable_lineFam`, `lemma_4_1_proof`).
+§2's proofs are nineteen files under `Section2/` (13 989 lines in all) plus `Section4.lean`
+(1017: the `ℝ^{n²}` line family, `definable_lineFam`, `lemma_4_1_proof`). The spine:
+`Foundation.lean` (435: `V_j` bookkeeping, covolume, successive minima,
+`V_eq_sum_coordProjection`), `Lemma24.lean` (1281: Hadamard, Gram, Cramer, the `G1/G2/G3`
+determinant identities, and `lemma_2_4_proof` with `hMin`), `Chain.lean` (543: the numerical
+chain, `section2_mainSum_bound`, `…_of_cassels`, `…_of_section2`), and the geometry of numbers:
+`MinkowskiFinal.lean` (the `∃ N₀` form via the rounding induction), `MinkowskiSharp.lean` with
+`FoldingCore.lean` and `AdaptedBasis.lean` (the sharp constant, by Davenport's folding argument),
+`MinkowskiGeneralBody.lean` (the same for an arbitrary convex body), `Blichfeldt.lean`
+(Blichfeldt and Minkowski's first theorem, sharp), and `Cassels{,Orbit,Induction}.lean` (three
+independent proofs of Cassels' Lemma 8).
 The two statements of the paper that were once assumed there — **Minkowski's second theorem** and
 **Cassels' Lemma 8** — are now proved (`Section2/MinkowskiSharp.lean`,
 `Section2/Cassels*.lean`), so §2's statement layer has no `sorry` and the library has no
@@ -552,9 +565,9 @@ the three lemmas as hypotheses.
   `…_of_convex` take no `DecidableEq ι` argument; `…_le_sum_finset` keeps one, because its
   statement filters the subsets `s ≠ univ`.
 - The five Davenport modules import only the parts of Mathlib they use (no `import Mathlib`),
-  which is why the root library builds in 5287 jobs. The newer §2 and §4 files — `Statement/`
-  and `Section2/{Foundation,Lemma24,Chain}.lean` — do `import Mathlib`, so the proof library
-  costs part of the full Mathlib cone (18382 jobs). Narrowing those imports is an easy, purely
+  which is why the root library builds in 5303 jobs. The newer §2 and §4 files — `Statement/`
+  and `Section2/*.lean` — do `import Mathlib`, so the proof library costs part of the full
+  Mathlib cone (18550 jobs). Narrowing those imports is an easy, purely
   mechanical saving, and nothing else about the build depends on it.
 - All five Davenport modules use Lean's module system. They start with `module`, use public imports
   for their public dependency API, and use `@[expose] public section` where downstream modules
