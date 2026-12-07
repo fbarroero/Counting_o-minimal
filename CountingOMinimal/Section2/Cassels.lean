@@ -7,7 +7,7 @@ Proved here, with no `sorry`, no `axiom` and no `native_decide` (and `#print axi
 `[propext, Classical.choice, Quot.sound]`):
 
 * `CountingOMinimal.Cassels.exists_cassels_basis` — **the exact statement** that
-  `Statement/Section2.lean` leaves as a `sorry`:
+  `Statement/Section2.lean` states as `exists_cassels_basis` and now proves by calling this one:
 
   ```
   ∀ (Λ : Lattice n), ∃ b : Basis (Fin n) ℝ (Space n),

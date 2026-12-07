@@ -8,7 +8,7 @@ import CountingOMinimal.Statement.Basic
 import CountingOMinimal.Statement.Section2Defs
 import CountingOMinimal.Section2.Lemma24
 import CountingOMinimal.Section2.MinkowskiFinal
-import CountingOMinimal.Section2.CasselsStatement
+import CountingOMinimal.Section2.Cassels
 
 /-!
 # Section 2 of Barroero–Widmer: the statements

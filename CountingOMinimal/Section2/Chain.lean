@@ -61,9 +61,10 @@ Proved (no `sorry`, no `sorryAx`):
   the quantifier order `∃ C, ∀ Λ, ∀ T` of Theorem 1.3;
 * `section2_mainSum_bound_of_section2`: `section2_mainSum_bound_of_cassels` with `L21`, `L22`,
   `L24`, `hCassels` discharged by `lemma_2_1`, `lemma_2_2`, `lemma_2_4`, `exists_cassels_basis`
-  themselves.  This theorem therefore depends on `sorryAx` (those four are `sorry` in the
-  statement layer); it is the machine-checked statement that the hypothesis shapes of this file
-  are *literally* the statements of §2, and it is the only theorem here that does.
+  themselves.  Three of those four are now theorems of the statement layer; only `lemma_2_2`
+  is still a `sorry` there, so this theorem still reports `sorryAx`, and it is the only theorem
+  here that does.  It is the machine-checked statement that the hypothesis shapes of this file
+  are *literally* the statements of §2.
 
 Assumed, as the hypotheses `L21`, `L22`, `L24` of the results above, with the exact statements of
 `Statement/Section2.lean` (this is checked by `section2_mainSum_bound_of_section2`):
@@ -489,9 +490,10 @@ discharged by the actual statements of §2 as they stand in `Statement/Section2.
 (`lemma_2_1`, `lemma_2_2`, `lemma_2_4`), and `hCassels` by the conclusion of Cassels' Lemma 8
 (`exists_cassels_basis`).  Nothing else is assumed on the side of the counting lemmas.
 
-Because those three statements are `:= by sorry` in the statement layer, `#print axioms` on this
-theorem reports `sorryAx`; it is *not* a proof of §2, it is the statement that §2 implies the
-paper's conclusion with the paper's error term.  The unconditional content of this file is
+Because `lemma_2_2` is still `:= by sorry` in the statement layer (`lemma_2_1`, `lemma_2_4` and
+exists_cassels_basis are proved there), `#print axioms` on this theorem reports `sorryAx` through
+that one lemma; it is *not* a proof of §2, it is the statement that §2 implies the paper's
+conclusion with the paper's error term.  The unconditional content of this file is
 `section2_mainSum_bound` (and `section2_mainSum_bound_of_cassels`), which take the three lemmas
 as explicit hypotheses and are free of `sorryAx`.
 

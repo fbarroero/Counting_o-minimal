@@ -1,9 +1,9 @@
 /-
 Copyright: TBD (the repository has no licence or copyright holder yet).
 
-# Referee check: the statement layer's `exists_cassels_basis` is discharged verbatim
+# Referee record: `Statement/Section2.lean`'s `exists_cassels_basis`, restated and proved
 
-`CountingOMinimal/Statement/Section2.lean` states, with `sorry`,
+`CountingOMinimal/Statement/Section2.lean` states
 
 ```
 theorem Statement.exists_cassels_basis {n : ℕ} (Λ : Lattice n) :
@@ -13,11 +13,13 @@ theorem Statement.exists_cassels_basis {n : ℕ} (Λ : Lattice n) :
 ```
 
 Here that exact type (same namespace, same binders, same formula, only the name changed so that
-the `sorry`-ed original is not shadowed) is proved from
+the statement layer's own declaration is not shadowed) is proved from
 `CountingOMinimal.Cassels.exists_cassels_basis` — i.e. the merge is a one-line replacement.
 
-Imports only `CountingOMinimal.Section2.Cassels` (no import of the `sorry`-ed statement layer),
-so the axiom print below is a genuine statement about the merged result.
+Imports only `CountingOMinimal.Section2.Cassels` (no import of the statement layer), so the axiom
+print below is a genuine statement about the merged result.  The statement layer now also proves
+its `exists_cassels_basis`, by exactly this call; this file stays as the independent record that
+the two types agree verbatim.
 -/
 import CountingOMinimal.Section2.Cassels
 

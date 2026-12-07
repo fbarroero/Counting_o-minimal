@@ -8,8 +8,8 @@ Copyright: TBD (the repository has no licence or copyright holder yet).
 
   `eucNorm (b i) ≤ ((i : ℕ) + 1) * Λ.successiveMin i`   for all `i : Fin n`,
 
-which is verbatim the paper's statement (`CountingOMinimal/Statement/Section2.lean`; the name
-differs only to avoid clashing with the `sorry`-ed statement there).
+which is verbatim the paper's statement (`CountingOMinimal/Statement/Section2.lean`, where it is
+`exists_cassels_basis`; the name here differs only to avoid clashing with it).
 
 Nothing is assumed: no Minkowski second theorem, no convex-body theorem, no extra hypothesis.
 `#print axioms` reports `[propext, Classical.choice, Quot.sound]`.

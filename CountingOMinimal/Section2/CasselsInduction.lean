@@ -710,8 +710,8 @@ theorem exists_cassels_basis' {n : ℕ} (Λ : Lattice n) :
 namespace Statement
 
 /-- **Cassels' Lemma 8** in the exact form of `CountingOMinimal/Statement/Section2.lean`
-(where it stands as `sorry`): every lattice `Λ ⊆ ℝⁿ` has an `ℝ`-basis whose `ℤ`-span is `Λ` and
-whose `i`-th vector has length at most `(i+1)·λ_{i+1}`.  Proved unconditionally (only
+(which states it as `exists_cassels_basis`): every lattice `Λ ⊆ ℝⁿ` has an `ℝ`-basis whose
+`ℤ`-span is `Λ` and whose `i`-th vector has length at most `(i+1)·λ_{i+1}`.  Proved unconditionally (only
 `Mathlib` and `CountingOMinimal.*`), with no further hypotheses. -/
 theorem exists_cassels_basis_induction {n : ℕ} (Λ : Lattice n) :
     ∃ b : Basis (Fin n) ℝ (Space n), Λ.toSubmodule = Submodule.span ℤ (Set.range b) ∧
