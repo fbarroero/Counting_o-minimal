@@ -372,7 +372,7 @@ theorem section2_mainSum_bound_of_minkowski_no_L22 {n : ℕ} (hn : 0 < n)
   obtain ⟨b, hb, hbc⟩ := cassels_basis_exists Λ
   refine section2_mainSum_bound_le_crude h D N hN (c24 (N n) hNn hMinN) hc24 B hB0
     (fun Λ b hΛ hD hc => lemma_2_1 Λ b hΛ h D hD hc)
-    (fun Λ b hΛ hCass hD j hj hjn => lemma_2_2_crude N hN hMin Λ b hΛ D j hj hjn)
+    (fun Λ b hΛ hCass hD j hj hjn => lemma_2_2_crude N hMin Λ b hΛ D j hj hjn)
     ?_ L61 Λ b hb hbc hD (hDv Λ b hb)
   intro j hj hjn Λ' b' hΛ' hCass' hD' I hI
   have hspec := (Classical.choose_spec (lemma_2_4_proof j hj hjn (N n) hNn hMinN)).2
@@ -404,7 +404,7 @@ theorem exists_uniform_mainSum_bound_of_minkowski_no_L22 {m n : ℕ} (hn : 0 < n
   obtain ⟨b, hb, hbc⟩ := cassels_basis_exists Λ
   refine section2_mainSum_bound_le_crude h (D T) N hN (c24 (N n) hNn hMinN) hc24 B hB0
     (fun Λ b hΛ hD hc => lemma_2_1 Λ b hΛ h (D T) hD hc)
-    (fun Λ b hΛ hCass hD j hj hjn => lemma_2_2_crude N hN hMin Λ b hΛ (D T) j hj hjn)
+    (fun Λ b hΛ hCass hD j hj hjn => lemma_2_2_crude N hMin Λ b hΛ (D T) j hj hjn)
     ?_ (L61 T) Λ b hb hbc (hDcpt T) (hDv T Λ b hb)
   intro j hj hjn Λ' b' hΛ' hCass' hD' I hI
   have hspec := (Classical.choose_spec (lemma_2_4_proof j hj hjn (N n) hNn hMinN)).2

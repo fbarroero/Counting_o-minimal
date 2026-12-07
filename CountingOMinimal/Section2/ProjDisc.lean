@@ -29,6 +29,7 @@ namespace CountingOMinimal
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
+omit [FiniteDimensional ℝ E] in
 /-- **The rounding lemma, in a form that needs no inner product.**  For any `w : E` there is an
 integer `m` such that the "vertical" part of `w - m • y` (its component along `y`) has norm at
 most `‖y‖/2`. -/
@@ -58,6 +59,7 @@ theorem exists_int_norm_sub_proj_le_half (y : E) (w : E) :
   have hround := abs_sub_round a
   nlinarith [hround, abs_nonneg (a - (round a : ℝ)), norm_nonneg y]
 
+omit [FiniteDimensional ℝ E] in
 /-- **The gap at zero in the projected lattice.**  If `y ≠ 0` is a shortest non-zero vector of
 `L`, then every non-zero element of the orthogonal projection of `L` onto `y^⊥` has norm at
 least `(√3/2)·‖y‖`. -/
@@ -100,6 +102,7 @@ theorem sqrt_three_div_two_mul_norm_le_of_mem_projLat {L : Submodule ℤ E} {y :
   have hnn : 0 ≤ Real.sqrt 3 / 2 * ‖y‖ := by positivity
   simpa [abs_of_nonneg hnn, abs_of_nonneg (norm_nonneg v)] using sq_le_sq.mp hsq
 
+omit [FiniteDimensional ℝ E] in
 /-- **The projection of a lattice onto the orthogonal complement of a shortest vector is
 discrete.**  No discreteness of `L` is needed: the shortest vector `y` is a hypothesis. -/
 theorem discreteTopology_projLat {L : Submodule ℤ E} {y : E}

@@ -194,6 +194,7 @@ namespace CountingOMinimal.MinkowskiFinal
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
+omit [FiniteDimensional ℝ E] in
 /-- **The rounding lemma, in a form that needs no inner product.**  For any `w : E` there is an
 integer `m` such that the "vertical" part of `w - m • y` (its component along `y`) has norm at
 most `‖y‖/2`. -/
@@ -223,6 +224,7 @@ theorem exists_int_norm_sub_proj_le_half (y : E) (w : E) :
   have hround := abs_sub_round a
   nlinarith [hround, abs_nonneg (a - (round a : ℝ)), norm_nonneg y]
 
+omit [FiniteDimensional ℝ E] in
 /-- **The gap at zero in the projected lattice.**  If `y ≠ 0` is a shortest non-zero vector of
 `L`, then every non-zero element of the orthogonal projection of `L` onto `y^⊥` has norm at
 least `(√3/2)·‖y‖`. -/
@@ -267,6 +269,7 @@ theorem sqrt_three_div_two_mul_norm_le_of_mem_projLat {L : Submodule ℤ E} {y :
   have habs : |Real.sqrt 3 / 2 * ‖y‖| ≤ |‖v‖| := sq_le_sq.mp hsq
   simpa [abs_of_nonneg hnn, abs_of_nonneg (norm_nonneg v)] using habs
 
+omit [FiniteDimensional ℝ E] in
 /-- **The projection of a lattice onto the orthogonal complement of a shortest vector is
 discrete.**  No discreteness of `L` is needed: the shortest vector `y` is a hypothesis. -/
 theorem discreteTopology_projLat {L : Submodule ℤ E} {y : E}
@@ -374,10 +377,12 @@ def projMap (L : Submodule ℤ E) (y : E) : L →ₗ[ℤ] projLat L y :=
       Submodule.subtype L)
     (fun z => (mem_projLat).mpr ⟨(z : E), z.2, rfl⟩)
 
+omit [FiniteDimensional ℝ E] in
 @[simp]
 theorem projMap_apply (L : Submodule ℤ E) (y : E) (z : L) :
     ((projMap L y z : projLat L y) : E) = (orthLat y).orthogonalProjectionOnto (z : E) := rfl
 
+omit [FiniteDimensional ℝ E] in
 theorem projLat_exists_basis {L : Submodule ℤ E} {y : E}
     (hprim : ∀ z ∈ L, ∀ c : ℝ, z = c • y → ∃ m : ℤ, c = m)
     {n : ℕ} (b : Basis (Fin (n + 1)) ℤ L) (hb0 : ((b 0 : L) : E) = y) :
@@ -446,6 +451,7 @@ theorem projLat_exists_basis {L : Submodule ℤ E} {y : E}
   simp only [hwdef, projMap_apply]
 
 
+omit [FiniteDimensional ℝ E] in
 /-- The orthonormal basis of `E` obtained by adjoining the unit vector `‖y‖⁻¹ • y` to an
 orthonormal basis `e` of `y^⊥`. -/
 theorem exists_onb_cons {n : ℕ} {y : E} (hy0 : y ≠ 0) (e : OrthonormalBasis (Fin n) ℝ (orthLat y)) :
@@ -560,6 +566,7 @@ theorem finSuccEquiv_symm_inr (n : ℕ) (j : Fin n) : (finSuccEquiv n).symm (Sum
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
 
+omit [FiniteDimensional ℝ F] in
 /-- **The block determinant.** If `(b 0, b 1, …)` is a `ℤ`-basis of `L` with `b 0 = y`, the
 `b i` project onto a `ℤ`-basis `bp` of the projected lattice `π L`, and `u = (ŷ, e)` is the
 orthonormal basis obtained by adjoining `ŷ = ‖y‖⁻¹ • y` to an orthonormal basis `e` of `y^⊥`, then

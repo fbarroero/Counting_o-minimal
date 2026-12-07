@@ -297,7 +297,7 @@ theorem prod_successiveMin_le_sqrt_det_gram' (N : ℕ → ℝ)
 i.e. the paper's Lemma 2.2 with `2^j / B_j` replaced by `N_j`.  Since all constants of §2 are
 allowed to depend on `n` (they are absorbed by Lemma 2.4's constant), this is exactly what §2
 consumes once Minkowski's second theorem is available with any constant. -/
-theorem lemma_2_2_crude (N : ℕ → ℝ) (hN : ∀ j, 0 < N j)
+theorem lemma_2_2_crude (N : ℕ → ℝ)
     (hMin : ∀ (j : ℕ), 0 < j → ∀ L : Lattice j,
       (∏ i : Fin j, L.successiveMin i) ≤ N j * L.covol)
     (Λ : Lattice n) (b : Basis (Fin n) ℝ (Space n))

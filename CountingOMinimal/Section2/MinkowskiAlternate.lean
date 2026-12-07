@@ -206,6 +206,7 @@ section OnbCons
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
+omit [FiniteDimensional ℝ E] in
 /-- The orthonormal basis of `E` obtained by adjoining the unit vector `‖y‖⁻¹ • y` to an
 orthonormal basis `e` of `y^⊥`. -/
 theorem exists_onb_cons_covol {n : ℕ} {y : E} (hy0 : y ≠ 0) (e : OrthonormalBasis (Fin n) ℝ (orthLat y)) :
