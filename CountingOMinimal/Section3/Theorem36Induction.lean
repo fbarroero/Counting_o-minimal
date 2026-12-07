@@ -60,7 +60,7 @@ base decomposition has to be refined, and bundling it into the gap is what makes
 sound.
 
 No `sorry`, no `axiom`, no `native_decide`, and no theorem of
-`CountingOMinimal/Statement/*` is used.
+the statement layer is used.
 -/
 import CountingOMinimal.Section3.BaseCase36
 

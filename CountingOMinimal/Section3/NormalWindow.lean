@@ -21,7 +21,7 @@ the contradiction with "`β x` is a limit of bad heights" is then immediate, and
 the global normal locus (the reference's `NormalSlab.lean`, the hardest of the five files) is
 never used.
 
-No `sorry`, no `axiom`, no `native_decide`; nothing from `CountingOMinimal/Statement/*`.
+No `sorry`, no `axiom`, no `native_decide`; nothing from the statement layer.
 -/
 import CountingOMinimal.Section3.ChartFree
 

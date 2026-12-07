@@ -10,7 +10,7 @@ The paper's §4 is the definition of a Davenport constant and Lemma 4.1:
   constant for `Ψ(Z_T)`.
 
 Both proofs already in the tree obtain it from §3's **cell decomposition**:
-`CountingOMinimal/Section4.lean`'s `lemma_4_1_proof` takes Corollary 3.13's component clause
+`CountingOMinimal/Section4/Reduction.lean`'s `lemma_4_1_proof` takes Corollary 3.13's component clause
 for one-dimensional fibres as a hypothesis, and `Section3/Corollary313.lean`'s
 `lemma_4_1_of_theorem36` takes `Theorem36Hypothesis`.  `Section3/Capstone.lean` then reduced
 that hypothesis to two dimension-indexed inputs, `∀ m, HasUniformFiniteness S m` *and*
@@ -47,7 +47,7 @@ proved: `hasUniformFiniteness_zero`, `hasUniformFiniteness_one`.)
 
 No `sorry`, no `axiom`, no `native_decide`.
 -/
-import CountingOMinimal.Section4
+import CountingOMinimal.Section4.Reduction
 import CountingOMinimal.Section3.CellDecomp3
 import CountingOMinimal.Section3.FiniteBoundary
 import CountingOMinimal.Section3.FrontierReduction
@@ -105,7 +105,7 @@ theorem exists_boundary_bound_of_uniformFiniteness
 
 /-! ## 3. The component bound of Corollary 3.13 for one-dimensional fibres -/
 
-/-- **`h313` of `CountingOMinimal/Section4.lean` at one base dimension**, from the single instance
+/-- **`h313` of `CountingOMinimal/Section4/Reduction.lean` at one base dimension**, from the single instance
 `HasUniformFiniteness S k`: the component bound for the fibres of a definable
 `W ⊆ ℝ^{k+1}` uses only uniform finiteness at the parameter dimension. -/
 theorem uniform_component_bound_of_uniformFiniteness_at (k : ℕ)
@@ -114,7 +114,7 @@ theorem uniform_component_bound_of_uniformFiniteness_at (k : ℕ)
       ∃ M : ℕ, ∀ a : Space k, ENat.card (ConnectedComponents ↥(fiber W a)) ≤ M :=
   fun W hW => uniform_component_bound_of_boundary (exists_boundary_bound_at (S := S) hUF W hW)
 
-/-- **`h313` of `CountingOMinimal/Section4.lean`**, from uniform finiteness alone.  Compare
+/-- **`h313` of `CountingOMinimal/Section4/Reduction.lean`**, from uniform finiteness alone.  Compare
 `Capstone.h313_of_uniformFiniteness`, which additionally needs `∀ m, RefinedBase S (m + 1)`. -/
 theorem uniform_component_bound_of_uniformFiniteness
     (hUF : ∀ m : ℕ, HasUniformFiniteness S m) :

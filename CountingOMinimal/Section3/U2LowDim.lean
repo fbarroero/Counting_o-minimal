@@ -32,7 +32,7 @@ Main results:
 * `uniformBound_lowDimCell_two` — **every `IsCell` of index `≤ 1` in `ℝ²` carries a uniform
   bound on the vertical fibre count** of any definable `A ⊆ ℝ³` with finite fibres.
 
-No `sorry`, no `axiom`, no `native_decide`; nothing from `CountingOMinimal/Statement/*`.
+No `sorry`, no `axiom`, no `native_decide`; nothing from the statement layer.
 -/
 import CountingOMinimal.Section3.DimCell
 import CountingOMinimal.Section3.LevelStep

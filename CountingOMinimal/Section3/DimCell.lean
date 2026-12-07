@@ -26,7 +26,7 @@ which is missing (van den Dries 4.1.3 (iv), `dim f(A) ≤ dim A` for definable `
 No `sorry`, no `axiom`, no `native_decide`.
 -/
 import Mathlib
-import CountingOMinimal.Statement.Basic
+import CountingOMinimal.Basic
 import CountingOMinimal.Section3.Cells
 import CountingOMinimal.Section3.CellsDefinable
 import CountingOMinimal.Section3.Elementary

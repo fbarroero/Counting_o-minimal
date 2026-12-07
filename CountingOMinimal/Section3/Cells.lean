@@ -28,7 +28,7 @@ The other three constructors are images of connected sets under continuous maps:
 No `sorry`, no axioms beyond Lean's own.
 -/
 import Mathlib
-import CountingOMinimal.Statement.Basic
+import CountingOMinimal.Basic
 
 open Set Filter Topology
 

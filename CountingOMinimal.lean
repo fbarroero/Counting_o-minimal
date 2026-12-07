@@ -20,4 +20,17 @@ Structures*, International Mathematics Research Notices 2014 (18), 4932–4957.
   coordinates of `A`, Lebesgue in those of `L`) and the one-coordinate estimates.
 * `CountingOMinimal.Davenport.Main` — Davenport's counting theorem (paper, Theorem 1.1).
 * `CountingOMinimal.Davenport.Convex` — the convex case as a sanity check.
+
+## Layout
+
+The directory mirrors the paper: `SectionN.lean` carries §N's paper-literal statements and
+`SectionN/` their proofs, with `Basic.lean` as the single definition layer (Definition 1.2 and
+everything else §§1–7 need).  `Section2.lean` and `Section4.lean` are proved end to end and
+therefore import their own proofs; `Section3.lean` is proved as well, except for Lemma 3.8 (iv)
+and the un-formalized Pila–Wilkie items.
+
+Only `Davenport/` is imported here.  The statement layer imports Mathlib and still carries
+`sorry`s, so importing it from the root module would put `sorryAx` into the import cone of
+`import CountingOMinimal`; the library's glob covers the whole directory, so `lake build`
+compiles every module regardless.
 -/

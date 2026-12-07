@@ -40,8 +40,8 @@ uniformity — and are direction d8's object; nothing else is missing.
 No `sorry`, no `axiom`, no `native_decide`.
 -/
 import Mathlib
-import CountingOMinimal.Statement.Basic
-import CountingOMinimal.Statement.Section3
+import CountingOMinimal.Basic
+import CountingOMinimal.Section3
 import CountingOMinimal.Section3.Cells
 import CountingOMinimal.Section3.Elementary
 import CountingOMinimal.Section3.Corollary313
@@ -236,7 +236,7 @@ theorem proposition_3_12_decomposition_of_cut (hcut : CutIsPartition)
 /-! ## 6. Proposition 3.12 (1) in the statement layer's form -/
 
 /-- **Proposition 3.12, first claim** in the statement layer's exact form
-(`Statement/Section3.lean`, `proposition_3_12_cell`), from the repository's
+(`Section3.lean`, `proposition_3_12_cell`), from the repository's
 `isCell_fiber_isCell_gen`: the fibre of a cell along any coordinate split is a cell. -/
 theorem proposition_3_12_cell_proof (S : OMinStructure) {m n : ℕ} (hn : 0 < n)
     {C : Set (Space (m + n))} {d : ℕ} (hC : IsCell S (m + n) C d) {a : Space m}

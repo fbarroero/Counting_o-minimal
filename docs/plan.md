@@ -1554,3 +1554,50 @@ What §3 does not give, and what is left in the paper: §5 (Proposition 5.2, Lem
 5.7's area formula, Lemma 5.8), §6 (Proposition 6.1, whose `L61` is the constant §2's error term
 needs), §7, and Theorem 1.3 itself. Pila--Wilkie (Theorem 3.10, Corollary 3.11) is still carried as a
 hypothesis by an earlier decision of the person's, and is not needed for the statements landed here.
+
+## 5r. Reorganization: one library, the statements at the top level, §4 in one file
+
+Structural change, no mathematics. Asked for by the person: "move the statements up one folder so
+you can get rid of the 'Proof' files", plus "unify the two Section4 files".
+
+**Before.** `CountingOMinimal/Statement/` held the paper-literal statements; the proofs were in
+`CountingOMinimal/Section2/`, `Section3/`, and in `CountingOMinimal/Section4.lean` +
+`Section4Uniform.lean`. Because the statement layer sits outside the root module's import cone,
+the proofs needed explicit `lean_lib` roots — `CountingOMinimal.Proofs` with
+`roots = [Section2Proofs, Section3Proofs, Section4Proofs, StatementProofs]` — and `lake build`
+compiled only what those four aggregators imported. Twelve committed modules were outside that
+cone and had only ever been built by hand.
+
+**After.**
+
+* `SectionN.lean` at the top level of `CountingOMinimal/` holds §N's statements, and `SectionN/`
+  holds their proofs. `Basic.lean` is the definition layer. `Davenport/` is unchanged.
+* One library, `CountingOMinimal`, with `globs = ["CountingOMinimal.*"]`. `lake build` compiles
+  every module in the directory, so the four aggregators have no job left and are deleted, and the
+  twelve unreachable modules are now in the build. Total: 18607 jobs, 0 errors.
+* The namespace `CountingOMinimal.Statement` is kept verbatim for the files that already used it
+  (`Section2`, `Section2Defs`, `Section4`). It is load-bearing — the §2 proofs name
+  `Statement.MinkowskiSharp` — and the §3/§5/§6/§7/Theorem13 files were already in
+  `CountingOMinimal`, so renaming the rest would have been churn in a hundred docstrings for no
+  reader.
+* Their docstrings — the §2 and §3 module maps, the statement-layer map — moved to
+  `Section2.lean`, `Section3.lean` and `Basic.lean`, where they are reachable without importing
+  anything. `README.md`'s status table was brought up to date in the same pass (it still said
+  Theorem 3.6 was open for `n ≥ 3`, which `3d45e0c` had closed).
+
+**Why §4's two files could not literally become one module.** `Section4.lean`'s `lemma_4_1_proof`
+takes the component clause `h313` of Corollary 3.13 as a hypothesis and is *upstream* of §3 —
+`Section3/Corollary313.lean` and `Section3/CR/Main.lean` both use it. `Statement/Section4.lean`
+proved the paper-literal `lemma_4_1` from `lemma_4_1_unconditional`, which lives in
+`Section3/CR/Main.lean`, i.e. *downstream* of §3. One module importing both ways is a cycle. So
+the split is now by role, not by accident: `Section4.lean` is §4's statement file (like
+`Section2.lean` and `Section3.lean`), and `Section4/Reduction.lean` (the old `Section4.lean`) and
+`Section4/Uniform.lean` (the old `Section4Uniform.lean`) are its two proofs. The
+`lemma_4_1_of_section3` fallback, which goes through the `sorry`-ed `corollary_3_13`, stays in
+`Reduction.lean` and is the only §4 route whose axiom print is not clean.
+
+Verified: `lake build` green at 18607 jobs with the pinned `v4.37.0-rc2`; every `#print axioms` in
+the tree unchanged (`[propext, Classical.choice, Quot.sound]` on the §2/§3/§4 headline theorems,
+including `theorem36Hypothesis_unconditional` and `lemma_4_1_unconditional`); 40 `sorry` warnings,
+counted off the build — 22 (§3) + 10 (§5) + 4 (§6) + 2 (§7) + 2 (Theorem 1.3). The figure of 41
+in the earlier notes predates §4's landing.

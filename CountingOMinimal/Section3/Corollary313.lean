@@ -47,11 +47,11 @@ monotonicity theorem and no definable choice.**  The single remaining input is T
 No `sorry`, no `axiom`, no `native_decide`.
 -/
 import Mathlib
-import CountingOMinimal.Statement.Basic
-import CountingOMinimal.Statement.Section3
+import CountingOMinimal.Basic
+import CountingOMinimal.Section3
 import CountingOMinimal.Section3.Cells
 import CountingOMinimal.Section3.Elementary
-import CountingOMinimal.Section4
+import CountingOMinimal.Section4.Reduction
 
 open Set Filter Topology
 
@@ -499,7 +499,7 @@ theorem one_dim_component_bound {W : Set (Space (0 + 1))} (hW : S.Definable (0 +
 
 /-- **The headline bound, with Theorem 3.6 (cell decomposition) as an explicit hypothesis.**
 
-`h36` is the paper's Theorem 3.6 as stated in `CountingOMinimal/Statement/Section3.lean`
+`h36` is the paper's Theorem 3.6 as stated in `CountingOMinimal/Section3.lean`
 (for every `n ≥ 1`, every definable `A ⊆ ℝⁿ` admits a decomposition of `ℝⁿ` partitioning it).
 Given it, the definable family `W ⊆ ℝ^{k+1}` has uniformly bounded fibres. -/
 theorem uniform_component_bound_of_theorem_3_6
@@ -516,7 +516,7 @@ theorem uniform_component_bound_of_theorem_3_6
 
 end CountingOMinimal
 
-/-! ## The hypothesis `h313` of `CountingOMinimal/Section4.lean`
+/-! ## The hypothesis `h313` of `CountingOMinimal/Section4/Reduction.lean`
 
 §4 carries the component clause of Corollary 3.13 for one-dimensional fibres as the hypothesis
 `h313`.  The theorem above *is* `h313`, with Theorem 3.6 as the only missing input; this
@@ -539,7 +539,7 @@ theorem h313_of_theorem_3_6
 definable family `Z ⊆ ℝ^{m+n}` there is `M = M_Z` such that for every `T ∈ ℝ^m` and every
 endomorphism `Ψ` of `ℝⁿ`, `M` is a Davenport constant for `Ψ(Z_T)`.
 
-Compare `lemma_4_1_proof` in `CountingOMinimal/Section4.lean`, which carries `h313` as a
+Compare `lemma_4_1_proof` in `CountingOMinimal/Section4/Reduction.lean`, which carries `h313` as a
 hypothesis; here it is discharged from Theorem 3.6. -/
 theorem lemma_4_1_of_theorem_3_6 {m n : ℕ} (S : OMinStructure) (Z : Set (Space (m + n)))
     (hZ : S.IsDefinableFamily Z)
@@ -1101,7 +1101,7 @@ theorem corollary_3_13_gen (h36 : Theorem36Hypothesis S) {m n : ℕ} (hn : 0 < n
   · exact cell_partition_fiber_gen hn D hcell hdisj (fun p _ => hcov p) hpart a
   · exact uniform_component_bound_of_cellFamily_gen D hcell (fun p _ => hcov p) hpart a
 
-/-- The hypothesis `h313` of `CountingOMinimal/Section4.lean`, from Theorem 3.6 (in the form
+/-- The hypothesis `h313` of `CountingOMinimal/Section4/Reduction.lean`, from Theorem 3.6 (in the form
 `Theorem36Hypothesis`), in every parameter dimension. -/
 theorem h313_of_theorem36 (h36 : Theorem36Hypothesis S) :
     ∀ {k : ℕ} (W : Set (Space (k + 1))), S.Definable (k + 1) W →

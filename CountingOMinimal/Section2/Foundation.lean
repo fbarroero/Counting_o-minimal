@@ -4,8 +4,8 @@ Copyright: TBD (the repository has no licence or copyright holder yet).
 import Mathlib
 import CountingOMinimal.Davenport.Defs
 import CountingOMinimal.Davenport.Main
-import CountingOMinimal.Statement.Basic
-import CountingOMinimal.Statement.Section2Defs
+import CountingOMinimal.Basic
+import CountingOMinimal.Section2Defs
 
 /-!
 # §2 of Barroero--Widmer: the bookkeeping layer

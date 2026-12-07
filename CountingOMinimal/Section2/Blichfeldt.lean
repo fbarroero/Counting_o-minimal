@@ -8,7 +8,7 @@ This file proves, in the repository's own definitions (`Space n = Fin n → ℝ`
 argument together with the sharp form of Minkowski's first theorem.
 -/
 import Mathlib
-import CountingOMinimal.Statement.Basic
+import CountingOMinimal.Basic
 import CountingOMinimal.Section2.Glue
 import CountingOMinimal.Section2.Foundation
 

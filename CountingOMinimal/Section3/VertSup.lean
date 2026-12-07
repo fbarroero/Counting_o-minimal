@@ -15,7 +15,7 @@ The graph of `x ↦ sSup (fibre at x)` is cut out by the first-order characteris
 upper bound: `r` is an upper bound of its fibre and nothing smaller is one.  Because `sSup` of a
 nonempty bounded-above set is its least upper bound, this pins `r` down, so the set is a graph.
 
-No `sorry`, no `axiom`, no `native_decide`; nothing from `CountingOMinimal/Statement/*`.
+No `sorry`, no `axiom`, no `native_decide`; nothing from the statement layer.
 -/
 import CountingOMinimal.Section3.OpenContinuity
 

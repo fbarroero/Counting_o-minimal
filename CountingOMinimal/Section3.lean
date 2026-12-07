@@ -7,7 +7,7 @@ Paper: F. Barroero and M. Widmer, *Counting Lattice Points and O-Minimal Structu
 International Mathematics Research Notices 2014 (18), 4932--4957, §3 (pp. 4941--4945).
 
 Merge-ready assembly of the §3 statement layer, against the interface
-`CountingOMinimal/Statement/Basic.lean` (which supplies Definition 1.2 `OMinStructure`,
+`CountingOMinimal/Basic.lean` (which supplies Definition 1.2 `OMinStructure`,
 Definition 3.2 `IsDefinableMap`, Definition 3.3 `IsCell`, Definition 3.7 `dim`, Definition 3.9
 `IsParameterization`/`IsPParameterization` and Corollary 3.11's `IsLipschitzParameterization`).
 
@@ -34,7 +34,7 @@ see `m1/Counterexample.lean`, `m2/CellDefect.lean`, and the patch in `m2/Interfa
 
 ## What this file does not contain
 
-`ReparameterizationHypothesis` is **not** declared here: `CountingOMinimal/Statement/Theorem13.lean`
+`ReparameterizationHypothesis` is **not** declared here: `CountingOMinimal/Theorem13.lean`
 declares it, and a second declaration of the same name anywhere in the build is a hard error.  If
 the coordinator moves it to `Basic.lean` (as its own MERGE note asks), then this file can prove it
 from `corollary_3_11` in one line — the proof is `merged_reparameterizationHypothesis` in
@@ -42,7 +42,7 @@ from `corollary_3_11` in one line — the proof is `merged_reparameterizationHyp
 
 Nothing here cites Theorem 3.10 (Pila--Wilkie): it is stated, never used, as required.
 -/
-import CountingOMinimal.Statement.Basic
+import CountingOMinimal.Basic
 
 /-! ## BEGIN m3/Section3Decomp.lean (Definitions 3.5, 3.6, 3.12, 3.13, 3.14, 3.15) -/
 
@@ -54,7 +54,7 @@ Merge-ready statement layer for the §3 items of
 > F. Barroero, M. Widmer, *Counting Lattice Points and O-Minimal Structures*,
 > Int. Math. Res. Notices 2014 (18), 4932–4957,
 
-against the interface `CountingOMinimal/Statement/Basic.lean`.  That file already has
+against the interface `CountingOMinimal/Basic.lean`.  That file already has
 Definition 3.3 (`IsCell`), Definition 3.7 (`dim`), Definition 3.9, Theorem 3.10 and
 Corollary 3.11; the set-theoretic content of Definition 3.5 is added here and marked
 `-- MERGE: interface`.
@@ -96,7 +96,7 @@ The only two proofs in the file are soundness checks of Definition 3.5 (`decompE
    `corollary_3_13_decomposition` are *false* as literally written at `n = 0` (`Space 0` is a
    point, `IsCell S 0` is empty).  Those items therefore carry the paper's implicit convention as
    the hypothesis `hn : 0 < n`,
-   as `Statement/Section7.lean` does for Theorem 1.3.  The paper works with `n ≥ 1` throughout
+   as `Section7.lean` does for Theorem 1.3.  The paper works with `n ≥ 1` throughout
    §3, so nothing is lost.
 3. **Corollary 3.13's uniformity.**  `M_S` is chosen *before* the fibre parameter:
    `∃ M, ∀ a, ∃ D, … ∧ D.card ≤ M`.  The fibre-wise `∀ a, ∃ M` is not stated.  The second
@@ -124,6 +124,32 @@ The only two proofs in the file are soundness checks of Definition 3.5 (`decompE
    `ℝⁿ`, i.e. `interior (fiber Z T)`, not the interior of `Z` in `ℝ^{m+n}`; likewise `closure`
    and `frontier` (`bd`).  The three sets are subsets of `ℝ^{m+n}`, i.e. definable families in
    the parameter `T`.
+
+## The proofs
+
+The proofs of these items are in `CountingOMinimal/Section3/`, and `lake build` compiles every
+module there.  The main groups:
+
+* `Cells`, `Elementary`, `Lemma315`, `CellsDefinable` — Lemmas 3.1, 3.4, 3.8 (i)–(iii) and 3.15,
+  the closure and definability properties, from the axioms alone;
+* `Ominimal1D`, `FibreCard`, `Continuity`, `Monotonicity` — the one-dimensional o-minimal toolkit:
+  finite discontinuity sets, fibre cardinalities, and the local-constancy analysis behind
+  monotonicity;
+* `Corollary313` — Corollary 3.13 in all fibre dimensions, both clauses, and the paper's Lemma 4.1
+  with Theorem 3.6 as its only §3 input;
+* `CR/` — the campaign that closes Theorem 3.6 in every dimension: cell charts
+  (`CellChartDefinable`), cell preservation under images (`IsCell.isCellImg_of`), `CellRefine`, and
+  the strong induction `CD ∧ OC ∧ PC ∧ UF` at every positive level.  `CR/Main.lean` carries the
+  unconditional targets, including `theorem36Hypothesis_unconditional`,
+  `hasUniformFiniteness_all_unconditional` and `lemma_4_1_unconditional`;
+* `Capstone`, `Prop312`, `Prop314`, `CellProd`, `DimCell`, `CellIntersect` — the remaining large
+  items, plus two machine-checked refutations that constrain any repair of them (the intersection
+  of two cells need not be a cell; the level-`0` instances are all false).
+
+Lemma 3.8 (iv) is false as the paper's phrasing suggests: the corrected form (`0 < n`, `0 < k`)
+is stated in this file, and `DimCell.lean` carries the refutation `lemma_3_8_iv_false`.  Theorem
+3.10 and Corollary 3.11 (Pila–Wilkie reparameterization) are not formalized; they are carried as
+`ReparameterizationHypothesis` in `Theorem13.lean`.
 -/
 
 open Set Function

@@ -3,7 +3,7 @@ Copyright: TBD (the repository has no licence or copyright holder yet).
 
 # Cassels' Lemma 8: a basis of a lattice with `|b_i| ≤ i·λ_i`
 
-This file proves `exists_cassels_basis` from `Statement/Section2.lean` by a rank induction
+This file proves `exists_cassels_basis` from `Section2.lean` by a rank induction
 (the route that does not go through the "greedy = shortest outside the span" family, which is
 *not* a `ℤ`-basis in general: for `Λ = ℤ^5 + ℤ·(1/2)(1,1,1,1,1)` the greedy vectors are the
 standard basis, of index 2).
@@ -20,7 +20,7 @@ The inner product on `Space n = Fin n → ℝ` is written out by hand (`edot`), 
 carries the sup norm in Mathlib; only bilinearity and Pythagoras are used.
 -/
 import Mathlib
-import CountingOMinimal.Statement.Basic
+import CountingOMinimal.Basic
 
 namespace CountingOMinimal.CasselsInduction
 
@@ -306,7 +306,7 @@ theorem smin_le {Λ : Submodule ℤ (Space n)} {k : ℕ} (hk : 0 < k) {lam : ℝ
 /-! ## The Euclidean and the sup norm are equivalent -/
 
 /-- The sup norm is bounded by the Euclidean norm (a local copy of
-`CountingOMinimal.norm_le_eucNorm`, so that this file needs only `Statement/Basic.lean`). -/
+`CountingOMinimal.norm_le_eucNorm`, so that this file needs only `Basic.lean`). -/
 theorem supNorm_le_eucNorm (x : Space n) : ‖x‖ ≤ eucNorm x := by
   refine (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).mpr fun i => ?_
   rw [Real.norm_eq_abs, ← Real.sqrt_sq_eq_abs]
@@ -709,7 +709,7 @@ theorem exists_cassels_basis' {n : ℕ} (Λ : Lattice n) :
 
 namespace Statement
 
-/-- **Cassels' Lemma 8** in the exact form of `CountingOMinimal/Statement/Section2.lean`
+/-- **Cassels' Lemma 8** in the exact form of `CountingOMinimal/Section2.lean`
 (which states it as `exists_cassels_basis`): every lattice `Λ ⊆ ℝⁿ` has an `ℝ`-basis whose
 `ℤ`-span is `Λ` and whose `i`-th vector has length at most `(i+1)·λ_{i+1}`.  Proved unconditionally (only
 `Mathlib` and `CountingOMinimal.*`), with no further hypotheses. -/

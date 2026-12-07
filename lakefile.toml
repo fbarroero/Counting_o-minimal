@@ -1,7 +1,7 @@
 name = "Counting_o-minimal"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["CountingOMinimal", "CountingOMinimal.Proofs"]
+defaultTargets = ["CountingOMinimal"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -16,16 +16,15 @@ rev = "v4.37.0-rc2"
 
 [[lean_lib]]
 name = "CountingOMinimal"
+# One library, one glob: every module under `CountingOMinimal/` is a build target, so
+# `lake build` compiles the whole tree and no module can rot outside the build graph.
+#
+# The paper's statements sit at the top level (`Basic`, `Section2` … `Section7`,
+# `Theorem13`) and their proofs in the matching directories (`Section2/`, `Section3/`,
+# `Section4/`), except Davenport's theorem, which is self-contained in `Davenport/`.
+#
 # The statement layer imports Mathlib, which is built with the module system; this opt-out
 # silences the per-import `module` warning that lake otherwise re-emits for every replayed
 # job (tens of millions of lines per build, enough to exhaust memory).
 allowNonModules = true
-
-# The S2 proofs live in a separate library: they consume the `sorry`-ed statement
-# layer, so they must stay out of `CountingOMinimal` (whose axiom audit is meant to
-# stay clean) while still being built by `lake build`.
-[[lean_lib]]
-name = "CountingOMinimal.Proofs"
-allowNonModules = true
-roots = ["CountingOMinimal.Section2Proofs", "CountingOMinimal.Section3Proofs",
-          "CountingOMinimal.Section4Proofs", "CountingOMinimal.StatementProofs"]
+globs = ["CountingOMinimal.*"]

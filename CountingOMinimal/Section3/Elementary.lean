@@ -10,8 +10,8 @@ Lemma 3.8 (i)--(iii) of
   Int. Math. Res. Notices 2014 (18), 4932--4957,
 
 against the abstract interface `CountingOMinimal.OMinStructure` of
-`CountingOMinimal/Statement/Basic.lean`.  The statements are those of
-`CountingOMinimal/Statement/Section3.lean`, and the closing `example` block re-derives
+`CountingOMinimal/Basic.lean`.  The statements are those of
+`CountingOMinimal/Section3.lean`, and the closing `example` block re-derives
 them verbatim, so nothing below is weakened.
 
 ## What is here
@@ -39,7 +39,7 @@ The file supplies the missing moves, which any later §3 argument will want:
 `definable_projFirst` (eliminate the *first* block of coordinates), `definable_projLast`,
 `definable_cylFst`, `definable_cylSnd`, `definable_singleton`, `definable_of_bijOn`.
 -/
-import CountingOMinimal.Statement.Section3
+import CountingOMinimal.Section3
 
 open Set Function
 namespace CountingOMinimal
@@ -823,7 +823,7 @@ theorem endGraph_isDefinable_proof (n : ℕ) :
 
 /-! ## 17. Statement check
 
-The types below are word for word the statements of `CountingOMinimal/Statement/Section3.lean`
+The types below are word for word the statements of `CountingOMinimal/Section3.lean`
 (Lemma 3.1 (i)--(vi), display (3.1), Lemma 3.8 (i), (ii)); each is proved here from the
 corresponding `_proof` theorem above, which shows that the latter is neither weakened nor
 strengthened.  The last one records that `lemma_3_1_iv_proof` is exactly the hypothesis `hiv`
@@ -868,7 +868,7 @@ example (S : OMinStructure) {n k : ℕ} {A C : Set (Space n)} {f : Space n → S
   lemma_3_8_ii_proof S hf hCne hC hCA
 
 /-- Lemma 3.1 (iv) in the shape of the hypothesis `hiv` of
-`CountingOMinimal.Section4.lemma_4_1_proof`. -/
+`CountingOMinimal.lemma_4_1_proof`. -/
 example (S : OMinStructure) : ∀ {N : ℕ} {A : Set (Space N)}, S.Definable N A →
     ∀ σ : Equiv.Perm (Fin N), S.Definable N (permSpace σ '' A) :=
   fun hA σ => lemma_3_1_iv_proof S hA σ

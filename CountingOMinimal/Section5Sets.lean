@@ -17,7 +17,7 @@ This file states the first half of §5, “Hausdorff Measure and Rectifiability�
                        `(H^j, j)`-rectifiable for `d ≤ j ≤ n`).
 
 Definition 5.5 (`j`-rectifiable, `(H^j,j)`-rectifiable) is part of the definition layer, not of
-this file: it is `IsJRectifiable` / `IsHJRctifiable` in `CountingOMinimal/Statement/Basic.lean`,
+this file: it is `IsJRectifiable` / `IsHJRctifiable` in `CountingOMinimal/Basic.lean`,
 and `proposition_5_6` below is stated with them.
 
 The other half of §5 — the multiplicity notation (5.1), Theorem 5.7 (Federer 3.2.27) and
@@ -68,7 +68,7 @@ this file divides by, or otherwise identifies, `H n n` and `volume`.
    `Z_T` is `fiber Z T`, the boundedness hypothesis of Lemma 5.4 is uniform in `T`
    (`BoundedFibers Z`), and `V_j` is `V n (fiber Z T) j`, with `V n D 0 = 1` by construction.
 -/
-import CountingOMinimal.Statement.Basic
+import CountingOMinimal.Basic
 
 namespace CountingOMinimal
 

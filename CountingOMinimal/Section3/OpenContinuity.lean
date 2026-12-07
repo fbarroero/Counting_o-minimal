@@ -26,7 +26,7 @@ the individual steps can be stated and proved against the tree's own material.
 * `RecursivePiecewiseContinuity m` asks for a decomposition adapted to `A` on whose cells inside
   `A` the map is continuous — the cells need no chart, only `IsCell`.
 
-No `sorry`, no `axiom`, no `native_decide`; nothing from `CountingOMinimal/Statement/*`.
+No `sorry`, no `axiom`, no `native_decide`; nothing from the statement layer.
 -/
 import CountingOMinimal.Section3.FamilyContinuity
 import CountingOMinimal.Section3.MapCalculus

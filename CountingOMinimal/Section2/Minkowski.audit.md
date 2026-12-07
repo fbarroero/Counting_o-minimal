@@ -91,5 +91,7 @@ proved `hdiscP`.
   (`norm_sq_decomp`) are used exactly as the blueprint says. The arithmetic is sound.
 * The three audited files compile **from source** at the pin (`lake env lean
   CountingOMinimal/Section2/{Primitive,ProjDisc,PrimitiveOrbit}.lean`, each exit 0), their oleans
-  are current, and the library root `CountingOMinimal/Section2Proofs.lean` (which imports all
-  three, plus `Shortest.lean`) elaborates, exit 0 — so `lake build` covers them.
+  are current, and the aggregator that then imported all three plus `Shortest.lean` elaborates,
+  exit 0 — so `lake build` covers them. [The audit predates the reorganization, which deleted
+  that aggregator; `lake build` now globs every module of the directory, so all three are
+  compiled whether or not anything imports them.]

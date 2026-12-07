@@ -1,4 +1,4 @@
-import CountingOMinimal.Statement.Basic
+import CountingOMinimal.Basic
 
 /-!
 # Barroero--Widmer, §7 "Proof of Theorem 1.3": the statement layer
@@ -9,7 +9,7 @@ Lean 4 statement layer for Section 7 of
   International Mathematics Research Notices 2014 (18), 4932--4957.
 
 **§7 contains no numbered statement.** It is the three-step proof of Theorem 1.3, whose statement
-is in `CountingOMinimal/Statement/Theorem13.lean` (`theorem_1_3` for a semialgebraic family,
+is in `CountingOMinimal/Theorem13.lean` (`theorem_1_3` for a semialgebraic family,
 `theorem_1_3_ominimal` for the general o-minimal form). What this file records is the shape of the
 argument, as the two lemmas below, so that the proof work of S4 has the reduction pinned down:
 

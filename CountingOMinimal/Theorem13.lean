@@ -1,4 +1,4 @@
-import CountingOMinimal.Statement.Basic
+import CountingOMinimal.Basic
 
 /-!
 # Barroero--Widmer, Theorem 1.3: the statement layer
@@ -18,7 +18,7 @@ The theorem is stated twice, and both statements are the paper's:
   Theorem 3.10 / Corollary 3.11 is an *explicit hypothesis*
   (`ReparameterizationHypothesis`), never a `sorry`-theorem and never Pila--Wilkie.
 
-Everything but `ReparameterizationHypothesis` comes from `CountingOMinimal.Statement.Basic`:
+Everything but `ReparameterizationHypothesis` comes from `CountingOMinimal/Basic.lean`:
 the space `Space n = ℝⁿ`, the family `fiber Z T = Z_T`, the lattice `Λ` (`Lattice n`) with its
 covolume `Λ.covol` (`det Λ`), its counting function `Λ.count D = |D ∩ Λ|` and its successive
 minima `Λ.successiveMin`/`Λ.lambdaProd` (`λ_i`, `λ_1 ⋯ λ_j`), the volume `V n D j` (`V_j(D)`,
@@ -70,10 +70,10 @@ assuming Corollary 3.11 and nothing more. `dim S n A = (d : WithBot ℕ)` uses t
 `dim ∅ = ⊥` (the paper's `−∞`).
 
 This definition is *identical* to `ReparameterizationHypothesis` in
-`CountingOMinimal/Statement/Section3.lean` (§3's statement of the same hypothesis), so at merge time
+`CountingOMinimal/Section3.lean` (§3's statement of the same hypothesis), so at merge time
 exactly one of the two copies is to be kept, in `Basic.lean`.
 
-MERGE: this definition belongs in `CountingOMinimal/Statement/Basic.lean` (§3's vocabulary); it is
+MERGE: this definition belongs in `CountingOMinimal/Basic.lean` (§3's vocabulary); it is
 here so that Theorem 1.3's general form is statable.
 
 Pila--Wilkie (Theorem 3.10) is **not** assumed anywhere in this development: this predicate is a

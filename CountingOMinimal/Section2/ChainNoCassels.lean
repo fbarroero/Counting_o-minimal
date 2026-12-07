@@ -22,7 +22,7 @@ file states the chain three times with successively fewer hypotheses:
   (`∏ λ_i ≤ N₀ covol`, the form the repository's Minkowski transport will supply).  What remains is
   Lemma 2.2, Proposition 6.1 and the Davenport constant.
 
-Nothing in `CountingOMinimal/Statement/` is touched.  The axiom prints at the end are
+Nothing in `CountingOMinimal/` is touched.  The axiom prints at the end are
 `[propext, Classical.choice, Quot.sound]`.
 -/
 import Mathlib

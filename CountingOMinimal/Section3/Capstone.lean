@@ -6,7 +6,7 @@ Copyright: TBD (the repository has no licence or copyright holder yet).
 The swarm's `dense_goodFiberLocus` (general base dimension `m`) supplies, at every `m`,
 uniform finiteness of the fibres of a definable family over `Space m`.  This file records what
 that gives *downstream*: Theorem 3.6 in the form `Theorem36Hypothesis`, hence the hypothesis
-`h313` of `CountingOMinimal/Section4.lean`, hence the paper's Lemma 4.1.
+`h313` of `CountingOMinimal/Section4/Reduction.lean`, hence the paper's Lemma 4.1.
 
 The whole §3 assembly `h313_of_theorem36`, `lemma_4_1_of_theorem36` is already in
 `CountingOMinimal/Section3/Corollary313.lean`; the only thing missing was the general-`m`
@@ -67,7 +67,7 @@ theorem theorem36Hypothesis_of_uniformFiniteness_cdFam_pc
 
 /-! ## 2. `h313` and Lemma 4.1 -/
 
-/-- **`h313` of `CountingOMinimal/Section4.lean`**, from uniform finiteness at every base
+/-- **`h313` of `CountingOMinimal/Section4/Reduction.lean`**, from uniform finiteness at every base
 dimension and the refined base decomposition at every dimension. -/
 theorem h313_of_uniformFiniteness (hUF : ∀ m : ℕ, HasUniformFiniteness S m)
     (hRB : ∀ m : ℕ, RefinedBase S (m + 1)) :

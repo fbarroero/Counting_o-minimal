@@ -9,7 +9,7 @@ definable family with a definable map.  `Section3/Elementary.lean` has no such c
 Propositions 3.12, 3.14 and Theorem 3.6 all need it.
 -/
 import CountingOMinimal.Section3.Elementary
-import CountingOMinimal.Statement.Section3
+import CountingOMinimal.Section3
 
 namespace CountingOMinimal
 

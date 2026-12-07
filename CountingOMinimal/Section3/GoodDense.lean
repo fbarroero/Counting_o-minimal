@@ -21,7 +21,7 @@ This file formalises that step.  Its only inputs are
 The two inputs on the other side (definability and density of the good set) are Lê Loi's
 Claims 1 and 2.
 
-No `sorry`, no `axiom`, no `native_decide`; nothing from `CountingOMinimal/Statement/*`.
+No `sorry`, no `axiom`, no `native_decide`; nothing from the statement layer.
 -/
 import CountingOMinimal.Section3.BaseCase36
 import CountingOMinimal.Section3.Obstructions

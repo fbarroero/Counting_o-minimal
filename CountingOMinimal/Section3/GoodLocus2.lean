@@ -23,7 +23,7 @@ the dense set `D` is *not* full-dimensional) this sharpens the chart requirement
 index `≤ 1`, i.e. **curves and points of `Space 2`**, need a parametrization — cells of full index
 never do.
 
-No `sorry`, no `axiom`, no `native_decide`; nothing from `CountingOMinimal/Statement/*`.
+No `sorry`, no `axiom`, no `native_decide`; nothing from the statement layer.
 -/
 import CountingOMinimal.Section3.MapCalculus
 import CountingOMinimal.Section3.UniformFiniteness

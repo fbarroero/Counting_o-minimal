@@ -98,9 +98,10 @@ developed by swarm member m7 of `smxd8n6qb` and are recorded there.
 
 * `lake env lean <file>` must be run **from the repository root**; from a subdirectory it resolves
   the system Mathlib and fails with `incompatible header`.
-* `CountingOMinimal/Statement/` holds the paper's statements. §2's are *proved* there and the file
-  imports the proofs it needs (`Section2/Lemma24`, `Section2/MinkowskiSharp`, `Section2/Cassels`);
-  the other sections' are still `sorry`-ed and must not be imported by proofs.
+* The top level of `CountingOMinimal/` holds the paper's statements. §2's are *proved* there and
+  `Section2.lean` imports the proofs it needs (`Section2/Lemma24`, `Section2/MinkowskiSharp`,
+  `Section2/Cassels`); the other sections' are still `sorry`-ed and must not be imported by
+  proofs.
 * The sharp constant's proof is a port of TauCeti's argument
   (`NumberTheory/GeometryOfNumbers/MinkowskiSecond.lean`, Apache 2.0, Lean `v4.37.0-rc1`) —
   the argument, not the code: TauCeti is not a dependency and its source does not compile against

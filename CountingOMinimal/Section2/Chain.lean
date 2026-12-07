@@ -2,7 +2,7 @@
 Copyright: TBD (the repository has no licence or copyright holder yet).
 -/
 import Mathlib
-import CountingOMinimal.Statement.Section2
+import CountingOMinimal.Section2
 
 /-!
 # §2 of Barroero–Widmer: from the counting lemmas to `mainSum`
@@ -14,7 +14,7 @@ This file closes the numerical end of §2.  Barroero–Widmer prove, in §2, thr
 * Lemma 2.2 (p. 4939): `V_j(Ψ(D)) ≤ ∑_{|I|=j} 2^j Vol_j(D_I)/(B_j λ₁⋯λ_j)`;
 * Lemma 2.4 (p. 4940): `Vol_j(D_I) ≤ c(n,j) V'_j(D)`.
 
-They are stated as `lemma_2_1`, `lemma_2_2`, `lemma_2_4` in `Statement/Section2.lean`.  This
+They are stated as `lemma_2_1`, `lemma_2_2`, `lemma_2_4` in `Section2.lean`.  This
 file does not reprove them: it takes them as explicit hypotheses, in exactly the shapes in which
 `Section2.lean` states them, and performs the arithmetic that turns the three displays into the
 single bound with the paper's error term
@@ -67,7 +67,7 @@ Proved (no `sorry`, no `sorryAx`):
   are *literally* the statements of §2.
 
 Assumed, as the hypotheses `L21`, `L22`, `L24` of the results above, with the exact statements of
-`Statement/Section2.lean` (this is checked by `section2_mainSum_bound_of_section2`):
+`Section2.lean` (this is checked by `section2_mainSum_bound_of_section2`):
 
 * Lemma 2.1 (which itself needs only Davenport's Theorem 1.1);
 * Lemma 2.2 (which needs, besides elementary measure theory, Minkowski's second theorem for the
@@ -224,7 +224,7 @@ theorem section2Constant_nonneg {n h : ℕ} {c : ℕ → ℝ} {B : ℝ} (hcpos :
 
 Fix a natural number `h` (the Davenport constant) and a compact `D ⊆ ℝⁿ`, let `c j` be the
 constants of Lemma 2.4 and `B` a constant with `V'_j(D) ≤ B·V_j(D)` (Proposition 6.1).  Assume
-Lemmas 2.1, 2.2 and 2.4 in exactly the shapes of `Statement/Section2.lean` (hypotheses `L21`,
+Lemmas 2.1, 2.2 and 2.4 in exactly the shapes of `Section2.lean` (hypotheses `L21`,
 `L22`, `L24`).  Then there is a constant `C ≥ 0`, depending only on `n`, `h`, `B` and the `c j`
 — in particular not on the lattice — such that for every lattice `Λ`, every `ℤ`-basis
 `b = (v₁, …, vₙ)` of `Λ` with `|vᵢ| ≤ i λᵢ` and every `D` whose image under `b.equivFun` is a
@@ -327,7 +327,7 @@ hidden in an existential.
 
 Fix a Davenport constant `h`, a compact `D ⊆ ℝⁿ`, constants `c j` of Lemma 2.4 and a `B` with
 `V'_j(D) ≤ B·V_j(D)` (Proposition 6.1).  Assume Lemmas 2.1, 2.2, 2.4 in the shapes of
-`Statement/Section2.lean` (hypotheses `L21`, `L22`, `L24`).  Then one constant `C ≥ 0`, depending
+`Section2.lean` (hypotheses `L21`, `L22`, `L24`).  Then one constant `C ≥ 0`, depending
 only on `n`, `h`, the `c j` and `B` — in particular not on the lattice — bounds
 `| |D ∩ Λ| − Vol(D)/det Λ |` by `C ∑_{j=0}^{n−1} V_j(D)/(λ₁ ⋯ λ_j)` for every lattice `Λ` and
 every `ℤ`-basis `b = (v₁, …, vₙ)` of `Λ` with `|vᵢ| ≤ i λᵢ`. -/
@@ -486,7 +486,7 @@ noncomputable section
 /-- **§2 assembles into the error term of Theorem 1.3.**
 
 This is `section2_mainSum_bound_of_cassels` with the three hypotheses `L21`, `L22`, `L24`
-discharged by the actual statements of §2 as they stand in `Statement/Section2.lean`
+discharged by the actual statements of §2 as they stand in `Section2.lean`
 (`lemma_2_1`, `lemma_2_2`, `lemma_2_4`), and `hCassels` by the conclusion of Cassels' Lemma 8
 (`exists_cassels_basis`).  Nothing else is assumed on the side of the counting lemmas.
 

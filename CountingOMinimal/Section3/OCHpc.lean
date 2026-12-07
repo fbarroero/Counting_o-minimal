@@ -47,7 +47,7 @@ What is *not* claimed: `RefinedCD S m` (equivalently `PCones S m`) is not proved
 `Section3/U2LowDim.lean` reduce it to `PCones S 2`.  So the file makes `hpc` a corollary of the
 tree's residual hypothesis rather than an independent assumption.
 
-No `sorry`, no `axiom`, no `native_decide`; nothing from `CountingOMinimal/Statement/*.lean` is
+No `sorry`, no `axiom`, no `native_decide`; nothing from the statement layer is
 used beyond the interface definitions.
 -/
 import CountingOMinimal.Section3.OpenContinuity
@@ -68,7 +68,7 @@ variable {S : OMinStructure}
 
 /-- `graphOf` of the `Fin 1`-valued encoding of `f` is the graph of `f` in the `graphOn` sense.
 `RefinedCD` speaks of `S.IsDefinableMap (fun x => fun _ : Fin 1 => f x)` (a graph in
-`Space (m+1)`, `Statement/Basic.lean`'s `graphOf`), while `Section3/OpenContinuity.lean`'s
+`Space (m+1)`, `Basic.lean`'s `graphOf`), while `Section3/OpenContinuity.lean`'s
 `DRealOn`/`graphOn` speak of `{p | f (init p) = lastCoord p}`; the two are the same set. -/
 theorem graphOf_fin1_eq_graphOn {m : Nat} (f : Space m -> Real) :
     graphOf (fun x : Space m => (fun _ : Fin 1 => f x)) = graphOn f := by

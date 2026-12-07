@@ -1,9 +1,9 @@
 /-
 Copyright: TBD (the repository has no licence or copyright holder yet).
 
-# Referee record: `Statement/Section2.lean`'s `exists_cassels_basis`, restated and proved
+# Referee record: `Section2.lean`'s `exists_cassels_basis`, restated and proved
 
-`CountingOMinimal/Statement/Section2.lean` states
+`CountingOMinimal/Section2.lean` states
 
 ```
 theorem Statement.exists_cassels_basis {n : ℕ} (Λ : Lattice n) :
@@ -27,7 +27,7 @@ namespace CountingOMinimal.Statement
 
 open Module
 
-/-- The target of `exists_cassels_basis` in `Statement/Section2.lean`, verbatim, proved. -/
+/-- The target of `exists_cassels_basis` in `Section2.lean`, verbatim, proved. -/
 theorem exists_cassels_basis_verified {n : ℕ} (Λ : Lattice n) :
     ∃ b : Basis (Fin n) ℝ (Space n),
       Λ.toSubmodule = Submodule.span ℤ (Set.range b) ∧

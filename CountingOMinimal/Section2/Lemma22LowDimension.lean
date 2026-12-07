@@ -9,7 +9,7 @@ import CountingOMinimal.Section2.MinkowskiFinal
 /-!
 # Unconditional instances of Barroero--Widmer, Lemma 2.2, and the sharp constant in low dimension
 
-`Statement/Section2.lean` states Lemma 2.2 with the paper's constant `2^j / B_j`
+`Section2.lean` states Lemma 2.2 with the paper's constant `2^j / B_j`
 (`B_j = unitBallVolume j`), and `Section2/Glue.lean` proves the same inequality
 (`lemma_2_2_crude`) with an arbitrary per-dimension Minkowski constant `N j`.  The gap between
 the two is Minkowski's second theorem with the *sharp* constant.

@@ -8,13 +8,13 @@ Lemma 6.2:
 
 1. `orthogonalGroup_isDefinable_proof` — `O_n(ℝ) ⊆ ℝ^{n²}` is semialgebraic, hence definable
    ("it is defined by polynomial equalities"), the statement `orthogonalGroup_isDefinable` of
-   `CountingOMinimal/Statement/Section6.lean`;
+   `CountingOMinimal/Section6.lean`;
 2. `definableSet_6_2_proof` — the set
    `S = {(φ, T, y) ∈ ℝ^{n²+m+n} : φ ∈ O_n(ℝ), y ∈ φ(Z_T)}`
    is definable, the statement `definableSet_6_2` of the same file.
 
 Both are pure first-order/semialgebraic facts: no o-minimality, no measure theory, no cell
-decomposition.  Only the definition layer of `Statement/Basic.lean` is used (`End`, `toMatrix`,
+decomposition.  Only the definition layer of `Basic.lean` is used (`End`, `toMatrix`,
 `endApply`, `orthogonalGroup`, `fiber`), together with the coordinate calculus of
 `CountingOMinimal/Section3/Elementary.lean`.
 
@@ -296,7 +296,7 @@ end CountingOMinimal
 
 /-! ## 4. Statement check
 
-The two items of `CountingOMinimal/Statement/Section6.lean`, re-derived verbatim, so that nothing
+The two items of `CountingOMinimal/Section6.lean`, re-derived verbatim, so that nothing
 above is weakened. -/
 
 namespace CountingOMinimal

@@ -37,7 +37,7 @@ failure is peculiar to `n ≥ 2`.
 
 ## 3. The §3 statement layer, closed where the proof layer already has the result
 
-`CountingOMinimal/Statement/Section3.lean` is the paper's statement layer, every item `sorry`-ed;
+`CountingOMinimal/Section3.lean` is the paper's statement layer, every item `sorry`-ed;
 the proofs live in `CountingOMinimal/Section3/*` under `_proof` names.  The `stmt_*` items below
 restate verbatim — same hypotheses, same conclusion — Lemma 3.1 (i)--(vi), the unnumbered display
 (3.1), Lemma 3.4, Lemma 3.8 (i)--(iii) and Lemma 3.15, and prove them from the proof layer, so the
@@ -56,8 +56,8 @@ then Proposition 3.12's fibre decomposition.  This pins the reduction of the las
 No `sorry`, no `axiom`, no `native_decide`.
 -/
 import Mathlib
-import CountingOMinimal.Statement.Basic
-import CountingOMinimal.Statement.Section3
+import CountingOMinimal.Basic
+import CountingOMinimal.Section3
 import CountingOMinimal.Section3.Corollary313
 import CountingOMinimal.Section3.Cells
 import CountingOMinimal.Section3.Elementary

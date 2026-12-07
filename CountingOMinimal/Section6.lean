@@ -1,6 +1,6 @@
 import Mathlib
 import CountingOMinimal.Davenport.Defs
-import CountingOMinimal.Statement.Basic
+import CountingOMinimal.Basic
 
 /-!
 # Barroero–Widmer, §6 "A Geometric Inequality": statement layer
@@ -16,7 +16,7 @@ set `S = {(φ,T,y) : φ ∈ O_n(ℝ), y ∈ φ(Z_T)}` is definable. All four are
 paper's numbering opening each docstring; there are no proofs (plan §4, S1): every body is
 `by sorry`, so this file elaborates with `sorry` warnings only.
 
-Everything here is stated against `CountingOMinimal/Statement/Basic.lean` (the single
+Everything here is stated against `CountingOMinimal/Basic.lean` (the single
 paper-literal interface): `Space n = Fin n → ℝ`, `pair T x = Fin.append T x`,
 `fiber Z T = {x | pair T x ∈ Z}`, `V n D j` (the `V_j` of Theorem 1.1, with `V_0 = 1`),
 `V' n D j` (Definition 2.3, with `V'_0 = 1`), `dim S n A : WithBot ℕ` (Definition 3.7),

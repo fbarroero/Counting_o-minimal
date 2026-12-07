@@ -6,9 +6,9 @@ import CountingOMinimal.Section2.Glue
 import CountingOMinimal.Section2.MinkowskiTransport
 
 /-!
-# Lemma 2.2 (`lemma_2_2` of `Statement/Section2.lean`): exact characterisation of the missing input
+# Lemma 2.2 (`lemma_2_2` of `Section2.lean`): exact characterisation of the missing input
 
-`CountingOMinimal/Statement/Section2.lean` has one open unproved declaration: `lemma_2_2` (target 1).  This file
+`CountingOMinimal/Section2.lean` has one open unproved declaration: `lemma_2_2` (target 1).  This file
 determines exactly what it costs.
 
 **Forward.** The tree's §2 glue (`CountingOMinimal.lemma_2_2_crude`) proves target 1's shape with an
@@ -147,7 +147,7 @@ theorem lemma_2_2_modulo_sharp_minkowski {n : ℕ} (Λ : Lattice n)
     (fun L => hMinSharp j (by omega) hjn L)
 
 /-- **Minkowski's second theorem with the sharp constant** `2^n/B_n`: the one statement that
-`Statement/Section2.lean`'s `lemma_2_2` still lacks, isolated.  The tree proves this with the crude
+`Section2.lean`'s `lemma_2_2` still lacks, isolated.  The tree proves this with the crude
 constant `minkConst n = (4/3)^(n(n-1)/2)` (`Section2/MinkowskiTransport.lean`), which is strictly
 weaker already at `n = 2` (`4/3 > 4/π`), and the projection induction that yields it cannot be
 improved to the sharp constant (the constant it produces grows like `C^(n(n-1)/2)`, the sharp one

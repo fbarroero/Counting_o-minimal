@@ -2,7 +2,7 @@
 Copyright: TBD (the repository has no licence or copyright holder yet).
 -/
 import Mathlib
-import CountingOMinimal.Statement.Basic
+import CountingOMinimal.Basic
 
 /-!
 # The objects of §2, separated from its statements
@@ -11,9 +11,9 @@ The constructions `Σ_I`, the Gram matrix, the coordinate projection `D_I` and i
 `Vol_j(D_I)` of Barroero–Widmer §2, together with the transport lemmas about `b.equivFun` they rest
 on.
 
-These live apart from `Statement/Section2.lean`, which states Lemmas 2.1, 2.2 and 2.4 and Cassels'
+These live apart from `Section2.lean`, which states Lemmas 2.1, 2.2 and 2.4 and Cassels'
 basis lemma, because the *proofs* of those lemmas (in `CountingOMinimal/Section2/`) need the objects
-but not the statements: with the objects here, `Statement/Section2.lean` can import the proofs
+but not the statements: with the objects here, `Section2.lean` can import the proofs
 instead of the other way round.
 -/
 

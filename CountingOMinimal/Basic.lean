@@ -4,10 +4,21 @@ Copyright: TBD (the repository has no licence or copyright holder yet).
 # Paper-literal interface for Barroero--Widmer, *Counting Lattice Points and O-Minimal
 Structures*, IMRN 2014.
 
-This file is the single definition layer of `CountingOMinimal.Statement`.  Every definition
-below is the paper's, with the paper's numbering in the docstring.  Nothing here is proved:
-the paper's numbered theorems live in the sibling files `Section2.lean`, ..., `Section7.lean`
-and `Theorem13.lean`, each as `theorem ... := by sorry`.
+This file is the single definition layer of the formalization.  Every definition below is the
+paper's, with the paper's numbering in the docstring.  Nothing here is proved: the paper's
+numbered theorems live in the sibling files `Section2.lean`, ..., `Section7.lean` and
+`Theorem13.lean`, as `theorem ... := by sorry` unless the file's own docstring says otherwise
+(the proved ones are `Section2.lean` and `Section4.lean`; the status table is in `README.md`).
+
+## Layout
+
+The directory mirrors the paper.  `SectionN.lean` holds §N's paper-literal statements and
+`SectionN/` holds their proofs; `Davenport/` is Theorem 1.1, which the rest only uses and which
+depends on nothing here.  `Section2.lean` is the one statement file that imports its own proofs
+(§2's statements are proved in place, and their objects had to be split off into
+`Section2Defs.lean` to keep the imports acyclic); `Section4.lean` imports `Section3/CR/Main.lean`
+for the same reason.  Everything is compiled by `lake build`.
+
 
 ## Contents
 

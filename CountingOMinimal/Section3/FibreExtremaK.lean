@@ -14,7 +14,7 @@ is the general-`K` port: the witness sets `aboveBigK`, `belowBigK`, the extremal
 Everything is stated with `vfibK`, the general-`K` vertical fibre of `Section3/LevelStep.lean`,
 so no file of `Section3/` is edited and none of its names is shadowed.
 
-No `sorry`, no `axiom`, no `native_decide`; nothing from `CountingOMinimal/Statement/*.lean`.
+No `sorry`, no `axiom`, no `native_decide`; nothing from the statement layer.
 -/
 import CountingOMinimal.Section3.MapCalculus
 import CountingOMinimal.Section3.LevelStep

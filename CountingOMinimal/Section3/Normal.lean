@@ -25,7 +25,7 @@ functions — and therefore **the set of normal points is definable**.
 * `FibreCountLocallyConstantOffFinite`, `u1_of_locallyConstant` — the residual step of the
   argument, stated as a Lean `Prop`, together with a machine-checked proof that it implies `U₁`.
 
-No `sorry`, no `axiom`, no `native_decide`; nothing from `CountingOMinimal/Statement/*` is used
+No `sorry`, no `axiom`, no `native_decide`; nothing from the statement layer is used
 except the definitions (`Space`, `fiber`, `OMinStructure`, ...).
 -/
 import CountingOMinimal.Section3.Planar

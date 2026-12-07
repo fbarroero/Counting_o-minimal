@@ -7,7 +7,7 @@ Proved here, with no `sorry`, no `axiom` and no `native_decide` (and `#print axi
 `[propext, Classical.choice, Quot.sound]`):
 
 * `CountingOMinimal.Cassels.exists_cassels_basis` — **the exact statement** that
-  `Statement/Section2.lean` states as `exists_cassels_basis` and now proves by calling this one:
+  `Section2.lean` states as `exists_cassels_basis` and now proves by calling this one:
 
   ```
   ∀ (Λ : Lattice n), ∃ b : Basis (Fin n) ℝ (Space n),
@@ -15,7 +15,7 @@ Proved here, with no `sorry`, no `axiom` and no `native_decide` (and `#print axi
       ∀ i : Fin n, eucNorm (b i) ≤ ((i : ℕ) + 1) * Λ.successiveMin i
   ```
 
-  so `Statement/Section2.lean` can be closed by
+  so `Section2.lean` can be closed by
   `theorem exists_cassels_basis {n : ℕ} (Λ : Lattice n) : … := Cassels.exists_cassels_basis Λ`.
 
 * `CountingOMinimal.Cassels.exists_cassels_basis_relaxed` — the same with the relaxed constant
@@ -54,7 +54,7 @@ next vector); the prefix `pref`, `Vp`, `Zp`, `ds` and the covering lemmas; `exis
 `sMinA` with `Lattice.successiveMin`, and the final `exists_cassels_basis`.
 -/
 import Mathlib
-import CountingOMinimal.Statement.Basic
+import CountingOMinimal.Basic
 import CountingOMinimal.Section2.Foundation
 
 open Module Submodule

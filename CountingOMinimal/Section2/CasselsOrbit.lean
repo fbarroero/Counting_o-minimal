@@ -8,7 +8,7 @@ Copyright: TBD (the repository has no licence or copyright holder yet).
 
   `eucNorm (b i) ≤ ((i : ℕ) + 1) * Λ.successiveMin i`   for all `i : Fin n`,
 
-which is verbatim the paper's statement (`CountingOMinimal/Statement/Section2.lean`, where it is
+which is verbatim the paper's statement (`CountingOMinimal/Section2.lean`, where it is
 `exists_cassels_basis`; the name here differs only to avoid clashing with it).
 
 Nothing is assumed: no Minkowski second theorem, no convex-body theorem, no extra hypothesis.
@@ -34,7 +34,7 @@ Nothing is assumed: no Minkowski second theorem, no convex-body theorem, no extr
    No recursion in `i` is used: the constant is linear.
 -/
 import Mathlib
-import CountingOMinimal.Statement.Basic
+import CountingOMinimal.Basic
 import CountingOMinimal.Section2.Foundation
 
 noncomputable section

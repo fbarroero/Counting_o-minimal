@@ -24,7 +24,7 @@ uniformly finite fibres.  The ingredients are
   components.
 
 Nothing here uses cell decomposition, the monotonicity theorem, or any `sorry`ed
-statement of `CountingOMinimal/Statement/*`.
+statement of the statement layer.
 -/
 import CountingOMinimal.Section3.Boundary
 
@@ -148,7 +148,7 @@ theorem uniform_component_bound_of_boundary {k : ℕ} {W : Set (Space (k + 1))}
     _ ≤ ((M + 1 : ℕ) : ℕ∞) := by
         simpa [add_comm] using add_le_add_right (hM a) 1
 
-/-- **`h313` of `CountingOMinimal/Section4.lean`** from uniform finiteness of the boundary
+/-- **`h313` of `CountingOMinimal/Section4/Reduction.lean`** from uniform finiteness of the boundary
 family.  This is the exact shape in which §4 consumes Corollary 3.13 (one-dimensional
 fibres): plugging a proof of the boundary bound into `uniform_component_bound_of_boundary`
 makes the paper's Lemma 4.1 unconditional. -/

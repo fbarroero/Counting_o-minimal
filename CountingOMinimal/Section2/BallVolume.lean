@@ -28,7 +28,7 @@ This file proves, from `Mathlib` and the definition layer only (no `sorry`, ever
   at `n = 2`, so `minkowski_abs` cannot give Lemma 2.2.
 -/
 import Mathlib
-import CountingOMinimal.Statement.Basic
+import CountingOMinimal.Basic
 import CountingOMinimal.Section2.Glue
 import CountingOMinimal.Section2.MinkowskiTransport
 

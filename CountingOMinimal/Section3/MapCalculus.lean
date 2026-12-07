@@ -38,7 +38,7 @@ Main results (their names in brackets):
 * `fibR_baseFiberPreimage`, `ncard_baseFiberPreimage`, `baseFiberPreimage_card_le_iff` — their
   `baseFiberPreimage_card` / `_finite_iff` / `_card_le_iff`.
 
-No `sorry`, no `axiom`, no `native_decide`; nothing from `CountingOMinimal/Statement/*`.
+No `sorry`, no `axiom`, no `native_decide`; nothing from the statement layer.
 -/
 import CountingOMinimal.Section3.FibreCard
 import CountingOMinimal.Section3.Lemma315

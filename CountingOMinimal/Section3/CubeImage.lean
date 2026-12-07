@@ -19,7 +19,7 @@ split into the four endpoint patterns `(a,b)`, `(a,⊤)`, `(⊥,b)`, `(⊥,⊤)`
 turns `y = ereInterpOn a b t` into a polynomial equation in the base value, the height
 value, `t` and `y` (the `ereInterpOn_*_iff` reductions of `Param.lean`).
 
-No `sorry`, no `axiom`, no `native_decide`; nothing from `CountingOMinimal/Statement/*`.
+No `sorry`, no `axiom`, no `native_decide`; nothing from the statement layer.
 -/
 import CountingOMinimal.Section3.ChartFree
 import CountingOMinimal.Section3.Param

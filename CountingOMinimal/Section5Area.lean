@@ -1,6 +1,6 @@
 import Mathlib
 import CountingOMinimal.Davenport.Defs
-import CountingOMinimal.Statement.Basic
+import CountingOMinimal.Basic
 
 /-!
 # Barroero–Widmer §5: Hausdorff measure, rectifiability and the area formula
@@ -29,7 +29,7 @@ identification of `H^j` with a volume is made silently.
 ## The Hausdorff normalisation, settled
 
 The paper's `H^j` is the `j`-dimensional Hausdorff measure for the **Euclidean** metric, normalised
-so that it agrees with `j`-dimensional Lebesgue measure on every `j`-plane. `Statement/Basic.lean`
+so that it agrees with `j`-dimensional Lebesgue measure on every `j`-plane. `Basic.lean`
 defines `H n j` as `Measure.euclideanHausdorffMeasure j` on `EuclideanSpace ℝ (Fin n)` transported
 along `WithLp.ofLp`, which is exactly that: `euclideanHausdorffMeasure` is defined as
 `addHaarScalarFactor volume μH[j] • μH[j]`, the normalisation chosen for this purpose. So no
@@ -49,7 +49,7 @@ namespace CountingOMinimal
 /-! ## §5: multiplicities (5.1), rectifiability (Definition 5.5) -/
 
 -- MERGE: interface — new definition of this file (§5, (5.1)): candidate for
--- `Statement/Basic.lean`.
+-- `Basic.lean`.
 /-- **(5.1)**: for `A ⊆ ℝⁿ`, `I ⊆ {1, …, n}` and `y ∈ ℝ^I`, the multiplicity
 `N(π_I | A, y) = |{x ∈ A : π_I(x) = y}| = |π_I⁻¹(y) ∩ A|` of the coordinate projection `π_I`
 over `y`, as a cardinal number in `ℕ∞` — the paper's `N` is allowed to be infinite, and
@@ -60,7 +60,7 @@ noncomputable def fiberCount {n : ℕ} (I : Finset (Fin n)) (A : Set (Space n)) 
   (A ∩ {x | I.restrict x = y}).encard
 
 -- MERGE: interface — new definition of this file (§5, the paper's `a_I`): candidate for
--- `Statement/Basic.lean`.
+-- `Basic.lean`.
 /-- The paper's `a_I(A) = ∫ N(π_I | A, y) dL^j y`: the integral of the multiplicity (5.1) of the
 coordinate projection `π_I` against `j`-dimensional Lebesgue measure `L^j`, `j = #I`.  The
 integral is taken over `I → ℝ`, which is `ℝ^j`, and is written as a real number exactly as

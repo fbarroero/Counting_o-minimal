@@ -8,7 +8,7 @@ swarm `smxdhmcy3` member `m4` (lemmas 2 and 3).
 -/
 import CountingOMinimal.Section3.Regress2
 import CountingOMinimal.Section3.ContinuityDim
-import CountingOMinimal.Section4Uniform
+import CountingOMinimal.Section4.Uniform
 import CountingOMinimal.Section3.CR.Close
 
 open Set Function
@@ -137,7 +137,7 @@ theorem lemma_4_1_unconditional {m n : ℕ} (Z : Set (Space (m + n)))
   lemma_4_1_of_piecewiseContinuity_succ (S := S) Z hZ piecewiseContinuity_succ_unconditional
 
 /-- **Lemma 4.1 along the independent §4 route**: from `∀ k, HasUniformFiniteness S k` alone
-(`Section4Uniform.lemma_4_1_of_uniformFiniteness_alone`), which uses no cell decomposition.  This
+(`Section4/Uniform.lean`, `lemma_4_1_of_uniformFiniteness_alone`), which uses no cell decomposition.  This
 is a cross-check of `lemma_4_1_unconditional` against a second, independent proof. -/
 theorem lemma_4_1_via_uniformFiniteness {m n : ℕ} (Z : Set (Space (m + n)))
     (hZ : S.IsDefinableFamily Z) :
@@ -164,7 +164,7 @@ example : CellDecomposition S 3 := cellDecomposition_three S
 example : OpenSubsetContinuityOC S 3 := openSubsetContinuityOC_three S
 
 /-- `lemma_4_1` in exactly the shape of the statement layer
-(`CountingOMinimal/Statement/Section4.lean`, `CountingOMinimal.Statement.lemma_4_1`), with no
+(`CountingOMinimal/Section4.lean`, `CountingOMinimal.Statement.lemma_4_1`), with no
 `hcd`/`hoc` hypotheses. -/
 example {m n : ℕ} (S : OMinStructure) (Z : Set (Space (m + n))) (hZ : S.IsDefinableFamily Z) :
     ∃ M : ℕ, ∀ (T : Space m) (Ψ : Space n →ₗ[ℝ] Space n),

@@ -23,7 +23,7 @@ candidate set of "heights up to which the section is continuous and monotone" is
 nonempty (van den Dries' monotonicity theorem for the one-variable slice, `exists_breakpoints`),
 bounded by `b`, and its supremum is the endpoint.
 
-No `sorry`, no `axiom`, no `native_decide`; nothing from `CountingOMinimal/Statement/*`.
+No `sorry`, no `axiom`, no `native_decide`; nothing from the statement layer.
 -/
 import CountingOMinimal.Section3.VertSup
 

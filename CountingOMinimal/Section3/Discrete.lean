@@ -26,7 +26,7 @@ o-minimality *does* give in that direction, and makes it machine checked:
 
 Van den Dries, *Tame Topology and O-minimal Structures*, Theorem 3.1.2 (monotonicity) is the
 only o-minimality input; the rest is the intermediate value theorem.  Nothing here uses a
-`sorry`-ed statement of `CountingOMinimal/Statement/*`.
+`sorry`-ed statement of the statement layer.
 -/
 import CountingOMinimal.Section3.Monotonicity
 import CountingOMinimal.Section3.Obstructions
