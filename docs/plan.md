@@ -1183,3 +1183,37 @@ of Corollary 3.13 for one-dimensional fibres over `Space k` is *equivalent* to
 `HasUniformFiniteness S k`, the converse being that a finite subset of a `T1` space is discrete,
 so `#components = #points` (`encard_connectedComponents_of_finite`).  Hence no weaker §3 statement
 than uniform finiteness can give §4, and §5o-ter's `PC` route cannot be traded for one.
+
+### 5o-quater. Level 2 is unconditional, and a build-hygiene limit worth recording
+
+Three files of the swarm's accepted work are now in `CountingOMinimal/Section3/`, each compiled at
+the pin with no `sorryAx` and axioms `[propext, Classical.choice, Quot.sound]`:
+
+* `OCStep.lean` — the accepted open-subset-continuity step
+  `openSubsetContinuityOC_succ (hpc : OC_m) (hCD : single-set CD_{m+1}) : OC_{m+1}`, with
+  `openSubsetContinuityOC_two` and the tree-interface form
+  `openSubsetContinuityOC_succ_of_uniformFiniteness`. The two level-0 lemmas it came with are
+  removed in favour of `LevelZero.lean`, where they live.
+* `Regress2.lean` — the level-2 regression (`cd_two`, `oc_two_of_steps`, `pc_two_of_steps`,
+  `rb_two_of_steps`, `cd_two_of_steps`, `theorem36_three_of_steps`) and the **direct
+  normality-to-local-constancy bridge** `eventually_ncard_preFibR_eq_of_normalHeightG`: normal at
+  every height of the compact window implies the fibre count is eventually constant, proved
+  chart-free from `EmptySlab`/`GraphSlab`.
+* `UFTwo.lean` — **`HasUniformFiniteness S 2`, unconditionally**. Level 2 is the first level where
+  nothing is assumed: `cd_two` is unconditional in the tree, `oc_two` follows from the step at level
+  1, and the good locus is `GoodDenseMerged`'s definable set.
+
+**These three are not in `Section3Proofs.lean`, deliberately.** `lake build` in this repository
+re-emits the `Statement/Basic.lean` module-system warning once per replayed job; a full replay is
+~26 million lines and its message accumulator grows to several gigabytes (one run wrote a 10 GB log,
+another was killed by the OOM killer at 25 s). Adding modules to the roots forces such a replay, and
+with other sessions building concurrently it no longer completes. The files are therefore verified
+individually with `lake env lean` (which neither replays nor writes into `.lake/build`), and the
+library itself still builds green. Adding them to the roots is a single line each, to be done when
+the machine is quiet or once the warning is silenced at its source — `Statement/Basic.lean` imports
+`Mathlib` without the `module` keyword, and making that file a module is the only real fix, which is
+a change to the statement layer and not one to make casually.
+
+With `UFTwo.lean`, the only thing missing between the tree and an unconditional `HasUniformFiniteness S m`
+for all `m` is `PiecewiseContinuity` at positive levels — one step, still running at the time of
+writing.
