@@ -80,7 +80,7 @@ o-minimal form (`theorem_1_3_ominimal`) takes Corollary 3.11 as an explicit hypo
 `CountingOMinimal/Statement/` is the paper's interface plus its numbered statements:
 `Basic.lean` holds the definitions (`Space`, `OMinStructure`, `IsCell`, `dim`, `IsParameterization`,
 …), and `Section2.lean` … `Section7.lean` plus `Theorem13.lean` hold the paper's items as
-`theorem … := by sorry`, 44 of them. The docstring of each opens with the paper's numbering, and
+`theorem … := by sorry`, 42 of them. The docstring of each opens with the paper's numbering, and
 the statements were audited line by line against the paper; the defects found that way are
 recorded in [docs/plan.md](docs/plan.md). Two of them are worth knowing before reading the code:
 Lemma 3.8 (iv) is false as the paper's phrasing suggests and carries `0 < n`, `0 < k` here (a
@@ -89,6 +89,15 @@ measure of `A` under an explicit `IsBounded A`, because it is false for unbounde
 
 The statement layer is not imported by the root library, so `sorryAx` never enters
 `CountingOMinimal`.
+
+§2 is the one section where the direction has been turned around. `Statement/Section2.lean`
+imports its own proofs (`Section2/Lemma24`, `Section2/MinkowskiFinal`, `Section2/Cassels`),
+because the objects those proofs need — `Σ_I`, `gram`, `coordProjection`, `volDI` — were split out
+into `Statement/Section2Defs.lean`; three of §2's four numbered lemmas are theorems there, and
+`lemma_2_2` is the one still `sorry`: its constant `2^j/B_j` is Minkowski's second theorem in
+sharp form, which the repo proves only with `(4/3)^(n(n-1)/2)`. `Section2/Lemma22Reduction.lean`
+machine-checks that the two are equivalent, and `Section2/BallVolume.lean` has the ball-volume
+arithmetic a sharp proof would need.
 
 ## Layout
 
