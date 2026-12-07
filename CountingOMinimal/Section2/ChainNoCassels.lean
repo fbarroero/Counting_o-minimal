@@ -51,7 +51,7 @@ theorem cassels_basis_exists {n : ℕ} (Λ : Lattice n) :
 `section2_mainSum_bound_of_cassels`, but the Cassels basis is no longer an assumption: it is
 produced from `cassels_basis_exists`.  The remaining hypotheses are the paper's Lemmas 2.1, 2.2,
 2.4 (`L21`, `L22`, `L24`), the Davenport constant (`hDv`) and Proposition 6.1 (`L61`). -/
-theorem section2_mainSum_bound_no_cassels {n : ℕ} (hn : 0 < n)
+theorem section2_mainSum_bound_no_cassels {n : ℕ}
     (h : ℕ) (D : Set (Space n))
     (c : ℕ → ℝ) (hcpos : ∀ j, 0 < c j)
     (B : ℝ) (hB0 : 0 ≤ B)
@@ -79,12 +79,12 @@ theorem section2_mainSum_bound_no_cassels {n : ℕ} (hn : 0 < n)
       IsDavenportConstant h (b.equivFun '' D)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (Λ : Lattice n), IsCompact D →
       |(Λ.count D : ℝ) - volume.real D / Λ.covol| ≤ C * mainSum Λ D :=
-  section2_mainSum_bound_of_cassels hn h D c hcpos B hB0 L21 L22 L24 L61
+  section2_mainSum_bound_of_cassels h D c hcpos B hB0 L21 L22 L24 L61
     (fun Λ => cassels_basis_exists Λ) hDv
 
 /-- **The §2 chain without Cassels' hypothesis**, uniformly over a parameterized family of compact
 sets: same conclusion as `exists_uniform_mainSum_bound`, with `hCassels` deleted. -/
-theorem exists_uniform_mainSum_bound_no_cassels {m n : ℕ} (hn : 0 < n)
+theorem exists_uniform_mainSum_bound_no_cassels {m n : ℕ}
     (h : ℕ) (D : Space m → Set (Space n)) (hDcpt : ∀ T, IsCompact (D T))
     (c : ℕ → ℝ) (hcpos : ∀ j, 0 < c j)
     (B : ℝ) (hB0 : 0 ≤ B)
@@ -113,14 +113,14 @@ theorem exists_uniform_mainSum_bound_no_cassels {m n : ℕ} (hn : 0 < n)
       IsDavenportConstant h (b.equivFun '' D T)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (Λ : Lattice n) (T : Space m),
       |(Λ.count (D T) : ℝ) - volume.real (D T) / Λ.covol| ≤ C * mainSum Λ (D T) :=
-  exists_uniform_mainSum_bound hn h D hDcpt c hcpos B hB0 L21 L22 L24 L61
+  exists_uniform_mainSum_bound h D hDcpt c hcpos B hB0 L21 L22 L24 L61
     (fun Λ => cassels_basis_exists Λ) hDv
 
 /-- **The §2 chain with Lemma 2.1 discharged too**: Cassels' hypothesis is gone (proved), and
 Lemma 2.1 is gone (it is proved in the statement layer as `lemma_2_1`).  What remains is exactly
 Lemma 2.2 (`L22`), Lemma 2.4 (`L24`), Proposition 6.1 (`L61`) and the Davenport constant
 (`hDv`). -/
-theorem section2_mainSum_bound_of_L22_L24 {n : ℕ} (hn : 0 < n)
+theorem section2_mainSum_bound_of_L22_L24 {n : ℕ}
     (h : ℕ) (D : Set (Space n))
     (c : ℕ → ℝ) (hcpos : ∀ j, 0 < c j)
     (B : ℝ) (hB0 : 0 ≤ B)
@@ -143,7 +143,7 @@ theorem section2_mainSum_bound_of_L22_L24 {n : ℕ} (hn : 0 < n)
       IsDavenportConstant h (b.equivFun '' D)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (Λ : Lattice n), IsCompact D →
       |(Λ.count D : ℝ) - volume.real D / Λ.covol| ≤ C * mainSum Λ D :=
-  section2_mainSum_bound_no_cassels hn h D c hcpos B hB0
+  section2_mainSum_bound_no_cassels h D c hcpos B hB0
     (fun Λ b hΛ hD hc => lemma_2_1 Λ b hΛ h D hD hc) L22 L24 L61 hDv
 
 /-- The constant of Lemma 2.4 produced by `lemma_2_4_proof` for each `j` (and `1` outside the
@@ -165,7 +165,7 @@ theorem c24_pos {n : ℕ} (N₀ : ℝ) (hN₀ : 0 < N₀)
 hypothesis, Lemma 2.4 is no longer assumed: `lemma_2_4_proof` supplies it, its only extra input
 being Minkowski's second theorem in the form `∏ λ_i ≤ N₀ · det Λ`.  The remaining hypotheses are
 Lemma 2.2 (`L22`), Proposition 6.1 (`L61`) and the Davenport constant (`hDv`). -/
-theorem section2_mainSum_bound_of_minkowski {n : ℕ} (hn : 0 < n)
+theorem section2_mainSum_bound_of_minkowski {n : ℕ}
     (h : ℕ) (D : Set (Space n))
     (N₀ : ℝ) (hN₀ : 0 < N₀)
     (hMin : ∀ (Λ : Lattice n), (∏ i : Fin n, Λ.successiveMin i) ≤ N₀ * Λ.covol)
@@ -185,11 +185,11 @@ theorem section2_mainSum_bound_of_minkowski {n : ℕ} (hn : 0 < n)
       IsDavenportConstant h (b.equivFun '' D)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (Λ : Lattice n), IsCompact D →
       |(Λ.count D : ℝ) - volume.real D / Λ.covol| ≤ C * mainSum Λ D := by
-  refine section2_mainSum_bound_of_L22_L24 hn h D (c24 N₀ hN₀ hMin) (c24_pos N₀ hN₀ hMin) B hB0
+  refine section2_mainSum_bound_of_L22_L24 h D (c24 N₀ hN₀ hMin) (c24_pos N₀ hN₀ hMin) B hB0
     L22 ?_ L61 hDv
   intro j hj hjn Λ b hΛ hCass hD' I hI
   have hspec := (Classical.choose_spec (lemma_2_4_proof j hj hjn N₀ hN₀ hMin)).2
-  rw [c24, dif_pos (show 1 ≤ j ∧ j < n from ⟨hj, hjn⟩)]
+  rw [c24, dite_eq_left (show 1 ≤ j ∧ j < n from ⟨hj, hjn⟩)]
   exact hspec Λ b hΛ hCass D hD' I hI
 
 /-- **Lemma 2.4 without the Cassels hypothesis**: the basis is existentially quantified and
@@ -212,7 +212,7 @@ theorem lemma_2_4_no_cassels {n : ℕ} (j : ℕ) (hj : 1 ≤ j) (hjn : j < n)
 Lemma 2.1 and Lemma 2.4 discharged.**  The remaining hypotheses are Lemma 2.2 (`L22`),
 Proposition 6.1 (`L61`) and the Davenport constant (`hDv`); Minkowski's second theorem enters
 only through `hMin`. -/
-theorem exists_uniform_mainSum_bound_of_minkowski {m n : ℕ} (hn : 0 < n)
+theorem exists_uniform_mainSum_bound_of_minkowski {m n : ℕ}
     (h : ℕ) (D : Space m → Set (Space n)) (hDcpt : ∀ T, IsCompact (D T))
     (N₀ : ℝ) (hN₀ : 0 < N₀)
     (hMin : ∀ (Λ : Lattice n), (∏ i : Fin n, Λ.successiveMin i) ≤ N₀ * Λ.covol)
@@ -232,13 +232,13 @@ theorem exists_uniform_mainSum_bound_of_minkowski {m n : ℕ} (hn : 0 < n)
       IsDavenportConstant h (b.equivFun '' D T)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (Λ : Lattice n) (T : Space m),
       |(Λ.count (D T) : ℝ) - volume.real (D T) / Λ.covol| ≤ C * mainSum Λ (D T) := by
-  refine exists_uniform_mainSum_bound_no_cassels hn h D hDcpt (c24 N₀ hN₀ hMin)
+  refine exists_uniform_mainSum_bound_no_cassels h D hDcpt (c24 N₀ hN₀ hMin)
     (c24_pos N₀ hN₀ hMin) B hB0 ?_ L22 ?_ L61 hDv
   · intro T Λ b hΛ hD hc
     exact lemma_2_1 Λ b hΛ h (D T) hD hc
   · intro j hj hjn T Λ b hΛ hCass hD I hI
     have hspec := (Classical.choose_spec (lemma_2_4_proof j hj hjn N₀ hN₀ hMin)).2
-    rw [c24, dif_pos (show 1 ≤ j ∧ j < n from ⟨hj, hjn⟩)]
+    rw [c24, dite_eq_left (show 1 ≤ j ∧ j < n from ⟨hj, hjn⟩)]
     exact hspec Λ b hΛ hCass (D T) hD I hI
 
 
@@ -254,18 +254,24 @@ def section2ConstantCrude (n h : ℕ) (N c : ℕ → ℝ) (B : ℝ) : ℝ :=
   ∑ j ∈ Finset.range n, if j = 0 then (h : ℝ) ^ n
     else (h : ℝ) ^ (n - j) * N j * c j * (n.choose j : ℝ) * B
 
-theorem section2ConstantCrude_nonneg {n h : ℕ} {N c : ℕ → ℝ} {B : ℝ} (hN : ∀ j, 0 < N j)
-    (hcpos : ∀ j, 0 < c j) (hB0 : 0 ≤ B) : 0 ≤ section2ConstantCrude n h N c B := by
-  simp only [section2ConstantCrude]
-  refine Finset.sum_nonneg fun j _ => ?_
+/-- Every summand of `section2ConstantCrude` is nonnegative. -/
+theorem section2CoeffCrude_nonneg {n h : ℕ} {N c : ℕ → ℝ} {B : ℝ} (hN : ∀ j, 0 < N j)
+    (hcpos : ∀ j, 0 < c j) (hB0 : 0 ≤ B) (j : ℕ) :
+    0 ≤ (if j = 0 then (h : ℝ) ^ n
+      else (h : ℝ) ^ (n - j) * N j * c j * (n.choose j : ℝ) * B) := by
   split_ifs with hj
   · positivity
   · exact mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by positivity) (le_of_lt (hN j)))
       (le_of_lt (hcpos j))) (by positivity)) hB0
 
+theorem section2ConstantCrude_nonneg {n h : ℕ} {N c : ℕ → ℝ} {B : ℝ} (hN : ∀ j, 0 < N j)
+    (hcpos : ∀ j, 0 < c j) (hB0 : 0 ≤ B) : 0 ≤ section2ConstantCrude n h N c B := by
+  simp only [section2ConstantCrude]
+  exact Finset.sum_nonneg fun j _ => section2CoeffCrude_nonneg hN hcpos hB0 j
+
 /-- **The numerical chain of §2 with the crude constant of Lemma 2.2**: `L22` is stated with
 `N j` instead of the paper's `2^j / B_j`, the shape in which `lemma_2_2_crude` proves it. -/
-theorem section2_mainSum_bound_le_crude {n : ℕ} (hn : 0 < n)
+theorem section2_mainSum_bound_le_crude {n : ℕ}
     (h : ℕ) (D : Set (Space n))
     (N : ℕ → ℝ) (hN : ∀ j, 0 < N j)
     (c : ℕ → ℝ) (hcpos : ∀ j, 0 < c j)
@@ -300,27 +306,11 @@ theorem section2_mainSum_bound_le_crude {n : ℕ} (hn : 0 < n)
   have hCeq : section2ConstantCrude n h N c B = ∑ j ∈ Finset.range n, a j := by
     simp only [section2ConstantCrude, ha]
   intro Λ b hΛ hCass hD hDv
-  set y : ℕ → ℝ := fun j => if hj : j < n then V n D j / Λ.lambdaProd ⟨j, hj⟩ else 0 with hy
-  have hyval : ∀ j (hj : j < n), y j = V n D j / Λ.lambdaProd ⟨j, hj⟩ := by
-    intro j hj
-    rw [hy]
-    simp [hj]
-  have hymain : (∑ i : Fin n, V n D i.val / Lattice.lambdaProd Λ i)
-      = ∑ j ∈ Finset.range n, y j := by
-    rw [← Fin.sum_univ_eq_sum_range y n]
-    exact Finset.sum_congr rfl fun i _ => (hyval i.val i.isLt).symm
-  have hynonneg : ∀ j ∈ Finset.range n, 0 ≤ y j := by
-    intro j hj
-    rw [hyval j (Finset.mem_range.mp hj)]
-    exact div_nonneg (V_nonneg D j) (lambdaProd_nonneg Λ _)
+  obtain ⟨y, hymain, hyval, hynonneg⟩ := exists_mainSum_eq_sum_range Λ D
   have hanonneg : ∀ j ∈ Finset.range n, 0 ≤ a j := by
     intro j _
     rw [ha]
-    simp only
-    split_ifs with hj
-    · positivity
-    · exact mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by positivity) (le_of_lt (hN j)))
-        (le_of_lt (hcpos j))) (by positivity)) hB0
+    exact section2CoeffCrude_nonneg hN hcpos hB0 j
   refine (L21 Λ b hΛ hD hDv).trans ?_
   have hterm : ∀ j ∈ Finset.range n,
       (h : ℝ) ^ (n - j) * V n (b.equivFun '' D) j ≤ a j * y j := by
@@ -328,58 +318,32 @@ theorem section2_mainSum_bound_le_crude {n : ℕ} (hn : 0 < n)
     have hjn : j < n := Finset.mem_range.mp hjmem
     rcases Nat.eq_zero_or_pos j with hj0 | hj1
     · subst hj0
-      rw [ha]
-      simp only
-      rw [hyval 0 hn]
-      simp [V_zero, lambdaProd_zero Λ hn]
-    · set P : ℝ := ∏ i : Fin j, Λ.successiveMin (Fin.castLE (Nat.le_of_lt hjn) i) with hP
+      rw [ha, hyval 0 hjn]
+      simp [V_zero]
+    · set P : ℝ := ∏ i : Fin j, Λ.successiveMin (Fin.castLE (Nat.le_of_lt hjn) i)
       have hP0 : 0 ≤ P := Finset.prod_nonneg fun i _ => successiveMin_nonneg Λ _
-      have hK : (0 : ℝ) ≤ N j / P := div_nonneg (le_of_lt (hN j)) hP0
-      have h22 := L22 Λ b hΛ hCass hD j hj1 (by omega)
-      have hprodeq : (∏ i : Fin j, Λ.successiveMin (⟨i.val, by omega⟩ : Fin n)) = P := by
-        refine Finset.prod_congr rfl fun i _ => ?_
-        congr 1
-      rw [hprodeq] at h22
-      have hsum : ∑ I ∈ Finset.powersetCard j Finset.univ,
-            N j * volDI b D I / P
-          ≤ (n.choose j : ℝ) * (N j * (c j * V' n D j) / P) := by
-        have hcongr : ∀ I ∈ Finset.powersetCard j Finset.univ,
-            N j * volDI b D I / P = (N j / P) * volDI b D I := by
-          intro I _
-          ring
-        calc ∑ I ∈ Finset.powersetCard j Finset.univ, N j * volDI b D I / P
-            = ∑ I ∈ Finset.powersetCard j Finset.univ, (N j / P) * volDI b D I :=
-              Finset.sum_congr rfl hcongr
-          _ = (N j / P) * ∑ I ∈ Finset.powersetCard j Finset.univ, volDI b D I :=
-              (Finset.mul_sum _ _ _).symm
-          _ ≤ (N j / P) * ∑ I ∈ Finset.powersetCard j Finset.univ, (c j * V' n D j) := by
-              refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun I hI => ?_) hK
-              exact L24 j hj1 hjn Λ b hΛ hCass hD I (Finset.mem_powersetCard.mp hI).2
-          _ = (n.choose j : ℝ) * (N j * (c j * V' n D j) / P) := by
-              rw [Finset.sum_const, Finset.card_powersetCard, Finset.card_univ,
-                Fintype.card_fin, nsmul_eq_mul]
-              ring
-      have hnum : N j * (c j * V' n D j) ≤ N j * (c j * (B * V n D j)) := by
-        refine mul_le_mul_of_nonneg_left ?_ (le_of_lt (hN j))
-        exact mul_le_mul_of_nonneg_left (L61 j hjn) (le_of_lt (hcpos j))
-      have hdiv : N j * (c j * V' n D j) / P ≤ N j * (c j * (B * V n D j)) / P :=
-        div_le_div_of_nonneg_right hnum hP0
+      have hsum := sum_div_le_card_mul (Finset.powersetCard j Finset.univ) (K := N j) (D := P)
+        (c := c j) (V := V' n D j) (f := V n (b.equivFun '' D) j) (g := volDI b D)
+        (le_of_lt (hN j)) hP0 (L22 Λ b hΛ hCass hD j hj1 (by omega))
+        (fun I hI => L24 j hj1 hjn Λ b hΛ hCass hD I (Finset.mem_powersetCard.mp hI).2)
+      rw [Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin] at hsum
       have hstep : (h : ℝ) ^ (n - j) * V n (b.equivFun '' D) j
           ≤ (h : ℝ) ^ (n - j) * ((n.choose j : ℝ) *
               (N j * (c j * (B * V n D j)) / P)) := by
         refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-        exact (h22.trans hsum).trans (mul_le_mul_of_nonneg_left hdiv (by positivity))
-      have hLP : Λ.lambdaProd ⟨j, hjn⟩ = P := lambdaProd_eq_prod Λ j hjn
-      rw [hyval j hjn, hLP]
-      have hjne : ¬ (j = 0) := by omega
-      simp only [ha, hjne, ite_false]
+        refine hsum.trans ?_
+        refine mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right ?_ hP0) (by positivity)
+        exact mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_left (L61 j hjn) (le_of_lt (hcpos j))) (le_of_lt (hN j))
+      rw [hyval j hjn, lambdaProd_eq_prod Λ j hjn]
+      simp only [ha, hj1.ne', ite_false]
       refine hstep.trans (le_of_eq ?_)
       ring
   calc ∑ j ∈ Finset.range n, (h : ℝ) ^ (n - j) * V n (b.equivFun '' D) j
       ≤ ∑ j ∈ Finset.range n, a j * y j := Finset.sum_le_sum hterm
     _ ≤ (∑ j ∈ Finset.range n, a j) * ∑ j ∈ Finset.range n, y j :=
         sum_mul_sum_le _ a y hanonneg hynonneg
-    _ = (∑ j ∈ Finset.range n, a j) * mainSum Λ D := by rw [mainSum, hymain]
+    _ = (∑ j ∈ Finset.range n, a j) * mainSum Λ D := by rw [hymain]
     _ = section2ConstantCrude n h N c B * mainSum Λ D := by rw [hCeq]
 
 /-- **§2 with only Minkowski's second theorem, Proposition 6.1 and the Davenport constant.**
@@ -406,13 +370,13 @@ theorem section2_mainSum_bound_of_minkowski_no_L22 {n : ℕ} (hn : 0 < n)
     section2ConstantCrude_nonneg hN hc24 hB0, ?_⟩
   intro Λ hD
   obtain ⟨b, hb, hbc⟩ := cassels_basis_exists Λ
-  refine section2_mainSum_bound_le_crude hn h D N hN (c24 (N n) hNn hMinN) hc24 B hB0
+  refine section2_mainSum_bound_le_crude h D N hN (c24 (N n) hNn hMinN) hc24 B hB0
     (fun Λ b hΛ hD hc => lemma_2_1 Λ b hΛ h D hD hc)
     (fun Λ b hΛ hCass hD j hj hjn => lemma_2_2_crude N hN hMin Λ b hΛ D j hj hjn)
     ?_ L61 Λ b hb hbc hD (hDv Λ b hb)
   intro j hj hjn Λ' b' hΛ' hCass' hD' I hI
   have hspec := (Classical.choose_spec (lemma_2_4_proof j hj hjn (N n) hNn hMinN)).2
-  rw [c24, dif_pos (show 1 ≤ j ∧ j < n from ⟨hj, hjn⟩)]
+  rw [c24, dite_eq_left (show 1 ≤ j ∧ j < n from ⟨hj, hjn⟩)]
   exact hspec Λ' b' hΛ' hCass' D hD' I hI
 
 /-- **§2 with only Minkowski's second theorem, Proposition 6.1 and the Davenport constant**,
@@ -438,13 +402,13 @@ theorem exists_uniform_mainSum_bound_of_minkowski_no_L22 {m n : ℕ} (hn : 0 < n
     section2ConstantCrude_nonneg hN hc24 hB0, ?_⟩
   intro Λ T
   obtain ⟨b, hb, hbc⟩ := cassels_basis_exists Λ
-  refine section2_mainSum_bound_le_crude hn h (D T) N hN (c24 (N n) hNn hMinN) hc24 B hB0
+  refine section2_mainSum_bound_le_crude h (D T) N hN (c24 (N n) hNn hMinN) hc24 B hB0
     (fun Λ b hΛ hD hc => lemma_2_1 Λ b hΛ h (D T) hD hc)
     (fun Λ b hΛ hCass hD j hj hjn => lemma_2_2_crude N hN hMin Λ b hΛ (D T) j hj hjn)
     ?_ (L61 T) Λ b hb hbc (hDcpt T) (hDv T Λ b hb)
   intro j hj hjn Λ' b' hΛ' hCass' hD' I hI
   have hspec := (Classical.choose_spec (lemma_2_4_proof j hj hjn (N n) hNn hMinN)).2
-  rw [c24, dif_pos (show 1 ≤ j ∧ j < n from ⟨hj, hjn⟩)]
+  rw [c24, dite_eq_left (show 1 ≤ j ∧ j < n from ⟨hj, hjn⟩)]
   exact hspec Λ' b' hΛ' hCass' (D T) hD' I hI
 
 /-- **The §2 bound with the Davenport constant in the form §4's Lemma 4.1 supplies it**: one `h`

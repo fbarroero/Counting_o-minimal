@@ -42,14 +42,13 @@ theorem section2_mainSum_bound_unconditional {n : ℕ} (hn : 0 < n)
   have hN : ∀ j, 0 < N j := by
     intro j
     by_cases hj : 0 < j
-    · rw [hNdef]; simp only [dif_pos hj]
+    · simp only [hNdef, dite_eq_left hj]
       exact (Classical.choose_spec (hex j hj)).1
-    · rw [hNdef]; simp only [dif_neg hj]
-      norm_num
+    · simp [hNdef, dite_eq_right hj]
   have hMin : ∀ (j : ℕ), 0 < j → ∀ L : Lattice j,
       (∏ i : Fin j, L.successiveMin i) ≤ N j * L.covol := by
     intro j hj L
-    rw [hNdef]; simp only [dif_pos hj]
+    simp only [hNdef, dite_eq_left hj]
     exact (Classical.choose_spec (hex j hj)).2 L
   exact Statement.section2_mainSum_bound_of_minkowski_no_L22 hn h D N hN hMin B hB0 L61 hDv
 

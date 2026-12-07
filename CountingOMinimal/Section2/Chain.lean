@@ -44,10 +44,15 @@ Proved (no `sorry`, no `sorryAx`):
 * `lambdaProd_eq_prod`: `Λ.lambdaProd Λ ⟨j, _⟩ = ∏ i : Fin j, λ_{i+1}`, the index shift between
   `Basic.lean`'s `lambdaProd` and the `∏ i : Fin j, Λ.successiveMin …` of Lemma 2.2 (the two are
   in fact definitionally equal; the lemma records the shape used below);
+* `exists_mainSum_eq_sum_range`: `mainSum Λ D` as a `Finset.range`-sum of the nonnegative terms
+  `V_j(D)/(λ₁ ⋯ λ_j)` (extended by `0` off `range n`), the shape in which the sum is estimated;
 * `sum_mul_sum_le`: `∑ a_j y_j ≤ (∑ a_j)(∑ y_j)` for nonnegative `a_j`, `y_j` — the step that
   collects the per-`j` coefficients into one constant;
-* `section2Constant` (with `section2Constant_nonneg`): the explicit constant of the chain,
-  `∑_{j<n} h^{n−j}·2^j·c_j·(n choose j)·B/B_j`, and `hⁿ` for `j = 0`;
+* `sum_div_le_card_mul`: `∑_{|I|=j} K·Vol_j(D_I)/D ≤ (n choose j)·K·(c V)/D` for nonnegative `K`,
+  `D` and `Vol_j(D_I) ≤ c V` — the step that bounds the sum of Lemma 2.2 by its `n.choose j`
+  summands;
+* `section2Constant` (with `section2Coeff_nonneg` and `section2Constant_nonneg`): the explicit
+  constant of the chain, `∑_{j<n} h^{n−j}·2^j·c_j·(n choose j)·B/B_j`, and `hⁿ` for `j = 0`;
 * `section2_mainSum_bound_le`: the chain with that explicit constant;
 * `section2_mainSum_bound`: the same with `∃ C, 0 ≤ C`;
 * `section2_mainSum_bound_of_cassels`: the same with the basis `b` eliminated, Cassels' Lemma 8
@@ -145,6 +150,22 @@ noncomputable section
 
 /-! ## The summation lemmas -/
 
+/-- `mainSum Λ D` as a `Finset.range`-sum of the paper's `V_j(D)/(λ₁ ⋯ λ_j)`, extended by `0` off
+`range n`, together with the two facts the summation below needs: the value of each term and its
+nonnegativity. -/
+theorem exists_mainSum_eq_sum_range {n : ℕ} (Λ : Lattice n) (D : Set (Space n)) :
+    ∃ y : ℕ → ℝ, mainSum Λ D = ∑ j ∈ Finset.range n, y j ∧
+      (∀ j (hj : j < n), y j = V n D j / Λ.lambdaProd ⟨j, hj⟩) ∧
+      ∀ j ∈ Finset.range n, 0 ≤ y j := by
+  refine ⟨fun j => if hj : j < n then V n D j / Λ.lambdaProd ⟨j, hj⟩ else 0, ?_, ?_, ?_⟩
+  · rw [mainSum, ← Fin.sum_univ_eq_sum_range _ n]
+    exact Finset.sum_congr rfl fun i _ => by simp [i.isLt]
+  · intro j hj
+    simp [hj]
+  · intro j hj
+    simp only [Finset.mem_range.mp hj, ↓reduceDIte]
+    exact div_nonneg (V_nonneg D j) (lambdaProd_nonneg Λ _)
+
 /-- For nonnegative summands, `∑ a_j y_j ≤ (∑ a_j)(∑ y_j)`: this is how the per-`j`
 coefficients of the paper's chain are absorbed into one constant. -/
 theorem sum_mul_sum_le {ι : Type*} (s : Finset ι) (a y : ι → ℝ)
@@ -154,6 +175,19 @@ theorem sum_mul_sum_le {ι : Type*} (s : Finset ι) (a y : ι → ℝ)
     refine Finset.sum_le_sum fun i hi => ?_
     exact mul_le_mul_of_nonneg_left (Finset.single_le_sum hy hi) (ha i hi)
   rwa [← Finset.sum_mul] at h1
+
+/-- For nonnegative summands `g i ≤ c V` and a nonnegative coefficient `K` and denominator `D`,
+`∑ K g i / D ≤ card · (K (c V) / D)`: this is how the per-`j` sum of Lemma 2.2 is bounded by its
+`#powersetCard j univ = n.choose j` summands. -/
+theorem sum_div_le_card_mul {ι : Type*} (s : Finset ι) {K D c V f : ℝ} {g : ι → ℝ}
+    (hK : 0 ≤ K) (hD : 0 ≤ D) (hfg : f ≤ ∑ i ∈ s, K * g i / D)
+    (hg : ∀ i ∈ s, g i ≤ c * V) :
+    f ≤ (s.card : ℝ) * (K * (c * V) / D) := by
+  refine hfg.trans ?_
+  calc ∑ i ∈ s, K * g i / D ≤ ∑ i ∈ s, K * (c * V) / D :=
+        Finset.sum_le_sum fun i hi =>
+          div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (hg i hi) hK) hD
+    _ = (s.card : ℝ) * (K * (c * V) / D) := by rw [Finset.sum_const, nsmul_eq_mul]
 
 /-! ## The constant of the chain -/
 
@@ -168,15 +202,20 @@ def section2Constant (n h : ℕ) (c : ℕ → ℝ) (B : ℝ) : ℝ :=
   ∑ j ∈ Finset.range n, if j = 0 then (h : ℝ) ^ n
     else (h : ℝ) ^ (n - j) * (2 : ℝ) ^ j * c j * (n.choose j : ℝ) * B / unitBallVolume j
 
+/-- Every summand of `section2Constant` is nonnegative. -/
+theorem section2Coeff_nonneg {n h : ℕ} {c : ℕ → ℝ} {B : ℝ} (hcpos : ∀ j, 0 < c j)
+    (hB0 : 0 ≤ B) (j : ℕ) :
+    0 ≤ (if j = 0 then (h : ℝ) ^ n
+      else (h : ℝ) ^ (n - j) * (2 : ℝ) ^ j * c j * (n.choose j : ℝ) * B / unitBallVolume j) := by
+  split_ifs with hj
+  · positivity
+  · exact div_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by positivity) (by positivity))
+      (le_of_lt (hcpos j))) (by positivity)) hB0) measureReal_nonneg
+
 theorem section2Constant_nonneg {n h : ℕ} {c : ℕ → ℝ} {B : ℝ} (hcpos : ∀ j, 0 < c j)
     (hB0 : 0 ≤ B) : 0 ≤ section2Constant n h c B := by
   simp only [section2Constant]
-  refine Finset.sum_nonneg fun j _ => ?_
-  split_ifs with hj
-  · positivity
-  · refine div_nonneg ?_ measureReal_nonneg
-    exact mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by positivity) (by positivity))
-      (le_of_lt (hcpos j))) (by positivity)) hB0
+  exact Finset.sum_nonneg fun j _ => section2Coeff_nonneg hcpos hB0 j
 
 /-! ## The §2 chain -/
 
@@ -194,7 +233,7 @@ Davenport set with constant `h`,
 
 The value of `C` is the sum over `j < n` of the coefficients produced by the three lemmas:
 `h^{n−j}·2^j·c_j·(n choose j)·B/B_j` for `j ≥ 1`, and `hⁿ` for `j = 0`. -/
-theorem section2_mainSum_bound_le {n : ℕ} (hn : 0 < n)
+theorem section2_mainSum_bound_le {n : ℕ}
     (h : ℕ) (D : Set (Space n))
     (c : ℕ → ℝ) (hcpos : ∀ j, 0 < c j)
     (B : ℝ) (hB0 : 0 ≤ B)
@@ -233,28 +272,11 @@ theorem section2_mainSum_bound_le {n : ℕ} (hn : 0 < n)
     simp only [section2Constant, ha]
   intro Λ b hΛ hCass hD hDv
   -- the paper's `y_j`, extended by `0` off `range n`, so that `mainSum` is a `range`-sum
-  set y : ℕ → ℝ := fun j => if hj : j < n then V n D j / Λ.lambdaProd ⟨j, hj⟩ else 0 with hy
-  have hyval : ∀ j (hj : j < n), y j = V n D j / Λ.lambdaProd ⟨j, hj⟩ := by
-    intro j hj
-    rw [hy]
-    simp [hj]
-  have hymain : (∑ i : Fin n, V n D i.val / Lattice.lambdaProd Λ i)
-      = ∑ j ∈ Finset.range n, y j := by
-    rw [← Fin.sum_univ_eq_sum_range y n]
-    exact Finset.sum_congr rfl fun i _ => (hyval i.val i.isLt).symm
-  have hynonneg : ∀ j ∈ Finset.range n, 0 ≤ y j := by
-    intro j hj
-    rw [hyval j (Finset.mem_range.mp hj)]
-    exact div_nonneg (V_nonneg D j) (lambdaProd_nonneg Λ _)
+  obtain ⟨y, hymain, hyval, hynonneg⟩ := exists_mainSum_eq_sum_range Λ D
   have hanonneg : ∀ j ∈ Finset.range n, 0 ≤ a j := by
     intro j _
     rw [ha]
-    simp only
-    split_ifs with hj
-    · positivity
-    · refine div_nonneg ?_ measureReal_nonneg
-      exact mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by positivity) (by positivity))
-        (le_of_lt (hcpos j))) (by positivity)) hB0
+    exact section2Coeff_nonneg hcpos hB0 j
   refine (L21 Λ b hΛ hD hDv).trans ?_
   -- the termwise bound
   have hterm : ∀ j ∈ Finset.range n,
@@ -264,69 +286,39 @@ theorem section2_mainSum_bound_le {n : ℕ} (hn : 0 < n)
     rcases Nat.eq_zero_or_pos j with hj0 | hj1
     · -- `j = 0`: both sides are `hⁿ`
       subst hj0
-      rw [ha]
-      simp only
-      rw [hyval 0 hn]
-      simp [V_zero, lambdaProd_zero Λ hn]
+      rw [ha, hyval 0 hjn]
+      simp [V_zero, lambdaProd_zero Λ hjn]
     · -- `j ≥ 1`: Lemmas 2.2 and 2.4 and Proposition 6.1
-      set P : ℝ := ∏ i : Fin j, Λ.successiveMin (Fin.castLE (Nat.le_of_lt hjn) i) with hP
+      set P : ℝ := ∏ i : Fin j, Λ.successiveMin (Fin.castLE (Nat.le_of_lt hjn) i)
       have hP0 : 0 ≤ P := Finset.prod_nonneg fun i _ => successiveMin_nonneg Λ _
       have hBj0 : (0 : ℝ) ≤ unitBallVolume j := measureReal_nonneg
-      have hK : (0 : ℝ) ≤ (2 : ℝ) ^ j / (unitBallVolume j * P) :=
-        div_nonneg (by positivity) (mul_nonneg hBj0 hP0)
-      -- Lemma 2.2
-      have h22 := L22 Λ b hΛ hCass hD j hj1 (by omega)
       -- the sum of Lemma 2.2, bounded termwise by Lemma 2.4
-      have hsum : ∑ I ∈ Finset.powersetCard j Finset.univ,
-            (2 : ℝ) ^ j * volDI b D I / (unitBallVolume j * P)
-          ≤ (n.choose j : ℝ) * ((2 : ℝ) ^ j * (c j * V' n D j) /
-              (unitBallVolume j * P)) := by
-        have hcongr : ∀ I ∈ Finset.powersetCard j Finset.univ,
-            (2 : ℝ) ^ j * volDI b D I / (unitBallVolume j * P)
-              = ((2 : ℝ) ^ j / (unitBallVolume j * P)) * volDI b D I := by
-          intro I _
-          ring
-        calc ∑ I ∈ Finset.powersetCard j Finset.univ,
-              (2 : ℝ) ^ j * volDI b D I / (unitBallVolume j * P)
-            = ∑ I ∈ Finset.powersetCard j Finset.univ,
-                ((2 : ℝ) ^ j / (unitBallVolume j * P)) * volDI b D I :=
-              Finset.sum_congr rfl hcongr
-          _ = ((2 : ℝ) ^ j / (unitBallVolume j * P)) *
-                ∑ I ∈ Finset.powersetCard j Finset.univ, volDI b D I :=
-              (Finset.mul_sum _ _ _).symm
-          _ ≤ ((2 : ℝ) ^ j / (unitBallVolume j * P)) *
-                ∑ I ∈ Finset.powersetCard j Finset.univ, (c j * V' n D j) := by
-              refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun I hI => ?_) hK
-              exact L24 j hj1 hjn Λ b hΛ hCass hD I (Finset.mem_powersetCard.mp hI).2
-          _ = (n.choose j : ℝ) * ((2 : ℝ) ^ j * (c j * V' n D j) /
-                (unitBallVolume j * P)) := by
-              rw [Finset.sum_const, Finset.card_powersetCard, Finset.card_univ,
-                Fintype.card_fin, nsmul_eq_mul]
-              ring
+      have hsum := sum_div_le_card_mul (Finset.powersetCard j Finset.univ) (K := (2 : ℝ) ^ j)
+        (D := unitBallVolume j * P) (c := c j) (V := V' n D j) (f := V n (b.equivFun '' D) j)
+        (g := volDI b D) (by positivity) (mul_nonneg hBj0 hP0)
+        (L22 Λ b hΛ hCass hD j hj1 (by omega))
+        (fun I hI => L24 j hj1 hjn Λ b hΛ hCass hD I (Finset.mem_powersetCard.mp hI).2)
+      rw [Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin] at hsum
       -- multiply by `h^{n−j} ≥ 0` and replace `V'_j` by `B V_j`
-      have hnum : (2 : ℝ) ^ j * (c j * V' n D j) ≤ (2 : ℝ) ^ j * (c j * (B * V n D j)) := by
-        refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-        exact mul_le_mul_of_nonneg_left (L61 j hjn) (le_of_lt (hcpos j))
-      have hdiv : (2 : ℝ) ^ j * (c j * V' n D j) / (unitBallVolume j * P)
-          ≤ (2 : ℝ) ^ j * (c j * (B * V n D j)) / (unitBallVolume j * P) :=
-        div_le_div_of_nonneg_right hnum (mul_nonneg hBj0 hP0)
       have hstep : (h : ℝ) ^ (n - j) * V n (b.equivFun '' D) j
           ≤ (h : ℝ) ^ (n - j) * ((n.choose j : ℝ) *
               ((2 : ℝ) ^ j * (c j * (B * V n D j)) / (unitBallVolume j * P))) := by
         refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-        exact (h22.trans hsum).trans (mul_le_mul_of_nonneg_left hdiv (by positivity))
+        refine hsum.trans ?_
+        refine mul_le_mul_of_nonneg_left
+          (div_le_div_of_nonneg_right ?_ (mul_nonneg hBj0 hP0)) (by positivity)
+        exact mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_left (L61 j hjn) (le_of_lt (hcpos j))) (by positivity)
       -- rewrite the right-hand side as `a j * y j`
-      have hLP : Λ.lambdaProd ⟨j, hjn⟩ = P := lambdaProd_eq_prod Λ j hjn
-      rw [hyval j hjn, hLP]
-      have hjne : ¬ (j = 0) := by omega
-      simp only [ha, hjne, ite_false]
+      rw [hyval j hjn, lambdaProd_eq_prod Λ j hjn]
+      simp only [ha, hj1.ne', ite_false]
       refine hstep.trans (le_of_eq ?_)
       ring
   calc ∑ j ∈ Finset.range n, (h : ℝ) ^ (n - j) * V n (b.equivFun '' D) j
       ≤ ∑ j ∈ Finset.range n, a j * y j := Finset.sum_le_sum hterm
     _ ≤ (∑ j ∈ Finset.range n, a j) * ∑ j ∈ Finset.range n, y j :=
         sum_mul_sum_le _ a y hanonneg hynonneg
-    _ = (∑ j ∈ Finset.range n, a j) * mainSum Λ D := by rw [mainSum, hymain]
+    _ = (∑ j ∈ Finset.range n, a j) * mainSum Λ D := by rw [hymain]
     _ = section2Constant n h c B * mainSum Λ D := by rw [hCeq]
 
 /-- **The numerical chain of §2** (Barroero–Widmer, pp. 4938–4941), with the constant
@@ -338,7 +330,7 @@ Fix a Davenport constant `h`, a compact `D ⊆ ℝⁿ`, constants `c j` of Lemma
 only on `n`, `h`, the `c j` and `B` — in particular not on the lattice — bounds
 `| |D ∩ Λ| − Vol(D)/det Λ |` by `C ∑_{j=0}^{n−1} V_j(D)/(λ₁ ⋯ λ_j)` for every lattice `Λ` and
 every `ℤ`-basis `b = (v₁, …, vₙ)` of `Λ` with `|vᵢ| ≤ i λᵢ`. -/
-theorem section2_mainSum_bound {n : ℕ} (hn : 0 < n)
+theorem section2_mainSum_bound {n : ℕ}
     (h : ℕ) (D : Set (Space n))
     (c : ℕ → ℝ) (hcpos : ∀ j, 0 < c j)
     (B : ℝ) (hB0 : 0 ≤ B)
@@ -366,7 +358,7 @@ theorem section2_mainSum_bound {n : ℕ} (hn : 0 < n)
       (∀ i : Fin n, eucNorm (b i) ≤ ((i : ℕ) + 1) * Λ.successiveMin i) →
       IsCompact D → IsDavenportConstant h (b.equivFun '' D) →
       |(Λ.count D : ℝ) - volume.real D / Λ.covol| ≤ C * mainSum Λ D :=  ⟨section2Constant n h c B, section2Constant_nonneg hcpos hB0,
-    section2_mainSum_bound_le hn h D c hcpos B hB0 L21 L22 L24 L61⟩
+    section2_mainSum_bound_le h D c hcpos B hB0 L21 L22 L24 L61⟩
 
 /-- **The §2 chain, uniformly over a family of compact sets.**
 
@@ -378,7 +370,7 @@ For the paper's family `Z_T` one takes `D T = closure (fiber Z T)`: `L21`–`L24
 2.2, 2.4, the Davenport constant is the uniform `M_Z` of Lemma 4.1 (which is uniform in `T` *and*
 in the endomorphism), and `L61` is the conclusion of Proposition 6.1 together with Lemma 5.4
 (`V_j(Z_T) = V_j(cl Z_T)`). -/
-theorem exists_uniform_mainSum_bound {m n : ℕ} (hn : 0 < n)
+theorem exists_uniform_mainSum_bound {m n : ℕ}
     (h : ℕ) (D : Space m → Set (Space n)) (hDcpt : ∀ T, IsCompact (D T))
     (c : ℕ → ℝ) (hcpos : ∀ j, 0 < c j)
     (B : ℝ) (hB0 : 0 ≤ B)
@@ -413,7 +405,7 @@ theorem exists_uniform_mainSum_bound {m n : ℕ} (hn : 0 < n)
   refine ⟨section2Constant n h c B, section2Constant_nonneg hcpos hB0, ?_⟩
   intro Λ T
   obtain ⟨b, hb, hbc⟩ := hCassels Λ
-  exact section2_mainSum_bound_le hn h (D T) c hcpos B hB0
+  exact section2_mainSum_bound_le h (D T) c hcpos B hB0
     (L21 T) (L22 T) (fun j hj hjn => L24 j hj hjn T) (L61 T)
     Λ b hb hbc (hDcpt T) (hDv T Λ b hb)
 
@@ -444,7 +436,7 @@ The conclusion therefore has the quantifier order of Theorem 1.3 for `D`:
 
 with `C` depending only on `n`, `h`, `B` and the constants of Lemma 2.4 — in particular not on
 the lattice. -/
-theorem section2_mainSum_bound_of_cassels {n : ℕ} (hn : 0 < n)
+theorem section2_mainSum_bound_of_cassels {n : ℕ}
     (h : ℕ) (D : Set (Space n))
     (c : ℕ → ℝ) (hcpos : ∀ j, 0 < c j)
     (B : ℝ) (hB0 : 0 ≤ B)
@@ -475,7 +467,7 @@ theorem section2_mainSum_bound_of_cassels {n : ℕ} (hn : 0 < n)
       IsDavenportConstant h (b.equivFun '' D)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (Λ : Lattice n), IsCompact D →
       |(Λ.count D : ℝ) - volume.real D / Λ.covol| ≤ C * mainSum Λ D := by
-  obtain ⟨C, hC0, hC⟩ := section2_mainSum_bound hn h D c hcpos B hB0 L21 L22 L24 L61
+  obtain ⟨C, hC0, hC⟩ := section2_mainSum_bound h D c hcpos B hB0 L21 L22 L24 L61
   refine ⟨C, hC0, fun Λ hD => ?_⟩
   obtain ⟨b, hb, hbc⟩ := hCassels Λ
   exact hC Λ b hb hbc hD (hDv Λ b hb)
@@ -505,7 +497,7 @@ as explicit hypotheses and are free of `sorryAx`.
 
 What remains assumed here, and nothing else: the three numbered lemmas of §2, Cassels' Lemma 8,
 and the conclusion `V'_j(D) ≤ B V_j(D)` of Proposition 6.1 (`L61`). -/
-theorem section2_mainSum_bound_of_section2 {n : ℕ} (hn : 0 < n)
+theorem section2_mainSum_bound_of_section2 {n : ℕ}
     (h : ℕ) (D : Set (Space n))
     (B : ℝ) (hB0 : 0 ≤ B)
     (L61 : ∀ j : ℕ, j < n → V' n D j ≤ B * V n D j)
@@ -528,7 +520,7 @@ theorem section2_mainSum_bound_of_section2 {n : ℕ} (hn : 0 < n)
       exact (Classical.choose_spec (lemma_2_4 (n := n) j h.1 h.2)).1
     · simp only [c, h]
       norm_num
-  refine section2_mainSum_bound_of_cassels hn h D c hcpos B hB0 ?_ ?_ ?_ L61 hCassels hDv
+  refine section2_mainSum_bound_of_cassels h D c hcpos B hB0 ?_ ?_ ?_ L61 hCassels hDv
   · -- Lemma 2.1
     intro Λ b hΛ hD hc
     exact lemma_2_1 Λ b hΛ h D hD hc
