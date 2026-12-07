@@ -822,3 +822,31 @@ the "port the cylindrical structure" plan is dead for good.
 
 The residual the member isolates, `IsCubeImageRegionStep`, is the remaining geometric input with
 the full induction derived from it.
+
+### 5m-quinquies. The cheap route does not exist — and that is now known, not hoped
+
+The strategic question for `UF_m` was whether the `WindowLocus` trick (avoid proving the good locus
+definable by defining a *larger* first-order set from explicit real witnesses) generalises from
+`Space 1` to `Space m`, which would have given `UF_m` from `CD_m` alone at every dimension.
+
+**It generalises, and it is not enough.** `Section3/WindowGen.lean` (the member's file) does the
+general-`m` construction: every quantifier stays over a real or a coordinate block (no
+quantification over functions or over `ℕ`, so no map calculus needed), with a block calculus for
+`pair`-nestings and a shrinking-witness replacement for van den Dries' `Normal`. What it buys is
+**definability** of the window locus, and `windowLocusG_subset_locConst`.
+
+What it does *not* buy is **density**. Density at general `m` is still the non-normal height
+argument (`GoodFiberDensity.lean`'s β), and no amount of definability supplies it.
+
+So the state of `UF_m` is now sharp and attributable to exactly one ingredient:
+
+| ingredient | status |
+|---|---|
+| chart-free cell geometry (open ⟺ full-dimensional) | proved, all `n` |
+| low-dimensional cells of `UF_2` | proved |
+| definability of a good locus, all `m` | available (window construction) |
+| **density of the good locus at general `m`** | **the one thing missing** |
+| `CD_3` from `UF_2` + `RefinedBase 2` | proved |
+
+That is a better place to stop than a list of partial constructions: the remaining problem is one
+analytic argument, not a mixture of geometry, representation and analysis.
