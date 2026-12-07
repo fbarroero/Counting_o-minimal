@@ -37,8 +37,6 @@ import Mathlib
 import CountingOMinimal.Statement.Basic
 import CountingOMinimal.Section2.Foundation
 
-set_option maxHeartbeats 2000000
-
 noncomputable section
 namespace CountingOMinimal
 open Set Module Function
@@ -131,12 +129,13 @@ theorem Lattice.finite_inter_closedBall {n : ℕ} (Λ : Lattice n) (R : ℝ) :
     Set.Finite (Metric.closedBall (0 : Space n) R ∩ (Λ.toSubmodule : Set (Space n))) :=
   Λ.finite_inter_isBounded Metric.isBounded_closedBall
 
-/-- The minimum of `eucNorm` over a non-empty closed subset of a lattice is attained. -/
-theorem Lattice.exists_min_eucNorm {n : ℕ} (Λ : Lattice n) {S : Set (Space n)}
-    (hS : S.Nonempty) (hclosed : IsClosed S) (_hsub : S ⊆ (Λ.toSubmodule : Set (Space n))) :
+/-- The minimum of `eucNorm` over a non-empty closed set is attained (no lattice is needed:
+`eucNorm` is coercive and `Space n` is finite dimensional). -/
+theorem Lattice.exists_min_eucNorm {n : ℕ} {S : Set (Space n)}
+    (hS : S.Nonempty) (hclosed : IsClosed S) :
     ∃ x ∈ S, ∀ y ∈ S, eucNorm x ≤ eucNorm y := by
   obtain ⟨x₀, hx₀⟩ := hS
-  set R := eucNorm x₀ with hR
+  set R := eucNorm x₀
   have hKne : (S ∩ Metric.closedBall (0 : Space n) R).Nonempty := by
     refine ⟨x₀, hx₀, ?_⟩
     simp only [Metric.mem_closedBall, dist_zero_right]
@@ -249,7 +248,7 @@ theorem Lattice.exists_min_eucNorm' (Λ : Lattice n) {S : Set (Space n)} (hS : S
     (hsub : S ⊆ (Λ.toSubmodule : Set (Space n))) :
     ∃ x ∈ S, ∀ y ∈ S, eucNorm x ≤ eucNorm y := by
   obtain ⟨x₀, hx₀⟩ := hS
-  set A : Set (Space n) := {y | y ∈ S ∧ eucNorm y ≤ eucNorm x₀} with hA
+  set A : Set (Space n) := {y | y ∈ S ∧ eucNorm y ≤ eucNorm x₀}
   have hAne : A.Nonempty := ⟨x₀, hx₀, le_rfl⟩
   have hfin : A.Finite := by
     have h1 : A ⊆ Metric.closedBall (0 : Space n) (eucNorm x₀) ∩ (Λ.toSubmodule : Set (Space n)) := by
@@ -285,11 +284,10 @@ theorem gnext_spec (Λ : Lattice n) {m : ℕ} (w : Fin m → Space n)
     (hne : (greedySet Λ w).Nonempty) :
     gnext Λ w ∈ greedySet Λ w ∧
       ∀ y ∈ greedySet Λ w, eucNorm (gnext Λ w) ≤ eucNorm y := by
-  classical
   have h := (Λ.exists_min_eucNorm' hne (greedySet_subset Λ w)).choose_spec
   have hg : gnext Λ w = (Λ.exists_min_eucNorm' hne (greedySet_subset Λ w)).choose := by
     unfold gnext
-    exact dif_pos hne
+    exact dite_eq_left hne
   rw [hg]
   exact h
 
@@ -405,12 +403,10 @@ variable {n : ℕ}
 
 theorem greedyChain_span_real (Λ : Lattice n) :
     Submodule.span ℝ (Set.range (greedyChain Λ)) = ⊤ := by
-  have hind : LinearIndependent ℝ (greedyChain Λ) := (isGreedy_greedyChain Λ).indep
   have h1 : finrank ℝ (Submodule.span ℝ (Set.range (greedyChain Λ))) = n := by
-    rw [finrank_span_eq_card hind]
+    rw [finrank_span_eq_card (isGreedy_greedyChain Λ).indep]
     simp
-  refine Submodule.eq_top_of_finrank_eq ?_
-  simp [h1]
+  exact Submodule.eq_top_of_finrank_eq (by simpa using h1)
 
 /-- **Cassels' bound, reduced to the exactness of the greedy flag.**  If the greedy chain
 `w_0, …, w_{n-1}` generates `Λ` over `ℤ`, then it is a `ℤ`-basis of `Λ` whose `i`-th vector has
@@ -419,27 +415,23 @@ theorem exists_cassels_basis_of_greedy_span (Λ : Lattice n)
     (hspan : Λ.toSubmodule = Submodule.span ℤ (Set.range (greedyChain Λ))) :
     ∃ b : Basis (Fin n) ℝ (Space n), Λ.toSubmodule = Submodule.span ℤ (Set.range b) ∧
       ∀ i : Fin n, eucNorm (b i) ≤ ((i : ℕ) + 1) * Λ.successiveMin i := by
-  have hind : LinearIndependent ℝ (greedyChain Λ) := (isGreedy_greedyChain Λ).indep
   set b : Basis (Fin n) ℝ (Space n) :=
-    Basis.mk hind (by rw [greedyChain_span_real]) with hbdef
-  have hb : ∀ i, b i = greedyChain Λ i := fun i => congrFun (Basis.coe_mk hind _) i
+    Basis.mk (isGreedy_greedyChain Λ).indep (by rw [greedyChain_span_real])
+  have hb : ∀ i, b i = greedyChain Λ i :=
+    fun i => congrFun (Basis.coe_mk (isGreedy_greedyChain Λ).indep _) i
+  have hrange : Set.range b = Set.range (greedyChain Λ) := by
+    ext x
+    constructor
+    · rintro ⟨i, rfl⟩; exact ⟨i, (hb i).symm⟩
+    · rintro ⟨i, rfl⟩; exact ⟨i, hb i⟩
   refine ⟨b, ?_, ?_⟩
-  · rw [hspan]
-    have : (Set.range b) = Set.range (greedyChain Λ) := by
-      ext x
-      constructor
-      · rintro ⟨i, rfl⟩; exact ⟨i, (hb i).symm⟩
-      · rintro ⟨i, rfl⟩; exact ⟨i, hb i⟩
-    rw [this]
+  · rw [hspan, hrange]
   · intro i
-    have h := eucNorm_greedyChain_eq_successiveMin Λ i
-    rw [hb i, h]
+    rw [show b i = greedyChain Λ i from hb i, eucNorm_greedyChain_eq_successiveMin Λ i]
     have hone : (1 : ℝ) ≤ ((i : ℕ) + 1) := by
       have : (0 : ℝ) ≤ (i : ℕ) := Nat.cast_nonneg i
       linarith
-    calc Λ.successiveMin i = 1 * Λ.successiveMin i := (one_mul _).symm
-      _ ≤ ((i : ℕ) + 1) * Λ.successiveMin i :=
-          mul_le_mul_of_nonneg_right hone (successiveMin_nonneg Λ i)
+    simpa using mul_le_mul_of_nonneg_right hone (successiveMin_nonneg Λ i)
 
 
 
@@ -471,7 +463,7 @@ theorem gcoord_self (Λ : Lattice n) (i : Fin n) : gcoord Λ i (greedyChain Λ i
 theorem gcoord_ne (Λ : Lattice n) {i j : Fin n} (h : i ≠ j) :
     gcoord Λ i (greedyChain Λ j) = 0 := by
   rw [gcoord, Basis.coord_apply, ← greedyBasis_apply, Basis.repr_self]
-  simp [h, Ne.symm h]
+  simp [h]
 
 /-- The flag `V_i = span_ℝ(w_0, …, w_{i-1})`, written as the joint kernel of the coefficient
 functionals with index `≥ i`. -/
@@ -491,8 +483,7 @@ theorem gV_zero (Λ : Lattice n) : gV Λ 0 = ⊥ := by
   rw [eq_bot_iff]
   intro x hx
   rw [mem_gV] at hx
-  have h := hx
-  suffices x = 0 by simpa [this]
+  suffices x = 0 by simp [this]
   have : ∀ j : Fin n, gcoord Λ j x = 0 := fun j => hx j (Nat.zero_le _)
   have hzero : (greedyBasis Λ).repr x = 0 := by
     ext j
@@ -510,6 +501,31 @@ theorem gV_apply_mem (Λ : Lattice n) (i : Fin n) (x : Space n) (hx : x ∈ gV �
     gcoord Λ i x = 0 := by
   rw [mem_gV] at hx
   exact hx i le_rfl
+
+/-- The `j`-th greedy vector lies in the flag `V_{j+1}`. -/
+theorem greedyChain_mem_gV_succ (Λ : Lattice n) (j : Fin n) :
+    greedyChain Λ j ∈ gV Λ (j.val + 1) := by
+  rw [mem_gV]
+  intro k hk
+  exact gcoord_ne Λ (i := k) (j := j) fun h => by rw [h] at hk; omega
+
+/-- A vector of `V_{j+1}` whose `j`-th coefficient vanishes already lies in `V_j`. -/
+theorem gV_of_mem_gV_succ_of_gcoord_eq_zero (Λ : Lattice n) (j : Fin n) {y : Space n}
+    (hy : y ∈ gV Λ (j.val + 1)) (h0 : gcoord Λ j y = 0) : y ∈ gV Λ j.val := by
+  rw [mem_gV] at hy ⊢
+  intro k hk
+  rcases eq_or_ne k j with rfl | hne
+  · exact h0
+  · have hv : k.val ≠ j.val := fun h => hne (Fin.ext h)
+    exact hy k (by omega)
+
+/-- Removing the `j`-th coordinate direction keeps a vector of `V_{j+1}` inside `V_j`. -/
+theorem sub_gcoord_smul_greedyChain_mem_gV (Λ : Lattice n) (j : Fin n) {y : Space n}
+    (hy : y ∈ gV Λ (j.val + 1)) :
+    y - gcoord Λ j y • greedyChain Λ j ∈ gV Λ j.val := by
+  refine gV_of_mem_gV_succ_of_gcoord_eq_zero Λ j
+    (Submodule.sub_mem _ hy (Submodule.smul_mem _ _ (greedyChain_mem_gV_succ Λ j))) ?_
+  rw [map_sub, map_smul, gcoord_self, smul_eq_mul, mul_one, sub_self]
 
 /-- The first `i` vectors of the greedy chain (for `i ≤ n`). -/
 def gpre (Λ : Lattice n) (i : ℕ) (hi : i ≤ n) : Fin i → Space n :=
@@ -551,9 +567,9 @@ theorem gV_span_le (Λ : Lattice n) {i : ℕ} (hi : i ≤ n) :
 
 /-! ## Rounding in a lattice basis -/
 
-/-- **Rounding**: every element of the `ℝ`-span of an independent family `b` is within
-`½ ∑ |b_j|` of an element of its `ℤ`-span. -/
-theorem exists_zsmul_close {m : ℕ} {b : Fin m → Space n} (hb : LinearIndependent ℝ b)
+/-- **Rounding**: every element of the `ℝ`-span of a family `b` is within `½ ∑ |b_j|` of an
+element of its `ℤ`-span.  (No independence is needed.) -/
+theorem exists_zsmul_close {m : ℕ} {b : Fin m → Space n}
     {x : Space n} (hx : x ∈ Submodule.span ℝ (Set.range b)) :
     ∃ z ∈ Submodule.span ℤ (Set.range b), eucNorm (x - z) ≤ (1 / 2) * ∑ j, eucNorm (b j) := by
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).mp hx
@@ -593,7 +609,7 @@ theorem subgroup_eq_zmultiples {T : AddSubgroup ℝ} {E : Finset ℝ}
       rw [Finset.mem_Icc]
       constructor
       · rw [Int.ceil_le]; linarith
-      · rw [Int.le_floor]; push_cast; linarith
+      · rw [Int.le_floor]; linarith
     exact (Finset.finite_toSet _).subset hsub
   have hne : {t : ℝ | t ∈ T ∧ 0 < t ∧ t ≤ 1}.Nonempty := ⟨1, h1, one_pos, le_rfl⟩
   obtain ⟨s, ⟨hsT, hspos, hsle⟩, hsmin⟩ :=
@@ -610,19 +626,13 @@ theorem subgroup_eq_zmultiples {T : AddSubgroup ℝ} {E : Finset ℝ}
     have hk0 : 0 ≤ k := by
       rcases Int.lt_or_le k 0 with h | h
       · exfalso
-        have : ((k : ℝ) + 1) * s ≤ 0 := by
-          have : (k : ℝ) + 1 ≤ 0 := by
-            have : (k : ℝ) ≤ -1 := by
-              have : k ≤ -1 := by omega
-              exact_mod_cast this
-            linarith
-          nlinarith
-        linarith
+        have hk1 : (k : ℝ) + 1 ≤ 0 := by
+          have : (k : ℝ) ≤ -1 := by exact_mod_cast (by omega : k ≤ -1)
+          linarith
+        nlinarith
       · exact h
-    have hrT : t - (k : ℝ) * s ∈ T := by
-      have hz : (k : ℝ) * s = k • s := by rw [zsmul_eq_mul]
-      rw [hz]
-      exact T.sub_mem htT (T.zsmul_mem hsT k)
+    have hrT : t - (k : ℝ) * s ∈ T :=
+      T.sub_mem htT (by simpa [zsmul_eq_mul] using T.zsmul_mem hsT k)
     have hr0 : 0 ≤ t - (k : ℝ) * s := by linarith
     have hlt : t - (k : ℝ) * s < s := by linarith
     have hr : t - (k : ℝ) * s = 0 := by
@@ -660,21 +670,14 @@ theorem subgroup_eq_zmultiples {T : AddSubgroup ℝ} {E : Finset ℝ}
     field_simp
     linarith [hm]
   have hmcast : ((m : ℤ) : ℝ) = ((m.toNat : ℕ) : ℝ) := by
-    have h : ((m.toNat : ℕ) : ℤ) = m := Int.toNat_of_nonneg (le_of_lt hmpos)
-    conv_lhs => rw [← h]
-    push_cast
-    rfl
+    exact_mod_cast (Int.toNat_of_nonneg (le_of_lt hmpos)).symm
   refine ⟨m.toNat, by omega, fun t htT => ?_, ?_⟩
   · obtain ⟨k, hk⟩ := hmem t htT
     refine ⟨k, ?_⟩
     rw [hk, hsval, hmcast]
-  · have hz : (1 / ((m.toNat : ℕ) : ℝ)) = ((1 : ℤ) • s) := by
-      rw [zsmul_eq_mul]
-      push_cast
-      rw [hsval, hmcast]
-      ring
+  · have hz : (1 / ((m.toNat : ℕ) : ℝ)) = s := by rw [hsval, hmcast]
     rw [hz]
-    exact T.zsmul_mem hsT 1
+    exact hsT
 
 
 
@@ -708,47 +711,26 @@ theorem exists_coord_generator (Λ : Lattice n) {i : ℕ} (hi : i + 1 ≤ n) :
       (∀ x ∈ Lslice Λ (i + 1), ∃ k : ℤ, gcoord Λ ⟨i, by omega⟩ x = k * (1 / m)) ∧
       (∃ x ∈ Lslice Λ (i + 1), gcoord Λ ⟨i, by omega⟩ x = 1 / m) := by
   classical
-  set inn : Fin n := ⟨i, by omega⟩ with hinn
-  set c : Space n →ₗ[ℝ] ℝ := gcoord Λ inn with hc
+  set inn : Fin n := ⟨i, by omega⟩
+  set c : Space n →ₗ[ℝ] ℝ := gcoord Λ inn
   -- the subgroup of coordinates
   let T : AddSubgroup ℝ :=
     { carrier := c '' (Lslice Λ (i + 1))
-      zero_mem' := by
-        refine Exists.intro 0 ?_
-        refine And.intro ?_ ?_
-        · exact ⟨Submodule.zero_mem _, Submodule.zero_mem _⟩
-        · simp
+      zero_mem' := ⟨0, ⟨Submodule.zero_mem _, Submodule.zero_mem _⟩, by simp⟩
       add_mem' := by
         rintro a b ⟨x, hx, rfl⟩ ⟨y, hy, rfl⟩
-        refine Exists.intro (x + y) ?_
-        refine And.intro ?_ ?_
-        · exact ⟨Submodule.add_mem _ hx.1 hy.1, Submodule.add_mem _ hx.2 hy.2⟩
-        · simp
+        exact ⟨x + y, ⟨Submodule.add_mem _ hx.1 hy.1, Submodule.add_mem _ hx.2 hy.2⟩, by simp⟩
       neg_mem' := by
         rintro a ⟨x, hx, rfl⟩
-        refine Exists.intro (-x) ?_
-        refine And.intro ?_ ?_
-        · exact ⟨Submodule.neg_mem _ hx.1, Submodule.neg_mem _ hx.2⟩
-        · simp }
-  have hT1 : (1 : ℝ) ∈ T := by
-    refine Exists.intro (greedyChain Λ inn) ?_
-    refine And.intro ?_ ?_
-    · refine ⟨(isGreedy_greedyChain Λ).mem _, ?_⟩
-      rw [mem_gV]
-      intro j hj
-      have hne : j ≠ inn := by
-        intro h
-        have hv : j.val = i := by simpa using congrArg Fin.val h
-        omega
-      exact gcoord_ne (Λ := Λ) (i := j) (j := inn) hne
-    · exact gcoord_self Λ inn
+        exact ⟨-x, ⟨Submodule.neg_mem _ hx.1, Submodule.neg_mem _ hx.2⟩, by simp⟩ }
+  have hT1 : (1 : ℝ) ∈ T :=
+    ⟨greedyChain Λ inn,
+      ⟨(isGreedy_greedyChain Λ).mem _, by simpa using greedyChain_mem_gV_succ Λ inn⟩,
+      gcoord_self Λ inn⟩
   -- the rounding radius
-  set R' : ℝ := (1 / 2) * ∑ k : Fin (i + 1), eucNorm (gpre Λ (i + 1) hi k) with hR'
-  set E : Set ℝ := c '' {y : Space n | y ∈ Lslice Λ (i + 1) ∧ eucNorm y ≤ R'} with hE
+  set R' : ℝ := (1 / 2) * ∑ k : Fin (i + 1), eucNorm (gpre Λ (i + 1) hi k)
+  set E : Set ℝ := c '' {y : Space n | y ∈ Lslice Λ (i + 1) ∧ eucNorm y ≤ R'}
   have hEfin : E.Finite := by
-    have hind : LinearIndependent ℝ (gpre Λ (i + 1) hi) :=
-      (isGreedy_greedyChain Λ).indep.comp (Fin.castLE hi)
-        (fun a b hab => Fin.ext (by simpa using congrArg Fin.val hab))
     have h1 : {y : Space n | y ∈ Lslice Λ (i + 1) ∧ eucNorm y ≤ R'} ⊆
         Metric.closedBall (0 : Space n) R' ∩ (Λ.toSubmodule : Set (Space n)) := by
       rintro y ⟨⟨hyΛ, -⟩, hy⟩
@@ -763,10 +745,7 @@ theorem exists_coord_generator (Λ : Lattice n) {i : ℕ} (hi : i + 1 ≤ n) :
     rintro t ⟨x, hxL, rfl⟩
     have hxspan : x ∈ Submodule.span ℝ (Set.range (gpre Λ (i + 1) hi)) :=
       gV_le_span Λ hi hxL.2
-    have hind : LinearIndependent ℝ (gpre Λ (i + 1) hi) :=
-      (isGreedy_greedyChain Λ).indep.comp (Fin.castLE hi)
-        (fun a b hab => Fin.ext (by simpa using congrArg Fin.val hab))
-    obtain ⟨z, hzmem, hzb⟩ := exists_zsmul_close hind hxspan
+    obtain ⟨z, hzmem, hzb⟩ := exists_zsmul_close hxspan
     -- `c z` is an integer
     have hzint : ∃ k : ℤ, c z = (k : ℝ) := by
       have hZ : ∀ y ∈ Submodule.span ℤ (Set.range (gpre Λ (i + 1) hi)),
@@ -790,9 +769,8 @@ theorem exists_coord_generator (Λ : Lattice n) {i : ℕ} (hi : i + 1 ≤ n) :
             exact ⟨a + b, by rw [map_add, ha, hb]; push_cast; ring⟩
         | smul k x hx ih =>
             obtain ⟨a, ha⟩ := ih
-            have hk : k • x = (k : ℝ) • x := by rw [Int.cast_smul_eq_zsmul]
             refine ⟨k * a, ?_⟩
-            rw [hk, map_smul, ha]
+            rw [show k • x = (k : ℝ) • x by rw [Int.cast_smul_eq_zsmul], map_smul, ha]
             push_cast
             ring
       exact hZ z hzmem
@@ -809,15 +787,9 @@ theorem exists_coord_generator (Λ : Lattice n) {i : ℕ} (hi : i + 1 ≤ n) :
       exact hle hzmem
     have hzL : z ∈ Lslice Λ (i + 1) := ⟨hzΛ, hzV⟩
     have hy : x - z ∈ Lslice Λ (i + 1) := ⟨Submodule.sub_mem _ hxL.1 hzL.1, Submodule.sub_mem _ hxL.2 hzL.2⟩
-    refine Exists.intro (c (x - z)) ?_
-    refine And.intro ?_ ?_
-    · refine hEfin.mem_toFinset.mpr ?_
-      refine Exists.intro (x - z) ?_
-      refine And.intro ?_ rfl
-      exact ⟨hy, hzb⟩
-    · refine Exists.intro k ?_
-      rw [map_sub, hk]
-      ring
+    refine ⟨c (x - z), hEfin.mem_toFinset.mpr ⟨x - z, ⟨hy, hzb⟩, rfl⟩, k, ?_⟩
+    rw [map_sub, hk]
+    ring
   obtain ⟨m, hmpos, hmT, hms⟩ := subgroup_eq_zmultiples hTsub hT1
   obtain ⟨x, hx, hcx⟩ := hms
   exact ⟨m, hmpos, fun y hy => hmT (c y) ⟨y, hy, rfl⟩, x, hx, hcx⟩
@@ -833,10 +805,8 @@ variable {n : ℕ}
 /-! ## The arithmetic of the constant `2^i` -/
 
 theorem geom_sum_two (i : ℕ) : (∑ j ∈ Finset.range i, (2 : ℝ) ^ j) = (2 : ℝ) ^ i - 1 := by
-  have h := geom_sum_eq (x := (2 : ℝ)) (by norm_num) i
-  have h2 : (2 : ℝ) - 1 = 1 := by norm_num
-  rw [h2, div_one] at h
-  exact h
+  rw [geom_sum_eq (x := (2 : ℝ)) (by norm_num)]
+  norm_num
 
 theorem one_add_half_le_pow_two (i : ℕ) :
     1 + (1 / 2) * (∑ j : Fin i, (2 : ℝ) ^ (j : ℕ)) ≤ (2 : ℝ) ^ i := by
@@ -854,21 +824,19 @@ theorem repair (Λ : Lattice n) : ∀ (i : ℕ) (hi : i ≤ n), ∃ b : Fin i �
     LinearIndependent ℝ b ∧
     (∀ j : Fin i, eucNorm (b j) ≤ (((j : ℕ) + 1 : ℕ) : ℝ) * Λ.successiveMin (Fin.castLE hi j))
   | 0, hi => by
-      have h0 : (Submodule.span ℤ (Set.range (Fin.elim0 : Fin 0 → Space n))) = ⊥ := by simp
-      refine ⟨Fin.elim0, ?_, ?_, linearIndependent_empty_type, ?_⟩
+      have h0 : Submodule.span ℤ (Set.range (Fin.elim0 : Fin 0 → Space n)) = ⊥ := by simp
+      refine ⟨Fin.elim0, ?_, ?_, linearIndependent_empty_type, fun j => j.elim0⟩
       · intro x
-        simp only [h0, Lslice, gV_zero, Set.mem_setOf_eq, Submodule.mem_bot, Submodule.mem_inf]
+        simp only [h0, Lslice, gV_zero, Set.mem_ofPred_eq, Submodule.mem_bot]
         exact ⟨fun hx => ⟨hx ▸ Submodule.zero_mem _, hx⟩, fun hx => hx.2⟩
-      · rw [show (Submodule.span ℝ (Set.range (Fin.elim0 : Fin 0 → Space n))) = ⊥ from by simp,
+      · rw [show Submodule.span ℝ (Set.range (Fin.elim0 : Fin 0 → Space n)) = ⊥ from by simp,
           gV_zero]
-      · intro j
-        exact j.elim0
   | (i + 1), hi => by
       have hin : i < n := by omega
       have hi' : i ≤ n := by omega
       obtain ⟨b, hbZ, hbR, hbI, hbC⟩ := repair Λ i hi'
       obtain ⟨m, hmpos, hmT, hms⟩ := exists_coord_generator Λ (i := i) hi
-      set inn : Fin n := ⟨i, hin⟩ with hinn
+      set inn : Fin n := ⟨i, hin⟩
       set s : ℝ := 1 / m with hsdef
       have hspos : 0 < s := by rw [hsdef]; positivity
       -- the coset of vectors with coordinate exactly `s`
@@ -898,6 +866,14 @@ theorem repair (Λ : Lattice n) : ∀ (i : ℕ) (hi : i ≤ n), ∃ b : Fin i �
         cases k using Fin.lastCases with
         | last => rw [hbfun_last]; exact hbxL.2
         | cast j => rw [hbfun_cast]; exact hbV j
+      have hRsup : Submodule.span ℝ (Set.range bfun) ≤ gV Λ (i + 1) := by
+        rw [Submodule.span_le]
+        rintro _ ⟨k, rfl⟩
+        exact hbfun_V k
+      have hZle : Submodule.span ℤ (Set.range bfun) ≤ Λ.toSubmodule := by
+        rw [Submodule.span_le]
+        rintro _ ⟨k, rfl⟩
+        exact hbfun_Λ k
       -- exactness of the `ℤ`-span
       have hb_subset : Submodule.span ℤ (Set.range b) ≤ Submodule.span ℤ (Set.range bfun) := by
         rw [Submodule.span_le]
@@ -909,38 +885,17 @@ theorem repair (Λ : Lattice n) : ∀ (i : ℕ) (hi : i ≤ n), ∃ b : Fin i �
         intro x
         constructor
         · intro hx
-          have hxΛ : x ∈ Λ.toSubmodule := by
-            have hle : Submodule.span ℤ (Set.range bfun) ≤ Λ.toSubmodule := by
-              rw [Submodule.span_le]
-              rintro y ⟨k, rfl⟩
-              exact hbfun_Λ k
-            exact hle hx
-          have hxV : x ∈ gV Λ (i + 1) := by
-            have hle : Submodule.span ℝ (Set.range bfun) ≤ gV Λ (i + 1) := by
-              rw [Submodule.span_le]
-              rintro y ⟨k, rfl⟩
-              exact hbfun_V k
-            exact hle (zspan_subset_rspan _ hx)
-          exact ⟨hxΛ, hxV⟩
+          exact ⟨hZle hx, hRsup (zspan_subset_rspan _ hx)⟩
         · rintro ⟨hxΛ, hxV⟩
           obtain ⟨k, hk⟩ := hmT x ⟨hxΛ, hxV⟩
           -- `x - k•bx` lies in `Λ ∩ V_i`
           have hsub : x - k • bx ∈ Lslice Λ i := by
             refine ⟨Submodule.sub_mem _ hxΛ (Submodule.smul_mem _ _ hbxL.1), ?_⟩
-            rw [mem_gV]
-            intro j hj
-            by_cases hji : j.val = i
-            · have hje : j = inn := Fin.ext hji
-              subst hje
-              rw [map_sub, map_zsmul, hbxc, hk]
-              simp [hsdef]
-            · have hge : i + 1 ≤ j.val := by
-                have h1 : i < j.val := lt_of_le_of_ne hj (fun hh => hji hh.symm)
-                omega
-              have hx0 : gcoord Λ j x = 0 := (mem_gV.mp hxV) j hge
-              have hb0 : gcoord Λ j bx = 0 := (mem_gV.mp hbxL.2) j hge
-              rw [map_sub, map_zsmul, hx0, hb0]
-              simp
+            rw [show k • bx = (k : ℝ) • bx by rw [Int.cast_smul_eq_zsmul]]
+            refine gV_of_mem_gV_succ_of_gcoord_eq_zero Λ inn
+              (Submodule.sub_mem _ hxV (Submodule.smul_mem _ _ hbxL.2)) ?_
+            rw [map_sub, map_smul, hbxc, hk]
+            simp [hsdef]
           have h1 : x - k • bx ∈ Submodule.span ℤ (Set.range bfun) :=
             hb_subset ((hbZ _).mpr hsub)
           have h2 : k • bx ∈ Submodule.span ℤ (Set.range bfun) :=
@@ -949,27 +904,9 @@ theorem repair (Λ : Lattice n) : ∀ (i : ℕ) (hi : i ≤ n), ∃ b : Fin i �
           rw [hxeq]
           exact Submodule.add_mem _ h1 h2
       -- the `ℝ`-span
-      have hRsup : Submodule.span ℝ (Set.range bfun) ≤ gV Λ (i + 1) := by
-        rw [Submodule.span_le]
-        rintro y ⟨k, rfl⟩
-        exact hbfun_V k
       have hy_i : bx - s • greedyChain Λ inn ∈ Submodule.span ℝ (Set.range b) := by
-        rw [hbR]
-        rw [mem_gV]
-        intro j hj
-        by_cases hji : j.val = i
-        · have hje : j = inn := Fin.ext hji
-          subst hje
-          rw [map_sub, map_smul, hbxc, gcoord_self]
-          simp [hsdef]
-        · have hge : i + 1 ≤ j.val := by
-            have h1 : i < j.val := lt_of_le_of_ne hj (fun hh => hji hh.symm)
-            omega
-          have hb0 : gcoord Λ j bx = 0 := (mem_gV.mp hbxL.2) j hge
-          have hw0 : gcoord Λ j (greedyChain Λ inn) = 0 :=
-            gcoord_ne (Λ := Λ) (i := j) (j := inn) (fun hh => by have hv : j.val = i := congrArg Fin.val hh; omega)
-          rw [map_sub, map_smul, hb0, hw0]
-          simp
+        rw [hbR, ← hbxc]
+        exact sub_gcoord_smul_greedyChain_mem_gV Λ inn hbxL.2
       have hble : Submodule.span ℝ (Set.range b) ≤ Submodule.span ℝ (Set.range bfun) := by
         rw [Submodule.span_le]
         rintro y ⟨j, rfl⟩
@@ -978,12 +915,10 @@ theorem repair (Λ : Lattice n) : ∀ (i : ℕ) (hi : i ≤ n), ∃ b : Fin i �
         have hbxspan : bx ∈ Submodule.span ℝ (Set.range bfun) :=
           Submodule.subset_span ⟨Fin.last i, by rw [hbfun_last]⟩
         have hsm : s • greedyChain Λ inn ∈ Submodule.span ℝ (Set.range bfun) := by
-          have : s • greedyChain Λ inn = bx - (bx - s • greedyChain Λ inn) := by abel
-          rw [this]
-          refine Submodule.sub_mem _ hbxspan ?_
-          exact hble hy_i
-        have hsinv : (1 / s) • (s • greedyChain Λ inn) = greedyChain Λ inn := by
-          rw [smul_smul, one_div, inv_mul_cancel₀ (ne_of_gt hspos), one_smul]
+          rw [show s • greedyChain Λ inn = bx - (bx - s • greedyChain Λ inn) by abel]
+          exact Submodule.sub_mem _ hbxspan (hble hy_i)
+        have hsinv : s⁻¹ • (s • greedyChain Λ inn) = greedyChain Λ inn := by
+          rw [smul_smul, inv_mul_cancel₀ (ne_of_gt hspos), one_smul]
         rw [← hsinv]
         exact Submodule.smul_mem _ _ hsm
       have hReq : Submodule.span ℝ (Set.range bfun) = gV Λ (i + 1) := by
@@ -993,25 +928,9 @@ theorem repair (Λ : Lattice n) : ∀ (i : ℕ) (hi : i ≤ n), ∃ b : Fin i �
           abel
         rw [hsplit]
         refine Submodule.add_mem _ (Submodule.smul_mem _ _ hwi_mem) ?_
-        have : x - gcoord Λ inn x • greedyChain Λ inn ∈ gV Λ i := by
-          rw [mem_gV]
-          intro j hj
-          by_cases hji : j.val = i
-          · have hje : j = inn := Fin.ext hji
-            subst hje
-            rw [map_sub, map_smul, gcoord_self]
-            simp
-          · have hge : i + 1 ≤ j.val := by
-              have h1 : i < j.val := lt_of_le_of_ne hj (fun hh => hji hh.symm)
-              omega
-            have hx0 : gcoord Λ j x = 0 := (mem_gV.mp hx) j hge
-            have hw0 : gcoord Λ j (greedyChain Λ inn) = 0 :=
-              gcoord_ne (Λ := Λ) (i := j) (j := inn) (fun hh => by have hv : j.val = i := congrArg Fin.val hh; omega)
-            rw [map_sub, map_smul, hx0, hw0]
-            simp
         have hthis : x - gcoord Λ inn x • greedyChain Λ inn ∈ Submodule.span ℝ (Set.range b) := by
           rw [hbR]
-          exact this
+          exact sub_gcoord_smul_greedyChain_mem_gV Λ inn hx
         exact hble hthis
       refine ⟨bfun, hZeq, hReq, ?_, ?_⟩
       · -- independence
@@ -1032,28 +951,12 @@ theorem repair (Λ : Lattice n) : ∀ (i : ℕ) (hi : i ≤ n), ∃ b : Fin i �
             obtain ⟨x₁, hx₁L, hx₁c⟩ := hms
             -- `y₁ = x₁ - s•w_i` lies in `V_i`
             have hy₁V : x₁ - s • greedyChain Λ inn ∈ gV Λ i := by
-              rw [mem_gV]
-              intro j hj
-              by_cases hji : j.val = i
-              · have hje : j = inn := Fin.ext hji
-                subst hje
-                rw [map_sub, map_smul, hx₁c, gcoord_self]
-                simp [hsdef]
-              · have hge : i + 1 ≤ j.val := by
-                  have h1 : i < j.val := lt_of_le_of_ne hj (fun hh => hji hh.symm)
-                  omega
-                have hx0 : gcoord Λ j x₁ = 0 := (mem_gV.mp hx₁L.2) j hge
-                have hw0 : gcoord Λ j (greedyChain Λ inn) = 0 :=
-                  gcoord_ne (Λ := Λ) (i := j) (j := inn) (fun hh => by have hv : j.val = i := congrArg Fin.val hh; omega)
-                rw [map_sub, map_smul, hx0, hw0]
-                simp
+              rw [← hx₁c]
+              exact sub_gcoord_smul_greedyChain_mem_gV Λ inn hx₁L.2
             -- round `y₁` in the *greedy* family, which generates a sublattice of `Λ ∩ V_i`
             have hy₁span : x₁ - s • greedyChain Λ inn ∈
                 Submodule.span ℝ (Set.range (gpre Λ i hi')) := gV_le_span Λ hi' hy₁V
-            have hindg : LinearIndependent ℝ (gpre Λ i hi') :=
-              (isGreedy_greedyChain Λ).indep.comp (Fin.castLE hi')
-                (fun a c hac => Fin.ext (by simpa using congrArg Fin.val hac))
-            obtain ⟨z, hzmem, hzb⟩ := exists_zsmul_close hindg hy₁span
+            obtain ⟨z, hzmem, hzb⟩ := exists_zsmul_close hy₁span
             have hzΛ : z ∈ Λ.toSubmodule := by
               have hle : Submodule.span ℤ (Set.range (gpre Λ i hi')) ≤ Λ.toSubmodule := by
                 rw [Submodule.span_le]
@@ -1076,8 +979,6 @@ theorem repair (Λ : Lattice n) : ∀ (i : ℕ) (hi : i ≤ n), ∃ b : Fin i �
               refine (eucNorm_add_le _ _).trans ?_
               have h2 : eucNorm (s • greedyChain Λ inn) = s * Λ.successiveMin inn := by
                 rw [eucNorm_smul, abs_of_pos hspos, eucNorm_greedyChain_eq_successiveMin]
-              have h3 : eucNorm ((x₁ - s • greedyChain Λ inn) - z) ≤
-                  (1 / 2) * ∑ j : Fin i, eucNorm (gpre Λ i hi' j) := hzb
               rw [h2]
               linarith
             have hs1 : s ≤ 1 := by
@@ -1105,14 +1006,9 @@ theorem repair (Λ : Lattice n) : ∀ (i : ℕ) (hi : i ≤ n), ∃ b : Fin i �
                   · exact mul_le_mul_of_nonneg_right hs1 (successiveMin_nonneg Λ inn)
                   · exact mul_le_mul_of_nonneg_left hsum (by norm_num)
               _ ≤ (((i : ℕ) + 1 : ℕ) : ℝ) * Λ.successiveMin inn := by
-                  have hcoef : (1 : ℝ) + (1 / 2) * (i : ℝ) ≤ ((i : ℕ) + 1 : ℕ) := by
-                    push_cast
-                    have hi0 : (0 : ℝ) ≤ (i : ℝ) := Nat.cast_nonneg i
-                    linarith
-                  calc 1 * Λ.successiveMin inn + (1 / 2) * ((i : ℝ) * Λ.successiveMin inn)
-                      = (1 + (1 / 2) * (i : ℝ)) * Λ.successiveMin inn := by ring
-                    _ ≤ (((i : ℕ) + 1 : ℕ) : ℝ) * Λ.successiveMin inn :=
-                        mul_le_mul_of_nonneg_right hcoef (successiveMin_nonneg Λ inn)
+                  have h := successiveMin_nonneg Λ inn
+                  push_cast
+                  nlinarith
         | cast j =>
             rw [hbfun_cast]
             have hc : Fin.castLE hi j.castSucc = Fin.castLE hi' j := Fin.ext rfl
@@ -1139,21 +1035,17 @@ theorem exists_cassels_basis_literal (Λ : Lattice n) :
       exact ((hwZ x).mp hx).1
     · intro x hx
       exact (hwZ x).mpr ⟨hx, by rw [gV_n]; exact Submodule.mem_top⟩
-  have htop : Submodule.span ℝ (Set.range w) = ⊤ := by
-    rw [hwR, gV_n]
-  have htop' : (⊤ : Submodule ℝ (Space n)) ≤ Submodule.span ℝ (Set.range w) := htop ▸ le_rfl
-  set b : Basis (Fin n) ℝ (Space n) := Basis.mk hwI htop' with hbdef
-  have hb : ∀ i, b i = w i := fun i => congrFun (Basis.coe_mk hwI htop') i
+  set b : Basis (Fin n) ℝ (Space n) := Basis.mk hwI (by rw [hwR, gV_n])
+  have hb : ∀ i, b i = w i := fun i => congrFun (Basis.coe_mk hwI _) i
   have hrange : Set.range b = Set.range w := by
     ext x
     constructor
     · rintro ⟨i, rfl⟩; exact ⟨i, (hb i).symm⟩
     · rintro ⟨i, rfl⟩; exact ⟨i, hb i⟩
   refine ⟨b, ?_, ?_⟩
-  · rw [hrange, hspan]
+  · rw [hrange]; exact hspan.symm
   · intro i
-    have hc : Fin.castLE (le_refl n) i = i := Fin.ext rfl
-    simpa [hb, hc] using hwC i
+    simpa [hb] using hwC i
 
 /-- The same statement, now with the greedy exactness as an explicit hypothesis: then the bound is
 sharp, `|b i| = λ_{i+1}`. -/
