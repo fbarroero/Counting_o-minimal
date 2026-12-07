@@ -1,5 +1,6 @@
 import Mathlib
-import CountingOMinimal.Statement.Section2
+import CountingOMinimal.Statement.Section2Defs
+import CountingOMinimal.Section2.Foundation
 
 /-!
 # Lemma 2.4 of Barroero–Widmer: the linear-algebraic and measure-theoretic estimates
@@ -230,13 +231,6 @@ theorem abs_equivFun_mul_covol_le {n : ℕ} (Λ : Lattice n) (b : Basis (Fin n) 
   simpa only [mul_assoc] using hhad
 
 /-! ## Successive minima and the volume of the Euclidean unit ball -/
-
-/-- The successive minima are nonnegative: they are infima of sets of nonnegative numbers. -/
-theorem successiveMin_nonneg {n : ℕ} (Λ : Lattice n) (i : Fin n) : 0 ≤ Λ.successiveMin i := by
-  rw [Lattice.successiveMin]
-  refine Real.sInf_nonneg ?_
-  rintro lam ⟨v, -, -, h⟩
-  exact (eucNorm_nonneg (v 0)).trans (h 0)
 
 /-- **Cassels + Minkowski's second theorem, multiplied out.**  If `N₀` is a Minkowski constant
 for `Λ`, i.e. `∏_{i} λ_{i+1} ≤ N₀ det Λ` (Minkowski's second theorem gives `N₀ = 2^n/B_n`), and

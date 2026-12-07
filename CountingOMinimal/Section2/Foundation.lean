@@ -5,7 +5,7 @@ import Mathlib
 import CountingOMinimal.Davenport.Defs
 import CountingOMinimal.Davenport.Main
 import CountingOMinimal.Statement.Basic
-import CountingOMinimal.Statement.Section2
+import CountingOMinimal.Statement.Section2Defs
 
 /-!
 # §2 of Barroero--Widmer: the bookkeeping layer

@@ -1,6 +1,6 @@
 import Mathlib
 import CountingOMinimal.Statement.Basic
-import CountingOMinimal.Statement.Section2
+import CountingOMinimal.Statement.Section2Defs
 import CountingOMinimal.Section2.Foundation
 
 /-!
