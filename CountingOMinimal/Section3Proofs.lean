@@ -98,3 +98,4 @@ import CountingOMinimal.Section3.LevelZero
 import CountingOMinimal.Section3.ContinuityDim
 import CountingOMinimal.Section3.CellChart
 import CountingOMinimal.Section3.CellGeometry
+import CountingOMinimal.Section3.CellChartDefinable

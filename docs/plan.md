@@ -1472,3 +1472,35 @@ prove — the height coordinate must be pushed through `κ` and pulled back insi
 So lemma 1 of the four is: three constructors plus the induction proved, one constructor reduced to
 two named lemmas. Lemmas 2–4 (cell preservation, `CellRefine n` from `PC_d` at `d < n`, and
 `PC_{n+1}` by induction) are untouched.
+
+### 5o-duodecies. Lemma 1 of four is done: every cell carries a definable chart
+
+`Section3/CellChartDefinable.lean` (landed, verified at the pin, axiom-clean):
+
+```
+IsCell.exists_definableCellChart : IsCell S n C d → ∃ c : CellChart n d C, S.Definable (d + n) (graphOf c.φ)
+IsCell.exists_dmapOn_chart      : ... → ∃ φ, DMapOn S univ φ ∧ (∀ u, φ u ∈ C) ∧ (∀ p ∈ C, ∃ u, φ u = p)
+```
+
+That closes the first of the four lemmas of §5o-octies. The `ivl` constructor goes through the
+compressed chart of §5o-undecies — `φ u = snocPt (φ' (init u)) (ccOmega (A (init u)) (B (init u))
+(lastCoord u))`, `A = κ̂ ∘ f ∘ φ'`, `B = κ̂ ∘ g ∘ φ'` — because `CellChart.mapsTo` forces `φ` to be
+a bijection onto the cell, so the height-keeping map is not a chart at all
+(`heightKeeping_mapsTo_false`; m1's `interval_id_not_mapsTo` is the same fact on an interval). The
+endpoint patterns are split into `definable_graphOn_ccEK_comp_of_ne_top` and `_of_ne_bot` rather
+than case-analysed inside the proof.
+
+What it cost, in the order it took: `BlockCalc.lean`'s pairing lemma; the `cc`-calculus of
+`CellChart.lean`; the `EReal` bridge `x ↦ κ̂ (f x)` from the graph of `f`; `definable_ccOmega4`; the
+chart laws for the compressed strip; and the induction assembly with `ivl` as its only hypothesis.
+Two of those were delivered twice independently (the bridge by m1 and m4, the assembly by m2 and m4),
+which is why the swarm converged even though three separate directions named the same wall.
+
+Remaining, and now the whole of the open part of §3:
+
+2. **cell preservation**: for that `φ`, the image of a cell of `Space d` is a cell of `Space n`
+   (checked on paper in §5o-octies: `graph h over Y' ↦ graph of x ↦ h(ψ' x) over φ'(Y')`, and
+   `ivl(a,b) over Y' ↦ the same f, g over φ'(Y')` with index `e ↦ e+1`);
+3. **`CellRefine n` from `PC_d`** at `d = index < n`, through `cellDecompositionFam_of_piecewiseContinuity`,
+   which is what breaks the `PC → CDfam → PC` cycle;
+4. **`PC_{n+1}` by induction**, with `PC_1` and `PC_2` as the base.
