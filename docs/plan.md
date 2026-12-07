@@ -413,6 +413,18 @@ argument.
    all of `C`, contradicting the fibre at `x = 0`. So the base must itself be decomposed further,
    and the fibre description has to be stated over a partition adapted to the projection.
 
+3. **The "count is constant on a cell" step, as usually quoted, is FALSE**, and this is why the
+   gap looks stubborn. The published argument runs "the set of `x ∈ C` with `#(A_x) = #(A_a)` is
+   definable, open and closed in `C`, hence all of `C` by connectedness". Machine-checked
+   counterexample: over the cell `univ ⊆ Space 1`, `A = {y = 0} ∪ {y = x}` is a union of two graphs
+   of continuous definable functions with finite fibres everywhere, yet the fibre has 1 point at
+   `x = 0` and 2 points at `x = 1`. **Openness fails at a coincidence**: the two sheets meet at
+   `x = 0`. So the base must be decomposed until the *coincidence pattern* of the level functions is
+   constant, and that is exactly the `StrictMono (fun i => t i x)` conjunct of `FibreData`. Two
+   independent directions found this from opposite sides (this counterexample, and m1's example with
+   fibres `(0,1) ∪ (2,3)` for `x > 0` and `(2,3)` for `x ≤ 0`), so the condition in `FibreData` is
+   a real mathematical requirement, not a technicality.
+
 **What is still missing for `theorem36`, exactly.** `Section3/Theorem36Induction.lean` reduces the
 whole of Theorem 3.6 to **one named statement**:
 
