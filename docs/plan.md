@@ -1338,3 +1338,57 @@ unconditional (`LevelTwo.lean`), as are `PC_1` and `PC_2`.
 If that goes through, §3 closes with no chart at all, and `∀ m, PiecewiseContinuity S (m+1)` — hence
 `∀ m, HasUniformFiniteness S m`, Theorem 3.6 and Lemma 4.1 — follows from `PC_1`/`PC_2` and the
 induction.
+
+### 5o-octies. Where §3 actually stops, after the chart run
+
+Swarm `smxdcm4f9` (4 members) did not close the last step, but it turned "the `ivl` constructor is
+the wall" into a small number of concrete, separately-machine-checked facts. This is the state to
+start from.
+
+**1. The cycle, proved.** `m2`'s `cellRefine_of_refinedBase : RefinedBase S n → CellRefine S n`
+(`.ultramath/smxdcm4f9/m2/ContinuityDim.lean`, axiom-clean) applies the family-adapted decomposition
+to the family `{C}` and the function family `{g}` and filters. Hence
+
+```
+PC_n  →  RefinedBase n  →  CellRefine n  →  PC_n
+```
+
+is a genuine cycle. Every chart-free route tried so far lands on it. The way out must break it
+**from below**, with `RefinedBase S d` at `d < n`: the straightened strip of an `ivl` cell of index
+`d` lives in `Space (d+1)`, so `d + 1 ≤ n` keeps the application inside the induction hypothesis.
+
+**2. The chart exists, in two forms, neither usable yet.**
+`IsCell.exists_cellChart : IsCell S n C d → Nonempty (CellChart n C d)` (`.ultramath/smxdcm4f9/m1/Chart.lean`,
+all four constructors, axiom-clean) gives `φ : Space d → Space n`, `ψ` inverse on `C`, `Continuous φ`,
+`ContinuousOn ψ C`, both inverse laws, `C = φ '' univ`. Two forms of `φ`:
+* the compressed one, `Ω A B s = κ⁻¹(A + σ s (B−A))` with `κ y = y/(1+|y|)`, `κ̂⊥ = −1`, `κ̂⊤ = 1` —
+  a bijection `ℝ → (f x, g x)` for every endpoint pattern with no case analysis, but its
+  definability needs the semialgebraic `κ, κ⁻¹, σ, σ⁻¹` and the relation `y = Ω a b s`;
+* the **height-keeping** one — `point`: constant; `interval`: identity; `graph`:
+  `u ↦ snocPt (φ' u) (f (φ' u))`; `ivl`: `u ↦ snocPt (φ' (init u)) (lastCoord u)` — whose
+  definability needs only `definable_substitution`, `DMapOn` preimages under the index maps that
+  drop a block's last coordinate, `S.definable_eq`, and a pairing lemma for
+  `u ↦ snocPt (a u) (s u)`.
+
+Neither form has its definability proved. With the height-keeping form, **cell preservation is
+checked on paper and is the key**: `graph h over Y' ↦ graph of x ↦ h(ψ' x) over φ'(Y')`, and
+`ivl(a,b) over Y' ↦ the same f, g over φ'(Y')` with index `e ↦ e+1`. With preservation plus
+definability, `CellRefine n` follows from `PC_d` at `d = index < n` via
+`cellDecompositionFam_of_piecewiseContinuity` — which is item 1's escape route.
+
+**3. Level 3, as far as it got.** `CellRefine S 3` is reduced to `CurveResidual S`
+(`.ultramath/smxdcm4f9/m3/CR3.lean`): the strip over the graph of a continuous `h` on an interval,
+to be sub-decomposed into cells with `g₀` continuous. The full-dimensional case, the `graph` case,
+the vertical-interval case and the index-≤1 cases are all proved. The remaining step is the
+cell-image statement for `Φ(q₀,q₁) = (q₀, h q₀, q₁)`: a `graph` cell maps to a graph cell, an
+`ivl` cell to an `ivl` cell with interpolated `EReal` endpoints, and the infinite endpoints must be
+handled.
+
+**4. Two theorems worth landing.** `dim_discLocus_le` (the o-minimal continuity theorem: a definable
+`f : Space n → ℝ` is discontinuous only on a set of dimension `< n`), with `definable_discLocus` and
+`isCell_index_lt_of_subset_discLocus`; and the chart above. Both are axiom-clean and neither is in
+the tree yet (build reason, §5o-quater).
+
+**The shortest path from here**: prove the pairing lemma, then `DMapOn S univ φ` for the
+height-keeping chart, then its cell preservation, then `CellRefine n` from `PC_d` (`d < n`) and
+`PC_{n+1}` by induction with `PC_1`/`PC_2` as base. That is four lemmas and it closes §3.
