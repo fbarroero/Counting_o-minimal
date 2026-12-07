@@ -68,6 +68,7 @@ import CountingOMinimal.Section3.WindowLocus
 import CountingOMinimal.Section3.MapCalculus
 import CountingOMinimal.Section3.LevelStep
 import CountingOMinimal.Section3.CellDecomp3
+import CountingOMinimal.Section3.U2LowDim
 import CountingOMinimal.Section3.GoodLocus2
 import CountingOMinimal.Section3.LocBoundedOneSided
 import CountingOMinimal.Section3.LocBoundedSeparation
