@@ -11,12 +11,12 @@ why §4 changed; it is history now, since D1 went the other way.
 
 - Theorem 1.1 (Davenport) is proved in this repository, in `CountingOMinimal/Davenport/`.
   `#print axioms` on the four main theorems gives only `[propext, Classical.choice, Quot.sound]`.
-- **§2 of the paper is proved too** (`b1b7b1a`, 2026-12-05), in `CountingOMinimal/Section2/`,
-  and Lemma 4.1 with it, in `CountingOMinimal/Section4.lean`. This is the paper's error term with
-  its quantifier order — one constant, uniform in the lattice — for a compact `D` and *any*
-  lattice, with no o-minimality anywhere. It is conditional on the two statements named two
-  bullets below and on Prop 6.1's conclusion (`L61`), and on nothing else; the axiom prints of
-  the conditional versions are clean.
+- **§2 of the paper is proved too** (`b1b7b1a`, 2026-12-05; completed 2026-12-07 — see §5p), in
+  `CountingOMinimal/Section2/`, and Lemma 4.1 with it, in `CountingOMinimal/Section4.lean`. This is
+  the paper's error term with its quantifier order — one constant, uniform in the lattice — for a
+  compact `D` and *any* lattice, with no o-minimality anywhere. It is conditional on Prop 6.1's
+  conclusion (`L61`) and on nothing else; the axiom prints of the conditional versions are
+  clean.
 - **The statement layer exists** (`S1`, nine files under `CountingOMinimal/Statement/`) and holds
   the paper-literal interface plus every numbered statement of the paper. 41 of them are
   `sorry`-ed (2026-12-07: §3 22, §5 10, §6 4, §7 2, Theorem 1.3 2, §4 1 — §2 has none). They are
