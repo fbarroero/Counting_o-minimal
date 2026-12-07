@@ -1253,3 +1253,45 @@ index). The pieces are not cells, and the tree cannot refine a cell by intersect
 different problems), or `CellRefine` is genuinely stronger than what the framework provides, in
 which case a machine-checked refutation is the answer that matters. Member `m2` is on that
 question.
+
+### 5o-sexies. Theorem 3.6 at `n = 3` is unconditional; the wall is the `ivl` constructor
+
+`Section3/PCStep.lean` and `Section3/LevelTwo.lean` (verified individually at the pin, no `sorryAx`,
+axioms `[propext, Classical.choice, Quot.sound]`) close the level-2 boundary completely:
+
+```
+piecewiseContinuity_two_free  : PiecewiseContinuity S 2
+refinedBase_two               : RefinedBase S 2
+cellDecompositionFam_two      : CellDecompositionFam S 2
+theorem36_three_unconditional  : ∀ A ⊆ ℝ³ definable, ∃ D, IsCellPartitionAdapted S 3 D A
+```
+
+Nothing is assumed: `OC_2` is `OCStep.openSubsetContinuityOC_two`, `CellRefine S 2` is
+`PCStep.cellRefine_two` (every cell of index `< 2` is a point, a vertical interval over a point, or a
+graph over one), `RefinedBase S 2` is `FamAdapt`, and `UF_2` is `UFTwo`. This is the first dimension
+in which Theorem 3.6 is proved with no hypothesis anywhere, and it is where the paper's `n = 3` case
+now sits.
+
+`PCStep.lean` also carries the sharp statement of what stops the induction, and it is worth having
+in one line: `CellRefine` is proved for **every cell of index at most one at every dimension**
+(`subdecomp_of_index_le_one`, by induction on the `IsCell` constructors), and it fails exactly at
+
+**`IsCell.ivl` over a base cell of index `≥ 1`** — the vertical interval over a positive-dimensional
+base.
+
+The reason is structural, not a gap in the work. `isCell_isCubeImage` gives a definable *surjection*
+from the cube onto a cell and nothing more: no injectivity, no left inverse, no continuity of an
+inverse. So `g ∘ φ` continuous on a piece says nothing about `g` on its image, because `φ` may fold.
+Turning the reference's definable *pieces* into cells needs family-adapted decomposition at the
+stepped level, and `FamAdapt` supplies that only from `PiecewiseContinuity` at the *same* level —
+`PC → CDfam → PC` is circular. Recursion on the cell index does not terminate either, since a cell
+and a sub-cell can share an index.
+
+The hypothesis under test, and the reason a new swarm (`smxdcm4f9`) is running: the tree's
+`IsCell.ivl` requires only that the endpoints be *definable* on the base cell, while the paper
+requires them **continuous** (`C_∞(X)`); this is statement-layer defect (d), whose patch
+`.ultramath/smx9inx6d/m2/InterfaceFix.lean` has never been landed. With continuous endpoints every
+cell should be the image of a cube under a definable homeomorphism onto its image, the chart *is* the
+recursive cell construction (so it maps cells to cells), and `CellRefine` should follow by induction
+on the dimension with `PC` at the cell's own index. If that works, the interface change is the price
+of §3, and it is the paper's own hypothesis.
