@@ -615,3 +615,48 @@ A note on the repository, for whoever reads it next: several files under `Sectio
 (`peakSet_finite`, `definable_normalSet`, `dense_locConstCount`, `u1_of_locallyBounded`), but a
 reader should not mistake the number of files for progress on `u1`: **`u1` is a single open
 statement and none of these files proves it.**
+
+## 5j. The proof exists: lean-OMIN, and the formulation error it exposes
+
+**`tonysf/lean-OMIN` has the theorem.** A local clone is at `.scratch/omin/lean-OMIN`
+(Lean v4.30.0-rc1, 360 files, **zero `sorry`**, not a dependency and not to become one). Its
+Chapter 2 proves uniform finiteness, cell decomposition and piecewise continuity together:
+
+```
+theorem OMinStructure.hasUniformFiniteness (S : OMinStructure) [DefinableRealField S] (m : ℕ) :
+    S.HasUniformFiniteness m := (S.chapter2 m).2.1
+```
+
+with `chapter2` returning `OpenSubsetContinuity`, `HasUniformFiniteness`,
+`HasRecursiveCellDecomposition`, `HasRecursivePiecewiseContinuity`. The files that carry our gap:
+
+| our gap | their file |
+|---|---|
+| uniform finiteness | `Chapter2/UniformFiniteness.lean`, `UniformFinitenessStep.lean`, `Chapter2Induction.lean` |
+| good locus dense (the β argument) | `Chapter2/GoodFiberDensity.lean` |
+| good locus definable | `Chapter2/GoodFibers.lean`, `NormalFibers.lean`, `NormalDefinable.lean` |
+| the β function | `Chapter2/NonnormalHeight.lean` |
+| ordered fibre functions, definable level sets | `UniformFiniteness.lean` (`orderedFiberGraph`, `definable_fiberCard_eq`) |
+| Theorem 3.6 in the plane | `Chapter2/PlaneDecomposition.lean` |
+
+**The formulation error this exposes.** Two notions of "good point" were in play:
+
+* **ours** (`Section3/GoodDense.lean`, `LocConstCount`): the fibre count is *locally constant* at
+  `x`. We proved this is **dense** (`dense_locConstCount`) and open, unconditionally. What we could
+  not do was prove it **definable** — because `∃ k, ∀ᶠ x', #(A_{x'}) = k` quantifies over `ℕ`,
+  which is not definable (`not_definable_nat`).
+* **theirs** (`goodFiberLocus`): there is an open neighbourhood on which the fibre count is constant
+  **and the ordered fibre functions are continuous**. This is *definable by construction* — it is
+  an explicit `∃ U r, …` formula with an ε-δ continuity clause — and the work goes into proving it
+  **dense**, which is what `GoodFiberDensity.lean` does with the non-normal height
+  `β x := sInf {t ∈ [-1,1] : t is not a normal height at x}`.
+
+So the two runs attacked the side of the equivalence that is not provable. The port should follow
+their choice: define the *stronger* good locus, which is first-order, and prove it dense. Density
+plus definability plus openness, and `definable_finite_of_no_interval` on the complement, gives the
+bound.
+
+Their `normalFiberPoint` (`Chapter2/NormalFibers.lean`) is the height version — a box around
+`(x,t)` meets `A` in `∅` or one continuous graph — and it is an explicit first-order formula, so
+its definability is the same style of argument as our `definable_normalSet`
+(`Section3/Normal.lean`, for points of `A`). That is the first brick of the port.
