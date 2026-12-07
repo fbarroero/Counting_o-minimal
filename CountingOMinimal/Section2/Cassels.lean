@@ -59,8 +59,6 @@ import CountingOMinimal.Section2.Foundation
 
 open Module Submodule
 
-set_option linter.unusedSectionVars false
-
 namespace CountingOMinimal
 
 noncomputable section
@@ -73,13 +71,16 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 def dst (V : Submodule ℝ E) (x : E) : ℝ := Metric.infDist x (V : Set E)
 
+omit [FiniteDimensional ℝ E] in
 theorem dst_nonneg (V : Submodule ℝ E) (x : E) : 0 ≤ dst V x :=
   Metric.infDist_nonneg
 
+omit [FiniteDimensional ℝ E] in
 theorem dst_le (V : Submodule ℝ E) (x : E) (v : V) : dst V x ≤ ‖x - (v : E)‖ := by
   have h := Metric.infDist_le_dist_of_mem (x := x) (s := (V : Set E)) v.2
   rwa [dist_eq_norm] at h
 
+omit [FiniteDimensional ℝ E] in
 theorem le_dst (V : Submodule ℝ E) (x : E) {c : ℝ} (h : ∀ v : V, c ≤ ‖x - (v : E)‖) :
     c ≤ dst V x := by
   refine (Metric.le_infDist ⟨0, V.zero_mem⟩).mpr ?_
@@ -95,6 +96,7 @@ theorem exists_dst_eq (V : Submodule ℝ E) (x : E) :
   rw [hveq, dst, Metric.infDist_eq_iInf]
   simp only [dist_eq_norm]
 
+omit [FiniteDimensional ℝ E] in
 theorem dst_zero_of_mem (V : Submodule ℝ E) {x : E} (hx : x ∈ V) : dst V x = 0 := by
   refine le_antisymm ?_ (dst_nonneg V x)
   have h := dst_le V x ⟨x, hx⟩
@@ -110,6 +112,7 @@ theorem dst_pos (V : Submodule ℝ E) {x : E} (hx : x ∉ V) : 0 < dst V x := by
     have h0 : x - v = 0 := norm_eq_zero.mp h1
     exact sub_eq_zero.mp h0 ▸ hv
 
+omit [FiniteDimensional ℝ E] in
 theorem dst_add_mem (V : Submodule ℝ E) {w : E} (hw : w ∈ V) (y : E) :
     dst V (y + w) = dst V y := by
   refine le_antisymm ?_ ?_
@@ -122,11 +125,13 @@ theorem dst_add_mem (V : Submodule ℝ E) {w : E} (hw : w ∈ V) (y : E) :
     simp only at h
     rwa [show y - ((v : E) - w) = y + w - v by abel] at h
 
+omit [FiniteDimensional ℝ E] in
 theorem dst_sub_mem (V : Submodule ℝ E) {w : E} (hw : w ∈ V) (y : E) :
     dst V (y - w) = dst V y := by
   have h := dst_add_mem V (w := -w) (V.neg_mem hw) y
   simpa [sub_eq_add_neg] using h
 
+omit [FiniteDimensional ℝ E] in
 theorem dst_smul (V : Submodule ℝ E) {t : ℝ} (ht : t ≠ 0) (b : E) :
     dst V (t • b) = |t| * dst V b := by
   have htpos : 0 < |t| := abs_pos.mpr ht
@@ -156,6 +161,7 @@ theorem exists_int_abs_sub_le_half (c : ℝ) : ∃ m : ℤ, |c - (m : ℝ)| ≤ 
 
 /-! ## Finiteness of a lattice in a bounded set -/
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 theorem isClosed_coe (L : Submodule ℤ E) [DiscreteTopology L] : IsClosed (L : Set E) := by
   have h : DiscreteTopology L.toAddSubgroup := inferInstanceAs (DiscreteTopology L)
   exact AddSubgroup.isClosed_of_discreteTopology (U := L.toAddSubgroup)
@@ -185,6 +191,7 @@ variable (L : Submodule ℤ E) [DiscreteTopology L]
 /-- The infimum of the distances from `V` of the lattice vectors outside `V`. -/
 def dInf (V : Submodule ℝ E) : ℝ := sInf {r : ℝ | ∃ x ∈ (L : Set E), x ∉ V ∧ dst V x = r}
 
+omit [DiscreteTopology ↥L] [FiniteDimensional ℝ E] in
 theorem dInf_le {V : Submodule ℝ E} {x : E} (hx : x ∈ (L : Set E)) (hxV : x ∉ V) :
     dInf L V ≤ dst V x := by
   refine csInf_le ?_ ⟨x, hx, hxV, rfl⟩
@@ -192,6 +199,7 @@ theorem dInf_le {V : Submodule ℝ E} {x : E} (hx : x ∈ (L : Set E)) (hxV : x 
   rintro _ ⟨y, -, -, rfl⟩
   exact dst_nonneg V y
 
+omit [DiscreteTopology ↥L] in
 /-- Distance reduction: given a covering radius `R` of `V` by `Z`, any lattice vector outside `V`
 has another one of the same distance to `V` but of norm at most `dist + R`. -/
 theorem exists_reduced {V : Submodule ℝ E} {Z : Submodule ℤ E} (hZL : Z ≤ L)
@@ -291,10 +299,6 @@ theorem exists_next {V : Submodule ℝ E} {Z : Submodule ℤ E} (hZL : Z ≤ L)
   refine ⟨b, hbmemL, hbV, hD, ?_, ?_⟩
   · -- the norm bound
     obtain ⟨y, hyL, hyV, hyd, hyn⟩ := exists_reduced L hZL hZV hcover hbmemL hbV
-    have hyn' : ‖y‖ ≤ dInf L V + R' := by
-      have h1 : ‖y‖ ≤ dst V b + R' := le_trans hyn (add_le_add le_rfl hRR')
-      rw [hD] at h1
-      exact h1
     have hyS : y ∈ S := by
       rw [hSdef]
       refine ⟨hyL, hyV, ?_, ?_⟩
@@ -330,6 +334,7 @@ def Zp (b : ℕ → E) (i : ℕ) : Submodule ℤ E := Submodule.span ℤ (Set.ra
 /-- The distance of `b j` from the span of its predecessors. -/
 def ds (b : ℕ → E) (j : ℕ) : ℝ := dst (Vp b j) (b j)
 
+omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 theorem pref_update_le {b : ℕ → E} {k : ℕ} (v : E) {j : ℕ} (hj : j ≤ k) :
     pref (Function.update b k v) j = pref b j := by
   funext i
@@ -338,14 +343,17 @@ theorem pref_update_le {b : ℕ → E} {k : ℕ} (v : E) {j : ℕ} (hj : j ≤ k
   · exfalso; omega
   · simp [Function.update, h]
 
+omit [FiniteDimensional ℝ E] in
 theorem Vp_update_le {b : ℕ → E} {k : ℕ} (v : E) {j : ℕ} (hj : j ≤ k) :
     Vp (Function.update b k v) j = Vp b j := by
   rw [Vp, Vp, pref_update_le v hj]
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 theorem Zp_update_le {b : ℕ → E} {k : ℕ} (v : E) {j : ℕ} (hj : j ≤ k) :
     Zp (Function.update b k v) j = Zp b j := by
   rw [Zp, Zp, pref_update_le v hj]
 
+omit [FiniteDimensional ℝ E] in
 theorem Zp_le_Vp (b : ℕ → E) (i : ℕ) : (Zp b i : Set E) ⊆ (Vp b i : Set E) := by
   have h : Zp b i ≤ (Vp b i).restrictScalars ℤ := by
     rw [Zp, Submodule.span_le]
@@ -361,15 +369,18 @@ def sMinSetA (k : ℕ) : Set ℝ :=
 /-- The `k`-th successive minimum, abstractly. -/
 def sMinA (k : ℕ) : ℝ := sInf (sMinSetA L k)
 
+omit [FiniteDimensional ℝ E] [DiscreteTopology ↥L] in
 theorem sMinSetA_mono {k l : ℕ} (hkl : l ≤ k) : sMinSetA L k ⊆ sMinSetA L l := by
   rintro lam ⟨v, hv, hli, hb⟩
   exact ⟨fun j => v ⟨j.val, lt_of_lt_of_le j.isLt hkl⟩, fun j => hv _, hli.comp _ (fun a b hab => Fin.ext (by simpa using congrArg Fin.val hab)), fun j => hb _⟩
 
+omit [FiniteDimensional ℝ E] [DiscreteTopology ↥L] in
 theorem sMinA_nonneg {k : ℕ} (hk : 0 < k) : 0 ≤ sMinA L k := by
   refine Real.sInf_nonneg ?_
   rintro lam ⟨v, hv, hli, hb⟩
   exact (norm_nonneg _).trans (hb ⟨0, hk⟩)
 
+omit [FiniteDimensional ℝ E] in
 /-- The covering lemma: a point of the span of the prefix is within half the sum of the lengths
 of the prefix vectors from the `ℤ`-span. -/
 theorem exists_close (b : ℕ → E) (i : ℕ) {p : E} (hp : p ∈ Vp b i) :
@@ -410,6 +421,7 @@ end Build
 section Build2
 variable (L : Submodule ℤ E) [DiscreteTopology L]
 
+omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- Splitting off the last vector of the prefix. -/
 theorem range_pref_succ (b : ℕ → E) (i : ℕ) :
     Set.range (pref b (i + 1)) = Set.range (pref b i) ∪ {b i} := by
@@ -423,6 +435,7 @@ theorem range_pref_succ (b : ℕ → E) (i : ℕ) :
     · exact ⟨j.castSucc, by simp [pref]⟩
     · exact ⟨Fin.last i, by simp [pref]⟩
 
+omit [FiniteDimensional ℝ E] in
 theorem Vp_succ (b : ℕ → E) (i : ℕ) :
     Vp b (i + 1) = Vp b i ⊔ Submodule.span ℝ {b i} := by
   rw [Vp, range_pref_succ, Set.union_singleton, Submodule.span_insert, Vp, sup_comm]
@@ -432,30 +445,37 @@ end Build2
 section Build3
 variable (L : Submodule ℤ E) [DiscreteTopology L]
 
+omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 theorem range_pref_zero (b : ℕ → E) : Set.range (pref b 0) = (∅ : Set E) := by
   apply Set.eq_empty_iff_forall_notMem.mpr
   rintro x ⟨j, -⟩
   exact absurd j.isLt (by omega)
 
+omit [FiniteDimensional ℝ E] in
 theorem Vp_zero (b : ℕ → E) : Vp b 0 = ⊥ := by
   rw [Vp, range_pref_zero, Submodule.span_empty]
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 theorem Zp_zero (b : ℕ → E) : Zp b 0 = ⊥ := by
   rw [Zp, range_pref_zero, Submodule.span_empty]
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 theorem Zp_succ (b : ℕ → E) (i : ℕ) :
     Zp b (i + 1) = Zp b i ⊔ Submodule.span ℤ {b i} := by
   rw [Zp, range_pref_succ, Set.union_singleton, Submodule.span_insert, Zp, sup_comm]
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 theorem mem_Zp_succ_of_mem {b : ℕ → E} {k : ℕ} {x : E} (h : x ∈ Zp b k) :
     x ∈ Zp b (k + 1) := by
   rw [Zp_succ]
   exact Submodule.mem_sup_left h
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 theorem smul_mem_Zp_succ {b : ℕ → E} (k : ℕ) (m : ℤ) : (m • b k : E) ∈ Zp b (k + 1) := by
   rw [Zp_succ]
   exact Submodule.mem_sup_right (Submodule.smul_mem _ m (Submodule.subset_span rfl))
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [DiscreteTopology ↥L] in
 theorem Zp_le_of_prefix {b : ℕ → E} {i : ℕ} (hL : ∀ j : Fin i, pref b i j ∈ (L : Set E)) :
     (Zp b i : Set E) ⊆ (L : Set E) := by
   have h : Zp b i ≤ L := by
@@ -465,11 +485,13 @@ theorem Zp_le_of_prefix {b : ℕ → E} {i : ℕ} (hL : ∀ j : Fin i, pref b i 
   exact h
 
 
+omit [FiniteDimensional ℝ E] in
 theorem ds_update_of_lt {b : ℕ → E} {N : ℕ} (v : E) {j : ℕ} (hj : j < N) :
     ds (Function.update b N v) j = ds b j := by
   unfold ds
   rw [Vp_update_le v (by omega), Function.update_of_ne (by omega) v b]
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 theorem pref_last_mem_Zp {b : ℕ → E} (k : ℕ) : (b k : E) ∈ Zp b (k + 1) := by
   have h := smul_mem_Zp_succ (b := b) k 1
   simpa using h
@@ -614,7 +636,7 @@ theorem exists_seq (hspan : Submodule.span ℝ (L : Set E) = ⊤) :
         Finset.sum_congr rfl fun l _ => ds_update_of_lt v (by omega)
       have : NextProp L (Function.update b N v) j ((Function.update b N v) j) =
           NextProp L b j (b j) := by
-        simp only [NextProp, h3, h2, h5, h6]
+        simp only [NextProp, h3, h2, h6]
       rw [this]; exact h1
     · have hje : j = N := by omega
       rw [hje]
@@ -625,9 +647,10 @@ theorem exists_seq (hspan : Submodule.span ℝ (L : Set E) = ⊤) :
         Finset.sum_congr rfl fun l _ => ds_update_of_lt v l.isLt
       have : NextProp L (Function.update b N v) N ((Function.update b N v) N) =
           NextProp L b N v := by
-        simp only [NextProp, h3, h2, h5, h6]
+        simp only [NextProp, h3, h2, h6]
       rw [this]; exact hv
 
+omit [FiniteDimensional ℝ E] [DiscreteTopology ↥L] in
 /-- The prefix of the greedy sequence is linearly independent over `ℝ`. -/
 theorem linearIndependent_pref {b : ℕ → E} (i : ℕ) (h : ∀ j < i, NextProp L b j (b j)) :
     LinearIndependent ℝ (pref b i) := by
@@ -671,6 +694,7 @@ theorem linearIndependent_pref {b : ℕ → E} (i : ℕ) (h : ∀ j < i, NextPro
   exact (h j₀.val j₀.isLt).2.1 hmem
 
 
+omit [DiscreteTopology ↥L] in
 /-- Saturation: the lattice vectors in the span of the prefix are exactly its `ℤ`-span. -/
 theorem saturation {b : ℕ → E} :
     ∀ i : ℕ, (∀ j < i, NextProp L b j (b j)) →
@@ -764,17 +788,20 @@ end Build3
 section Build4
 variable (L : Submodule ℤ E) [DiscreteTopology L]
 
+omit [FiniteDimensional ℝ E] [DiscreteTopology ↥L] in
 theorem sMinSetA_bddBelow {k : ℕ} (hk : 0 < k) : BddBelow (sMinSetA L k) := by
   refine ⟨0, ?_⟩
   rintro lam ⟨v, hv, hli, hb⟩
   exact (norm_nonneg _).trans (hb ⟨0, hk⟩)
 
+omit [FiniteDimensional ℝ E] [DiscreteTopology ↥L] in
 theorem sMinA_mono {l j : ℕ} (hl : 0 < l) (h : l ≤ j) (hne' : (sMinSetA L j).Nonempty) :
     sMinA L l ≤ sMinA L j := by
   refine le_csInf hne' ?_
   intro b hb
   exact csInf_le (sMinSetA_bddBelow L hl) (sMinSetA_mono L (k := j) (l := l) h hb)
 
+omit [DiscreteTopology ↥L] in
 /-- The `j`-th greedy distance is at most the `(j+1)`-st successive minimum. -/
 theorem dInf_le_sMinA {b : ℕ → E} {j : ℕ} (hne : (sMinSetA L (j + 1)).Nonempty) :
     dInf L (Vp b j) ≤ sMinA L (j + 1) := by
@@ -805,6 +832,7 @@ theorem dInf_le_sMinA {b : ℕ → E} {j : ℕ} (hne : (sMinSetA L (j + 1)).None
         simpa using h
     _ ≤ lam := hvb k
 
+omit [DiscreteTopology ↥L] in
 /-- The length bound for the greedy sequence. -/
 theorem norm_le_Ccoef {b : ℕ → E} {N : ℕ}
     (hb : ∀ j < N, NextProp L b j (b j))
@@ -840,7 +868,7 @@ theorem norm_le_Ccoef {b : ℕ → E} {N : ℕ}
     have hsum : (∑ l : Fin j, Ccoef l.val) = ∑ l ∈ Finset.range j, Ccoef l := by
       rw [Finset.sum_fin_eq_sum_range]
       refine Finset.sum_congr rfl fun x hx => ?_
-      rw [dif_pos (Finset.mem_range.mp hx)]
+      rw [dite_eq_left (Finset.mem_range.mp hx)]
     have h6 : 1 + (1 / 2) * ∑ l : Fin j, Ccoef l.val = Ccoef j := by
       rw [hsum, ← Ccoef_eq j]
     refine h1.trans ?_
@@ -851,12 +879,12 @@ theorem norm_le_Ccoef {b : ℕ → E} {N : ℕ}
       _ = Ccoef j * sMinA L (j + 1) := by
           rw [← h6]; ring
 
-/-- **Cassels' basis lemma** (abstract form): a lattice in a finite dimensional real inner
-product space has a `ℤ`-basis whose `i`-th vector has length at most `Ccoef i · λ_{i+1}`. -/
-theorem exists_zbasis_norm_le (hspan : Submodule.span ℝ (L : Set E) = ⊤)
-    (hne : ∀ j < finrank ℝ E, (sMinSetA L (j + 1)).Nonempty) :
-    ∃ bs : Basis (Fin (finrank ℝ E)) ℤ L,
-      ∀ i : Fin (finrank ℝ E), ‖(bs i : E)‖ ≤ Ccoef i.val * sMinA L (i.val + 1) := by
+/-- The `ℤ`-basis built from the saturated greedy sequence, together with the sequence itself:
+both abstract forms of Cassels' lemma differ only in the final length estimate. -/
+private theorem exists_zbasis_seq (hspan : Submodule.span ℝ (L : Set E) = ⊤) :
+    ∃ (bs : Basis (Fin (finrank ℝ E)) ℤ L) (b : ℕ → E),
+      (∀ j < finrank ℝ E, NextProp L b j (b j)) ∧
+      (∀ i : Fin (finrank ℝ E), (bs i : E) = b i.val) := by
   classical
   set n := finrank ℝ E with hn
   obtain ⟨b, hb⟩ := exists_seq L hspan n le_rfl
@@ -894,12 +922,21 @@ theorem exists_zbasis_norm_le (hspan : Submodule.span ℝ (L : Set E) = ⊤)
     rw [Submodule.coe_sum]
     simp only [Submodule.coe_smul]
     exact hc
-  refine ⟨Basis.mk hliZ hspanZ, ?_⟩
-  intro i
-  have h := norm_le_Ccoef L hb hne i.val i.isLt
-  simpa [v] using h
+  exact ⟨Basis.mk hliZ hspanZ, b, hb, fun i => by simp [v]⟩
+
+/-- **Cassels' basis lemma** (abstract form): a lattice in a finite dimensional real inner
+product space has a `ℤ`-basis whose `i`-th vector has length at most `Ccoef i · λ_{i+1}`. -/
+theorem exists_zbasis_norm_le (hspan : Submodule.span ℝ (L : Set E) = ⊤)
+    (hne : ∀ j < finrank ℝ E, (sMinSetA L (j + 1)).Nonempty) :
+    ∃ bs : Basis (Fin (finrank ℝ E)) ℤ L,
+      ∀ i : Fin (finrank ℝ E), ‖(bs i : E)‖ ≤ Ccoef i.val * sMinA L (i.val + 1) := by
+  obtain ⟨bs, b, hb, hcoe⟩ := exists_zbasis_seq L hspan
+  refine ⟨bs, fun i => ?_⟩
+  rw [hcoe i]
+  exact norm_le_Ccoef L hb hne i.val i.isLt
 
 
+omit [DiscreteTopology ↥L] in
 /-- The sharp length bound: `|b j| ≤ (j+1) λ_{j+1}`. -/
 theorem norm_le_sharp {b : ℕ → E} {N : ℕ}
     (hb : ∀ j < N, NextProp L b j (b j))
@@ -938,53 +975,15 @@ theorem exists_zbasis_sharp (hspan : Submodule.span ℝ (L : Set E) = ⊤)
     (hne : ∀ j < finrank ℝ E, (sMinSetA L (j + 1)).Nonempty) :
     ∃ bs : Basis (Fin (finrank ℝ E)) ℤ L,
       ∀ i : Fin (finrank ℝ E), ‖(bs i : E)‖ ≤ ((i.val : ℝ) + 1) * sMinA L (i.val + 1) := by
-  classical
-  set n := finrank ℝ E with hn
-  obtain ⟨b, hb⟩ := exists_seq L hspan n le_rfl
-  have hli : LinearIndependent ℝ (pref b n) := linearIndependent_pref L n hb
-  have hsat := saturation L n hb
-  have hmem : ∀ j : Fin n, b j.val ∈ (L : Set E) := fun j => (hb j.val j.isLt).1
-  have hVtop : Vp b n = ⊤ := by
-    have h1 : Module.finrank ℝ ↥(Vp b n) = n := by
-      rw [Vp, finrank_span_eq_card hli]
-      simp
-    exact Submodule.eq_top_of_finrank_eq (by rw [h1, hn])
-  have hLZp : (L : Set E) = (Zp b n : Set E) := by
-    have h4 := hsat
-    rw [hVtop] at h4
-    simpa using h4
-  set v : Fin n → L := fun i => ⟨b i.val, hmem i⟩ with hv
-  have hliZ : LinearIndependent ℤ v := by
-    have h1 : LinearIndependent ℤ (fun i : Fin n => (b i.val : E)) := hli.restrict_scalars' ℤ
-    exact LinearIndependent.of_comp (Submodule.subtype L) h1
-  have hspanZ : (⊤ : Submodule ℤ L) ≤ Submodule.span ℤ (Set.range v) := by
-    intro x _
-    have hx : (x : E) ∈ Zp b n := by
-      have h5 : (x : E) ∈ (L : Set E) := x.2
-      rwa [hLZp] at h5
-    have hx' : (x : E) ∈ Submodule.span ℤ (Set.range (fun i : Fin n => (v i : E))) := by
-      have h6 : Set.range (fun i : Fin n => (v i : E)) = Set.range (pref b n) := by
-        rw [hv]
-        rfl
-      rw [h6]
-      exact hx
-    obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℤ).mp hx'
-    refine (Submodule.mem_span_range_iff_exists_fun ℤ).mpr ⟨c, ?_⟩
-    refine Subtype.ext ?_
-    rw [Submodule.coe_sum]
-    simp only [Submodule.coe_smul]
-    exact hc
-  refine ⟨Basis.mk hliZ hspanZ, ?_⟩
-  intro i
-  have h := norm_le_sharp L hb hne i.val i.isLt
-  simpa [v] using h
+  obtain ⟨bs, b, hb, hcoe⟩ := exists_zbasis_seq L hspan
+  refine ⟨bs, fun i => ?_⟩
+  rw [hcoe i]
+  exact norm_le_sharp L hb hne i.val i.isLt
 
 end Build4
 
 
 /-! ## Transport to the paper's `Space n = Fin n → ℝ` and the main theorem -/
-
-set_option maxHeartbeats 1000000
 
 section Transport
 
@@ -998,7 +997,7 @@ theorem eucLE_apply (n : ℕ) (x : Space n) : eucLE n x = WithLp.toLp 2 x := rfl
 
 theorem norm_eucLE (n : ℕ) (x : Space n) : ‖eucLE n x‖ = eucNorm x := by
   rw [eucLE_apply, EuclideanSpace.norm_eq]
-  simp only [WithLp.ofLp_toLp, eucNorm, Real.norm_eq_abs, sq_abs]
+  simp only [eucNorm, Real.norm_eq_abs, sq_abs]
 
 theorem norm_eucLE_symm (n : ℕ) (y : Euc n) : eucNorm ((eucLE n).symm y) = ‖y‖ := by
   conv_rhs => rw [← LinearEquiv.apply_symm_apply (eucLE n) y]
@@ -1032,7 +1031,7 @@ theorem transL_discrete (n : ℕ) (Λ : Lattice n) : DiscreteTopology (transL n 
   have hf : Continuous fun y : transL n Λ =>
       (⟨(eucLE n).symm (y : Euc n), hmem y⟩ : Λ.toSubmodule) :=
     Continuous.subtype_mk
-      ((eucLE n).symm.continuous_of_finiteDimensional.comp continuous_subtype_val) hmem
+      ((eucLE n).symm.continuous_of_finiteDimensional.comp continuous_subtypeVal) hmem
   have hinj : Function.Injective
       fun y : transL n Λ => (⟨(eucLE n).symm (y : Euc n), hmem y⟩ : Λ.toSubmodule) := by
     intro a b hab
@@ -1085,18 +1084,20 @@ theorem hne_transL (n : ℕ) (Λ : Lattice n) :
       (eucLE n).toLinearMap (LinearMap.ker_eq_bot.mpr (eucLE n).injective)
   · exact fun k => Finset.single_le_sum (fun _ _ => norm_nonneg _) (Finset.mem_univ k)
 
-/-- **Cassels' basis lemma**, in the relaxed form consumed by §2: every lattice `Λ ⊆ ℝⁿ` has a
-basis `b` of `ℝⁿ` whose `ℤ`-span is `Λ` and whose `i`-th vector satisfies
-`|b i| ≤ Ccoef i · λ_{i+1}`, with `Ccoef i = 1 + (1/2) ∑_{l<i} Ccoef l` depending only on `i`. -/
-theorem exists_cassels_basis_relaxed {n : ℕ} (Λ : Lattice n) :
+/-- The transport step shared by `exists_cassels_basis_relaxed` and `exists_cassels_basis`: a
+`ℤ`-basis of `transL n Λ` whose `i`-th vector has length at most `c i · λ_{i+1}` yields a basis of
+`Space n` with the same `ℤ`-span and the same length bound. -/
+private theorem exists_cassels_basis_of_bound {n : ℕ} (Λ : Lattice n) (c : ℕ → ℝ)
+    (hspan : Submodule.span ℝ (transL n Λ : Set (Euc n)) = ⊤)
+    (bs : Basis (Fin (finrank ℝ (Euc n))) ℤ (transL n Λ))
+    (hbs : ∀ i : Fin (finrank ℝ (Euc n)),
+      ‖(bs i : Euc n)‖ ≤ c i.val * sMinA (transL n Λ) (i.val + 1)) :
     ∃ b : Basis (Fin n) ℝ (Space n),
       Λ.toSubmodule = Submodule.span ℤ (Set.range b) ∧
-      ∀ i : Fin n, eucNorm (b i) ≤ Ccoef i.val * Λ.successiveMin i := by
+      ∀ i : Fin n, eucNorm (b i) ≤ c i.val * Λ.successiveMin i := by
   classical
   haveI hdisc : DiscreteTopology (transL n Λ) := transL_discrete n Λ
-  have hspan : Submodule.span ℝ (transL n Λ : Set (Euc n)) = ⊤ := transL_span n Λ
   haveI hZL : IsZLattice ℝ (transL n Λ) := ⟨hspan⟩
-  obtain ⟨bs, hbs⟩ := exists_zbasis_norm_le (transL n Λ) hspan (hne_transL n Λ)
   set bb : Basis (Fin (finrank ℝ (Euc n))) ℝ (Euc n) := bs.ofZLatticeBasis ℝ (transL n Λ) with hbb
   have hbb_coe : ∀ i, (bb i : Euc n) = (bs i : Euc n) := fun i =>
     Module.Basis.ofZLatticeBasis_apply ℝ (transL n Λ) bs i
@@ -1109,7 +1110,7 @@ theorem exists_cassels_basis_relaxed {n : ℕ} (Λ : Lattice n) :
   have he_val : ∀ i : Fin n, (e.symm i).val = i.val := by
     intro i
     simp only [he]
-    simpa using finCongr_symm_apply_coe (finrank_euc n) i
+    simp
   refine ⟨b, ?_, ?_⟩
   · -- the `ℤ`-span of `b` is exactly `Λ`
     have hspan_bs : Submodule.span ℤ (Set.range fun i : Fin (finrank ℝ (Euc n)) => (bs i : Euc n))
@@ -1153,7 +1154,7 @@ theorem exists_cassels_basis_relaxed {n : ℕ} (Λ : Lattice n) :
       obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℤ).mp hy'
       have hcoe : y = ∑ i, c i • ((eucLE n).symm ((bs i : Euc n))) := by
         have h2 := congrArg (eucLE n).symm hc
-        simp only [map_sum, map_smul, LinearEquiv.symm_apply_apply] at h2
+        simp only [map_sum, LinearEquiv.symm_apply_apply] at h2
         exact h2.symm
       rw [hcoe]
       refine Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ ?_
@@ -1174,6 +1175,18 @@ theorem exists_cassels_basis_relaxed {n : ℕ} (Λ : Lattice n) :
     rw [hb_apply i, norm_eucLE_symm, ← sMinA_transL n Λ i]
     exact h3
 
+/-- **Cassels' basis lemma**, in the relaxed form consumed by §2: every lattice `Λ ⊆ ℝⁿ` has a
+basis `b` of `ℝⁿ` whose `ℤ`-span is `Λ` and whose `i`-th vector satisfies
+`|b i| ≤ Ccoef i · λ_{i+1}`, with `Ccoef i = 1 + (1/2) ∑_{l<i} Ccoef l` depending only on `i`. -/
+theorem exists_cassels_basis_relaxed {n : ℕ} (Λ : Lattice n) :
+    ∃ b : Basis (Fin n) ℝ (Space n),
+      Λ.toSubmodule = Submodule.span ℤ (Set.range b) ∧
+      ∀ i : Fin n, eucNorm (b i) ≤ Ccoef i.val * Λ.successiveMin i := by
+  haveI hdisc : DiscreteTopology (transL n Λ) := transL_discrete n Λ
+  have hspan : Submodule.span ℝ (transL n Λ : Set (Euc n)) = ⊤ := transL_span n Λ
+  obtain ⟨bs, hbs⟩ := exists_zbasis_norm_le (transL n Λ) hspan (hne_transL n Λ)
+  exact exists_cassels_basis_of_bound Λ Ccoef hspan bs hbs
+
 /-- **Cassels, *An Introduction to the Geometry of Numbers*, Lemma 8 (p. 135)**: every lattice
 `Λ ⊆ ℝⁿ` has a basis `b` of `ℝⁿ` whose `ℤ`-span is `Λ` and whose `i`-th vector satisfies
 `|b i| ≤ (i+1) λ_{i+1}`.  This is the exact form consumed by §2 of Barroero--Widmer. -/
@@ -1181,92 +1194,10 @@ theorem exists_cassels_basis {n : ℕ} (Λ : Lattice n) :
     ∃ b : Basis (Fin n) ℝ (Space n),
       Λ.toSubmodule = Submodule.span ℤ (Set.range b) ∧
       ∀ i : Fin n, eucNorm (b i) ≤ ((i : ℕ) + 1) * Λ.successiveMin i := by
-  classical
   haveI hdisc : DiscreteTopology (transL n Λ) := transL_discrete n Λ
   have hspan : Submodule.span ℝ (transL n Λ : Set (Euc n)) = ⊤ := transL_span n Λ
-  haveI hZL : IsZLattice ℝ (transL n Λ) := ⟨hspan⟩
   obtain ⟨bs, hbs⟩ := exists_zbasis_sharp (transL n Λ) hspan (hne_transL n Λ)
-  set bb : Basis (Fin (finrank ℝ (Euc n))) ℝ (Euc n) := bs.ofZLatticeBasis ℝ (transL n Λ) with hbb
-  have hbb_coe : ∀ i, (bb i : Euc n) = (bs i : Euc n) := fun i =>
-    Module.Basis.ofZLatticeBasis_apply ℝ (transL n Λ) bs i
-  set e : Fin (finrank ℝ (Euc n)) ≃ Fin n := finCongr (finrank_euc n) with he
-  set b : Basis (Fin n) ℝ (Space n) := (bb.reindex e).map (eucLE n).symm with hb
-  have hb_apply : ∀ i : Fin n, b i = (eucLE n).symm (bs (e.symm i)) := by
-    intro i
-    rw [hb]
-    simp only [Module.Basis.map_apply, Module.Basis.reindex_apply, hbb_coe]
-  have he_val : ∀ i : Fin n, (e.symm i).val = i.val := by
-    intro i
-    simp only [he]
-    simpa using finCongr_symm_apply_coe (finrank_euc n) i
-  refine ⟨b, ?_, ?_⟩
-  · -- the `ℤ`-span of `b` is exactly `Λ`
-    have hspan_bs : Submodule.span ℤ (Set.range fun i : Fin (finrank ℝ (Euc n)) => (bs i : Euc n))
-        = transL n Λ := by
-      refine le_antisymm ?_ ?_
-      · rw [Submodule.span_le]
-        rintro _ ⟨i, rfl⟩
-        exact (bs i).2
-      · intro y hy
-        have hsum := (bs.sum_repr (⟨y, hy⟩ : transL n Λ))
-        have hcoe : ((∑ i, bs.repr ⟨y, hy⟩ i • bs i : transL n Λ) : Euc n) = y := by rw [hsum]
-        rw [← hcoe]
-        rw [Submodule.coe_sum]
-        simp only [Submodule.coe_smul]
-        exact Submodule.sum_mem _ fun i _ =>
-          Submodule.smul_mem (Submodule.span ℤ (Set.range fun j : Fin (finrank ℝ (Euc n)) => (bs j : Euc n)))
-            (bs.repr ⟨y, hy⟩ i)
-            (Submodule.subset_span (Set.mem_range.mpr ⟨i, rfl⟩))
-    have hrange : Set.range b = (eucLE n).symm ''
-        Set.range (fun i : Fin (finrank ℝ (Euc n)) => (bs i : Euc n)) := by
-      ext y
-      constructor
-      · rintro ⟨i, rfl⟩
-        have hm : ((bs (e.symm i) : Euc n)) ∈
-            Set.range (fun j : Fin (finrank ℝ (Euc n)) => (bs j : Euc n)) :=
-          Set.mem_range.mpr ⟨e.symm i, rfl⟩
-        have h := Set.mem_image_of_mem (eucLE n).symm hm
-        rw [hb_apply i]
-        exact h
-      · rintro ⟨x, hx, rfl⟩
-        obtain ⟨j, rfl⟩ := hx
-        exact ⟨e j, by rw [hb_apply (e j), Equiv.symm_apply_apply]⟩
-    rw [hrange]
-    refine le_antisymm ?_ ?_
-    · -- every lattice point is a `ℤ`-combination
-      intro y hy
-      have hy' : eucLE n y ∈ Submodule.span ℤ
-          (Set.range fun i : Fin (finrank ℝ (Euc n)) => (bs i : Euc n)) := by
-        rw [hspan_bs]
-        rwa [mem_transL]
-      obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℤ).mp hy'
-      have hcoe : y = ∑ i, c i • ((eucLE n).symm ((bs i : Euc n))) := by
-        have h2 := congrArg (eucLE n).symm hc
-        simp only [map_sum, map_smul, LinearEquiv.symm_apply_apply] at h2
-        exact h2.symm
-      rw [hcoe]
-      refine Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ ?_
-      exact Submodule.subset_span
-        (Set.mem_image_of_mem (eucLE n).symm (Set.mem_range.mpr ⟨i, rfl⟩))
-    · -- each `eucLE.symm (bs i)` lies in the lattice
-      rw [Submodule.span_le]
-      rintro y ⟨x, hx, rfl⟩
-      have hx' : x ∈ Submodule.span ℤ (Set.range fun i : Fin (finrank ℝ (Euc n)) => (bs i : Euc n)) :=
-        Submodule.subset_span hx
-      rw [hspan_bs] at hx'
-      rw [mem_transL] at hx'
-      simpa using hx'
-  · -- the length bound
-    intro i
-    have h3 := hbs (e.symm i)
-    rw [he_val i] at h3
-    rw [hb_apply i, norm_eucLE_symm, ← sMinA_transL n Λ i]
-    have hpos : (0 : ℝ) ≤ sMinA (transL n Λ) (i.val + 1) := by
-      rw [sMinA_transL n Λ i]
-      exact (successiveMin_pos Λ i).le
-    refine h3.trans (mul_le_mul_of_nonneg_right ?_ hpos)
-    push_cast
-    linarith
+  simpa using exists_cassels_basis_of_bound Λ (fun i : ℕ => (i : ℝ) + 1) hspan bs hbs
 
 end Transport
 
