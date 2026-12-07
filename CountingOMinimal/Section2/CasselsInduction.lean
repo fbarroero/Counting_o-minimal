@@ -48,12 +48,10 @@ theorem edot_add_right (x y z : Space n) : edot x (y + z) = edot x y + edot x z 
   simp only [edot, Pi.add_apply, mul_add, Finset.sum_add_distrib]
 
 theorem edot_smul_left (c : ℝ) (x y : Space n) : edot (c • x) y = c * edot x y := by
-  simp only [edot, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun _ _ => by ring
+  simp only [edot, Pi.smul_apply, smul_eq_mul, Finset.mul_sum, mul_assoc]
 
 theorem edot_smul_right (c : ℝ) (x y : Space n) : edot x (c • y) = c * edot x y := by
-  simp only [edot, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun _ _ => by ring
+  simp only [edot, Pi.smul_apply, smul_eq_mul, Finset.mul_sum, mul_left_comm]
 
 theorem edot_neg_left (x y : Space n) : edot (-x) y = -edot x y := by
   simp only [edot, Pi.neg_apply, neg_mul, Finset.sum_neg_distrib]
@@ -72,27 +70,13 @@ theorem eucNorm_sq (x : Space n) : eucNorm x ^ 2 = edot x x := by
 theorem eucNorm_nonneg' (x : Space n) : 0 ≤ eucNorm x := Real.sqrt_nonneg _
 
 theorem edot_self_pos {x : Space n} (hx : x ≠ 0) : 0 < edot x x := by
-  rcases lt_or_eq_of_le (edot_self_nonneg x) with h | h
-  · exact h
-  · exfalso
-    apply hx
-    funext i
-    have hsum : ∑ j, (x j) ^ 2 = 0 := by
-      have := h.symm
-      simpa only [edot, sq] using this
-    have hi := (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => sq_nonneg (x j))).mp hsum i
-      (Finset.mem_univ i)
-    simpa using hi
+  refine Finset.sum_pos' (fun i _ => mul_self_nonneg (x i)) ?_
+  simpa [mul_self_pos, funext_iff] using hx
 
 theorem eucNorm_eq_zero {x : Space n} : eucNorm x = 0 ↔ x = 0 := by
-  rw [eucNorm, Real.sqrt_eq_zero (Finset.sum_nonneg fun i _ => sq_nonneg _),
+  rw [eucNorm, Real.sqrt_eq_zero (Finset.sum_nonneg fun i _ => sq_nonneg (x i)),
     Finset.sum_eq_zero_iff_of_nonneg (fun i _ => sq_nonneg (x i))]
-  constructor
-  · intro h
-    funext i
-    simpa using h i (Finset.mem_univ i)
-  · intro h
-    simp [h]
+  simp [funext_iff]
 
 /-- **Pythagoras**: if `x` is orthogonal to `w`, then `|x + t·w|² = |x|² + t²|w|²`. -/
 theorem eucNorm_add_smul_sq (x w : Space n) (h : edot x w = 0) (t : ℝ) :
@@ -109,11 +93,12 @@ def eproj (w u : Space n) : Space n := u - (edot u w / edot w w) • w
 
 theorem eproj_apply (w u : Space n) : eproj w u = u - (edot u w / edot w w) • w := rfl
 
-theorem eproj_orth {w : Space n} (hw : w ≠ 0) (u : Space n) : edot (eproj w u) w = 0 := by
-  have hww : edot w w ≠ 0 := ne_of_gt (edot_self_pos hw)
-  have key : edot (eproj w u) w = edot u w - (edot u w / edot w w) * edot w w := by
-    simp only [eproj_apply, sub_eq_add_neg, edot_add_left, edot_neg_left, edot_smul_left]
-  rw [key, div_mul_cancel₀ _ hww, sub_self]
+theorem eproj_orth (w u : Space n) : edot (eproj w u) w = 0 := by
+  rcases eq_or_ne w 0 with rfl | hw
+  · simp [eproj_apply, edot]
+  · have hww : edot w w ≠ 0 := ne_of_gt (edot_self_pos hw)
+    simp only [eproj_apply, sub_eq_add_neg, edot_add_left, edot_neg_left, edot_smul_left,
+      div_mul_cancel₀ _ hww, add_neg_cancel]
 
 theorem eproj_zero (w : Space n) : eproj w 0 = 0 := by
   simp [eproj_apply]
@@ -135,47 +120,52 @@ theorem eproj_add_smul (w u : Space n) :
   abel
 
 /-- The squared norm decomposition along `w`. -/
-theorem eucNorm_sq_eq_eproj {w : Space n} (hw : w ≠ 0) (u : Space n) :
+theorem eucNorm_sq_eq_eproj {w : Space n} (u : Space n) :
     eucNorm u ^ 2 = eucNorm (eproj w u) ^ 2 + (edot u w / edot w w) ^ 2 * eucNorm w ^ 2 := by
-  conv_lhs => rw [← eproj_add_smul w u]
-  rw [eucNorm_add_smul_sq _ _ (eproj_orth hw u)]
+  rcases eq_or_ne w 0 with rfl | hw
+  · simp [eproj_apply, edot]
+  · conv_lhs => rw [← eproj_add_smul w u]
+    rw [eucNorm_add_smul_sq _ _ (eproj_orth w u)]
 
-theorem eucNorm_eproj_le {w : Space n} (hw : w ≠ 0) (u : Space n) :
-    eucNorm (eproj w u) ≤ eucNorm u := by
-  have h := eucNorm_sq_eq_eproj hw u
-  have h2 : 0 ≤ (edot u w / edot w w) ^ 2 * eucNorm w ^ 2 :=
-    mul_nonneg (sq_nonneg _) (sq_nonneg _)
-  have := eucNorm_nonneg' (eproj w u)
-  nlinarith [eucNorm_nonneg' u]
+theorem eucNorm_eproj_le {w : Space n} (u : Space n) : eucNorm (eproj w u) ≤ eucNorm u := by
+  rcases eq_or_ne w 0 with rfl | hw
+  · simp [eproj_apply, edot]
+  · have h := eucNorm_sq_eq_eproj (w := w) u
+    have h2 : 0 ≤ (edot u w / edot w w) ^ 2 * eucNorm w ^ 2 :=
+      mul_nonneg (sq_nonneg _) (sq_nonneg _)
+    nlinarith [eucNorm_nonneg' (eproj w u), eucNorm_nonneg' u]
 
-theorem eproj_eproj {w : Space n} (hw : w ≠ 0) (u : Space n) :
+theorem eproj_eproj {w : Space n} (u : Space n) :
     eproj w (eproj w u) = eproj w u :=
-  eproj_of_orth (eproj_orth hw u)
+  eproj_of_orth (eproj_orth w u)
+
+/-- **The sharp rounding bound.**  Every `u` is within squared distance `|eproj w u|² + |w|²/4` of
+a `ℤ`-multiple of `w` (round the coefficient of `w` to the nearest integer). -/
+theorem exists_int_sub_smul_sq_le_quarter {w : Space n} (u : Space n) :
+    ∃ m : ℤ, eucNorm (u - (m : ℝ) • w) ^ 2 ≤
+      eucNorm (eproj w u) ^ 2 + (1 / 4) * eucNorm w ^ 2 := by
+  rcases eq_or_ne w 0 with rfl | hw
+  · refine ⟨0, ?_⟩
+    simp [eproj_apply, edot]
+    positivity
+  set t : ℝ := edot u w / edot w w with ht
+  refine ⟨round t, ?_⟩
+  have h3 : (t - (round t : ℝ)) ^ 2 ≤ 1 / 4 := by
+    have h := pow_le_pow_left₀ (abs_nonneg (t - round t)) (abs_sub_round t) 2
+    rwa [sq_abs, show ((1 : ℝ) / 2) ^ 2 = 1 / 4 by norm_num] at h
+  have hdecomp : u - ((round t : ℤ) : ℝ) • w = eproj w u + (t - (round t : ℝ)) • w := by
+    rw [eproj_apply, ← ht, sub_smul]
+    abel
+  rw [hdecomp, eucNorm_add_smul_sq _ _ (eproj_orth w u)]
+  have := mul_le_mul_of_nonneg_right h3 (sq_nonneg (eucNorm w))
+  linarith
 
 /-- **The rounding bound.**  Every `u` is within squared distance `|eproj w u|² + |w|²` of a
-`ℤ`-multiple of `w` (round the coefficient of `w` down). -/
-theorem exists_int_sub_smul_sq_le {w : Space n} (hw : w ≠ 0) (u : Space n) :
+`ℤ`-multiple of `w` (the corollary of `exists_int_sub_smul_sq_le_quarter` with constant `1`). -/
+theorem exists_int_sub_smul_sq_le {w : Space n} (u : Space n) :
     ∃ m : ℤ, eucNorm (u - (m : ℝ) • w) ^ 2 ≤ eucNorm (eproj w u) ^ 2 + eucNorm w ^ 2 := by
-  have hww : edot w w ≠ 0 := ne_of_gt (edot_self_pos hw)
-  set t : ℝ := edot u w / edot w w with ht
-  set m : ℤ := ⌊t⌋ with hm
-  have h1 : t - (m : ℝ) < 1 := by
-    have := Int.floor_le t
-    have := Int.lt_floor_add_one t
-    linarith
-  have h2 : 0 ≤ t - (m : ℝ) := by
-    have := Int.floor_le t
-    linarith
-  have h3 : (t - (m : ℝ)) ^ 2 ≤ 1 := by nlinarith
-  refine ⟨m, ?_⟩
-  have hdecomp : u - (m : ℝ) • w = eproj w u + (t - (m : ℝ)) • w := by
-    simp only [eproj_apply, ht]
-    rw [sub_smul]
-    abel
-  rw [hdecomp, eucNorm_add_smul_sq _ _ (eproj_orth hw u)]
-  have : (t - (m : ℝ)) ^ 2 * eucNorm w ^ 2 ≤ 1 * eucNorm w ^ 2 := by
-    apply mul_le_mul_of_nonneg_right h3 (sq_nonneg _)
-  linarith [this]
+  obtain ⟨m, hm⟩ := exists_int_sub_smul_sq_le_quarter (w := w) u
+  exact ⟨m, hm.trans (by linarith [sq_nonneg (eucNorm w)])⟩
 
 /-! ## Navigating the lattice: the shortest vector and the projection onto `w^⊥`
 
@@ -195,9 +185,10 @@ theorem eucNorm_smul (c : ℝ) (x : Space n) : eucNorm (c • x) = |c| * eucNorm
 theorem eucNorm_pos {x : Space n} (hx : x ≠ 0) : 0 < eucNorm x :=
   lt_of_le_of_ne (eucNorm_nonneg' x) (fun h => hx (eucNorm_eq_zero.mp h.symm))
 
-theorem eproj_self {w : Space n} (hw : w ≠ 0) : eproj w w = 0 := by
-  have hww : edot w w ≠ 0 := ne_of_gt (edot_self_pos hw)
-  rw [eproj_apply, div_self hww, one_smul, sub_self]
+theorem eproj_self (w : Space n) : eproj w w = 0 := by
+  rcases eq_or_ne w 0 with rfl | hw
+  · simp [eproj_apply, edot]
+  · rw [eproj_apply, div_self (ne_of_gt (edot_self_pos hw)), one_smul, sub_self]
 
 theorem eproj_neg (w u : Space n) : eproj w (-u) = -eproj w u := by
   simp only [eproj_apply, edot_neg_left, neg_div, neg_smul]
@@ -212,11 +203,11 @@ def piLin (w : Space n) : Space n →ₗ[ℝ] Space n where
 @[simp]
 theorem piLin_apply (w u : Space n) : piLin w u = eproj w u := rfl
 
-theorem piLin_self {w : Space n} (hw : w ≠ 0) : piLin w w = 0 := by
-  rw [piLin_apply, eproj_self hw]
+theorem piLin_self (w : Space n) : piLin w w = 0 := by
+  rw [piLin_apply, eproj_self]
 
 /-- The kernel of the projection is the line spanned by `w`. -/
-theorem piLin_eq_zero_iff {w : Space n} (hw : w ≠ 0) (u : Space n) :
+theorem piLin_eq_zero_iff {w : Space n} (u : Space n) :
     piLin w u = 0 ↔ ∃ t : ℝ, u = t • w := by
   constructor
   · intro h
@@ -225,14 +216,14 @@ theorem piLin_eq_zero_iff {w : Space n} (hw : w ≠ 0) (u : Space n) :
     rw [← piLin_apply, h, zero_add] at h2
     exact h2.symm
   · rintro ⟨t, rfl⟩
-    rw [piLin_apply, eproj_smul w t w, eproj_self hw, smul_zero]
+    rw [piLin_apply, eproj_smul w t w, eproj_self w, smul_zero]
 
 /-- **Primitivity of a shortest vector.**  If `w` is a shortest non-zero vector of `Λ`, then the
 lattice vectors on the line `ℝw` are exactly the integral multiples of `w`. -/
 theorem eq_int_smul_of_eproj_eq_zero {Λ : Submodule ℤ (Space n)} {w : Space n} (hwΛ : w ∈ Λ)
     (hw : w ≠ 0) (hwmin : ∀ u ∈ Λ, u ≠ 0 → eucNorm w ≤ eucNorm u) {u : Space n}
     (huΛ : u ∈ Λ) (hu : eproj w u = 0) : ∃ z : ℤ, u = (z : ℝ) • w := by
-  obtain ⟨t, ht⟩ := (piLin_eq_zero_iff hw u).mp (by rw [piLin_apply]; exact hu)
+  obtain ⟨t, ht⟩ := (piLin_eq_zero_iff u).mp (by rw [piLin_apply]; exact hu)
   set z : ℤ := ⌊t⌋ with hz
   have hz0 : 0 ≤ t - (z : ℝ) := by
     have := Int.floor_le t
@@ -261,7 +252,7 @@ theorem eq_int_smul_of_eproj_eq_zero {Λ : Submodule ℤ (Space n)} {w : Space n
     exact absurd (hwmin _ hmem hne) (not_le.mpr hlt)
 
 /-- The squared norm of a vector orthogonal to `w` plus a multiple of `w` splits. -/
-theorem eucNorm_sq_eproj_add {w c : Space n} (hw : w ≠ 0) (hc : edot c w = 0) (t : ℝ) :
+theorem eucNorm_sq_eproj_add {w c : Space n} (hc : edot c w = 0) (t : ℝ) :
     eucNorm (c + t • w) ^ 2 = eucNorm c ^ 2 + t ^ 2 * eucNorm w ^ 2 :=
   eucNorm_add_smul_sq c w hc t
 
@@ -322,25 +313,16 @@ theorem supNorm_le_eucNorm (x : Space n) : ‖x‖ ≤ eucNorm x := by
   exact Real.sqrt_le_sqrt (Finset.single_le_sum (fun _ _ => sq_nonneg _) (Finset.mem_univ i))
 
 theorem eucNorm_le_sqrt_mul_norm (x : Space n) : eucNorm x ≤ Real.sqrt n * ‖x‖ := by
-  have hnn : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
-  have h1 : eucNorm x ^ 2 = ∑ i, (x i) ^ 2 := by
-    rw [eucNorm, Real.sq_sqrt (Finset.sum_nonneg fun i _ => sq_nonneg _)]
-  have h2 : ∀ i : Fin n, (x i) ^ 2 ≤ ‖x‖ ^ 2 := by
-    intro i
-    have hle : ‖x i‖ ≤ ‖x‖ := norm_le_pi_norm x i
-    have h0 : (0 : ℝ) ≤ ‖x‖ := norm_nonneg x
-    calc (x i) ^ 2 = ‖x i‖ ^ 2 := by rw [Real.norm_eq_abs, sq_abs]
-      _ ≤ ‖x‖ ^ 2 := by nlinarith [norm_nonneg (x i)]
-  have h3 : ∑ i : Fin n, (x i) ^ 2 ≤ ∑ _i : Fin n, ‖x‖ ^ 2 :=
-    Finset.sum_le_sum fun i _ => h2 i
-  have h4 : ∑ _i : Fin n, ‖x‖ ^ 2 = (n : ℝ) * ‖x‖ ^ 2 := by
-    simp [Finset.sum_const, nsmul_eq_mul]
-  have h5 : eucNorm x ^ 2 ≤ (Real.sqrt n * ‖x‖) ^ 2 := by
-    rw [h1, mul_pow, Real.sq_sqrt hnn, ← h4]
-    exact h3
-  have hnn2 : (0 : ℝ) ≤ Real.sqrt n * ‖x‖ :=
-    mul_nonneg (Real.sqrt_nonneg n) (norm_nonneg x)
-  nlinarith [eucNorm_nonneg' x]
+  have h : ∑ i, (x i) ^ 2 ≤ (n : ℝ) * ‖x‖ ^ 2 := by
+    calc ∑ i, (x i) ^ 2 ≤ ∑ _i : Fin n, ‖x‖ ^ 2 :=
+          Finset.sum_le_sum fun i _ => by
+            simpa [Real.norm_eq_abs, sq_abs] using
+              pow_le_pow_left₀ (norm_nonneg (x i)) (norm_le_pi_norm x i) 2
+      _ = (n : ℝ) * ‖x‖ ^ 2 := by simp [Finset.sum_const, nsmul_eq_mul]
+  calc eucNorm x = Real.sqrt (∑ i, (x i) ^ 2) := rfl
+    _ ≤ Real.sqrt ((n : ℝ) * ‖x‖ ^ 2) := Real.sqrt_le_sqrt h
+    _ = Real.sqrt n * ‖x‖ := by
+        rw [Real.sqrt_mul (Nat.cast_nonneg n), Real.sqrt_sq (norm_nonneg x)]
 
 /-! ## A lattice has finitely many points in a bounded set, and a shortest vector -/
 
@@ -360,10 +342,7 @@ theorem finite_inter_eucBall {Λ : Submodule ℤ (Space n)} [DiscreteTopology Λ
 /-- **A shortest non-zero lattice vector exists** (and by construction minimises `eucNorm`). -/
 theorem exists_shortest {Λ : Submodule ℤ (Space n)} [DiscreteTopology Λ] (hne : Λ ≠ ⊥) :
     ∃ w ∈ Λ, w ≠ 0 ∧ ∀ u ∈ Λ, u ≠ 0 → eucNorm w ≤ eucNorm u := by
-  obtain ⟨u₀, hu₀Λ, hu₀ne⟩ : ∃ u : Space n, u ∈ Λ ∧ u ≠ 0 := by
-    by_contra h
-    push_neg at h
-    exact hne (by rw [eq_bot_iff]; intro x hx; simpa using h x hx)
+  obtain ⟨u₀, hu₀Λ, hu₀ne⟩ := (Submodule.ne_bot_iff Λ).mp hne
   obtain ⟨w, hwS, hwmin⟩ := Set.exists_min_image
     {x : Space n | x ∈ Λ ∧ eucNorm x ≤ eucNorm u₀ ∧ x ≠ 0} eucNorm
     ((finite_inter_eucBall (Λ := Λ) (eucNorm u₀)).subset fun x hx => ⟨hx.1, hx.2.1⟩)
@@ -371,7 +350,7 @@ theorem exists_shortest {Λ : Submodule ℤ (Space n)} [DiscreteTopology Λ] (hn
   refine ⟨w, hwS.1, hwS.2.2, fun u huΛ hune => ?_⟩
   by_cases h : eucNorm u ≤ eucNorm u₀
   · exact hwmin u ⟨huΛ, h, hune⟩
-  · push_neg at h
+  · push Not at h
     exact (hwmin u₀ ⟨hu₀Λ, le_rfl, hu₀ne⟩).trans h.le
 
 /-- A `ℤ`-submodule all of whose non-zero elements have length `≥ ρ > 0` is discrete. -/
@@ -380,52 +359,19 @@ theorem discreteTopology_of_forall_le {Λ : Submodule ℤ (Space n)} {ρ : ℝ} 
   refine DiscreteTopology.of_forall_le_dist (r := ρ / (2 * (Real.sqrt n + 1)))
     (by positivity) ?_
   intro x y hxy
-  have hsub : ((x : Λ) : Space n) - ((y : Λ) : Space n) ∈ Λ := Λ.sub_mem x.2 y.2
-  have hne : ((x : Λ) : Space n) - ((y : Λ) : Space n) ≠ 0 := by
+  set w : Space n := ((x : Λ) : Space n) - ((y : Λ) : Space n) with hw
+  have hsub : w ∈ Λ := by rw [hw]; exact Λ.sub_mem x.2 y.2
+  have hne : w ≠ 0 := by
+    rw [hw]
     intro h0
     exact hxy (Subtype.ext (sub_eq_zero.mp h0))
-  have h1 := h _ hsub hne
-  have h2 : eucNorm (((x : Λ) : Space n) - ((y : Λ) : Space n)) ≤
-      Real.sqrt n * ‖((x : Λ) : Space n) - ((y : Λ) : Space n)‖ := eucNorm_le_sqrt_mul_norm _
-  have hspos : 0 < Real.sqrt n + 1 := by positivity
-  have h3 : ρ ≤ Real.sqrt n * ‖((x : Λ) : Space n) - ((y : Λ) : Space n)‖ := h1.trans h2
-  have h4 : Real.sqrt n ≤ 2 * (Real.sqrt n + 1) := by
-    nlinarith [Real.sqrt_nonneg n]
-  set w : Space n := ((x : Λ) : Space n) - ((y : Λ) : Space n) with hw
-  have h5 : Real.sqrt n * ‖w‖ ≤ ‖w‖ * (2 * (Real.sqrt n + 1)) := by
-    rw [mul_comm ‖w‖]
-    exact mul_le_mul_of_nonneg_right h4 (norm_nonneg _)
-  have h3' : ρ ≤ Real.sqrt n * ‖w‖ := h3
-  rw [div_le_iff₀ (by positivity)]
+  have h1 : ρ ≤ eucNorm w := h _ hsub hne
+  have h2 : eucNorm w ≤ Real.sqrt n * ‖w‖ := eucNorm_le_sqrt_mul_norm w
+  rw [div_le_iff₀ (by positivity), dist_eq_norm]
   change ρ ≤ ‖w‖ * (2 * (Real.sqrt n + 1))
-  linarith
+  have h4 : Real.sqrt n ≤ 2 * (Real.sqrt n + 1) := by nlinarith [Real.sqrt_nonneg n]
+  nlinarith [norm_nonneg w]
 
-
-/-- **The sharp rounding bound.**  Every `u` is within squared distance `|eproj w u|² + |w|²/4` of
-a `ℤ`-multiple of `w` (round the coefficient of `w` to the nearest integer). -/
-theorem exists_int_sub_smul_sq_le_quarter {w : Space n} (hw : w ≠ 0) (u : Space n) :
-    ∃ m : ℤ, eucNorm (u - (m : ℝ) • w) ^ 2 ≤
-      eucNorm (eproj w u) ^ 2 + (1 / 4) * eucNorm w ^ 2 := by
-  have hww : edot w w ≠ 0 := ne_of_gt (edot_self_pos hw)
-  set t : ℝ := edot u w / edot w w with ht
-  set m : ℤ := ⌊t + 1 / 2⌋ with hm
-  have h1 : t - (m : ℝ) < 1 / 2 := by
-    have := Int.lt_floor_add_one (t + 1 / 2)
-    have h2 : ((⌊t + 1 / 2⌋ : ℤ) : ℝ) = (m : ℝ) := rfl
-    linarith
-  have h2 : -(1 / 2) ≤ t - (m : ℝ) := by
-    have := Int.floor_le (t + 1 / 2)
-    have h3 : ((⌊t + 1 / 2⌋ : ℤ) : ℝ) = (m : ℝ) := rfl
-    linarith
-  have h3 : (t - (m : ℝ)) ^ 2 ≤ 1 / 4 := by nlinarith
-  refine ⟨m, ?_⟩
-  have hdecomp : u - (m : ℝ) • w = eproj w u + (t - (m : ℝ)) • w := by
-    rw [eproj_apply, ← ht, sub_smul]
-    abel
-  rw [hdecomp, eucNorm_add_smul_sq _ _ (eproj_orth hw u)]
-  have : (t - (m : ℝ)) ^ 2 * eucNorm w ^ 2 ≤ (1 / 4) * eucNorm w ^ 2 := by
-    apply mul_le_mul_of_nonneg_right h3 (sq_nonneg _)
-  linarith [this]
 
 /-! ## The projected lattice and the comparison of successive minima across levels -/
 
@@ -439,26 +385,23 @@ theorem smin_map_piLin_le {Λ : Submodule ℤ (Space n)} {w : Space n} (hw : w �
   set L' : Submodule ℤ (Space n) := Λ.map (LinearMap.restrictScalars ℤ (piLin w)) with hL'
   refine le_csInf hne fun lam hlam => ?_
   obtain ⟨v, hvΛ, hvLI, hvnorm⟩ := hlam
-  set f : Fin (k + 1) → Space n := fun j => piLin w (v j) with hf
+  set f : Fin (k + 1) → Space n := fun j => piLin w (v j)
   -- the projections are lattice vectors of the projected lattice, of length `≤ lam`
   have hfmem : ∀ j, f j ∈ L' := fun j => Submodule.mem_map.mpr ⟨v j, hvΛ j, rfl⟩
   have hfnorm : ∀ j, eucNorm (f j) ≤ lam := fun j =>
-    (eucNorm_eproj_le hw (v j)).trans (hvnorm j)
+    (eucNorm_eproj_le (v j)).trans (hvnorm j)
   -- their span has dimension at least `k`
   set U : Submodule ℝ (Space n) := Submodule.span ℝ (Set.range v) with hU
   have hUfin : finrank ℝ ↥U = k + 1 := by
     rw [hU]
-    have h := linearIndependent_iff_card_eq_finrank_span.mp hvLI
-    rw [Fintype.card_fin] at h
-    have h' : k + 1 = finrank ℝ ↥(Submodule.span ℝ (Set.range v)) := h
-    omega
+    simpa [Set.finrank] using (linearIndependent_iff_card_eq_finrank_span.mp hvLI).symm
   have hker_le : finrank ℝ ↥(LinearMap.ker ((piLin w).comp U.subtype)) ≤ 1 := by
     by_cases hwU : w ∈ U
     · have hle : LinearMap.ker ((piLin w).comp U.subtype) ≤
           Submodule.span ℝ {(⟨w, hwU⟩ : U)} := by
         intro x hx
         rw [LinearMap.mem_ker] at hx
-        obtain ⟨t, ht⟩ := (piLin_eq_zero_iff hw (x : Space n)).mp (by simpa using hx)
+        obtain ⟨t, ht⟩ := (piLin_eq_zero_iff (x : Space n)).mp (by simpa using hx)
         rw [Submodule.mem_span_singleton]
         exact ⟨t, Subtype.ext (by simp [ht])⟩
       have hmono := Submodule.finrank_mono hle
@@ -467,7 +410,7 @@ theorem smin_map_piLin_le {Λ : Submodule ℤ (Space n)} {w : Space n} (hw : w �
         rw [eq_bot_iff]
         intro x hx
         rw [LinearMap.mem_ker] at hx
-        obtain ⟨t, ht⟩ := (piLin_eq_zero_iff hw (x : Space n)).mp (by simpa using hx)
+        obtain ⟨t, ht⟩ := (piLin_eq_zero_iff (x : Space n)).mp (by simpa using hx)
         have hxU : (x : Space n) ∈ U := x.2
         rcases eq_or_ne t 0 with h0 | h0
         · exact Subtype.ext (by simp [ht, h0])
@@ -482,36 +425,20 @@ theorem smin_map_piLin_le {Λ : Submodule ℤ (Space n)} {w : Space n} (hw : w �
       simp
   have hrange_eq : finrank ℝ ↥(LinearMap.range ((piLin w).comp U.subtype)) =
       finrank ℝ (Submodule.span ℝ (Set.range f)) := by
-    have h1 : LinearMap.range ((piLin w).comp U.subtype) = Submodule.map (piLin w) U := by
-      ext x
-      constructor
-      · rintro ⟨y, rfl⟩
-        exact ⟨(y : Space n), y.2, rfl⟩
-      · rintro ⟨y, hy, rfl⟩
-        exact ⟨⟨y, hy⟩, rfl⟩
-    rw [h1, hU, Submodule.map_span]
-    have hspan_eq : Submodule.span ℝ ((piLin w) '' Set.range v) =
-        Submodule.span ℝ (Set.range f) := by
-      congr 1
-      ext x
-      constructor
-      · rintro ⟨y, ⟨j, rfl⟩, rfl⟩
-        exact ⟨j, rfl⟩
-      · rintro ⟨j, rfl⟩
-        exact ⟨v j, ⟨j, rfl⟩, rfl⟩
-    rw [hspan_eq]
+    rw [LinearMap.range_comp, Submodule.range_subtype, hU, Submodule.map_span, ← Set.range_comp]
+    rfl
   have hfr : k ≤ finrank ℝ (Submodule.span ℝ (Set.range f)) := by
     have hsum := LinearMap.finrank_range_add_finrank_ker ((piLin w).comp U.subtype)
     rw [hUfin, hrange_eq] at hsum
     omega
   -- extract `k` independent projections
   obtain ⟨κ, a, ha_inj, ha_span, ha_li⟩ := exists_linearIndependent' ℝ f
-  haveI : Fintype κ := Fintype.ofInjective a ha_inj
+  let _fintype : Fintype κ := Fintype.ofInjective a ha_inj
   have hcard : k ≤ Fintype.card κ := by
     have h1 : Fintype.card κ = finrank ℝ ↥(Submodule.span ℝ (Set.range (f ∘ a))) :=
       linearIndependent_iff_card_eq_finrank_span.mp ha_li
-    have h2 : finrank ℝ (Submodule.span ℝ (Set.range (f ∘ a))) =
-        finrank ℝ (Submodule.span ℝ (Set.range f)) := by rw [ha_span]
+    have h2 : finrank ℝ ↥(Submodule.span ℝ (Set.range (f ∘ a))) =
+        finrank ℝ ↥(Submodule.span ℝ (Set.range f)) := by rw [ha_span]
     omega
   obtain ⟨e, he_inj⟩ : ∃ e : Fin k → κ, Function.Injective e := by
     classical
@@ -535,21 +462,16 @@ theorem finrank_map_piLin (w : Space n) (hw : w ≠ 0) (V : Submodule ℝ (Space
       rw [LinearMap.mem_ker, Submodule.mem_span_singleton]
       constructor
       · intro hx
-        obtain ⟨t, ht⟩ := (piLin_eq_zero_iff hw (x : Space n)).mp (by simpa using hx)
+        obtain ⟨t, ht⟩ := (piLin_eq_zero_iff (x : Space n)).mp (by simpa using hx)
         exact ⟨t, Subtype.ext (by simp [ht])⟩
       · rintro ⟨t, ht⟩
         have hx' : (x : Space n) = t • w := by rw [← ht]; rfl
         rw [LinearMap.comp_apply]
         change piLin w (x : Space n) = 0
-        rw [hx', piLin_apply, eproj_smul w t w, eproj_self hw, smul_zero]
+        rw [hx', piLin_apply, eproj_smul w t w, eproj_self w, smul_zero]
     rw [hle, finrank_span_singleton (by simpa using hw)]
   have hrange : LinearMap.range ((piLin w).comp V.subtype) = Submodule.map (piLin w) V := by
-    ext x
-    constructor
-    · rintro ⟨y, rfl⟩
-      exact ⟨(y : Space n), y.2, rfl⟩
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨⟨y, hy⟩, rfl⟩
+    rw [LinearMap.range_comp, Submodule.range_subtype]
   have hsum := LinearMap.finrank_range_add_finrank_ker ((piLin w).comp V.subtype)
   rw [hrange, hker] at hsum
   omega
@@ -571,9 +493,7 @@ theorem claim_all (n : ℕ) : ∀ m, Claim n m := by
       have hΛ : Λ = ⊥ := by
         rw [eq_bot_iff]
         intro x hx
-        have hxV := hsub x hx
-        rw [hV] at hxV
-        simpa using hxV
+        simpa [hV] using hsub x hx
       refine ⟨fun i => i.elim0, fun i => i.elim0, linearIndependent_empty_type, ?_,
         fun i => i.elim0⟩
       rw [hΛ]
@@ -585,8 +505,7 @@ theorem claim_all (n : ℕ) : ∀ m, Claim n m := by
         have hV : V = ⊥ := by rw [← hspan, h]; simp
         rw [hV] at hfin
         simp at hfin
-      haveI : DiscreteTopology Λ := hdisc
-      obtain ⟨w, hwΛ, hwne, hwmin⟩ := exists_shortest (Λ := Λ) hΛne
+      obtain ⟨w, hwΛ, hwne, hwmin⟩ := @exists_shortest n Λ hdisc hΛne
       have hwV : w ∈ V := hsub w hwΛ
       -- `λ_1 = |w|`
       have hind1 : LinearIndependent ℝ (fun _ : Fin 1 => w) :=
@@ -600,9 +519,6 @@ theorem claim_all (n : ℕ) : ∀ m, Claim n m := by
         exact (hwmin _ (hv 0) (LinearIndependent.ne_zero 0 hli)).trans (hb 0)
       -- the projected lattice
       set L' : Submodule ℤ (Space n) := Λ.map (LinearMap.restrictScalars ℤ (piLin w)) with hL'
-      have hL'orth : ∀ x ∈ L', edot x w = 0 := by
-        rintro x ⟨u, -, rfl⟩
-        exact eproj_orth hwne u
       have hL'small : ∀ x ∈ L', x ≠ 0 → eucNorm w / 2 ≤ eucNorm x := by
         rintro x hx hxne
         obtain ⟨u, huΛ, hxu⟩ := Submodule.mem_map.mp hx
@@ -611,7 +527,7 @@ theorem claim_all (n : ℕ) : ∀ m, Claim n m := by
         simp only [piLin_apply] at hxne ⊢
         by_contra hlt
         rw [not_le] at hlt
-        obtain ⟨j, hj⟩ := exists_int_sub_smul_sq_le_quarter hwne u
+        obtain ⟨j, hj⟩ := exists_int_sub_smul_sq_le_quarter (w := w) u
         have hmem : u - (j : ℝ) • w ∈ Λ := Λ.sub_mem huΛ (by
           rw [Int.cast_smul_eq_zsmul ℝ j w]
           exact Λ.smul_mem j hwΛ)
@@ -630,7 +546,7 @@ theorem claim_all (n : ℕ) : ∀ m, Claim n m := by
           exact absurd (hwmin _ hmem h0) (not_le.mpr hlt2)
         apply hxne
         have h1 : u = (j : ℝ) • w := by rw [← sub_eq_zero]; exact hzero
-        rw [h1, eproj_smul w _ w, eproj_self hwne, smul_zero]
+        rw [h1, eproj_smul w _ w, eproj_self w, smul_zero]
       have hdisc' : DiscreteTopology L' :=
         discreteTopology_of_forall_le (div_pos (eucNorm_pos hwne) (by norm_num)) hL'small
       -- the span of `L'` is the projection of `V`, of dimension `m`
@@ -647,7 +563,7 @@ theorem claim_all (n : ℕ) : ∀ m, Claim n m := by
       -- lift the `c i` to lattice vectors of minimal `w`-coordinate
       choose u huΛ huc0 using fun i => Submodule.mem_map.mp (hcL' i)
       have huc : ∀ i, piLin w (u i) = c i := fun i => by simpa using huc0 i
-      choose j hj using fun i => exists_int_sub_smul_sq_le_quarter (w := w) hwne (u i)
+      choose j hj using fun i => exists_int_sub_smul_sq_le_quarter (w := w) (u i)
       let b' : Fin m → Space n := fun i => u i - (j i : ℝ) • w
       have hb'val : ∀ i, b' i = u i - (j i : ℝ) • w := fun i => rfl
       have hb'Λ : ∀ i, b' i ∈ Λ := fun i => Λ.sub_mem (huΛ i) (by
@@ -656,7 +572,7 @@ theorem claim_all (n : ℕ) : ∀ m, Claim n m := by
       have hb'pi : ∀ i, piLin w (b' i) = c i := by
         intro i
         have hlin : piLin w (u i - (j i : ℝ) • w) = piLin w (u i) := by
-          rw [map_sub, map_smul, piLin_self hwne, smul_zero, sub_zero]
+          rw [map_sub, map_smul, piLin_self w, smul_zero, sub_zero]
         rw [hb'val i, hlin, huc i]
       have hb'sq : ∀ i, eucNorm (b' i) ^ 2 ≤ eucNorm (c i) ^ 2 + (1 / 4) * eucNorm w ^ 2 := by
         intro i
@@ -679,7 +595,7 @@ theorem claim_all (n : ℕ) : ∀ m, Claim n m := by
           have h0 := congrArg (piLin w) ha
           simp only [map_sum, map_smul, map_zero] at h0
           rw [Fin.sum_univ_succ] at h0
-          have hz : piLin w (b 0) = 0 := by rw [hb0, piLin_apply, eproj_self hwne]
+          have hz : piLin w (b 0) = 0 := by rw [hb0, piLin_apply, eproj_self w]
           simp only [hz, smul_zero, zero_add] at h0
           simpa [hbsucc, hb'pi] using h0
         have hcs : ∀ i : Fin m, a i.succ = 0 :=
@@ -746,9 +662,7 @@ theorem claim_all (n : ℕ) : ∀ m, Claim n m := by
           have h1 : eucNorm (b' k) ^ 2 ≤ (((k : ℕ) + 1) * smin Λ ((k : ℕ) + 2)) ^ 2 +
               (1 / 4) * (smin Λ ((k : ℕ) + 2)) ^ 2 := by
             have h0 := hb'sq k
-            have hw1 : eucNorm w = smin Λ 1 := hw_smin
-            have h0' := h0
-            rw [hw1] at h0'
+            rw [hw_smin] at h0
             have hcnn : 0 ≤ eucNorm (c k) := eucNorm_nonneg' _
             have hsnn : 0 ≤ smin L' ((k : ℕ) + 1) := smin_nonneg (by omega)
             have hle1 : eucNorm (c k) ≤ ((k : ℕ) + 1) * smin L' ((k : ℕ) + 1) := hc
@@ -762,34 +676,17 @@ theorem claim_all (n : ℕ) : ∀ m, Claim n m := by
                     exact pow_le_pow_left₀ hcnn hle1 2
                 _ ≤ (((k : ℕ) + 1) * smin Λ ((k : ℕ) + 2)) ^ 2 := by
                     exact pow_le_pow_left₀ h1' hle2 2
-            have hsq3 : (1 / 4 : ℝ) * eucNorm w ^ 2 ≤ (1 / 4) * (smin Λ ((k : ℕ) + 2)) ^ 2 := by
-              have : eucNorm w ^ 2 ≤ (smin Λ ((k : ℕ) + 2)) ^ 2 := by
-                rw [hw1]
-                exact pow_le_pow_left₀ (smin_nonneg one_pos) hmono2 2
-              nlinarith
+            have hsq3 : (1 / 4 : ℝ) * (smin Λ 1) ^ 2 ≤ (1 / 4) * (smin Λ ((k : ℕ) + 2)) ^ 2 :=
+              mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (smin_nonneg one_pos) hmono2 2)
+                (by norm_num)
             linarith
-          have h2 : (((k : ℕ) + 1) * smin Λ ((k : ℕ) + 2)) ^ 2 +
-              (1 / 4) * (smin Λ ((k : ℕ) + 2)) ^ 2 ≤
-              (((k : ℕ) + 2) * smin Λ ((k : ℕ) + 2)) ^ 2 := by
+          have h3 : eucNorm (b' k) ^ 2 ≤ (((k : ℕ) + 2) * smin Λ ((k : ℕ) + 2)) ^ 2 := by
             nlinarith
-          have h3 : eucNorm (b' k) ^ 2 ≤ (((k : ℕ) + 2) * smin Λ ((k : ℕ) + 2)) ^ 2 :=
-            h1.trans h2
-          have hA : ((↑((k : ℕ) + 1) + 1 : ℝ)) = ((k : ℕ) + 2) := by push_cast; ring
-          have hB : ((k : ℕ) + 2) = ((k : ℕ) + 1 + 1) := by omega
-          have h3' : eucNorm (b' k) ^ 2 ≤ (((k : ℕ) + 2) * smin Λ ((k : ℕ) + 1 + 1)) ^ 2 := by
-            rw [← hB]
-            exact h3
-          have h3'' : eucNorm (b' k) ^ 2 ≤
-              ((↑((k : ℕ) + 1) + 1 : ℝ) * smin Λ ((k : ℕ) + 1 + 1)) ^ 2 := by
-            rw [hA]
-            exact h3'
-          have hfin : eucNorm (b' k) ≤ (↑((k : ℕ) + 1) + 1 : ℝ) * smin Λ ((k : ℕ) + 1 + 1) := by
-            have hnn2 : (0:ℝ) ≤ (↑((k : ℕ) + 1) + 1 : ℝ) * smin Λ ((k : ℕ) + 1 + 1) := by
-              have : (0:ℝ) ≤ ((k : ℕ) + 1 + 1 : ℕ) := by positivity
-              have h1 : (0:ℝ) < (↑((k : ℕ) + 1) + 1 : ℝ) := by positivity
-              exact mul_nonneg h1.le (smin_nonneg (by omega))
-            nlinarith [eucNorm_nonneg' (b' k)]
-          exact hfin
+          have hcast : (↑((k : ℕ) + 1) + 1 : ℝ) = ((k : ℕ) + 2 : ℝ) := by push_cast; ring
+          rw [hcast]
+          have hnn2 : (0 : ℝ) ≤ ((k : ℕ) + 2 : ℝ) * smin Λ ((k : ℕ) + 2) :=
+            mul_nonneg (by positivity) hnn
+          nlinarith
       exact ⟨b, hbΛ, hbind, hspanZ, hbnd⟩
 
 /-! ## Cassels' Lemma 8 -/
@@ -804,25 +701,11 @@ theorem exists_cassels_basis' {n : ℕ} (Λ : Lattice n) :
   obtain ⟨b, -, hbLI, hbspan, hbb⟩ := claim_all n n ⊤ Λ.toSubmodule Λ.discrete
     (fun x _ => Submodule.mem_top) (by simp [Λ.span_top]) (by simp)
   have hspan_top : Submodule.span ℝ (Set.range b) = ⊤ := by
-    rw [eq_top_iff, ← Λ.span_top]
-    refine Submodule.span_le.mpr ?_
-    intro x hx
-    have hx' : x ∈ Submodule.span ℤ (Set.range b) := by rw [hbspan]; exact hx
-    clear hx
-    induction hx' using Submodule.span_induction with
-    | mem y hy => exact Submodule.subset_span hy
-    | zero => exact Submodule.zero_mem _
-    | add y z hy hz ihy ihz => exact Submodule.add_mem _ ihy ihz
-    | smul a y hy ih =>
-        rw [← Int.cast_smul_eq_zsmul ℝ a y]
-        exact Submodule.smul_mem _ (a : ℝ) ih
+    rw [← Submodule.span_span_of_tower (R := ℤ), hbspan]
+    exact Λ.span_top
   refine ⟨Basis.mk hbLI hspan_top.ge, ?_, ?_⟩
-  · rw [Basis.coe_mk]
-    exact hbspan.symm
-  · intro i
-    rw [Basis.coe_mk]
-    have h := hbb i
-    rwa [smin_eq_successiveMin] at h
+  · simpa using hbspan.symm
+  · simpa [smin_eq_successiveMin] using hbb
 
 namespace Statement
 
