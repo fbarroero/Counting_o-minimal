@@ -714,3 +714,43 @@ All axiom-clean, all verified by me in-tree.
 **Also earned, and worth keeping**: `exists_breakpoints_family` (van den Dries 3.1.2 for a finite family, which our single-function version could not give), `openSubsetContinuity_one` (a named input of the reference's induction), and the **escape counterexample** — the naive bridge from normal heights to a locally constant count is false, because `A = {xy = 1}` has an empty fibre at `x = 0` while nearby fibres have one point and every box around `(0,t)`, `t ≠ 0`, misses `A`. That is why the squash map is essential and not cosmetic.
 
 **What is still open, unchanged**: uniform finiteness at every base dimension, which `h313` needs and hence Lemma 4.1. Its gate is cell decomposition of the base in dimension 3 and above — the simultaneous induction. Ingredients now in place: `OpenSubsetContinuity 1`, family breakpoints, the height-normal gate, cell charts (`Param.lean`), definable choice (`Prop314.lean`). Missing: cell decomposition at general dimension, and the map calculus to transport definability along a chart.
+
+## 5m. The m = 3 step, and the residual it reduces to
+
+Traced from the reference and partly proved. Abbreviations: `OC_m` open-subset continuity, `CD_m`
+cell decomposition, `UF_m` uniform finiteness over an `m`-dimensional base, `PC_m` piecewise
+continuity. The reference's step is
+
+    CD_{m+1}  ⟸  UF_m + (CD_m + PC_m)
+
+and for `CD_3` this needs `UF_2` and `PC_2`, with `UF_2 ⟸ OC_2 + CD_2 + UF_0 + UF_1`. Everything
+except `UF_2`, `OC_2`, `PC_2` is already in the tree: `OC_1`
+(`Section3/FamilyContinuity.lean`), `CD_1`, `CD_2` (`theorem36_two_unconditional`), `PC_1`
+(`piecewise_continuous_one`), `UF_0`, and **`UF_1`, which is `u1`**, proved three times over.
+
+**The chart problem, and how it was avoided.** The reference proves `UF_m` through a cylindrical
+cell structure whose `CellOf` carries a `shape` and a homeomorphism to `Rn shape.dim`. Our `IsCell`
+carries only a dimension index. At `m = 2` that did not matter (a one-dimensional base needs no
+charts); at `m = 3` it would — so porting their structure was the obvious plan.
+
+`Section3/LevelStep.lean` replaces it with a residual in our own vocabulary:
+
+```
+def RefinedCD (S) (K : ℕ) : Prop :=   -- a cell partition of Space K that is
+  …                                   -- adapted to finitely many definable sets, and
+                                      -- on whose cells inside a definable P, finitely many
+                                      -- definable functions are continuous
+
+theorem cellDecomp_succ_of_fibreBound_refined : RefinedCD S K → UF_K → CD_{K+1}
+theorem uf_iff_cd_succ (hK : 0 < K) : RefinedCD S K → (UF_K ↔ CD_{K+1})
+theorem refinedCD_one : RefinedCD S 1     -- PROVED
+```
+
+No `CellShape`, no homeomorphism. `RefinedCD 1` is proved outright, which makes the `K = 1`
+instance of the equivalence a consistency check that passes — we independently have both `UF_1`
+and `CD_2`.
+
+**So the m = 3 residual is now one statement: `RefinedCD S 2`** — a two-dimensional refined cell
+decomposition adapted to finitely many definable sets and continuous for finitely many definable
+functions. It is what `CD_2` plus piecewise continuity at dimension 2 should give, and it is
+strictly better than porting forty files: the same content, our own representation, `K = 1` done.
