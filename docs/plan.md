@@ -1300,3 +1300,41 @@ constructible by induction on the constructors — the chart *is* the recursive 
 it maps cells to cells — and then `CellRefine` should follow by induction on the dimension with `PC`
 at the cell's own index. That is what swarm `smxdcm4f9` is testing, with the premise corrected
 mid-run.
+
+### 5o-septies. The shape of the closing induction, and the chart's gap
+
+Two things from the level-3 work, both worth having before the next attempt.
+
+**The chart exists but is inert.** `.ultramath/smxdcm4f9/m1/Chart.lean` proves
+`IsCell.exists_cellChart : IsCell S n C d → Nonempty (CellChart n C d)` by induction on the
+constructors, with `φ : Space d → Space n`, `ψ` its inverse on `C`, `Continuous φ`, `ContinuousOn ψ C`,
+`ψ ∘ φ = id`, `φ ∘ ψ = id` on `C` — axiom-clean, all four constructors. That is the reference's
+chart, obtained here rather than assumed. It cannot yet be used: the structure records no
+_definability_ of `φ`, and the only consumer pulls a definable `g` back along `φ` to apply
+`PiecewiseContinuity S d`, which needs `graphOf φ` definable. Adding the field is a stronger motive
+on the same induction, since `φ` is built from definable data in every constructor (constant;
+the cut interpolation of `a`, `b`, `s 0`; `u ↦ (φ_X u, f (φ_X u))`; `(u,t) ↦ (φ_X u, interp (f,g,t))`).
+Whether `φ` maps cells to cells is the second question, and it is the one that decides whether the
+chart route produces *cells* (D2's push-forward) or only pieces.
+
+**The level-by-level induction is the more promising route, and its shape is now clear.**
+`CellRefine S 3` reduces to a single constructor — `IsCell.ivl` over a base of index exactly `1` in
+`Space 2` — and the recipe for it uses `RefinedBase S 2`, which is unconditional. That is the
+pattern:
+
+```
+RefinedBase S k  (for every k ≤ n)   →   CellRefine S (n+1)   →   PC_{n+1}
+                                     →   RefinedBase S (n+1)        [FamAdapt]
+```
+
+and `RefinedBase S (n+1)` feeds the next step. At level `n+1`, an `ivl` cell over a base of index
+`d ≥ 1` is straightened to a definable set in `Space (d+1)` (`Φ(q₀,…,q_d) = (q₀, h q₀, …, q_d)` in
+the curve case, an insertion in the vertical case), `RefinedBase S (d+1)` is applied to it with
+`γ = g ∘ Φ`, and each resulting cell is realised back as a cell of `Space (n+1)` — `isCell_prod` and
+`isCell_ivl_lift`/`isCell_graph_lift` in `PCStep.lean` are the tools, and `d + 1 ≤ n` keeps the
+recursion inside the induction hypothesis. Base: `RefinedBase S 1` and `RefinedBase S 2` are
+unconditional (`LevelTwo.lean`), as are `PC_1` and `PC_2`.
+
+If that goes through, §3 closes with no chart at all, and `∀ m, PiecewiseContinuity S (m+1)` — hence
+`∀ m, HasUniformFiniteness S m`, Theorem 3.6 and Lemma 4.1 — follows from `PC_1`/`PC_2` and the
+induction.
