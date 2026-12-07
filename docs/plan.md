@@ -771,3 +771,32 @@ homeomorphism to `Rn shape.dim`. `Section3/GoodLocus2.lean` supplies the chart-f
 
 So `UF_2` is no longer gated on porting a representation: it is gated on two named statements about
 a good locus, which is what the window-locus route (d1 in the same run) is trying to supply.
+
+### 5m-ter. The m = 3 step is proved
+
+`Section3/CellDecomp3.lean` closes it, chart-free:
+
+```
+def RefinedBase (S) (m : ℕ) : Prop :=      -- a cell partition of Space m adapted to finitely
+  …                                        -- many definable sets, on whose cells finitely many
+                                           -- definable functions are continuous
+
+theorem cd_of_refinedBase : RefinedBase S m → CellDecomposition S m
+theorem theorem36_three_of_fibreBound (hbase : RefinedBase S 2) : (uniform bound on the vertical
+    fibres of a definable A ⊆ Space 3) → ∃ D, IsCellPartitionAdapted S 3 D A
+theorem theorem36Hypothesis_three (hUF : HasUniformFiniteness S 2) (hbase : RefinedBase S 2) :
+    ∀ A : Set (Space 3), S.Definable 3 A → ∃ D, IsCellPartitionAdapted S 3 D A
+```
+
+So **cell decomposition at ambient dimension 3 holds for every definable set**, from exactly two
+inputs:
+
+1. `RefinedBase S 2` — a refined cell partition of `Space 2`, which is `CD_2` (proved,
+   `theorem36_two_unconditional`) plus piecewise continuity at dimension 2;
+2. `UF_2` — uniform finiteness over a two-dimensional base.
+
+`RefinedBase` and the `RefinedCD` of §5m came out as the same statement from two independent
+directions, which is evidence that it is the right residual rather than an artefact.
+
+Together with §5m-bis (the chart-free cell geometry) the "port forty files" estimate is dead: the
+m = 3 step needed neither the reference's chart structure nor its cylindrical machinery.
