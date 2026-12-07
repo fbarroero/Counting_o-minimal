@@ -754,3 +754,20 @@ and `CD_2`.
 decomposition adapted to finitely many definable sets and continuous for finitely many definable
 functions. It is what `CD_2` plus piecewise continuity at dimension 2 should give, and it is
 strictly better than porting forty files: the same content, our own representation, `K = 1` done.
+
+### 5m-bis. The chart obstruction is gone
+
+The reason `m = 3` looked like it needed the reference's cylindrical cell structure was
+`isOpen_iff_dimension_eq` and `dense_fullDimension`, both of which they take from a cell's
+homeomorphism to `Rn shape.dim`. `Section3/GoodLocus2.lean` supplies the chart-free versions:
+
+* **`IsCell.isOpen_of_index_eq`** — a cell whose index equals the ambient dimension is **open**,
+  by induction on the constructors (`isOpen_ivlRegion2` handles the region case from openness of the
+  base);
+* `IsCell.index_lt_of_interior_eq_empty` — a cell with empty interior is not full-dimensional;
+* `IsCell.index_le_one_of_disjoint_dense`, `IsCell.index_le` — the dimension bookkeeping;
+* `countBound_of_chartedGoodLocus`, `locConstCount2_of_fan`, `ncard_eq_of_locConst`,
+  `preFibR_eq_vfib` — the assembly around them.
+
+So `UF_2` is no longer gated on porting a representation: it is gated on two named statements about
+a good locus, which is what the window-locus route (d1 in the same run) is trying to supply.
