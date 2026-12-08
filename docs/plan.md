@@ -1670,3 +1670,55 @@ Do **not** do this by renaming the proofs: `CountingOMinimal.Statement.lemma_2_1
 the names the docs and the audit tables use, and `Statement.MinkowskiSharp` is referred to from the
 §2 proofs. The wiring should keep the statement names and let the proofs keep their `_proof` names,
 with the statement file re-exporting (or restating) them.
+
+## 5t. §5: Pila–Wilkie is not needed for Proposition 5.6 (2026-12-08)
+
+Prompted by the observation that the paper uses Theorem 3.10 / Corollary 3.11 (Pila–Wilkie) in
+exactly one place — the proof of Proposition 5.6 — and that 5.6 is far weaker than a
+`p`-parameterization, a swarm (`smxdwv9oz`, 8 members) was run on whether 5.6 has a direct proof.
+Outcome, all machine-checked and landed:
+
+* `Section5/Measure.lean` — the `H^j` toolbox of Definition 5.5: `H_apply`, finiteness of a single
+  Lipschitz piece (`IsJRectifiable.measure_ne_top`), nullity in every higher dimension, closure
+  under null sets and finite/countable unions and finite exact covers, top-dimensional
+  rectifiability of bounded sets.
+* `Section5/Reduction.lean` — `proposition_5_6` verbatim (no weakening) from exactly two inputs:
+  `DefinableContinuousScalarCountableLipschitz` (every total continuous definable scalar function
+  is Lipschitz on a countable bounded cover of `ℝ^d`) and
+  `BoundedPositiveProperCellExactMeasureFinite` (bounded cells of index `0 < d < n` have finite
+  `H^d`), via the *definable* cell charts `IsCell.exists_dmapOn_chart`; plus the intermediate form
+  `proposition_5_6_of_positiveProperCellExactRectifiable` and the machine-checked independence of
+  the finiteness clause (`exists_bounded_exact_countable_zero_rectification_measure_top`).
+* `Section5/C1.lean` — `ContDiffOn ℝ 1` on an open set gives an exact countable cover by bounded
+  Lipschitz pieces, so a C¹ cell chart leaves only `H^d C ≠ ⊤`.  The tree's charts are only
+  continuous, which is exactly the remaining gap.
+* `Section5/DimensionOne.lean` — **Proposition 5.6 at `d = 1`, unconditionally**, every ambient
+  dimension: `proposition_5_6_dimension_one`, `isHJRctifiable_cell_of_index_one`,
+  `measure_eq_zero_of_dim_eq_one`.  Method: definable chart from `ℝ`, compression by `ccKinv`,
+  zero extension, common breakpoints from `exists_breakpoints`, then the signed-speed
+  parametrization `g(t) = t + ∑ᵢ σᵢ γᵢ(t)` (strictly increasing, inverse 1-Lipschitz) — no
+  derivatives.  This also disposes of the `0 < d < n` cell gap at `d = 1` in every codimension.
+* `Section5/Obstruction.lean` — the graph of `(x,t) ↦ √x` over `(0,1)²` is bounded, continuous,
+  semialgebraic (definable in every structure) with monotone vertical slices, yet `√x` is not
+  Lipschitz.  Vertical monotonicity alone therefore cannot close `d ≥ 2`; the missing hypothesis
+  is horizontal regularity.
+* `Section3/DerivDefinable.lean` — the derivative of a definable real function is definable, and a
+  definable `f : ℝ → ℝ` has finitely many non-differentiability points on each bounded interval.
+  These are base-case inputs for a regular cell decomposition.
+
+What is left of 5.6 is exactly `d ≥ 2`.  Two completions, both requiring a regular cell
+decomposition: **(A)** a finite Lipschitz/`M`-cell decomposition (Fornasiero–Vasquez Rifo,
+arXiv:1011.1629, Theorem 3.8 with Corollary 4.5 via the Whitney-arc theory of their §4), which
+supplies coverage and finiteness at once; **(B)** a finite C¹ cell decomposition plus an
+independent area-finiteness theorem.  Two cautions measured on the way: bare C¹ plus countable
+exhaustion gives coverage but **not** finiteness (countably many finite pieces need not have
+summable area; `x sin(1/x)` is the non-definable witness), and arXiv:1011.1629 Definition 3.9 /
+Lemma 3.10 must not be quoted as already giving `IsJRectifiable` — their Remark 4.1 says bounded
+derivative on an arbitrary open base is not Lipschitz, so Corollary 4.5 is essential.
+
+Not landed, available as evidence under `.ultramath/smxdwv9oz/`: m8's direct route to Lemma 5.8
+(reduces it to uniform per-cell coordinate-area bounds, `DirectArea.lean`), and m2's abandoned
+almost-everywhere-differentiation route.  A fidelity question raised by m8: the formalized
+`lemma_5_8` uses `Measure.real`, which sends `⊤` to `0`, so the statement is trivial where `H^j` is
+infinite; the paper's displayed inequality is not.  That belongs to the statement layer and is
+open.
