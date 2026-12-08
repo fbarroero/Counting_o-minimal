@@ -46,7 +46,7 @@ outside that cone.
 | Lemma 3.8 (iv) | **false** as written in the statement layer; the corrected version is open (`Section3/DimCell.lean`) |
 | Theorem 3.10, Corollary 3.11 (Pila–Wilkie) | open; carried as an explicit hypothesis where used |
 | §5 (Lemmas 5.1, 5.3, 5.4, 5.8; Propositions 5.2, 5.6; Theorem 5.7) | statements only, except Proposition 5.6 at `d = 1` (proved) and the reduction of 5.6 to an o-minimal regularity input — see `docs/plan.md` §5t |
-| §6 (Lemma 6.2, Proposition 6.1) | statements only |
+| §6 (Lemma 6.2, Proposition 6.1) | **proved from four named inputs** (`Section6/`): the paper's Lemmas 5.8 and 5.4, plus `OrthogonalDimensionReflection` and `BoundedDefinableHFinite`. `lemma_6_2` needs `BoundedFibers Z` — the unbounded form is refuted for the paper's construction (`Section6/Counterexample.lean`) |
 | §7 and Theorem 1.3, in both forms | statements only |
 
 Every theorem above marked proved has axiom print exactly `[propext, Classical.choice,
@@ -64,9 +64,11 @@ rested on, is done in the form they consume — Theorem 3.6 as a cell partition;
 `IsDecomposition` form is open, but nothing in the paper's chain needs it. So the open frontier
 of the whole project is, in order:
 
-1. §6 — Proposition 6.1 with Lemma 6.2, the `V'_j ≤ B · V_j` estimate. This is the largest
-   remaining risk and the one §2's error term already consumes as a hypothesis.
-2. §5 — the area formula and the rectifiability items.
+1. §5 — the area formula and the rectifiability items: `lemma_5_8` (which §6 consumes), the
+   finiteness clause `BoundedDefinableHFinite`, and the rectifiability behind Propositions 5.2/5.6.
+   `H_coord_subspace` and `H_card_eq_volume` are done (`Section5/MeasureNormalization.lean`).
+2. §6 — done modulo `OrthogonalDimensionReflection` (dimension is not lost under an isometry) and
+   the §5 inputs named in `Section6/Core.lean`.
 3. §7's assembly, i.e. Theorem 1.3.
 
 Pila–Wilkie's reparameterization theorem (Theorem 3.10 / Corollary 3.11) is deliberately not
@@ -126,6 +128,8 @@ spanned by its successive-minima vectors.
       Section2/                §2: sublattices, Lemma 2.4, Cassels, Minkowski II, the chain
       Section3/                §3: cells, monotonicity, cell decomposition, uniform finiteness
       Section4/                §4: Reduction (the paper's route) and Uniform (the cell-free route)
+      Section5/                §5: the Hausdorff-versus-Lebesgue normalisation
+      Section6/                §6: Lemma 6.2 (bounded) and Proposition 6.1, plus the counterexample
     docs/                      plan.md, ingredients.md, pin-probe.md, minkowski-blueprint.md
 
 ## Toolchain

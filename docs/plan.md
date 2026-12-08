@@ -1722,3 +1722,61 @@ almost-everywhere-differentiation route.  A fidelity question raised by m8: the 
 `lemma_5_8` uses `Measure.real`, which sends `⊤` to `0`, so the statement is trivial where `H^j` is
 infinite; the paper's displayed inequality is not.  That belongs to the statement layer and is
 open.
+
+## 5t. §6: Lemma 6.2 and Proposition 6.1, modulo two named residuals — and a statement defect
+
+One Ultramath swarm (`smxdx5h85`, 8 members, `moonshotai/kimi-k3.1-pro`), seven submissions
+accepted, all recompiled and re-audited by the coordinator before landing.  Files are in
+`CountingOMinimal/Section6/`, entry point `Section6/Main.lean`; `lake build` green at 18645 jobs.
+
+**What §6 reduces to.**  `Section6/Proposition.lean` proves
+
+```
+proposition_6_1_of_dim_iso (hZ) (hb : BoundedFibers Z) (hjn) (h_iso) (h58) (h54) (hH) :
+  ∃ B, 0 ≤ B ∧ ∀ T, V' n (closure (fiber Z T)) j ≤ B * V n (fiber Z T) j
+```
+
+and `Section6/Bounded.lean` proves `lemma_6_2_bounded` with the same inputs and all four clauses of
+the paper's Lemma 6.2.  The four inputs are the paper's own Lemmas 5.8 (`h58`) and 5.4 (`h54`), plus
+two propositions stated in `Section6/Core.lean`:
+
+* `OrthogonalDimensionReflection S n j : ∀ A φ, φ ∈ O_n(ℝ) → dim S n (φ '' A) ≤ j → dim S n A ≤ j`
+  — the lower-bound half of Lemma 3.8(iv), restricted to isometries;
+* `BoundedDefinableHFinite S : ∀ A, definable A → bounded A → dim A ≤ j → H n j A ≠ ⊤`
+  — the finiteness clause of Proposition 5.2.
+
+Both are natural §5/§3 statements rather than artefacts.  `BoundedDefinableHFinite` is §5 work;
+`OrthogonalDimensionReflection` is the one genuinely new dimension input, and it resisted a direct
+cell argument (an isometry does not send cells to cells).
+
+**What was gained outright.**  `Section6/GraphDim.lean` proves `dim_graphOnSet_le
+(hm : 0 < m) : dim S (m+r) (graphOnSet f A) ≤ dim S m A` — the graph case of van den Dries
+4.1.3(iv), which `DimCell.lean`'s header recorded as missing from the tree.  Also
+`dim_graphRight_le`, `dim_fiber_graphRight_le_rank`, `dim_transportSet` (dimension is free under a
+change of ambient split), the twisted-family fibre identities
+`φ(Z'_(φ,T)) = G_(φ,T)` for orthogonal `φ`, and the cover identity `firstCoords_twisted_cover`
+which the paper leaves implicit between (6.6) and (6.11).
+
+**The defect: `lemma_6_2` without boundedness is false for the paper's construction.**
+`Section6/Counterexample.lean` machine-checks it.  Take `badCurve = {(x,y) : 0 < x < 1, xy = 1}`,
+semialgebraic hence definable in every structure, as a zero-parameter family (`m = 0`, `n = 2`,
+`j = 1`).  Then `V'_1 = 1`.  But for **every** `Z'` satisfying the paper's two identities —
+`φ(Z'_(φ,T)) ⊆ φ(badCurve)` with full first-coordinate cover — the fibre has `H¹ = ⊤` for every
+orthogonal `φ`: if the first row of `φ` has a nonzero second entry the projection is an infinite
+interval, and if it vanishes the graph cover is forced to be the whole transformed curve.  Since
+`orthSupH` is built with `.toReal` and `toReal ⊤ = 0`, every term of the supremum is `0`, so (6.3)
+demands `1 ≤ 0`.
+
+This refutes the paper's *construction*, not the existential `∃ Z'` — a clipped or otherwise
+different `Z'` need not satisfy the cover identity, and none was ruled out.  But it does settle
+that `lemma_6_2` as the statement layer writes it cannot be proved by the paper's route, and that
+the fix is `BoundedFibers Z` (or keeping the supremum in `ENNReal`).  The paper states Lemma 6.2
+only after Proposition 6.1 has introduced boundedness of the fibres, and every application has it,
+so the bounded form is the faithful one.  **Decision for the person:** whether to change
+`Statement/Section6.lean`'s `lemma_6_2` to carry `hb : BoundedFibers Z`.  Until that is decided the
+statement layer is left as it stands and its docstring records the situation.
+
+**Independently, §5 gained two items**: `Section5/MeasureNormalization.lean` proves
+`H_coord_subspace` (on a coordinate `j`-plane `H^j` is `j`-dimensional Lebesgue measure, without any
+measurability hypothesis) and `H_card_eq_volume` (`Hⁿ = Vol`), and settles `hconst = 1`.  So §5's
+ten `sorry`s are down to eight.

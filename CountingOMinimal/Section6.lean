@@ -56,7 +56,33 @@ paper's `H^j`, and (6.3) is stated below with no factor at all.
 
 (Provable remark, on which nothing below depends: `hconst n = 1`, since `H n n` is `volume` on
 `Space n` by `EuclideanSpace.euclideanHausdorffMeasure_eq_volume`.)
+
+## What is proved, and where
+
+The proofs of §6 are in `CountingOMinimal/Section6/`:
+
+* `Core.lean` — the two residuals the argument needs, stated as plain `Prop`s on `S`:
+  `OrthogonalDimensionReflection` (dimension cannot decrease under an orthogonal bijection, the
+  lower-bound half of Lemma 3.8(iv) restricted to isometries) and `BoundedDefinableHFinite`
+  (a bounded definable set of dimension `≤ j` has finite `H^j`, the finiteness clause of
+  Proposition 5.2) — plus the cover identity `firstCoords_twisted_cover`;
+* `GraphDim.lean` — the graph case of van den Dries 4.1.3(iv), `dim_graphOnSet_le`, which the
+  tree's dimension calculus did not have;
+* `Bounded.lean` — `lemma_6_2_bounded`: Lemma 6.2 **with `BoundedFibers Z`**, all four clauses,
+  from the two residuals above and Lemma 5.8;
+* `Proposition.lean` — `proposition_6_1_of_dim_iso`: Proposition 6.1 in the paper's quantifier
+  order, from the same inputs plus the equality half of Lemma 5.4;
+* `Counterexample.lean` — a machine-checked witness that the *unbounded* form of `lemma_6_2` is
+  false for the paper's construction.  On `badCurve = {0 < x < 1, xy = 1}`, `V'_1 = 1`, while every
+  orthogonal graph cover of `φ(badCurve)` has `H¹ = ⊤`; since `orthSupH` takes `.toReal` and
+  `toReal ⊤ = 0`, (6.3) reads `1 ≤ 0`.
+
+**So `lemma_6_2` below needs `BoundedFibers Z`.**  The paper states Lemma 6.2 inside §6, after
+Proposition 6.1 has introduced boundedness of the fibres, and every application of it has bounded
+fibres; the unbounded form is not proved here and, for the paper's `Z'`, is refuted by
+`Counterexample.lean`.  Proposition 6.1 below is unaffected: it carries `hb : BoundedFibers Z`.
 -/
+
 
 namespace CountingOMinimal
 
