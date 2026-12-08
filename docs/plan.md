@@ -1788,3 +1788,47 @@ statement layer's `lemma_6_2` and `proposition_6_1` still show `sorryAx`, as the
 `H_coord_subspace` (on a coordinate `j`-plane `H^j` is `j`-dimensional Lebesgue measure, without any
 measurability hypothesis) and `H_card_eq_volume` (`Hⁿ = Vol`), and settles `hconst = 1`.  So §5's
 ten `sorry`s are down to eight.
+
+## 5u. The rectifiability campaign: what is proved, and the two remaining inputs (2026-12-08)
+
+A second swarm (`smxei0lx1`) attacked `d ≥ 2` directly.  Everything below is machine-checked,
+landed and in the build:
+
+* `Section5/FiniteCharts.lean` — `FiniteLipschitzCellChartsFromTwo S` (bounded cells of index
+  `2 ≤ d < n` have a **finite** exact cover by bounded Lipschitz images) implies
+  `BoundedPositiveProperCellExactRectifiable` and hence Proposition 5.6 verbatim.  Finiteness is
+  what replaces a separate area-finiteness theorem: a finite exact cover gives `H^d ≠ ⊤`.
+* `Section5/GraphCharts.lean` — the structured form a Lipschitz (`M`-)cell decomposition actually
+  produces: `FiniteLipschitzGraphCellDecomposition` (finite covers by isometric images of bounded
+  Lipschitz graphs), with `IsBoundedLipschitzGraphPiece.isHJRctifiable` and the permutation
+  constructor.  The two reductions are interchangeable.
+* `Section5/LipschitzCells.lean` — **the downstream half of the `M`-cell route, complete**: a
+  bounded Lipschitz cell (point, interval, Lipschitz graph, band between bounded Lipschitz
+  endpoints) is a *single* bounded-domain Lipschitz image at its own index
+  (`IsBoundedLipschitzCell.isJRectifiable`, `.finiteBoundedLipschitzParametrization`), so finite
+  `H^d` is automatic.  The band needs the exact chart `t ↦ f x + t (g x − f x)` on `B × (0,1)`.
+* `Section5/TwoDim.lean` — **a genuine `d = 2` case, unconditional**: every bounded index-two cell
+  whose outer constructor is `ivl` over a one-cell base (a ruled band over a curve, in any ambient
+  dimension) is a **finite** exact union of bounded-domain Lipschitz images, hence `(H²,2)`-
+  rectifiable with finite `H²` (`TwoDim.isHJRctifiable_erealBand_of_base_index_one`).  Boundedness
+  is converted into finiteness of the EReal endpoints; the proof composes finite signed-speed
+  rectification of the curve with a Lipschitz vertical interpolation.
+* `Section3/C1Decomposition.lean` — the `C¹` ladder's base cases: `PiecewiseContDiff S 1`,
+  `C1RefinedBase S 1` (dimension one closed for `C¹`), C¹ refinement of every cell of index ≤ 1 in
+  `Space 2` (`cellRefineContDiff_two`), and the isolation
+  `piecewiseContDiff_of_cellRefine : CellDecomposition ∧ OpenSubsetContDiffOC ∧ CellRefineContDiff
+  → PiecewiseContDiff`.  So at dimension two the single cell-side input left on the `C¹` route is
+  `OpenSubsetContDiffOC S 2` (the C¹ locus of a definable scalar function is definable and dense).
+
+Consequently Proposition 5.6 rests on exactly two geometric inputs, both standard and both in the
+literature (Fornasiero–Vasquez Rifo, arXiv:1011.1629, Theorem 3.8 + Corollary 4.5):
+
+1. **`M`-cells are Lipschitz cells** (Whitney-arc property / Corollary 4.5);
+2. **a finite decomposition of a bounded definable cell into Lipschitz cells** (their Theorem 3.8,
+   with derivative bounds uniform in the dimension).
+
+The `C¹` alternative replaces (1)–(2) by a finite C¹ cell decomposition (van den Loi/van den Dries
+Ch. 7) plus `OpenSubsetContDiffOC`, and needs the finiteness clause from the Lipschitz side anyway.
+For `d = 2` only the `graph`-over-a-two-cell shape remains open.  Not landed but kept as evidence
+under `.ultramath/smxei0lx1/`: the affine-cell base cases (m4; subsumed by `LipschitzCells.lean`,
+except the bridge that affine graphs are `IsCell`s in every structure).
