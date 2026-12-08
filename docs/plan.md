@@ -1883,3 +1883,47 @@ arcs + bounded derivative ⇒ Lipschitz").
    (`Section5/SurfaceOperations.lean`, `Section5/TensorSurfaces.lean`).  Note `√x + √y` and `√x·√y`
    are both rectifiable although neither factor is Lipschitz: the structured route is a genuine
    alternative to regularity, not a special case of it.
+
+## 5w. Rectification is proved in every dimension; only finiteness is left (2026-12-08)
+
+A fourth swarm (`smxelpo2m`) pushed the remaining pieces.  Landed and machine-checked:
+
+* `Section3/C1Band.lean` — **the C¹ cell decomposition is complete in every dimension**:
+  `piecewiseContDiff_pos_all_proved : ∀ n ≥ 1, PiecewiseContDiff S n`, with the adapted
+  common-family form `c1RefinedBase_pos_all_proved` and the band step
+  `ivlCellRefineContDiff_pos_all_proved` that was the last cell-side input.
+* With the general assembly (`Section5/TwoDimAssembly.lean`,
+  `isJRectifiableModuloNull_definableContinuous_image_cell`) this gives: **every bounded definable
+  cell is rectifiable modulo null sets, in every dimension**.  That is the rectification half of
+  Proposition 5.6, finished in general, without Pila–Wilkie.
+* `Section5/MCellArcs.lean` — the analytic half of the M-cell route is **complete**:
+  `IsMCell.exists_controlledDifferentiableArcs` (the simultaneous induction),
+  `IsMCell.exists_lipschitzOnWith_of_isMFunction` (Corollary 4.5), and
+  `IsMCell.isHJRctifiable` — every bounded M-cell is `(H^d,d)`-rectifiable, finiteness included.
+  A finite permuted M-cell cover therefore gives Proposition 5.6 verbatim
+  (`proposition_5_6_of_finitePermutedMCellChartsFromTwo`).
+* `Section5/MCellCoordinateChoice.lean` — the coordinate-choice mechanism of Theorem 3.8 in
+  dimension one: **every bounded definable scalar graph has a finite exact cover by permuted bounded
+  Lipschitz cells, with no regularity hypothesis** (split by `{-1 ≤ f' ≤ 1}`, `{1 ≤ f'}`, `{f' ≤ -1}`;
+  keep the graph where the derivative is small, swap coordinates where it is large).
+* `Section5/FinitenessTwo.lean` — H²-finiteness by *inverse-function charts* where one partial
+  dominates, with the exact residual reduction `H_graphOn_ne_top_of_finiteProjectionChartCover`;
+  and genuine cases: `isHJRctifiable_graphOn_of_injective_coordinate_projections`,
+  `isHJRctifiable_graphOn_of_coordinateMono_convex` (bounded open convex base, non-strict slice
+  monotonicity, no derivative bound).
+* `Section5/DetourCounterexample.lean` — a bounded open *connected* planar domain with a C¹ function
+  of uniformly bounded derivative that is not Lipschitz for any constant: bounded derivatives on
+  non-convex domains give no Lipschitz charts (hence the need for controlled arcs).
+* Further structured `d = 2` families, all with no regularity: oblique-ruled `f(a x + b y)` and
+  surfaces of revolution `f(√(x²+y²))`.
+
+**So Proposition 5.6 is now exactly: rectification (proved, all `d`) + finiteness
+`H^d A ≠ ⊤` (open for `d ≥ 2`), and the finiteness clause is the same statement as Proposition
+5.2's finiteness.**  For `d = 2` it has been reduced to one shape: `H²`-finiteness of a definable
+graph over a 2-cell with bounded image (`BoundedGraphCellTwoExactMeasureFinite`, cf.
+`proposition_5_6_dimension_two_of_graphMeasureFinite`).  The plan for that shape: C¹-refine the base
+adapted to `f`, split each full-dimensional cell into the five definable regions
+`{f_x > 1}`, `{f_x < -1}`, `{|f_x| ≤ 1 ∧ f_y > 1}`, `{|f_x| ≤ 1 ∧ f_y < -1}`, `{|f_x| ≤ 1 ∧ |f_y| ≤ 1}` —
+bounded derivative on the last, injective coordinate projection on the others, inverse charts of
+bounded derivative — and handle cells of index ≤ 1 by dimension-one rectification plus
+higher-dimensional nullity.  A focused swarm (`smxena9sl`) is running on exactly this.
