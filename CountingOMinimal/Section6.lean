@@ -77,10 +77,11 @@ The proofs of §6 are in `CountingOMinimal/Section6/`:
   orthogonal graph cover of `φ(badCurve)` has `H¹ = ⊤`; since `orthSupH` takes `.toReal` and
   `toReal ⊤ = 0`, (6.3) reads `1 ≤ 0`.
 
-**So `lemma_6_2` below needs `BoundedFibers Z`.**  The paper states Lemma 6.2 inside §6, after
+**So `lemma_6_2` below carries `BoundedFibers Z`.**  The paper states Lemma 6.2 inside §6, after
 Proposition 6.1 has introduced boundedness of the fibres, and every application of it has bounded
 fibres; the unbounded form is not proved here and, for the paper's `Z'`, is refuted by
-`Counterexample.lean`.  Proposition 6.1 below is unaffected: it carries `hb : BoundedFibers Z`.
+`Counterexample.lean`.  The hypothesis is therefore faithful rather than a weakening.
+Proposition 6.1 below is unaffected: it carried `hb : BoundedFibers Z` already.
 -/
 
 
@@ -150,8 +151,17 @@ Fidelity notes.
   definability of `S`, not closedness. Dropping it strengthens the lemma to all definable
   families, with the paper's proof intact; for the literal reading add the hypothesis
   `(hcl : ∀ T, closure (fiber Z T) = fiber Z T)`. `Z` nonempty is likewise used only to dismiss
-  the trivial cases of Proposition 6.1, and boundedness of the fibres is Proposition 6.1's
-  hypothesis, not Lemma 6.2's (it is there that (6.3) is consumed).
+  the trivial cases of Proposition 6.1.
+* **`BoundedFibers Z` is a hypothesis of this lemma.**  It is Proposition 6.1's hypothesis,
+  stated once at the top of §6 and in force when Lemma 6.2 is stated, and every use of Lemma 6.2
+  has it.  It is not bookkeeping: `orthSupH` is `ℝ`-valued through `·.toReal`, so an infinite
+  `H^j` contributes `0` to the supremum, and without boundedness (6.3) fails for the paper's
+  construction.  On `badCurve = {0 < x < 1, xy = 1}` the two sides of (6.3) are `1` and `0`;
+  `Section6/Counterexample.lean` machine-checks that *every* `Z'` carrying the paper's graph and
+  cover identities fails (6.3) there (which refutes that construction, not the existential
+  `∃ Z'`).  The bounded form is proved in `Section6/Bounded.lean`
+  (`lemma_6_2_bounded`), modulo the two residuals named in `Section6/Core.lean`, and consumed by
+  `Section6/Proposition.lean`'s `proposition_6_1_of_dim_iso`.
 * (6.1) and (6.2) hold for **all** `(φ, T) ∈ ℝ^{n²+m}`, in particular for `φ ∉ O_n(ℝ)`, where
   the paper's construction gives `Z'_{(φ,T)} = ∅` ("Moreover, if `φ ∈ ℝ^{n²} \ O_n(ℝ)`, we have
   `Z'_{(φ,T)} = ∅` and (6.1), (6.2) are satisfied").
@@ -164,7 +174,7 @@ Fidelity notes.
   Lebesgue volume — the identification the paper's proof uses in (6.11) — so (6.3) is literally
   the paper's inequality (see the module docstring). -/
 theorem lemma_6_2 (S : OMinStructure) (m n j : ℕ) (Z : Set (Space (m + n)))
-    (hZ : S.IsDefinableFamily Z) (hj : 1 ≤ j) (hjn : j ≤ n - 1) :
+    (hZ : S.IsDefinableFamily Z) (hb : BoundedFibers Z) (hj : 1 ≤ j) (hjn : j ≤ n - 1) :
     ∃ Z' : Set (Space (n * n + m + n)),
       S.Definable (n * n + m + n) Z' ∧
       (∀ (φ : End n) (T : Space m), dim S n (fiber Z' (pair φ T)) ≤ (j : WithBot ℕ)) ∧

@@ -1772,9 +1772,17 @@ different `Z'` need not satisfy the cover identity, and none was ruled out.  But
 that `lemma_6_2` as the statement layer writes it cannot be proved by the paper's route, and that
 the fix is `BoundedFibers Z` (or keeping the supremum in `ENNReal`).  The paper states Lemma 6.2
 only after Proposition 6.1 has introduced boundedness of the fibres, and every application has it,
-so the bounded form is the faithful one.  **Decision for the person:** whether to change
-`Statement/Section6.lean`'s `lemma_6_2` to carry `hb : BoundedFibers Z`.  Until that is decided the
-statement layer is left as it stands and its docstring records the situation.
+so the bounded form is the faithful one.
+
+**Decided by the person (yes): `Statement/Section6.lean`'s `lemma_6_2` now carries
+`hb : BoundedFibers Z`.**  This is a fidelity repair, not a weakening — the hypothesis is the
+paper's own, in force where the lemma is stated — and the alternative repair (stating `orthSupH`
+in `ENNReal`) is recorded here as the other way to make the unbounded form true.  The theorem
+remains `sorry` in the statement layer, since the file sits upstream of its proofs; the proof is
+`Section6/Bounded.lean`'s `lemma_6_2_bounded`, which has the same four clauses from `hb` and the
+two residuals.  Axiom prints after the change: `lemma_6_2_bounded` and
+`proposition_6_1_of_dim_iso` unchanged at `[propext, Classical.choice, Quot.sound]`; the
+statement layer's `lemma_6_2` and `proposition_6_1` still show `sorryAx`, as they should.
 
 **Independently, §5 gained two items**: `Section5/MeasureNormalization.lean` proves
 `H_coord_subspace` (on a coordinate `j`-plane `H^j` is `j`-dimensional Lebesgue measure, without any
