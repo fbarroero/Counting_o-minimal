@@ -1927,3 +1927,43 @@ adapted to `f`, split each full-dimensional cell into the five definable regions
 bounded derivative on the last, injective coordinate projection on the others, inverse charts of
 bounded derivative — and handle cells of index ≤ 1 by dimension-one rectification plus
 higher-dimensional nullity.  A focused swarm (`smxena9sl`) is running on exactly this.
+
+## 5x. `d = 2` down to one ambient case; the remaining gap is finiteness for `d ≥ 2` (2026-12-08)
+
+A fifth swarm (`smxena9sl`) attacked the `H²`-finiteness of a definable graph over a 2-cell.  Landed:
+
+* `Section5/PlanarGraphFiniteness.lean` — **`PlanarBoundedGraphCellTwoExactMeasureFinite`**: for a
+  cell `B ⊆ Space 2` of index 2 and a continuous `f` with definable bounded graph, `H 3 2 ≠ ⊤`.
+  Method: `C¹`-refine the base *adapted to the sign loci* of the two partials, so that on each cell
+  of the dominant region a partial has constant sign; vertical order-connectedness of cells then
+  gives injectivity of the corresponding projection with a bounded-derivative inverse; the small
+  region goes to `AreaFiniteness`; the `x`-dominant region is handled by transporting through the
+  coordinate swap.  `Section5/PlanarGraphFinitenessAlternate.lean` is an **independent** second proof
+  (ordered monotone-boundary cuts of the planar band instead of the swap).
+* `Section5/LowerIndexGraphNull.lean` — the graph over a cell of index `≤ 1` is `H²`-null, in every
+  dimension.
+* `Section5/MeasureTransport.lean` — exact `H`-transport under coordinate permutations and
+  reflections; `H_surfaceParam_swap` and the chain rule exchanging the partials.
+* `Section5/LipschitzTransport.lean` — a Lipschitz image of a set of finite `H^j` measure has finite
+  `H^j` measure, for arbitrary source/target dimensions and measure dimension.
+* `Section5/CoordinateMonoOpen.lean` — the coordinate-monotone finiteness theorem with the
+  order-connectedness hypotheses removed (openness of slices suffices).
+* `Section5/LargePartialObstruction.lean` — **the naive step is false**: `p ↦ p₀³ - 3p₀` on
+  `(-2,2)×(-1,1)` is `C¹` with bounded image and first partial `6` at both `(√3,0)` and `(-√3,0)`,
+  yet the values agree, so `|f_x| > 1` alone does not give injectivity of the height-first
+  projection.  Magnitude is useless; constant *sign* plus slice connectedness is what works.
+* `Section5/RefineGraphExtension.lean` — the `C¹` refinement from *restricted* graph definability.
+
+**Where Proposition 5.6 stands.**
+
+* Rectification modulo null sets: **proved in every dimension** (§5w).
+* Finiteness: `d = 1` proved; `d = 2` proved for bases in `Space 2`, i.e. surfaces in `ℝ³`
+  (`PlanarBoundedGraphCellTwoExactMeasureFinite`); **open** for a graph over a 2-cell in `Space n`
+  with `n ≥ 3` (a surface over a *curved* base), and open in general.
+* The reduction `boundedCellTwoExactMeasureFinite_of_graph` does **not** reduce the ambient
+  dimension: in its `graph` case it delegates to `hgraph` for arbitrary `n`.  What the general
+  `d = 2` case needs is a bounded *vector-valued* reduction of a graph tower to a planar base — not
+  the planar scalar theorem.  That is the single missing step at `d = 2`.
+* The `M`-cell route remains the cleanest complete route: everything analytic is proved (§5w), and
+  what is missing there is FVR Theorem 3.8's finite coordinate-choice decomposition (proved in the
+  curve case, `Section5/MCellCoordinateChoice.lean`).
