@@ -45,7 +45,7 @@ outside that cone.
 | the two definability facts of §6 (`O_n(ℝ)` is definable; the incidence set of (6.2) is definable) | **proved**, `Section3/Section6Definability.lean` |
 | Lemma 3.8 (iv) | **false** as written in the statement layer; the corrected version is open (`Section3/DimCell.lean`) |
 | Theorem 3.10, Corollary 3.11 (Pila–Wilkie) | open; carried as an explicit hypothesis where used |
-| §5 (Lemmas 5.1, 5.3, 5.4, 5.8; Propositions 5.2, 5.6; Theorem 5.7) | statements only, except Proposition 5.6 at `d = 1` and the `ivl`-over-a-one-cell case at `d = 2` (proved), and the reduction of 5.6 to two named geometric inputs — see `docs/plan.md` §5t–§5u |
+| §5 (Lemmas 5.1, 5.3, 5.4, 5.8; Propositions 5.2, 5.6; Theorem 5.7) | statements only, except Proposition 5.6 at `d = 1` and several structured `d = 2` families (proved), the C¹ density theorem in every dimension, and the reduction of 5.6 to two named geometric inputs — see `docs/plan.md` §5t–§5v |
 | §6 (Lemma 6.2, Proposition 6.1) | **proved from four named inputs** (`Section6/`): the paper's Lemmas 5.8 and 5.4, plus `OrthogonalDimensionReflection` and `BoundedDefinableHFinite`. `lemma_6_2` carries `BoundedFibers Z`, which is the paper's own hypothesis in force at that point; the unbounded form fails for the paper's construction (`Section6/Counterexample.lean`) |
 | §7 and Theorem 1.3, in both forms | statements only |
 

@@ -1832,3 +1832,54 @@ Ch. 7) plus `OpenSubsetContDiffOC`, and needs the finiteness clause from the Lip
 For `d = 2` only the `graph`-over-a-two-cell shape remains open.  Not landed but kept as evidence
 under `.ultramath/smxei0lx1/`: the affine-cell base cases (m4; subsumed by `LipschitzCells.lean`,
 except the bridge that affine graphs are `IsCell`s in every structure).
+
+## 5v. The C¹ locus is dense; what is left of rectifiability (2026-12-08)
+
+A third swarm (`smxek4d9l`) attacked the three inputs left by §5u.  Everything below is
+machine-checked, landed and in the build.
+
+**The main theorem.** `Section3/C1Density.lean`: `openSubsetContDiffOC_all S n` — the C¹ locus of a
+definable `f : Space n → ℝ` is definable and **dense**, in *every* dimension — with
+`dim_nonContDiff_all` (the non-C¹ locus has dimension `< n`), and hence the dimension-two C¹ cell
+decomposition `PiecewiseContDiff S 2` and its common-family form `C1RefinedBase S 2`,
+unconditionally.  `Section3/C1DensityAlternate.lean` is an independent second proof of the
+dimension-two case (different route: coordinate slices and partial-derivative loci), kept the way
+the two Minkowski proofs are kept.
+
+**The C¹ ladder, completed as bookkeeping.** `Section3/FDerivDefinable.lean` (Fréchet derivative
+definable in every dimension, the `HasFDerivAt` relation definable, the C¹ locus definable),
+`Section3/C1Refined.lean` (`c1RefinedBase_two_of_dense`, the two equivalences at dimension two, the
+band residue `IvlCellRefineContDiff`, and the all-level induction), `Section3/C1Decomposition.lean`
+(the one-variable case, `cellRefineContDiff_two`, and `piecewiseContDiff_of_cellRefine`).
+
+**Finiteness.** `Section5/AreaFiniteness.lean`: for bounded measurable `B`, `f` differentiable on
+`B` with `‖fderivWithin f B‖ ≤ K` on `B`, `H n d (f '' B) ≠ ⊤` — no openness, no convexity (the
+measurable linear-approximation partition, then sum of Lipschitz bounds).  So a *bounded-derivative*
+C¹ chart settles Definition 5.5 completely.  Note the limitation: a bounded definable C¹ function
+can have unbounded derivative (`√x` on `(0,1)`), so a C¹ decomposition alone does not bound
+derivatives and does not give finiteness.
+
+**The M-cell route.** `Section5/LipschitzCells.lean` (a bounded Lipschitz cell is one Lipschitz
+image at its own index), `Section5/MCellDecomposition.lean` (Theorem-3.8-shaped cover, base case in
+dimension one unconditional, graph/band induction steps, adapters to 5.6), `Section5/WhitneyArcs.lean`
+(controlled arcs inside Lipschitz cells with explicit constants, and the mean-value step "controlled
+arcs + bounded derivative ⇒ Lipschitz").
+
+**What is left, precisely.**
+
+1. `IvlCellRefineContDiff S n` for `n ≥ 2` — the band step of the C¹ successor induction (open, and
+   the only thing between `openSubsetContDiffOC_all` and `PiecewiseContDiff S n` for `n ≥ 3`).
+2. Finiteness either via the M-cell decomposition with *bounded-derivative* defining functions — the
+   flatness/coordinate-choice part of FVR Theorem 3.8, where the orientation is chosen so the
+   defining functions have bounded derivative (`√x` is an M-function after swapping coordinates) —
+   or as a separate theorem: a bounded definable `d`-set has finite `H^d`.  The C¹ route gives
+   rectification but not this.
+3. The simultaneous controlled-arc induction for M-cells (the two halves are in
+   `Section5/WhitneyArcs.lean`).
+4. For `d = 2` directly: the `graph` case over a two-cell base is still open in general, though the
+   structured families are done — bands over curves (`Section5/TwoDim.lean`), ruled surfaces
+   (`Section5/RuledSurfaces.lean`), additive `z = f x + g y` (`Section5/SeparableSurfaces.lean`),
+   product `z = f x * g y` and finite tensor-separable `∑ᵢ fᵢ x · gᵢ y`
+   (`Section5/SurfaceOperations.lean`, `Section5/TensorSurfaces.lean`).  Note `√x + √y` and `√x·√y`
+   are both rectifiable although neither factor is Lipschitz: the structured route is a genuine
+   alternative to regularity, not a special case of it.
