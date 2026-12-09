@@ -3375,3 +3375,32 @@ sorry` warnings, at `Section3.lean:567` (`theorem_3_10`), `Section3.lean:586` (`
 those names are namespaced: the §2 items are in `CountingOMinimal.Statement` (`Section2.lean`'s
 namespace), so `CountingOMinimal.lemma_2_2` is an unknown identifier and
 `CountingOMinimal.Statement.lemma_2_2` is the theorem.
+
+### §5ag addendum 3: Definition 5.5 repaired, and the lower half started (2026-12-09)
+
+**Definition 5.5.** `Basic.lean` now carries the corrected notion,
+`IsHJRctifiableMeas A j := HausdorffMeasurable j A ∧ IsHJRctifiable A j` (Federer 3.2.14's
+measurability clause), and `Section5Area.lean`'s `theorem_5_7` takes it instead of the paper's
+unmeasured paraphrase.  `HausdorffMeasurable j A` is Carathéodory measurability for `H n j`
+(`Basic.lean`), which is the paper's "`j`-Hausdorff measurable" and is already the hypothesis of the
+repaired Lemma 5.1 and of Proposition 5.2's measurability conclusion.
+
+*Not* done, and deliberately: switching the 49-file infrastructure from `IsHJRctifiable` to
+`IsHJRctifiableMeas`.  Every *constructor* of `IsHJRctifiable` would have to supply the
+measurability of its set — `IsJRectifiable.isHJRctifiable`, `isHJRctifiable_of_measure_eq_zero`
+(a null set need not be Borel, which is why `HausdorffMeasurable` rather than `MeasurableSet` is the
+right clause), `IsHJRctifiable.union`, `isHJRctifiable_iUnion`, `isHJRctifiable_of_finite_exact_cover`,
+`isHJRctifiable_top_of_isBounded` and their call sites (≈40 of them, mostly definable sets where
+`MeasurableSet` is available).  A first attempt at the definition-level change was measured: 5 errors
+in `Section5/Measure.lean`, then 12 more in `Section5/{Lemma58Degenerate, C1, Reduction,
+DimensionOne}`, and further layers behind those; it was reverted rather than left half-done.  The
+closure API it needs (`HausdorffMeasurable` is closed under null sets, unions, countable unions,
+complements, differences, and contains the Borel sets) was written and compiles; it is not landed.
+
+**The lower half of Theorem 5.7.** Swarm `smxget60y` (8 members) is on
+`Real.sqrt (∑_I (fiberIntegral I A)²) ≤ (H n j).real A` for `IsHJRctifiableMeas A j`.  The plan:
+the sharp per-piece *lower* area inequality `∫⁻ normDet (Df) ≤ H^j (f '' s)` (from
+`ApproximatesLinearOn.ofReal_normDet_mul_volume_le` plus `τ → 1`), the per-piece identity
+`a_I(f '' s) = ∫⁻ |det D(σ_I ∘ f)|` (`FedererMultiplicity`), Cauchy–Binet squared
+(`LinearCrofton`), the `ℓ²` dual-norm step `√(∑ a_I²) = sup_{‖c‖≤1} ∑ c_I a_I ≤ ∫ √(∑ g_I²) = ∫ J`,
+and the assembly over the rectifiable set using `fiberCount_iUnion`.
