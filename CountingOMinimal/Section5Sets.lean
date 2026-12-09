@@ -70,6 +70,7 @@ this file divides by, or otherwise identifies, `H n n` and `volume`.
 -/
 import CountingOMinimal.Basic
 import CountingOMinimal.Section5.FrontierNull
+import CountingOMinimal.Section5.CompleteFinitenessGeneral
 
 namespace CountingOMinimal
 
@@ -176,7 +177,7 @@ equivalent norms, so the choice of norm on `ℝⁿ` is immaterial here — and t
 theorem proposition_5_6 (S : OMinStructure) {n : ℕ} {A : Set (Space n)}
     (hdef : S.IsDefinable n A) (hbdd : Bornology.IsBounded A) {d : ℕ}
     (hdim : dim S n A = (d : WithBot ℕ)) (hd : 0 < d) :
-    ∀ j : ℕ, d ≤ j → j ≤ n → IsHJRctifiable A j := by
-  sorry
+    ∀ j : ℕ, d ≤ j → j ≤ n → IsHJRctifiable A j :=
+  MaximalRank.proposition_5_6_unconditional S hdef hbdd hdim
 
 end CountingOMinimal
