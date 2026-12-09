@@ -2146,3 +2146,23 @@ Consequences to keep straight:
   (`0 < n` on the target, `n = 0` being trivial because `dim S 0 A = ⊥`). That repair is in
   progress (swarm `smxg23hjr`, m1); until it lands, §6's dimension input is the *positive-target*
   cell-image lower bound, not the literal `DimImageLowerBound`.
+
+### §5ab addendum 2 (2026-12-09, fourth §6 submission)
+
+**`BoundedDefinableHFinite` is unconditional for ambient dimension `n ≤ 3`, every `j`.**
+`Section6/MCellFinite.lean` (swarm `smxg23hjr`, m6) proves
+`boundedDefinableHFinite_of_ambient_le_three` by `interval_cases` on `n`, each case using the
+bounded-cell finiteness already available in `Space 0`–`Space 3` (curves from `OneDim`, surfaces
+from `SurfacesInR3`, top dimension from `Measure`), fed into the assembly of `HFinite.lean`.  The
+same file records the M-cell bridge: `FinitePermutedMCellChartsFromTwo S` (the flatness /
+coordinate-choice property of `Section5/MCellArcs.lean`) implies `BoundedDefinableHFinite S`, with
+index-one cells unconditional and index `≥ 2` the only place the hypothesis is used.
+
+So the finiteness residual now stands as: **proved** for `j ≤ 1` in every ambient dimension and for
+`n ≤ 3` with every `j`; **equivalent** to the M-cell chart property in general; and, for `n ≥ 4`,
+still open, where the concrete missing statement is the bounded graph-cell `H²`-finiteness of
+`Section5/TwoDimAssembly.lean` (`BoundedGraphCellTwoExactMeasureFinite`).
+
+A duplicate submission (swarm `smxg23hjr`, m3) re-proved the already-landed `j ≤ 1` case and the
+`n ≤ 3` case in a weaker form; it was rejected as duplicated, with the open `j = 2`, `n ≥ 4` case
+as the redirection.  Nothing from it was landed.
