@@ -2899,3 +2899,19 @@ fragment.
 Scope: this targets the stronger **unbounded-cell** form needed by the §5 statement layer.
 §6 is closed in the paper's bounded-family form (`Section5/GeneralCrofton.lean`'s
 `lemma_5_8_unconditional`), so this is not on §6's critical path.
+
+### §5ak addendum 3: the Crofton bound without boundedness (2026-12-09)
+
+`Section5/UnboundedCrofton.lean` (swarm `smxg77w1r`, m3).  The scaled point-Crofton bound of
+`Section5/GeneralCrofton.lean` was proved for bounded definable sets; this file removes that
+hypothesis by a countable exhaustion:
+
+* `boundedShell A k = A ∩ (ball k \\ ball (k-1))` — a partition of any `A` into bounded, pairwise
+  disjoint, definable shells (`boundedShell_pairwise_disjoint`, `iUnion_boundedShell`);
+* **`pointCroftonUpperENNConst_definable_dim_le_unbounded`** — the scaled point-Crofton bound with
+  **no boundedness**, only `dim A ≤ j`, by countable point-multiplicity assembly;
+* `pointCroftonUpperENNConst_cell_unbounded` — for a cell of its exact positive proper index;
+* `lemma_5_8_unbounded_exhaustion` — Lemma 5.8 verbatim again, an independent second proof.
+
+The constant is `regularAreaConst j n`, not 1: strictly weaker than `CellPointCroftonUpperENN` but
+sufficient for Lemma 5.8, where any constant is absorbed into `E`.
