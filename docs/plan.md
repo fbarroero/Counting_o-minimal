@@ -2669,3 +2669,19 @@ Consequences, wired in `Section6/OrthogonalResolved.lean`:
 `DimImageLowerBoundPos` also disposes of the corrected Lemma 3.8(iv)
 (`lemma_3_8_iv_of_dimImageLowerBound`, which needs `0 < k` — exactly the hypothesis the proved form
 carries).
+
+### §5ah addendum: the `j = 2` single-set Crofton bound, unconditional (2026-12-09)
+
+`Section5/RankTwoCrofton.lean` (swarm `smxg5brd1`, m8): for every ambient `m > 0` and every bounded
+definable `A ⊆ Space m` with `dim A ≤ 2` there is `E` with
+
+  `(H m 2).real A ≤ ∑_{|I| = 2} E I · Vol_2(π_I A)`
+
+— the `j = 2` case of Lemma 5.8 **for a single set, unconditionally**, in the exact `real` form.  The
+route is quantitative planar chart bounds, the projection-volume sum `projectionVolumeSum` and its
+multiplicative form `CoordBound2`, additivity over finite unions, and the rank-two decomposition of a
+bounded definable planar set into an injective layer and dominant-minor regions.
+
+This is the single-set form.  §6's `h58` needs the **family** form (one constant uniform in the
+parameter), which is the other session's route in `Section5/FedererCrofton.lean`.  So Lemma 5.8 at
+`j = 2` in the form §6 consumes still comes from there, not from this file.
