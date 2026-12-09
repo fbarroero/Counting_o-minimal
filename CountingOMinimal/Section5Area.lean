@@ -4,6 +4,7 @@ import CountingOMinimal.Basic
 import CountingOMinimal.Section5.FiberNotation
 import CountingOMinimal.Section5.MeasureNormalization
 import CountingOMinimal.Section5.Equation52
+import CountingOMinimal.Section5.GeneralCrofton
 
 /-!
 # Barroero–Widmer §5: Hausdorff measure, rectifiability and the area formula
@@ -144,7 +145,7 @@ theorem lemma_5_8 {m n : ℕ} (S : OMinStructure) (Z : Set (Space (m + n))) (hZ 
     ∃ E : Finset (Fin n) → ℝ, ∀ T : Space m,
       (H n j).real (fiber Z T) ≤
         ∑ I ∈ Finset.powersetCard j (Finset.univ : Finset (Fin n)),
-          E I * volume.real (I.restrict '' fiber Z T) := by
-  sorry
+          E I * volume.real (I.restrict '' fiber Z T) :=
+  GeneralCrofton.lemma_5_8_unconditional S Z hZ j hj hbdd hdim
 
 end CountingOMinimal

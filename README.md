@@ -45,16 +45,17 @@ outside that cone.
 | the two definability facts of §6 (`O_n(ℝ)` is definable; the incidence set of (6.2) is definable) | **proved**, `Section3/Section6Definability.lean`, and imported by `Section6.lean` itself, so the §6 statement layer no longer `sorry`s them |
 | Lemma 3.8 (iv) | **false** as written in the statement layer; the corrected version is open (`Section3/DimCell.lean`) |
 | Theorem 3.10, Corollary 3.11 (Pila–Wilkie) | open; carried as an explicit hypothesis where used |
-| §5 (Lemmas 5.1, 5.3, 5.4, 5.8; Propositions 5.2, 5.6; Theorem 5.7) | **Proposition 5.6 is proved** (twice, unconditionally, no Pila–Wilkie); Lemma 5.1 and Proposition 5.2 remain, as do Theorem 5.7 and Lemma 5.8 — see `docs/plan.md` §5ab |
-| §6 (Lemma 6.2, Proposition 6.1) | **proved from four named inputs** (`Section6/`): the paper's Lemmas 5.8 and 5.4, plus `BoundedDefinableHFinite` and the *positive-target* cell-image lower bound (the missing half of the corrected Lemma 3.8 (iv); its literal form without `0 < k` is false, `Section3/DimImageRefutation.lean`). `Section6/HFinite.lean` derives `BoundedDefinableHFinite` from §5's finite Lipschitz chart property, proves it unconditionally for `j ≤ 1`, and for `j ≤ 2` from 2-cell `H²`-finiteness; `Section6/MCellFinite.lean` proves it unconditionally for ambient dimension `≤ 3` (every `j`) and derives it from the M-cell chart property in general; `Section5/Lemma54Projections.lean` proves Lemma 5.4's projection clause, with only `V n (closure A) j ≤ V n A j` missing. For the open `j = 2`, `n ≥ 4` case, `Section6/VectorJacobianAtlas.lean` reduces it to constructing a finite atlas of derivative-bounded or minor-controlled coordinate-pair charts. `lemma_6_2` carries `BoundedFibers Z`, which is the paper's own hypothesis in force at that point; the unbounded form fails for the paper's construction (`Section6/Counterexample.lean`) |
+| §5 (Lemmas 5.1, 5.3, 5.4, 5.8; Propositions 5.2, 5.6; Theorem 5.7) | **Lemmas 5.3, 5.4 and 5.8 proved** (`Section5/FrontierNull.lean`, `Section5/GeneralCrofton.lean` — the coordinate Crofton inequality, verbatim) and **Proposition 5.6 proved** (unconditionally, no Pila–Wilkie). Lemma 5.1 and Proposition 5.2 remain. Theorem 5.7's literal statement is **false** — `IsHJRctifiable` does not require measurability and `∫⁻` of a non-measurable function is its inner integral (Vitali-diagonal witness); repaired forms are landed and the statement needs a fidelity decision — see `docs/plan.md` §5ag |
+| §6 (Lemma 6.2, Proposition 6.1) | **CLOSED, unconditionally** (`Section6.lean` has no `sorry`): Lemma 6.2 with `BoundedFibers Z` — which is the paper's own hypothesis in force at that point, the unbounded form being false for the paper's construction (`Section6/Counterexample.lean`) — and Proposition 6.1 in the paper's quantifier order. All four §6 declarations print exactly `[propext, Classical.choice, Quot.sound]` |
 | §7 and Theorem 1.3, in both forms | statements only |
 
 Every theorem above marked proved has axiom print exactly `[propext, Classical.choice,
 Quot.sound]`; they were checked with `#print axioms` at this commit.
 
-The §2 error term still carries two hypotheses of the paper's own: a Davenport constant for the
-transformed set, and Proposition 6.1's estimate `V'_j ≤ B · V_j`. The second one is a theorem of
-§6 that is not proved here yet.
+The §2 error term carries two hypotheses: a Davenport constant for the transformed set (the
+paper's own) and Proposition 6.1's estimate `V'_j ≤ B · V_j`. **That second one is now a theorem**
+(`CountingOMinimal.proposition_6_1`, §6 closed); the §2 chain still states it as an explicit
+hypothesis, and wiring the proof in is a mechanical refactor not yet done.
 
 ### What is still missing, and in what order
 
@@ -64,12 +65,10 @@ rested on, is done in the form they consume — Theorem 3.6 as a cell partition;
 `IsDecomposition` form is open, but nothing in the paper's chain needs it. So the open frontier
 of the whole project is, in order:
 
-1. §5 — the area formula and the rectifiability items: `lemma_5_8` (which §6 consumes), the
-   finiteness clause `BoundedDefinableHFinite`, and the rectifiability behind Propositions 5.2/5.6.
-   `H_coord_subspace` and `H_card_eq_volume` are done (`Section5/MeasureNormalization.lean`).
-2. §6 — done modulo `OrthogonalDimensionReflection` (dimension is not lost under an isometry) and
-   the §5 inputs named in `Section6/Core.lean`.
-3. §7's assembly, i.e. Theorem 1.3.
+1. §5's statement layer — Lemma 5.1 and Proposition 5.2 remain, and Theorem 5.7's literal statement
+   needs the measurability repair (its repaired forms are landed). Lemmas 5.3, 5.4, 5.8, equation
+   (5.2) and Proposition 5.6 are theorems.
+2. §7's assembly, i.e. Theorem 1.3 — the last open chapter.
 
 Pila–Wilkie's reparameterization theorem (Theorem 3.10 / Corollary 3.11) is deliberately not
 formalized: the semialgebraic form of Theorem 1.3 (`theorem_1_3`) is unconditional, and the
@@ -81,9 +80,10 @@ o-minimal form (`theorem_1_3_ominimal`) takes Corollary 3.11 as an explicit hypo
 The paper's interface plus its numbered statements are the top-level files: `Basic.lean` holds
 the definitions (`Space`, `OMinStructure`, `IsCell`, `dim`, `IsParameterization`, …), and
 `Section2.lean` … `Section7.lean` plus `Theorem13.lean` hold the paper's items as
-`theorem … := by sorry` — 38 of them at this commit, read off the build's `sorry` warnings: 22 in
-§3, 10 in §5, 2 in §6, 2 in §7 and 2 in Theorem 1.3. §2's and §4's items are all proved, and §6's
-two unnumbered definability facts are proved and imported by `Section6.lean` itself. The
+`theorem … := by sorry` — 29 of them at this commit: 22 in §3, 2 in §5 sets, 1 in §5 area,
+2 in §7 and 2 in Theorem 1.3 (the 2 in §5 area and §5 sets counted here are the ones still open:
+Lemma 5.1, Proposition 5.2, Theorem 5.7). §2, §4 and **§6 are fully proved** — `Section6.lean` has no
+`sorry` at all. The
 docstring of each opens with the paper's
 numbering, and the statements were audited line by line against the paper; the defects found that
 way are recorded in [docs/plan.md](docs/plan.md). Two of them are worth knowing before reading
