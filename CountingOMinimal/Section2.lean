@@ -50,7 +50,8 @@ all of them.
   product bound;
 * `Lemma22LowDimension` — the unconditional cases of Lemma 2.2 for `j ≤ 4` and in full for `n ≤ 5`,
   from a sharpened rounding constant;
-* `Chain`, `ChainNoCassels`, `Unconditional` — the numerical chain to the paper's error term.
+* `Chain` — the numerical chain to the paper's error term, including the uniform-over-a-family
+  form `exists_uniform_mainSum_bound` (Theorem 1.3's quantifier order).
 -/
 
 open MeasureTheory Set Module
