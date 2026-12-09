@@ -11,7 +11,28 @@ Merge-ready assembly of the §3 statement layer, against the interface
 Definition 3.2 `IsDefinableMap`, Definition 3.3 `IsCell`, Definition 3.7 `dim`, Definition 3.9
 `IsParameterization`/`IsPParameterization` and Corollary 3.11's `IsLipschitzParameterization`).
 
-Every paper item is `theorem … := by sorry`, with the paper's numbering opening the docstring.
+Every paper item's docstring opens with the paper's numbering.
+
+## Status
+
+Of the 22 numbered items below, **18 are proved**, each importing its proof from
+`CountingOMinimal/Section3/` and each printing exactly `[propext, Classical.choice, Quot.sound]`:
+Proposition 3.12 (both clauses), Corollary 3.13, Proposition 3.14 (both forms), Lemma 3.15, Lemmas
+3.1 (i)--(vi), display (3.1), Lemma 3.4, Lemmas 3.8 (i)--(iv) (with Lemma 3.8 (iv) in its corrected
+form `0 < n`, `0 < k`), and Corollary 3.13's fibre-uniform `M`.  The definitions live in
+`Section3Defs.lean` — the same split as `Section2Defs.lean`, needed because §3's proofs need the
+definitions and this file needs the proofs.
+
+Four items are still `sorry`:
+
+* `theorem_3_6` — the paper-literal form, with `IsDecomposition` (Definition 3.5's inductive
+  decomposition), as opposed to the adapted cell partition `Theorem36Hypothesis`, which *is* proved
+  (`Section3/CR/Main.lean`).  `Section3/Bridge.lean` machine-checks that the adapted form does not
+  imply the literal one, so this needs an induction that carries `IsDecomposition.succ`;
+* `corollary_3_13_decomposition` — follows from `theorem_3_6` and Proposition 3.12's decomposition
+  clause (`Section3/Bridge.lean`, `corollary_3_13_decomposition_of_theorem_3_6`);
+* `theorem_3_10` and `corollary_3_11` — Pila--Wilkie reparameterization, deliberately not
+  formalized.  Nothing in §§5--7 cites them: `Prop 5.6` and Theorem 1.3 are proved without them.
 
 ## Provenance (assembled by member m5, board direction d7)
 
@@ -43,6 +64,15 @@ from `corollary_3_11` in one line — the proof is `merged_reparameterizationHyp
 Nothing here cites Theorem 3.10 (Pila--Wilkie): it is stated, never used, as required.
 -/
 import CountingOMinimal.Basic
+import CountingOMinimal.Section3Defs
+import CountingOMinimal.Section3.Cells
+import CountingOMinimal.Section3.Elementary
+import CountingOMinimal.Section3.Lemma315
+import CountingOMinimal.Section3.Prop312
+import CountingOMinimal.Section3.Bridge
+import CountingOMinimal.Section3.Prop314
+import CountingOMinimal.Section3.CR.Main
+import CountingOMinimal.Section6.DimImageFull
 
 /-! ## BEGIN m3/Section3Decomp.lean (Definitions 3.5, 3.6, 3.12, 3.13, 3.14, 3.15) -/
 
@@ -164,104 +194,6 @@ noncomputable section
 /-! ## Definition 3.5: decompositions of `ℝⁿ` -/
 
 -- MERGE: interface (Definition 3.5, clause (1), needs the endpoints of the displayed intervals).
-/-- The left endpoint of the `i`-th interval of Definition 3.5 (1), in the paper's ordering
-`-∞ = a_0 < a_1 < ⋯ < a_k < a_{k+1} = +∞`: `-∞` for `i = 0` and `a_i` for `i > 0`. -/
-def decompEndLeft {k : ℕ} (a : Fin k → ℝ) (i : Fin (k + 1)) : EReal :=
-  if h : (i : ℕ) = 0 then ⊥ else (a ⟨(i : ℕ) - 1, by omega⟩ : EReal)
-
-/-- The right endpoint of the `i`-th interval of Definition 3.5 (1): `a_{i+1}` for `i < k` and
-`+∞` for `i = k`. -/
-def decompEndRight {k : ℕ} (a : Fin k → ℝ) (i : Fin (k + 1)) : EReal :=
-  if h : (i : ℕ) < k then (a ⟨(i : ℕ), h⟩ : EReal) else ⊤
-
--- MERGE: interface (Definition 3.5, clause (1)).
-/-- The collection displayed in Definition 3.5 (1): for `a₁ < ⋯ < a_k` in `ℝ`,
-`{(-∞, a₁), (a₁, a₂), …, (a_k, ∞), {a₁}, …, {a_k}}`. -/
-def cellsOfCut {k : ℕ} (a : Fin k → ℝ) : Finset (Set (Space 1)) :=
-  (Finset.univ.image fun i : Fin (k + 1) =>
-      {x : Space 1 | decompEndLeft a i < (x 0 : EReal) ∧ (x 0 : EReal) < decompEndRight a i}) ∪
-    Finset.univ.image fun i : Fin k => ({x : Space 1 | x 0 = a i} : Set (Space 1))
-
--- MERGE: interface (`Basic.lean` has `IsCell` and `dim` but no Definition 3.5).
-/-- **Definition 3.5.** A decomposition of `ℝⁿ` is a special kind of partition into finitely many
-cells, by induction on `n`:
-
-(1) a decomposition of `ℝ` is the collection
-`{(-∞, a₁), (a₁, a₂), …, (a_k, ∞), {a₁}, …, {a_k}}` where `a₁ < ⋯ < a_k` are points in `ℝ`;
-(2) a decomposition of `ℝⁿ⁺¹` is a finite partition of `ℝⁿ⁺¹` into cells `A` such that the set of
-projections `π(A)` onto the first `n` coordinates is a decomposition of `ℝⁿ`.
-
-The finite collection is a `Finset`, so the paper's `|D|` is `D.card`; "partition" is `hcover`
-plus `hdisj`. -/
-inductive IsDecomposition (S : OMinStructure) : (n : ℕ) → Finset (Set (Space n)) → Prop
-  /-- (1) `{(-∞, a₁), (a₁, a₂), …, (a_k, ∞), {a₁}, …, {a_k}}` for `a₁ < ⋯ < a_k`. -/
-  | cut {k : ℕ} (a : Fin k → ℝ) (ha : StrictMono a) : IsDecomposition S 1 (cellsOfCut a)
-  /-- (2) a finite partition of `ℝⁿ⁺¹` into cells whose projections are a decomposition of
-  `ℝⁿ`. -/
-  | succ {n : ℕ} {D : Finset (Set (Space (n + 1)))}
-      (hcell : ∀ C ∈ D, ∃ d : ℕ, IsCell S (n + 1) C d)
-      (hcover : ∀ p : Space (n + 1), ∃ C ∈ D, p ∈ C)
-      (hdisj : ∀ C ∈ D, ∀ C' ∈ D, C ≠ C' → Disjoint C C')
-      (hproj : IsDecomposition S n (D.image fun C => init '' C)) :
-      IsDecomposition S (n + 1) D
-
--- MERGE: interface (Definition 3.5, last sentence).
-/-- **Definition 3.5**, last sentence.  A decomposition `D` of `ℝⁿ` is said to *partition* a set
-`S ⊆ ℝⁿ` if each cell in `D` is either part of `S` or disjoint from `S`. -/
-def Partitions {n : ℕ} (D : Finset (Set (Space n))) (A : Set (Space n)) : Prop :=
-  ∀ C ∈ D, C ⊆ A ∨ Disjoint C A
-
--- MERGE: interface (the paper's "partitioned into cells" of Corollary 3.13; the same definition,
--- under the same name, as the referee's proposal in `.ultramath/smx9inx6d/m4/SPEC.md`, so that
--- the two merge cleanly).
-/-- `D` is a finite partition of `T`: pairwise disjoint members, all of them inside `T`, covering
-`T`.  This is the paper's "`T` can be partitioned into at most `|D|` cells" of Corollary 3.13,
-the cell condition `∀ C ∈ D, ∃ d, IsCell S n C d` being kept separate. -/
-def IsPartitionOf {α : Type*} (D : Finset (Set α)) (T : Set α) : Prop :=
-  (∀ C ∈ D, C ⊆ T) ∧ (∀ C ∈ D, ∀ C' ∈ D, C ≠ C' → Disjoint C C') ∧
-    T ⊆ ⋃ C ∈ (D : Set (Set α)), C
-
--- MERGE: interface (soundness of Definition 3.5's clause (1); not a paper item).
-/-- The endpoints of the `i`-th interval of Definition 3.5 (1) are ordered: this is
-`-∞ < a₁`, `a_i < a_{i+1}` for `i < k`, `a_k < +∞`. -/
-theorem decompEndLeft_lt_decompEndRight {k : ℕ} (a : Fin k → ℝ) (ha : StrictMono a)
-    (i : Fin (k + 1)) : decompEndLeft a i < decompEndRight a i := by
-  unfold decompEndLeft decompEndRight
-  by_cases h0 : (i : ℕ) = 0
-  · rw [dite_eq_left h0]
-    by_cases hk : (i : ℕ) < k
-    · rw [dite_eq_left hk]
-      simp
-    · rw [dite_eq_right hk]
-      simp
-  · rw [dite_eq_right h0]
-    by_cases hk : (i : ℕ) < k
-    · rw [dite_eq_left hk]
-      have hlt : (⟨(i : ℕ) - 1, by omega⟩ : Fin k) < ⟨(i : ℕ), hk⟩ := by
-        simp only [Fin.lt_def]
-        omega
-      exact_mod_cast ha hlt
-    · rw [dite_eq_right hk]
-      exact EReal.coe_lt_top _
-
--- MERGE: interface (soundness of Definition 3.5: every member of a decomposition is a
--- cell, i.e. a decomposition is a partition into finitely many cells as the paper says).
-/-- Every member of a decomposition is a cell (Definition 3.5: a decomposition is a
-"partition into finitely many cells").  This is not a paper item: it certifies that the
-inductive `IsDecomposition` is inhabited and that its base case is a collection of cells
-of Definition 3.3.  Proved, not `sorry`. -/
-theorem IsDecomposition.exists_isCell {S : OMinStructure} {n : ℕ}
-    {D : Finset (Set (Space n))} (hD : IsDecomposition S n D) :
-    ∀ C ∈ D, ∃ d : ℕ, IsCell S n C d := by
-  induction hD with
-  | cut a ha =>
-    intro C hC
-    simp only [cellsOfCut, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and] at hC
-    rcases hC with ⟨i, rfl⟩ | ⟨i, rfl⟩
-    · exact ⟨1, IsCell.interval _ _ (decompEndLeft_lt_decompEndRight a ha i)⟩
-    · exact ⟨0, IsCell.point (a i)⟩
-  | succ hcell _ _ _ _ => exact hcell
-
 /-! ## Theorem 3.6: cell decomposition -/
 
 /-- **Theorem 3.6** (cell decomposition; [9, Chapter 3, (2.11)] or [11, 4.2]).  Given a definable
@@ -277,14 +209,6 @@ theorem theorem_3_6 (S : OMinStructure) {n : ℕ} (hn : 0 < n) {A : Set (Space n
 /-! ## Proposition 3.12: fibres of cells and of decompositions -/
 
 -- MERGE: interface (the collection `D_a` of Proposition 3.12).
-/-- The collection `D_a := {C_a : C ∈ D, a ∈ π(C)}` of Proposition 3.12, where `C_a = fiber C a`
-is the fibre of `C` at `a` and `a ∈ π(C)` means `∃ x, (a, x) ∈ C`.  It is a `Finset`, so that
-`|D_a| ≤ |D|` as in the proof of Corollary 3.13. -/
-def fibreDecomp {m n : ℕ} (D : Finset (Set (Space (m + n)))) (a : Space m) :
-    Finset (Set (Space n)) := by
-  classical
-  exact (D.filter fun C => ∃ x : Space n, pair a x ∈ C).image fun C => fiber C a
-
 /-- **Proposition 3.12** (Barroero–Widmer), first claim ([9, Chapter 3, (3.5) Proposition]).
 Let `π : ℝ^{m+n} → ℝ^m` be the projection on the first `m` coordinates.  If `C` is a cell in
 `ℝ^{m+n}` and `a ∈ π(C)`, then `C_a` is a cell in `ℝⁿ`.
@@ -294,16 +218,31 @@ entries of the sequence of `C`), so only the existence of the index is asserted.
 theorem proposition_3_12_cell (S : OMinStructure) {m n : ℕ} (hn : 0 < n)
     {C : Set (Space (m + n))} {d : ℕ} (hC : IsCell S (m + n) C d) {a : Space m}
     (ha : ∃ x : Space n, pair a x ∈ C) :
-    ∃ d' : ℕ, IsCell S n (fiber C a) d' := by
-  sorry
+    ∃ d' : ℕ, IsCell S n (fiber C a) d' :=
+  proposition_3_12_cell_proof S hn hC ha
+
+/-- The first hypothesis of `proposition_3_12_decomposition_of_cut`: Definition 3.5's cut is a
+partition of `ℝ`.  (Not a paper item.) -/
+theorem cutIsPartition : CutIsPartition := by
+  intro k b hb
+  exact ⟨cellsOfCut_disjoint hb, cellsOfCut_cover hb⟩
+
+/-- The second hypothesis of `proposition_3_12_decomposition_of_cut`: a finite partition of `ℝ` into
+cells is the cut decomposition of its endpoints.  (Not a paper item.) -/
+theorem cellPartitionIsCut (S : OMinStructure) : CellPartitionIsCut S := by
+  intro E hcell hdisj hcover
+  refine exists_cellsOfCut_of_cellPartition S hcell ?_ hdisj hcover
+  intro C hC
+  obtain ⟨d, hd⟩ := hcell C hC
+  exact IsCell.nonempty hd
 
 /-- **Proposition 3.12** (Barroero–Widmer), second claim ([9, Chapter 3, (3.5) Proposition]).
 If `D` is a decomposition of `ℝ^{m+n}` and `a ∈ ℝ^m`, then the collection
 `D_a := {C_a : C ∈ D, a ∈ π(C)}` is a decomposition of `ℝⁿ`. -/
 theorem proposition_3_12_decomposition (S : OMinStructure) {m n : ℕ} (hn : 0 < n)
     {D : Finset (Set (Space (m + n)))} (hD : IsDecomposition S (m + n) D) (a : Space m) :
-    IsDecomposition S n (fibreDecomp D a) := by
-  sorry
+    IsDecomposition S n (fibreDecomp D a) :=
+  proposition_3_12_decomposition_of_cut cutIsPartition (cellPartitionIsCut S) n hn m hD a
 
 /-! ## Corollary 3.13: a uniform bound on the number of cells and components -/
 
@@ -325,8 +264,8 @@ theorem corollary_3_13 (S : OMinStructure) {m n : ℕ} (hn : 0 < n) {Z : Set (Sp
         (∃ D : Finset (Set (Space n)),
             (∀ C ∈ D, ∃ d : ℕ, IsCell S n C d) ∧ IsPartitionOf D (fiber Z a) ∧
               D.card ≤ M) ∧
-          ENat.card (ConnectedComponents ↥(fiber Z a)) ≤ (M : ENat) := by
-  sorry
+          ENat.card (ConnectedComponents ↥(fiber Z a)) ≤ (M : ENat) :=
+  corollary_3_13_gen (theorem36Hypothesis_unconditional (S := S)) hn hZ
 
 /-- **Corollary 3.13**, the form its proof produces (NOT a separate paper item).  The proof takes
 a decomposition `D` of `ℝ^{m+n}` partitioning `Z` (Theorem 3.6); then for each `a` the collection
@@ -344,18 +283,6 @@ theorem corollary_3_13_decomposition (S : OMinStructure) {m n : ℕ} (hn : 0 < n
 /-! ## Proposition 3.14: definable Skolem functions -/
 
 -- MERGE: interface (the projection `π(S)` of Propositions 3.12 and 3.14).
-/-- The projection `π(S) ⊆ ℝ^m` of `S ⊆ ℝ^{m+n}` onto the first `m` coordinates, the paper's
-`π(S)` in Proposition 3.14. -/
-def projSpace {m n : ℕ} (Z : Set (Space (m + n))) : Set (Space m) :=
-  fst '' Z
-
--- MERGE: interface (the graph of a function over a subset: the paper's `Γ(f)` for a map
--- `f : π(S) → ℝⁿ`, which the total `graphOf` of `Basic.lean` cannot express).
-/-- The graph `{(x, f x) : x ∈ A} ⊆ ℝ^{n+k}` of `f` over `A`: the paper's `Γ(f)` when
-`A = π(S)`. -/
-def graphOnSet {n k : ℕ} (f : Space n → Space k) (A : Set (Space n)) : Set (Space (n + k)) :=
-  {p | fst p ∈ A ∧ snd p = f (fst p)}
-
 /-- **Proposition 3.14** (definable Skolem functions; [9, Chapter 6, (1.2) Proposition]).  If
 `S ⊆ ℝ^{m+n}` is definable and `π : ℝ^{m+n} → ℝ^m` is the projection on the first `m`
 coordinates, then there is a definable map `f : π(S) → ℝⁿ` such that `Γ(f) ⊆ S`.
@@ -368,8 +295,8 @@ with definability asserted of the paper's `Γ(f)` itself, rather than of the tot
 theorem proposition_3_14 (S : OMinStructure) {m n : ℕ} {Z : Set (Space (m + n))}
     (hZ : S.IsDefinableFamily Z) :
     ∃ f : Space m → Space n,
-      S.IsDefinableMap f ∧ ∀ a : Space m, a ∈ projSpace Z → pair a (f a) ∈ Z := by
-  sorry
+      S.IsDefinableMap f ∧ ∀ a : Space m, a ∈ projSpace Z → pair a (f a) ∈ Z :=
+  Prop314.proposition_3_14_proof S hZ
 
 /-- **Proposition 3.14**, with the paper's `Γ(f)` literally (NOT a separate paper item): the graph
 of `f` *over* `π(S)` — the paper's `Γ(f) = {(a, f a) : a ∈ π(S)}` — is definable, and it lies in
@@ -379,27 +306,12 @@ theorem proposition_3_14_graph (S : OMinStructure) {m n : ℕ} {Z : Set (Space (
     (hZ : S.IsDefinableFamily Z) :
     ∃ f : Space m → Space n,
       S.Definable (m + n) (graphOnSet f (projSpace Z)) ∧
-        ∀ a : Space m, a ∈ projSpace Z → pair a (f a) ∈ Z := by
-  sorry
+        ∀ a : Space m, a ∈ projSpace Z → pair a (f a) ∈ Z :=
+  Prop314.proposition_3_14_graph_proof S hZ
 
 /-! ## Lemma 3.15: the fibre-wise interior, closure and boundary are definable -/
 
 -- MERGE: interface (the family `{(T, x) : x ∈ int(Z_T)}` of Lemma 3.15).
-/-- `{(T, x) : x ∈ int(Z_T)}`, where `int(Z_T)` is the interior of the fibre `Z_T` in `ℝⁿ`. -/
-def intFamily {m n : ℕ} (Z : Set (Space (m + n))) : Set (Space (m + n)) :=
-  {p | snd p ∈ interior (fiber Z (fst p))}
-
--- MERGE: interface (the family `{(T, x) : x ∈ cl(Z_T)}` of Lemma 3.15).
-/-- `{(T, x) : x ∈ cl(Z_T)}`, where `cl(Z_T)` is the closure of the fibre `Z_T` in `ℝⁿ`. -/
-def clFamily {m n : ℕ} (Z : Set (Space (m + n))) : Set (Space (m + n)) :=
-  {p | snd p ∈ closure (fiber Z (fst p))}
-
--- MERGE: interface (the family `{(T, x) : x ∈ bd(Z_T)}` of Lemma 3.15).
-/-- `{(T, x) : x ∈ bd(Z_T)}`, where `bd(Z_T) = frontier (Z_T)` is the boundary of the fibre
-`Z_T` in `ℝⁿ`. -/
-def bdFamily {m n : ℕ} (Z : Set (Space (m + n))) : Set (Space (m + n)) :=
-  {p | snd p ∈ frontier (fiber Z (fst p))}
-
 /-- **Lemma 3.15** (Barroero–Widmer).  Suppose that `Z ⊆ ℝ^{m+n}` is definable.  Then
 `{(T, x) : x ∈ int(Z_T)}`, `{(T, x) : x ∈ cl(Z_T)}` and `{(T, x) : x ∈ bd(Z_T)}` are definable.
 
@@ -409,8 +321,8 @@ The three sets are definable *families* over the parameter `T ∈ ℝ^m`, i.e. s
 theorem lemma_3_15 (S : OMinStructure) {m n : ℕ} {Z : Set (Space (m + n))}
     (hZ : S.IsDefinableFamily Z) :
     S.IsDefinableFamily (intFamily Z) ∧ S.IsDefinableFamily (clFamily Z) ∧
-      S.IsDefinableFamily (bdFamily Z) := by
-  sorry
+      S.IsDefinableFamily (bdFamily Z) :=
+  lemma_3_15_proof S hZ
 
 /-- **Lemma 3.15**, first claim, as a separate statement (derived from `lemma_3_15`). -/
 theorem lemma_3_15_int (S : OMinStructure) {m n : ℕ} {Z : Set (Space (m + n))}
@@ -444,34 +356,6 @@ noncomputable section
 /-! ## Definitions added for Lemma 3.1 (iv) and Lemma 3.8 -/
 
 -- MERGE: interface
-/-- The action of a permutation of the `n` coordinates on `ℝⁿ`: `(σ • x)_i = x_{σ i}`, the
-paper's `σ` acting on points in Lemma 3.1 (iv).  With it, the paper's `σA` is
-`permSpace σ '' A = {σ • x : x ∈ A}`. -/
-def permSpace {n : ℕ} (σ : Equiv.Perm (Fin n)) (x : Space n) : Space n :=
-  fun i => x (σ i)
-
-/-- For `A = ℝⁿ` the graph of `f` over `A` is the interface's `graphOf f`, so `IsDefinableOn`
-below extends `IsDefinableMap`. -/
-@[simp]
-theorem graphOnSet_univ {n k : ℕ} (f : Space n → Space k) :
-    graphOnSet f univ = graphOf f := by
-  ext p
-  simp [graphOnSet, graphOf, eq_comm]
-
-namespace OMinStructure
-
-variable (S : OMinStructure)
-
--- MERGE: interface
-/-- **Definition 3.2**, for a partial function.  `f : A → ℝᵏ` is definable (in `S`) if its graph
-`Γ(f) = {(x, f(x)) : x ∈ A}` is definable.  This is the paper's Definition 3.2 as stated ("Suppose
-that `X ⊆ ℝⁿ` is definable then we say that `f : X → ℝᵐ` is a definable function (in `S`) if its
-graph `Γ(f) = {(x, f(x)) : x ∈ X}` is definable"); the interface's `IsDefinableMap` is the total
-case `A = univ`, and `graphOnSet_univ` shows the two agree there. -/
-def IsDefinableOn {n k : ℕ} (A : Set (Space n)) (f : Space n → Space k) : Prop :=
-  S.Definable (n + k) (graphOnSet f A)
-
-end OMinStructure
 
 /-! ## Lemma 3.1: closure properties of definable sets (p. 4941) -/
 
@@ -479,8 +363,8 @@ variable (S : OMinStructure)
 
 /-- **Lemma 3.1 (i).** `A, B ∈ Sₙ ⇒ A ∩ B ∈ Sₙ`. -/
 theorem lemma_3_1_i {n : ℕ} {A B : Set (Space n)} (hA : S.Definable n A)
-    (hB : S.Definable n B) : S.Definable n (A ∩ B) := by
-  sorry
+    (hB : S.Definable n B) : S.Definable n (A ∩ B) :=
+  lemma_3_1_i_proof S hA hB
 
 /-- **Lemma 3.1 (ii).** `A ∈ Sₙ, B ∈ Sₘ ⇒ A × B ∈ S_{n+m}`.
 
@@ -488,23 +372,23 @@ theorem lemma_3_1_i {n : ℕ} {A B : Set (Space n)} (hA : S.Definable n A)
 `ℝ^{n+m}`, the first `n` coordinates being those of `A` and the last `m` those of `B`. -/
 theorem lemma_3_1_ii {n m : ℕ} {A : Set (Space n)} {B : Set (Space m)}
     (hA : S.Definable n A) (hB : S.Definable m B) :
-    S.Definable (n + m) (image2 pair A B) := by
-  sorry
+    S.Definable (n + m) (image2 pair A B) :=
+  lemma_3_1_ii_proof S hA hB
 
 /-- **Lemma 3.1 (iii).** `A ∈ Sₙ, 1 ≤ k ≤ n ⇒ {(x₁,…,x_k, x₁,…,x_n) : (x₁,…,x_n) ∈ A} ∈
 S_{k+n}`. -/
 theorem lemma_3_1_iii {n k : ℕ} (hk0 : 1 ≤ k) (hk : k ≤ n) {A : Set (Space n)}
     (hA : S.Definable n A) :
     S.Definable (k + n)
-      {p : Space (k + n) | ∃ x ∈ A, p = pair (fun i : Fin k => x (Fin.castLE hk i)) x} := by
-  sorry
+      {p : Space (k + n) | ∃ x ∈ A, p = pair (fun i : Fin k => x (Fin.castLE hk i)) x} :=
+  lemma_3_1_iii_proof S hk0 hk hA
 
 /-- **Lemma 3.1 (iv).** `A ∈ Sₙ`, `σ` a permutation of the `n` coordinates ⇒ `σA ∈ Sₙ`.
 
 `σA = {σ • x : x ∈ A}` with `(σ • x)_i = x_{σ i}` (`permSpace`). -/
 theorem lemma_3_1_iv {n : ℕ} {A : Set (Space n)} (hA : S.Definable n A)
-    (σ : Equiv.Perm (Fin n)) : S.Definable n (permSpace σ '' A) := by
-  sorry
+    (σ : Equiv.Perm (Fin n)) : S.Definable n (permSpace σ '' A) :=
+  lemma_3_1_iv_proof S hA σ
 
 /-- **Lemma 3.1 (v).** `A ∈ Sₙ ⇒ π_C(A) ∈ Sₙ`, where `C` is a coordinate subspace of `ℝⁿ` and
 `π_C` is the orthogonal projection onto `C`.
@@ -513,16 +397,16 @@ The coordinate subspace is `s : Finset (Fin n)`: `C` is spanned by the coordinat
 `π_C(x)_i = x_i` for `i ∈ s`, `π_C(x)_i = 0` otherwise.  As in the paper, `π_C(A)` is stated as
 a subset of `ℝⁿ` (it is contained in `C ⊆ ℝⁿ`). -/
 theorem lemma_3_1_v {n : ℕ} {A : Set (Space n)} (hA : S.Definable n A) (s : Finset (Fin n)) :
-    S.Definable n {y : Space n | ∃ x ∈ A, ∀ i : Fin n, y i = if i ∈ s then x i else 0} := by
-  sorry
+    S.Definable n {y : Space n | ∃ x ∈ A, ∀ i : Fin n, y i = if i ∈ s then x i else 0} :=
+  lemma_3_1_v_proof S hA s
 
 /-- **Lemma 3.1 (vi).** `Z ∈ S_{m+n}, a ∈ ℝᵐ ⇒ Z_a = {x ∈ ℝⁿ : (a, x) ∈ Z} ∈ Sₙ`.
 
 `Z_a` is the interface's `fiber Z a`; the parameter `a` occupies the first `m` coordinates of
 `ℝ^{m+n}`. -/
 theorem lemma_3_1_vi {m n : ℕ} {Z : Set (Space (m + n))} (hZ : S.Definable (m + n) Z)
-    (a : Space m) : S.Definable n (fiber Z a) := by
-  sorry
+    (a : Space m) : S.Definable n (fiber Z a) :=
+  lemma_3_1_vi_proof S hZ a
 
 /-! ## §3, unnumbered: the graph (3.1) of the action of endomorphisms is definable (p. 4942) -/
 
@@ -537,8 +421,8 @@ definable."*
 later sections; it is the only item of this file that is not a numbered theorem of §3.
 (`-- OPTIONAL:` the coordinator may drop it from the merged `Section3.lean`.) -/
 theorem endGraph_isDefinable (S : OMinStructure) (n : ℕ) :
-    S.Definable (n * n + (n + n)) (endGraph n) := by
-  sorry
+    S.Definable (n * n + (n + n)) (endGraph n) :=
+  endGraph_isDefinable_proof S n
 
 /-! ## Lemma 3.4: cells are connected (p. 4942) -/
 
@@ -556,8 +440,8 @@ in this directory proves, without `sorry`, that the `IsCell.ivl` cell over `(0,1
 `g` is exactly what the paper's proof uses (van den Dries, Exercise 7 p. 59), which is why the
 statement is the paper's, and not weakened, here. -/
 theorem lemma_3_4 {n : ℕ} {C : Set (Space n)} {d : ℕ} (hC : IsCell S n C d) :
-    IsConnected C := by
-  sorry
+    IsConnected C :=
+  lemma_3_4_proof (S := S) hC
 
 /-! ## Lemma 3.8: definable functions (pp. 4943–4944) -/
 
@@ -569,8 +453,8 @@ a restatement here. -/
 
 /-- **Lemma 3.8 (i).** `A` and `f(A)` are definable. -/
 theorem lemma_3_8_i {n k : ℕ} {A : Set (Space n)} {f : Space n → Space k}
-    (hf : S.IsDefinableOn A f) : S.Definable n A ∧ S.Definable k (f '' A) := by
-  sorry
+    (hf : S.IsDefinableOn A f) : S.Definable n A ∧ S.Definable k (f '' A) :=
+  lemma_3_8_i_proof S hf
 
 /-- **Lemma 3.8 (ii).** If `C` is a nonempty definable subset of `A`, the restriction
 `f|_C : C → B` is definable.
@@ -580,8 +464,8 @@ theorem lemma_3_8_i {n k : ℕ} {A : Set (Space n)} {f : Space n → Space k}
 hypotheses; only the definability of `Γ(f)` and of `C` are used in the paper's proof.) -/
 theorem lemma_3_8_ii {n k : ℕ} {A C : Set (Space n)} {f : Space n → Space k}
     (hf : S.IsDefinableOn A f) (hCne : C.Nonempty) (hC : S.Definable n C) (hCA : C ⊆ A) :
-    S.IsDefinableOn C f := by
-  sorry
+    S.IsDefinableOn C f :=
+  lemma_3_8_ii_proof S hf hCne hC hCA
 
 /-- **Lemma 3.8 (iii).** If `f : A → B` is bijective, then `f⁻¹ : B → A` is definable.
 
@@ -598,8 +482,42 @@ the form below, and the two conditional versions with `invFun`, are in
 `lemma_3_8_iii_of_mem` and `lemma_3_8_iii_of_injective`.) -/
 theorem lemma_3_8_iii {n k : ℕ} {A : Set (Space n)} {B : Set (Space k)}
     {f : Space n → Space k} (hf : S.IsDefinableOn A f) (hbij : BijOn f A B) :
-    S.IsDefinableOn B (Function.invFunOn f A) := by
-  sorry
+    S.IsDefinableOn B (Function.invFunOn f A) :=
+  lemma_3_8_iii_invFunOn S hf hbij
+
+/-- **Lemma 3.8 (iv)**, from the lower bound on the dimension of an injective definable image:
+this is the auxiliary form of the next theorem, with the geometric input `DimImageLowerBoundPos`
+explicit (it is proved in `Section6/DimImageFull.lean`). -/
+theorem lemma_3_8_iv_of_dimImageLowerBoundPos (S : OMinStructure)
+    (h : DimImageLowerBoundPos S) {n k : ℕ} (hn : 0 < n) (hk : 0 < k)
+    {A : Set (Space n)} {B : Set (Space k)} {f : Space n → Space k}
+    (hf : S.IsDefinableOn A f) (hbij : BijOn f A B) : dim S n A = dim S k B := by
+  refine le_antisymm ?_ ?_
+  · refine dim_le_of_cells fun C e hC hCA => ?_
+    have hCdef : S.IsDefinableOn C f :=
+      lemma_3_8_ii_proof S hf (IsCell.nonempty hC) (IsCell.definable S hC) hCA
+    have hinj : InjOn f C := fun x hx y hy hxy => hbij.injOn (hCA hx) (hCA hy) hxy
+    have hle : (e : WithBot ℕ) ≤ dim S k (f '' C) := h hk C e hC f hCdef hinj
+    refine le_trans hle (dim_mono ?_)
+    rintro y ⟨x, hx, rfl⟩
+    exact hbij.mapsTo (hCA hx)
+  · refine dim_le_of_cells fun D e hD hDB => ?_
+    have hDdef : S.IsDefinableOn D (fun y => Function.invFunOn f A y) :=
+      lemma_3_8_ii_proof S (lemma_3_8_iii_invFunOn S hf hbij) (IsCell.nonempty hD)
+        (IsCell.definable S hD) hDB
+    have hinj : InjOn (fun y => Function.invFunOn f A y) D := by
+      intro y hy y' hy' hcon
+      have e1 : f (Function.invFunOn f A y) = y :=
+        Function.invFunOn_eq (hbij.surjOn (hDB hy))
+      have e2 : f (Function.invFunOn f A y') = y' :=
+        Function.invFunOn_eq (hbij.surjOn (hDB hy'))
+      have hcon' : Function.invFunOn f A y = Function.invFunOn f A y' := hcon
+      rw [← e1, ← e2, hcon']
+    have hle : (e : WithBot ℕ) ≤ dim S n ((fun y => Function.invFunOn f A y) '' D) :=
+      h hn D e hD _ hDdef hinj
+    refine le_trans hle (dim_mono ?_)
+    rintro x ⟨y, hy, rfl⟩
+    exact Function.invFunOn_mem (hbij.surjOn (hDB hy))
 
 /-- **Lemma 3.8 (iv).** If `f : A → B` is bijective, then `dim A = dim B`.
 
@@ -617,8 +535,8 @@ right; both values are in `WithBot ℕ` (Definition 3.7), so the statement also 
 (where `B = ∅` and both sides are `⊥ = -∞`). -/
 theorem lemma_3_8_iv {n k : ℕ} (hn : 0 < n) (hk : 0 < k) {A : Set (Space n)}
     {B : Set (Space k)} {f : Space n → Space k} (hf : S.IsDefinableOn A f)
-    (hbij : BijOn f A B) : dim S n A = dim S k B := by
-  sorry
+    (hbij : BijOn f A B) : dim S n A = dim S k B :=
+  lemma_3_8_iv_of_dimImageLowerBoundPos S (dimImageLowerBoundPos S) hn hk hf hbij
 
 end
 

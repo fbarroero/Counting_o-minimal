@@ -38,7 +38,7 @@ decomposition at all; `Section4.lean` holds the paper-literal statement
 * `lemma_4_1_proof` and `lemma_4_1_of_section3` at the end.
 -/
 
-import CountingOMinimal.Section3
+import CountingOMinimal.Section3Defs
 import CountingOMinimal.Section3.Elementary
 
 open MeasureTheory Set Function
@@ -1031,20 +1031,6 @@ theorem lemma_4_1_proof {m n : ℕ} (S : OMinStructure) (Z : Set (Space (m + n))
     exact Davenport.IsUnionOfIntervals.mono
       (Finset.single_le_sum (f := M0) (fun q _ => Nat.zero_le _) (Finset.mem_univ (s, i))) h
 variable {m n : ℕ}
-
-/-- `lemma_4_1_proof` with the remaining §3 hypothesis discharged from the assumed §3 statement
-layer: this is the paper's Lemma 4.1 itself, conditional only on `corollary_3_13` (still
-`sorry`-ed in `Section3.lean`), hence with `sorryAx` in its axiom print.  Lemma 3.1 (iv)
-is no longer cited: it is proved. -/
-theorem lemma_4_1_of_section3 {m n : ℕ} (S : OMinStructure) (Z : Set (Space (m + n)))
-    (hZ : S.IsDefinableFamily Z) :
-    ∃ M : ℕ, ∀ (T : Space m) (Ψ : Space n →ₗ[ℝ] Space n),
-      IsDavenportConstant M (Ψ '' fiber Z T) :=
-  lemma_4_1_proof S Z hZ
-    (fun {k} W hW => by
-      obtain ⟨M, hM⟩ := corollary_3_13 (S := S) (m := k) (n := 1) (by norm_num) hW
-      exact ⟨M, fun a => (hM a).2⟩)
-
 
 end
 

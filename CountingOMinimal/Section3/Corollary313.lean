@@ -48,7 +48,7 @@ No `sorry`, no `axiom`, no `native_decide`.
 -/
 import Mathlib
 import CountingOMinimal.Basic
-import CountingOMinimal.Section3
+import CountingOMinimal.Section3Defs
 import CountingOMinimal.Section3.Cells
 import CountingOMinimal.Section3.Elementary
 import CountingOMinimal.Section4.Reduction

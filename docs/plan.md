@@ -3145,3 +3145,40 @@ all print exactly `[propext, Classical.choice, Quot.sound]`.
 
 None of the 26 is used by `theorem_1_3_unconditional`; each is a paper statement that stands on its
 own (or, for `theorem_3_10`/`corollary_3_11`, deliberately unproved Pila--Wilkie).
+
+## 5ao. §3's statement layer: 22 sorries to 4 (2026-12-09)
+
+Swarm `smxg8y5j6` m7 delivered `Section3Wired.lean`: 24 statement-shaped wrappers over the §3 proof
+modules, every one axiom-clean, including three items that were recorded as open:
+
+* `lemma_3_8_iv` in its corrected form (`0 < n`, `0 < k`), from `dimImageLowerBoundPos`
+  (`Section6/DimImageFull.lean`) in both directions via `dim_le_of_cells`, `dim_mono` and
+  `Function.invFunOn`;
+* `cutIsPartition` and `cellPartitionIsCut`, that is Proposition 3.12's two residual hypotheses;
+* `proposition_3_12_decomposition` (both hypotheses discharged) and, with it,
+  `corollary_3_13_decomposition_of_theorem_3_6`'s `h312`;
+* `corollary_3_13` from `corollary_3_13_gen theorem36Hypothesis_unconditional`.
+
+**Landed as the real thing, not as wrappers.**  `Section3.lean` now imports its proofs and 18 of its
+22 numbered items are proved, all `[propext, Classical.choice, Quot.sound]`.  The split that made it
+possible is `Section3Defs.lean` (the §3 definitions, moved verbatim out of `Section3.lean`, the same
+manoeuvre as `Section2Defs.lean`): `Section3/Elementary`, `Prop312`, `Corollary313`, `Bridge`,
+`CellsDefinable` and `Section4/Reduction` imported `Section3.lean` for those definitions, so
+`Section3.lean` could not import its own proofs.  They now import `Section3Defs`.
+
+One consequence had to be fixed: `Section4/Reduction.lean`'s `lemma_4_1_of_section3` (the paper's
+route to Lemma 4.1) needs the statement-layer `corollary_3_13`, while `Corollary313` (which proves
+it) imports `Section4/Reduction` — a cycle once `Section3.lean` carries proofs.  That one theorem
+moved to `Section4/PaperRoute.lean`, downstream of both; `Section4/Reduction.lean` keeps
+`lemma_4_1_proof` with `h313` as a hypothesis, and nothing there depends on the statement layer.
+
+**Four sorries remain in §3**, and they are the honest ones: `theorem_3_6` in the paper-literal
+`IsDecomposition` form (the adapted cell partition `Theorem36Hypothesis` is proved, and
+`Bridge.lean` machine-checks that it does not imply the literal form — this needs an induction
+carrying `IsDecomposition.succ`), `corollary_3_13_decomposition` (from it, via
+`corollary_3_13_decomposition_of_theorem_3_6`), and `theorem_3_10` / `corollary_3_11`
+(Pila--Wilkie, deliberately unformalized, cited by nothing).
+
+Tree-wide the `sorry` count is now **8 declarations**: §3's four, `lemma_5_1` and `proposition_5_2`,
+`theorem_5_7`, and `theorem_1_3` (semialgebraic, Tarski--Seidenberg).  None is used by
+`theorem_1_3_unconditional`.

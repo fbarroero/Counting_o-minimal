@@ -39,7 +39,7 @@ The file supplies the missing moves, which any later §3 argument will want:
 `definable_projFirst` (eliminate the *first* block of coordinates), `definable_projLast`,
 `definable_cylFst`, `definable_cylSnd`, `definable_singleton`, `definable_of_bijOn`.
 -/
-import CountingOMinimal.Section3
+import CountingOMinimal.Section3Defs
 
 open Set Function
 namespace CountingOMinimal
