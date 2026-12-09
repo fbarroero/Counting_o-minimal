@@ -2576,3 +2576,63 @@ coordinate, is a Lipschitz image of a `(d+1)`-parameter set (Lipschitz constant 
 (`lemma_5_8_of_uniformLipschitzSelectionChartCover`,
 `lemma_5_8_of_uniformPermutedGraphBandCover`).  What is missing is the definable decomposition that
 produces the cover — it needs the one-sign/monotone refinement of the base.
+
+## 5ag. Federer 3.2.27: where the theorem lives, and its measurability defect (2026-12-09)
+
+**The search.** There is no public Lean 4 formalization of Federer's area formula (3.2.27) at a pin
+usable here.
+
+* Mathlib *at this repository's pin* has the three ingredients one needs for the injective case: the
+  injective change of variables
+  (`MeasureTheory.lintegral_abs_det_fderiv_eq_addHaar_image`, `MeasureTheory/Function/Jacobian.lean`),
+  the linearisation partition
+  (`MeasureTheory.exists_partition_approximatesLinearOn_of_hasFDerivWithinAt`, same file), the linear
+  Jacobian formula (`LinearMap.euclideanHausdorffMeasure_image_eq_normDet_mul_volume`,
+  `Mathlib/Analysis/InnerProductSpace/NormDet.lean`) and `LipschitzWith.ae_differentiableAt`
+  (`Mathlib/Analysis/Calculus/Rademacher.lean`).  It has **no** area formula with multiplicity, no
+  rectifiability API, and no `MeasureTheory/Function/AreaFormula` directory — the row in
+  `docs/ingredients.md` that credits Mathlib with `AreaFormula/{Lipschitz, Multiplicity}` is wrong at
+  this pin (checked in both the repository's Mathlib and `/opt/mathlib`).
+* TauCeti has the whole area formula with multiplicity at its own pin
+  `leanprover/lean4:v4.37.0-rc1`:
+  `TauCeti/MeasureTheory/Function/AreaFormula/{Basic,Lipschitz,Integral,Multiplicity}.lean`,
+  including `LipschitzWith.lintegral_normDet_fderiv_mul_eq_lintegral_tsum` and the upper area bound
+  `ApproximatesLinearOn.euclideanHausdorffMeasure_image_le`.  Its transitive TauCeti import closure
+  is 225–300 modules and 81 000–100 000 lines (measured from a sparse clone), so it is a blueprint to
+  read, not a port; the pin is one RC behind and D3 excludes the dependency.
+* Nothing else: `lean-OMIN`, `gmt-formalize` and `atlas-lean` carry no area formula.
+
+**Landed from that blueprint** (`Section5/FedererArea.lean`): the normalised Lipschitz image bound
+for `μHE[d]`, and `ApproximatesLinearOn.euclideanHausdorffMeasure_image_le`, the quantitative area
+bound near a linearisation,
+`μHE[dim U] (f '' s) ≤ (1 + δK)^(dim U) · ofReal A.normDet · volume s` for a `δ`-approximation by
+an antilipschitz `A`.
+
+**The statement defect.** `theorem_5_7` (`Section5Area.lean`) and `RectifiablePointCroftonUpper`
+(`Section5/Equation52.lean`) are **false as stated**, because `IsHJRctifiable` does not require `A` to
+be measurable and Lean's `∫⁻` of a non-measurable function is its *inner* integral.  For a Vitali set
+`V ⊆ ℝ`, the diagonal `A = {(t,t) : t ∈ V}` is `1`-rectifiable (the diagonal map is Lipschitz on the
+bounded set `V`), `H^1(A) = √2·H^1(V) > 0`, while both coordinate multiplicity functions are
+indicators of inner-null sets, so both integrals are `0`.  Federer's 3.2.14 includes
+`H^j`-measurability; the paper's paraphrase of Definition 5.5 dropped it.  The tree already carries
+this repair for the `d = 2` component Crofton
+(`MeasurableCoordinateComponentProjectionBound`, `Section5/DefinableMeasurable.lean`, whose docstring
+names a Vitali example); `Section5/FedererCrofton.lean` records it for Theorem 5.7, as
+`PointCroftonUpperENNConst` and `MeasurableRectifiablePointCroftonUpperENNConst`.
+
+**Lemma 5.8 at `j = 2`.** `Section5/FedererCrofton.lean`'s
+`lemma_5_8_two_of_pointCroftonUpperENNConst` proves Lemma 5.8 at `j = 2` **in every ambient
+dimension** from the constant form of the point-Crofton inequality for bounded definable planar sets;
+Proposition 5.6 is no longer an input at `j = 2`.  Lemma 5.8's remaining cases are `1 < j < n` with
+`j ≠ 2`, where the cell-level residual `CellPointCroftonUpperENN` (§5af) is the single analytic
+input.
+
+**What remains of Theorem 5.7.** The passage from the affine case to measurable
+`(H^j,j)`-rectifiable sets: a countable decomposition into pieces carrying a fixed injective
+coordinate projection (dominant minor, `normDet A ≤ #I · |det A_I|`), each piece handled by
+`ApproximatesLinearOn.euclideanHausdorffMeasure_image_le` and Mathlib's injective change of
+variables, with the pieces whose linearisation is singular bounded by a ball cover.  The
+multiplicity bookkeeping is `≤`-directional and needs no measurability of `fiberCount`, since
+`le_lintegral_add` holds for arbitrary `ℝ≥0∞`-valued functions.  The sharp constant `1` is *not*
+reachable this way — the dominant-minor split loses a factor `#{I}` — and it is not needed: Lemma 5.8
+absorbs any constant into its `E_I`.
