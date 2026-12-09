@@ -2948,3 +2948,49 @@ component notion would have broken the argument.
 So the coordinate Crofton inequality now has three routes: the dominant-minor atlas
 (`GeneralCrofton.lean`), the bounded-shell exhaustion (`UnboundedCrofton.lean`), and the uniform
 point-fibre bound here.
+
+### §5ag addendum 2: the upper half of Theorem 5.7 is proved (2026-12-09)
+
+Swarm `smxg6gcoz` ended solved: **8 submissions accepted**, one rejected first and resubmitted.
+
+**The theorem.** `Section5/FedererSharp.lean`, `Federer.measurable_rectifiable_pointCroftonUpperENN_one`:
+
+  `∃ C, C ≠ 0 ∧ C ≠ ⊤ ∧ ∀ {j n}, 1 ≤ j → j ≤ n → ∀ {A : Set (Space n)},
+      MeasurableSet A → IsHJRctifiable A j →
+        H n j A ≤ C * ∑_{|I| = j} ∫⁻ N(π_I | A, y) dy`
+
+with the paper's **constant `1`**, uniformly in `j ≤ n`.  Axioms
+`[propext, Classical.choice, Quot.sound]`.  This is the upper half of Federer 3.2.27 in the form the
+paper uses, with the measurability hypothesis of Federer's 3.2.14 restored; without it the statement
+is false (Vitali diagonal, §5ag).
+
+Why sharpness is possible: the argument never uses the `(1 ± δK)` factors of the antilipschitz area
+estimates.  On a piece of the regular locus the derivative is injective *everywhere*, so the upper
+area inequality `H^j (f '' s) ≤ ∫⁻ normDet (Df)` holds with no factor (`FedererSingularNullity`),
+Cauchy–Binet bounds `normDet` by the sum of the coordinate minors, and the Banach-indicatrix formula
+(`FedererMultiplicity`) turns each minor integral into a fibre integral **with equality**, because
+`f` is injective on the piece.  The images of the pieces are disjointified (`disjointed` plus
+preimages), the singular locus is null by the lifting argument, and the rectifiable assembly extends
+each chart to a globally Lipschitz map, exhausts it by compact sets and discards the null residual.
+
+**An independent second proof** with constant `9`: `Section5/FedererMain.lean`,
+`FedererMain.federer_3_2_27_upper_measurable_const`, through the antilipschitz area estimates
+(`(1+δK)^j ≤ 3` times `(1-δK_s)^{-j} ≤ 3`).  Two routes, one sharp, one with a constant — the same
+pattern as the two Minkowski proofs.
+
+**Lemma 5.8, a second proof.** `Section5/FedererLemma58.lean`,
+`CroftonFiniteness.lemma_5_8_unconditional`: Lemma 5.8 verbatim, from the sharp upper half,
+Proposition 5.6 (`MaximalRank.proposition_5_6_unconditional`) and equation (5.2).  The statement was
+already discharged in `Section5Area.lean` through the cell-level Crofton route
+(`GeneralCrofton.lemma_5_8_unconditional`); the tree now carries both proofs.
+
+**The campaign's modules** (all in the build, all axiom-clean): `FedererArea`, `FedererPartition`,
+`FedererMultiplicity`, `FedererSingularNullity`, `FedererAssembly`, `FedererSheetAssembly`,
+`FedererTopDimension`, `FedererCrofton` (the corrected statements and the `j = 2` case),
+`FedererMain` (constant 9), `FedererSharp` (constant 1), `FedererLemma58`.
+
+**What is not done.** The *lower* half of Theorem 5.7
+(`(∑ a_I²)^{1/2} ≤ H^j(A)`) is not proved and is not needed by the paper; `Section5Area.lean`'s
+`theorem_5_7` therefore remains a `sorry`-ed conjunction (with a docstring pointing at the correct
+measurable form of the upper half).  The sharpness here is in the constant, not in the measurability
+hypothesis: for non-measurable `A` the statement is refuted.
