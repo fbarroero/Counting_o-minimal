@@ -2561,3 +2561,18 @@ Still open in `DimImageLowerBoundPos`: index `≥ 2` in source dimension `≥ 2`
 
 So Lemma 5.8 now rests on one statement about single cells, which the affine case
 (`LinearCrofton.lean`) and the codimension-one graph estimate already feed.
+
+### §5af addendum 2: the codimension-one band estimate, quantitative (2026-12-09)
+
+`Section5/BandLipschitzCrofton.lean` (swarm `smxg5brd1`, m5).  A band between **arbitrary** real
+endpoints over a `K`-Lipschitz graph, after a coordinate permutation selecting the band's own
+coordinate, is a Lipschitz image of a `(d+1)`-parameter set (Lipschitz constant `1 + K`), hence
+
+  `(H (n+1) (d+1)).real (band) ≤ ∑_{|I| = d+1} permutedGraphBandBoundConst d n K · Vol_{d+1}(π_I band)`
+
+(`H_real_realBand_permutedGraph_le_sum`, explicit constant).  With
+`UniformLipschitzSelectionChartCover` / `UniformPermutedGraphBandCover` this gives Lemma 5.8 at index
+`d + 1` from a uniform cover by such charts and bands, one constant for all parameters
+(`lemma_5_8_of_uniformLipschitzSelectionChartCover`,
+`lemma_5_8_of_uniformPermutedGraphBandCover`).  What is missing is the definable decomposition that
+produces the cover — it needs the one-sign/monotone refinement of the base.
