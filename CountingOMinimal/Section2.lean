@@ -108,13 +108,13 @@ The set-up is that of the beginning of §2: `v₁, …, vₙ = b` is a basis of 
 `Ψ = b.equivFun` sends `vᵢ` to `eᵢ`.  The sum runs over the `j`-element subsets `I` of
 `{1, …, n}`.
 
-This is the one statement of §2 still unproved.  Its constant `2^j/B_j` is Minkowski's second
-theorem in *sharp* form, `λ₁⋯λ_j ≤ (2^j/B_j) det Λ_I`, applied to the sublattice `Λ_I`; the repo
-proves that theorem only with `minkConst j = (4/3)^(j(j-1)/2)`, which is strictly weaker from
-`j = 2` on, and no improvement of the projection induction that produces it can reach `2^j/B_j`.
-`CountingOMinimal/Section2/Lemma22Reduction` makes this exact: it shows this inequality, for a
-fixed `(Λ, b, j)`, is *equivalent* to the per-`I` product bound, proves it unconditionally for
-`j = 1` and in rank 2, and derives it from a named hypothesis `MinkowskiSharp`. -/
+The constant `2^j/B_j` is Minkowski's second theorem in *sharp* form,
+`λ₁⋯λ_j ≤ (2^j/B_j) det Λ_I`, applied to the sublattice `Λ_I`, and that is how the proof goes:
+`CountingOMinimal.minkowskiSharp` is the sharp bound, proved in `Section2/MinkowskiSharp.lean` by
+Davenport's folding argument.  `Section2/Lemma22Reduction.lean` shows that this inequality, for a
+fixed `(Λ, b, j)`, is *equivalent* to the per-`I` product bound — so the sharp constant was never
+avoidable, and the earlier crude projection induction (`minkConst j = (4/3)^(j(j-1)/2)`, kept in
+`Section2/Glue.lean` as `lemma_2_2_crude`) could not have reached it. -/
 theorem lemma_2_2 {n : ℕ} (Λ : Lattice n) (b : Basis (Fin n) ℝ (Space n))
     (hΛ : Λ.toSubmodule = Submodule.span ℤ (Set.range b))
     (hCassels : ∀ i : Fin n, eucNorm (b i) ≤ ((i : ℕ) + 1) * Λ.successiveMin i)

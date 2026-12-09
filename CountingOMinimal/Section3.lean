@@ -167,9 +167,9 @@ module there.  The main groups:
 * `Corollary313` — Corollary 3.13 in all fibre dimensions, both clauses, and the paper's Lemma 4.1
   with Theorem 3.6 as its only §3 input;
 * `CR/` — the campaign that closes Theorem 3.6's *adapted* form (`IsCellPartitionAdapted`) in
-  every dimension, which is what Corollary 3.13 consumes; the paper-literal `theorem_3_6` below,
-  with `IsDecomposition`, is a strictly stronger statement and is still open (see
-  `Section3/Bridge.lean`, which machine-checks that it does not follow). Cell charts
+  every dimension, which is what Corollary 3.13 consumes.  `LiteralDecomposition.lean` closes the
+  paper-literal form with `IsDecomposition` as well — a strictly stronger statement, which
+  `Section3/Bridge.lean` machine-checks does not follow from the adapted one.  Cell charts
   (`CellChartDefinable`), cell preservation under images (`IsCell.isCellImg_of`), `CellRefine`, and
   the strong induction `CD ∧ OC ∧ PC ∧ UF` at every positive level.  `CR/Main.lean` carries the
   unconditional targets, including `theorem36Hypothesis_unconditional`,

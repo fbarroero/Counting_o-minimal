@@ -2,43 +2,59 @@
 
 Written against `53ebbdd`; §5a records the decisions taken on 2026-12-04, §5b the state on
 2026-12-06 after `S0`, `S1` and `S2` landed. **§1 below is kept current** (last refreshed
-2026-12-07, when §2 became sorry-free); everything from §2 onwards is a dated entry and is not
+2026-12-09, after Theorem 1.3 was proved); everything from §2 onwards is a dated entry and is not
 rewritten. Companion to [ingredients.md](ingredients.md),
-which stays the status table for the paper's items. §2 below records what TauCeti offered and
-why §4 changed; it is history now, since D1 went the other way.
+which stays the status table for the paper's items, and to
+[paper-errata.md](paper-errata.md), which holds the consolidated list of mistakes found. §2 below
+records what TauCeti offered and why §4 changed; it is history now, since D1 went the other way.
 
 ## 1. Where we are
 
-- Theorem 1.1 (Davenport) is proved in this repository, in `CountingOMinimal/Davenport/`.
-  `#print axioms` on the four main theorems gives only `[propext, Classical.choice, Quot.sound]`.
-- **§2 of the paper is proved too** (`b1b7b1a`, 2026-12-05; completed 2026-12-07 — see §5p), in
-  `CountingOMinimal/Section2/`, and Lemma 4.1 with it, in `CountingOMinimal/Section4.lean`. This is
-  the paper's error term with its quantifier order — one constant, uniform in the lattice — for a
-  compact `D` and *any* lattice, with no o-minimality anywhere. It is conditional on Prop 6.1's
-  conclusion (`L61`) and on nothing else; the axiom prints of the conditional versions are
-  clean.
-- **The statement layer exists** (`S1`, nine files under `CountingOMinimal/Statement/`) and holds
-  the paper-literal interface plus every numbered statement of the paper. 41 of them are
-  `sorry`-ed (2026-12-07: §3 22, §5 10, §6 4, §7 2, Theorem 1.3 2, §4 1 — §2 has none). They are
-  deliberately outside the root library's import cone, so the root's axiom audit stays clean.
-- Nothing is assumed in §2: **Minkowski's second theorem** (with its sharp constant,
-  `Section2/MinkowskiSharp.lean`) and **Cassels' Lemma 8** are both proved, and
-  `Statement/Section2.lean` has no `sorry`. The hypothesis-taking signatures are kept because
-  they mirror the paper (`lemma_2_4_proof` takes Minkowski II as `hMin`). Beyond §2, Lemma 4.1
-  and the chain take the conclusion of **Prop 6.1** (`L61`) as an explicit hypothesis.
-- Build state at the current pin, measured 2026-12-08: `lake build` = 18 761 jobs. There is one
-  library now (a glob in `lakefile.toml`), so the split is between the root module's import cone
-  (`lake build CountingOMinimal`, 5 303 jobs, Davenport only) and the whole tree. Earlier numbers
-  in this file are the ones measured on their own date.
-- So the repository currently contains: two complete theorems of the paper (1.1 and the
-  conditional 1.3 of §2), one complete lemma of §4, the whole target surface as statements, and
-  a clean line where the open work starts: §3 (Theorem 3.6 for `n ≥ 3`), then §§5–7. The two
-  geometry-of-numbers inputs that used to be assumed — Minkowski's second theorem and Cassels'
-  Lemma 8 — are proved.
-- Everything the paper needs outside §1 lives in §§2–7. The dependency order is forced:
-  §2 (lattice counting) needs no o-minimality; §5 (Hausdorff measure and rectifiability)
-  and §6 (the `O_n(ℝ)` sup) need §3's stratification; §7 assembles. The main theorem is
-  the last line of the last file.
+- **Theorem 1.3 is proved.** `theorem_1_3_unconditional` (`CountingOMinimal/Theorem13.lean`) is the
+  paper's theorem for a definable family in an arbitrary o-minimal structure, with no hypothesis
+  beyond the paper's own; `theorem_1_3_ominimal` is the same statement carrying the paper's
+  `ReparameterizationHypothesis`, which it does not use. §5s–§5at below are the campaign that got
+  there; §5an is the commit that closed it.
+- **Four declarations in the whole tree are `sorry`ed, and none is used by Theorem 1.3**:
+  `theorem_3_10` and `corollary_3_11` (Pila–Wilkie, deliberately not formalized and cited by
+  nothing), `theorem_5_7` (statement repaired to carry Federer's measurability hypothesis; the
+  upper half is proved in `ℝ≥0∞` form with constant `1`), and the purely semialgebraic
+  `theorem_1_3`, which is reduced to `Nonempty OMinStructure` (Tarski–Seidenberg) by the proved
+  `theorem_1_3_of_nonempty_structure`. Counted from the build's `sorry` warnings at `3af032e`, not
+  from a docstring grep.
+- **Every section of the paper is closed except the four items above.** §2 in full, with the
+  paper's constant `2^j/B_j` in Lemma 2.2 (it is *equivalent* to Minkowski's second theorem in
+  sharp form, `Section2/Lemma22Reduction.lean`), with Cassels' Lemma 8 proved three times over and
+  Minkowski II two-sided for an arbitrary convex body; §3 complete except the two Pila–Wilkie
+  items, in **both** forms of Theorem 3.6 (the adapted `IsCellPartitionAdapted` form the tree
+  consumes, and the paper-literal inductive `IsDecomposition` form, §5aq); §4's Lemma 4.1
+  unconditionally; §5 complete except Theorem 5.7's two real-valued halves, with Prop 5.6 proved
+  without Pila–Wilkie; §6 with zero `sorry`s; §7 closed.
+- **The statement layer is no longer a layer of shells.** The top-level files
+  (`Basic.lean`, `Section2.lean` … `Section7.lean`, `Theorem13.lean`) still hold the paper's items
+  with the paper's numbering in the docstring, but most of them now import their own proofs; the
+  definitions the proofs need were split out into `Section2Defs.lean` and `Section3Defs.lean`
+  (§5ao, §5r) so that a proof file does not have to import the statement file that imports it. The
+  root module `CountingOMinimal` still imports only `Davenport/`, so `sorryAx` never enters its
+  import cone.
+- **Five statement-layer defects were found and repaired**: Lemma 3.8 (iv) needs `0 < n`, `0 < k`;
+  Proposition 5.2 needs `IsBounded A` for `H^d(A) < ∞`; Lemma 6.2 needs `BoundedFibers Z`;
+  Theorem 5.7 needs `MeasurableSet A`; and `eucOpNorm` was the `sSup` of an upward-closed unbounded
+  set, hence identically `0`, which made Lemma 5.1 false (§5ap) — it is now the operator norm and
+  Lemma 5.1 is proved. All five, and what is a paper error versus our own, are collected in
+  [paper-errata.md](paper-errata.md).
+- Build state: `lake build` green at `3af032e`, 18 889 jobs, 266 `.lean` files, about 129 000
+  lines. There is one library (a glob in `lakefile.toml`), so the split is between the root
+  module's import cone (`lake build CountingOMinimal`, 5 303 jobs, Davenport only) and the whole
+  tree. Earlier job numbers in this file are the ones measured on their own date.
+- One refactor is deliberately **not** done: §2's chain still carries Proposition 6.1's estimate
+  `V'_j(D) ≤ B · V_j(D)` as an explicit hypothesis `L61` (`Section2/Chain.lean`), as the paper
+  states it, although `proposition_6_1` is now a theorem and §7 uses the proof. Wiring it in is
+  mechanical and changes no statement.
+- The dependency order that forced the work: §2 (lattice counting) needs no o-minimality; §3
+  (cell decomposition, uniform finiteness) is the o-minimal foundation; §5 (Hausdorff measure,
+  rectifiability, Crofton) and §6 (the `O_n(ℝ)` sup) sit on §3; §7 assembles. Theorem 1.3 is the
+  last line of the last file.
 
 ## 2. What changed: TauCeti is at our pin, and has the ingredients we thought were missing
 
@@ -3325,3 +3341,37 @@ defines the old expression verbatim as `originalEucOpNorm`, proves `originalEucO
 identity-on-`Space 1`/`A = univ`/`j = 1` counterexample and
 `original_lemma_5_1_not_valid_as_stated`, all axiom-clean.  So the defect stays reproducible after
 the repair, which is what a record of it should be.
+
+## 5au. Documentation reconciled with the tree (2026-12-09, commit `3af032e`)
+
+A documentation pass, no mathematics. What it found and fixed:
+
+* **README.** The status table still had the row "§7 and Theorem 1.3, in both forms — statements
+  only" (contradicting the row above it), a fragment of an older cell pasted into the §5 row that
+  said Lemma 5.1 and Proposition 5.2 "remain", and two different job counts (18 887, 18 607) in
+  two places. It is rewritten around one table, one measured build (18 889 jobs at `3af032e`) and
+  the four remaining `sorry`s, with the repaired statements and the `eucOpNorm` defect moved into
+  a single "statement layer" section that points at [paper-errata.md](paper-errata.md).
+* **§1 above** was last refreshed on 2026-12-07, when Theorem 1.3 was still open and the statement
+  layer was 41 `sorry`-ed shells. Refreshed to the state after §5an–§5at.
+* **[ingredients.md](ingredients.md)** carried the same stale claims in three places: its status
+  box ("three things are proved", "the remaining 40 statements"), §2's item table (Theorem 3.6,
+  Proposition 5.2, Lemmas 5.3/5.4/5.8, Proposition 5.6, §6, §7 and Theorem 1.3 all marked as
+  gaps), and §5's `sorry` ledger. All three are reconciled.
+* **Two stale docstrings**, both of which contradicted the tree in a way a reader would not
+  check: `Section2.lean`'s `lemma_2_2` still said "This is the one statement of §2 still
+  unproved" and described the crude `minkConst`, and `Section3.lean`'s header still called the
+  paper-literal `theorem_3_6` open after §5aq landed it. Both corrected. They are comment-only
+  edits: a comment-stripping diff against `HEAD` shows the code of both files byte-identical, and
+  both files elaborate.
+
+Verified during the pass, at `3af032e`: `lake build` green, 18 889 jobs; four `declaration uses
+sorry` warnings, at `Section3.lean:567` (`theorem_3_10`), `Section3.lean:586` (`corollary_3_11`),
+`Section5Area.lean:110` (`theorem_5_7`) and `Theorem13.lean:125` (`theorem_1_3`); and
+`#print axioms` clean for `theorem_1_3_unconditional`, `theorem_1_3_ominimal`, `theorem_3_6`,
+`corollary_3_13`, `lemma_4_1`, `lemma_5_1`, `proposition_5_2`, `lemma_5_3`, `lemma_5_4`,
+`lemma_5_8`, `lemma_6_2`, `proposition_6_1`, `lemma_2_1`, `lemma_2_2`, `lemma_2_4`,
+`exists_cassels_basis`, `section2_mainSum_bound_unconditional` and Davenport's theorem. Two of
+those names are namespaced: the §2 items are in `CountingOMinimal.Statement` (`Section2.lean`'s
+namespace), so `CountingOMinimal.lemma_2_2` is an unknown identifier and
+`CountingOMinimal.Statement.lemma_2_2` is the theorem.
