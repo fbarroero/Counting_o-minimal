@@ -2530,3 +2530,18 @@ lets the statement file import the proofs of its own items, and three are now di
 `lemma_5_8`.  With `Lemma58Degenerate.lean`, `HigherNullity.lean`, `Equation52.lean`,
 `LinearCrofton.lean` and `CurveCrofton.lean` landed, `lemma_5_8` can be discharged as soon as its
 middle codimensions `1 < j < n` are proved.
+
+### §5af. A new run on the last two §6 inputs; `DimImageLowerBoundPos` at low index (2026-12-09)
+
+Swarm `smxg5brd1` (8 members, `moonshotai/kimi-k3.1-pro`) is attacking the two inputs nobody else is
+on: Lemma 5.8's middle codimensions `1 < j < n`, and `DimImageLowerBoundPos`.  First landing:
+
+`Section6/DimImageLowIndex.lean` (m1):
+
+* `dimImageLowerBoundPos_index_one` — a cell of index `1` cannot be compressed to dimension `0`:
+  the image would be finite, injectivity would make the cell finite, and a finite cell has index `0`;
+* `dimImageLowerBoundPos_index_le_one`, `dimImageLowerBoundPos_source_one` — indices `≤ 1`, and every
+  index in source ambient dimension `1`; `dimImageLowerBoundPos_source_zero` is vacuous; plus the
+  reusable `finite_of_not_one_le_dim`.
+
+Still open in `DimImageLowerBoundPos`: index `≥ 2` in source dimension `≥ 2`.
