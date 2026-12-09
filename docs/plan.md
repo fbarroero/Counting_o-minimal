@@ -2813,3 +2813,36 @@ a single statement**: Lemma 5.8, the coordinate Crofton inequality.  It is prove
 for `j ≥ n` (`Section5/Lemma58Degenerate.lean`); the open case is `3 ≤ j ≤ n - 2`, where
 `CellPointCroftonUpperENN` (`Section5/CellPointCrofton.lean`) is the single cell-level statement and
 the affine case (Cauchy–Binet, `Section5/LinearCrofton.lean`) is done.
+
+### §5ag addendum: what the Federer campaign landed (2026-12-09)
+
+Swarm `smxg6gcoz` (8 members, `moonshotai/kimi-k3.1-pro`), coordinator-verified pieces, all
+axiom-clean `[propext, Classical.choice, Quot.sound]` and in the build:
+
+* `Section5/FedererArea.lean` — the normalised Lipschitz image bound for `μHE`, the quantitative area
+  bound near a linearisation (`ApproximatesLinearOn.euclideanHausdorffMeasure_image_le`), and the
+  injectivity lemmas (`ApproximatesLinearOn.injOn`, `comp_linearMap`, `injOn_comp`).
+* `Section5/FedererPartition.lean` — Rademacher plus Mathlib's linearisation partition: a volume-null
+  residual with `H^j`-null image and a countable disjoint measurable partition of the regular part
+  (`MeasurableLinearizationPartition`).
+* `Section5/FedererMultiplicity.lean` — **the Banach-indicatrix formula on an arbitrary measurable
+  set** (`∫⁻ |det Df| = ∫⁻ #fibres`, no injectivity, no open domain), the partition of the regular
+  locus into injective pieces, and the injective-piece Crofton bound.
+* `Section5/FedererSingularNullity.lean` — **the singular locus is null** in arbitrary codimension
+  (lifting trick `x ↦ (f x, ε x)`), the codimension **upper area inequality**
+  `μHE[j] (f '' s) ≤ ∫⁻ normDet (fderiv f x)`, and the globally Lipschitz forms.
+* `Section5/FedererAssembly.lean` — multiplicities are additive over disjoint unions, and the
+  constant-form point-Crofton bound passes to countable disjoint unions with the same constant, with
+  no measurability hypotheses (all estimates are `≤`-directional in the inner lintegral).
+* `Section5/FedererSheetAssembly.lean` — the overlap obstruction over injective charts is solved by
+  disjointifying the *images* and pulling back to measurable sub-charts.
+* `Section5/FedererTopDimension.lean` — the `j = n` case, and the `Space` ↔ coordinate-space
+  multiplicity transport.
+
+What these give together: for a Lipschitz `f` on a bounded measurable `s`,
+`μHE[j] (f '' s) ≤ C ∑_I ∫⁻ N(π_I | f '' s)` — modulo assembling the pieces (partition the regular
+locus into injective charts, apply the injective-piece Crofton, sum with `FedererAssembly` /
+`FedererSheetAssembly`, discard the singular locus by `FedererSingularNullity`), and modulo the
+final `Space` ↔ `EuclideanSpace` transport of the statement.  The assembly works in
+`EuclideanSpace`, where `normDet` and `det` live; `Space` enters only through `H = μHE.map
+WithLp.ofLp`, and `FedererTopDimension.lean` carries the corresponding multiplicity transport.
