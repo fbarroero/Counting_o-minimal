@@ -5,6 +5,7 @@ import CountingOMinimal.Section5.FiberNotation
 import CountingOMinimal.Section5.MeasureNormalization
 import CountingOMinimal.Section5.Equation52
 import CountingOMinimal.Section5.GeneralCrofton
+import CountingOMinimal.Section5.Theorem57
 
 /-!
 # Barroero–Widmer §5: Hausdorff measure, rectifiability and the area formula
@@ -100,20 +101,24 @@ integrals vanish, so the inequality is false in this generality.  Federer's 3.2.
 `H^j`-measurability; the paper's paraphrase dropped it, and the hypothesis `hAmeas` restores it
 (the same kind of repair as `IsBounded` in Proposition 5.2 and `0 < n`, `0 < k` in Lemma 3.8 (iv)).
 
-**What is proved.**  The **upper half in `ℝ≥0∞` form, with the constant `1`**, is
-`Federer.measurable_rectifiable_pointCroftonUpperENN_one` (`Section5/FedererSharp.lean`), together
-with an independent proof with constant `9` (`Section5/FedererMain.lean`); both are in the build and
-axiom-clean.  What is *not* proved is (a) the lower half
-`(∑ a_I²)^{1/2} ≤ H^j(A)`, and (b) the passage from the `ℝ≥0∞` form to the `ℝ`-valued form above,
-which additionally needs `∑_I a_I(A) < ⊤` — true for a rectifiable `A` with `H^j(A) < ⊤`, but not
-formalized.  See `docs/plan.md` §5ag and §5as. -/
+**What is proved.**  Both halves, as `Federer.theorem_5_7_proved` (`Section5/Theorem57.lean`).
+The lower half `(∑ a_I²)^{1/2} ≤ H^j(A)` is
+`Federer.measurable_rectifiable_sqrt_sum_sq_fiberIntegral_le` (`Section5/FedererLowerHalf.lean`),
+from the sharp chart-level area inequality, the per-piece multiplicity identity, Cauchy–Binet and the
+countable `ℓ²` Minkowski inequality; a second, independent proof is in
+`Section5/FedererLowerHalfAlternate.lean`.  The upper half is available in `ℝ≥0∞` form with the sharp
+constant `1` (`Federer.measurable_rectifiable_pointCroftonUpperENN_one`,
+`Section5/FedererSharp.lean`, with an independent proof with constant `9` in
+`Section5/FedererMain.lean`); the passage to the `ℝ`-valued form above needs `∑_I a_I(A) < ⊤`, which
+`Theorem57.lean` derives from the same chart-level bound that proves the lower half
+(`∑_I a_I(D_q) ≤ ∑_I H^j(D_q) = H^j(⋃_q D_q) < ⊤`).  See `docs/plan.md` §5av. -/
 theorem theorem_5_7 {n : ℕ} (j : ℕ) (hj : 1 ≤ j) (hjn : j ≤ n) {A : Set (Space n)}
     (hAmeas : MeasurableSet A) (hA : IsHJRctifiable A j) :
     Real.sqrt (∑ I ∈ Finset.powersetCard j (Finset.univ : Finset (Fin n)),
         (fiberIntegral I A) ^ 2) ≤ (H n j).real A ∧
       (H n j).real A ≤
-        ∑ I ∈ Finset.powersetCard j (Finset.univ : Finset (Fin n)), fiberIntegral I A := by
-  sorry
+        ∑ I ∈ Finset.powersetCard j (Finset.univ : Finset (Fin n)), fiberIntegral I A :=
+  Federer.theorem_5_7_proved j hj hjn hAmeas hA
 
 /-- **(5.2)**, in the proof of Lemma 5.8: for every `I ⊆ {1, …, n}` of cardinality `j` there is a
 real constant `E_I = E_I(Z)`, depending only on the family `Z` and on `I`, such that
