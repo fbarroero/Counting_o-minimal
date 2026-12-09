@@ -2469,3 +2469,25 @@ refuted.
 Still open: the uniform chart cover, which should follow from a cell decomposition of the family
 (each 1-cell of a fibre is a graph over an interval, split into monotone pieces; the number of pieces
 is uniform in `T` because a decomposition of the total space is finite).
+
+### §5ad addendum 5: Cauchy–Binet, and the affine case of the point-Crofton upper bound (2026-12-09)
+
+`Section5/LinearCrofton.lean` (swarm `smxg3ka6q`, m7) proves the linear-algebra heart of Federer's
+upper half, in every `j` and `n`:
+
+* `normDet_sq_eq_sum_linearCoordinateMinor_sq` — **Cauchy–Binet for `LinearMap.normDet`**: the squared
+  `j`-volume factor of a linear map is the sum of the squares of the determinants of its `j × j`
+  coordinate minors; `normDet_le_sum_abs_det_linearCoordinateMinor` — the inequality form;
+* `H_toSpaceLinear_image_le_sum_finset_restrict_volume` — the `j`-Hausdorff measure of a linear image
+  is at most the sum of the `j`-volumes of its coordinate projections;
+* `volume_real_le_fiberIntegral_linear_image`, `H_real_linear_image_le_sum_fiberIntegral` — **the
+  point-Crofton upper bound with actual multiplicities for linear images of bounded measurable sets**,
+  which is the affine case of `RectifiablePointCroftonUpper`.
+
+`Section5/GraphChartCrofton.lean` (same submission) adds a chart-level bound with explicit constant
+(`chartAreaConst`) and `lemma_5_8_of_uniformGraphChartCover`: Lemma 5.8 from a uniform graph-chart
+cover of the fibres.
+
+So `RectifiablePointCroftonUpper` is now: the affine case (done) plus countable unions of Lipschitz
+pieces; and Lemma 5.8 has three parallel reductions — point-Crofton (affine case done), uniform
+graph-chart covers, and the `j = 1` sharp chart cover.
