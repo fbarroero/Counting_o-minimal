@@ -505,6 +505,19 @@ def IsHJRctifiable {n : ℕ} (A : Set (Space n)) (j : ℕ) : Prop :=
 def HausdorffMeasurable {n : ℕ} (j : ℕ) (A : Set (Space n)) : Prop :=
   ∀ B : Set (Space n), H n j (B ∩ A) + H n j (B \ A) = H n j B
 
+/-- **Definition 5.5**, in Federer's form: `A` is `(H^j, j)`-rectifiable if it is
+`j`-Hausdorff measurable, countably many `j`-rectifiable sets cover it up to an `H^j`-null set
+(both differences null), and `H^j(A) < ∞`.
+
+The measurability clause is Federer's (`Geometric Measure Theory`, 3.2.14) and it is **not**
+redundant.  `IsHJRctifiable` above is the paper's paraphrase, which drops it; without it the upper
+half of Theorem 5.7 is false: for a Vitali set `V ⊆ ℝ`, the diagonal `{(t,t) : t ∈ V}` is
+`1`-rectifiable, has `H^1 > 0`, and both coordinate multiplicity integrals vanish, because Lean's
+`∫⁻` of a non-measurable function is its *inner* integral.  This is the notion the paper's
+Theorem 5.7 has to use; see `docs/plan.md` §5ag. -/
+def IsHJRctifiableMeas {n : ℕ} (A : Set (Space n)) (j : ℕ) : Prop :=
+  HausdorffMeasurable j A ∧ IsHJRctifiable A j
+
 /-! ## Davenport constants (§4) -/
 
 /-- The paper's §4 terminology: `h` is a *Davenport constant* for `D ⊆ ℝⁿ` if `D` satisfies
