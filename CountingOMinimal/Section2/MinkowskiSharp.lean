@@ -3,9 +3,8 @@ Copyright: TBD (the repository has no licence or copyright holder yet).
 -/
 import Mathlib
 import CountingOMinimal.Section2.Lemma22Reduction
-import CountingOMinimal.Section2.MinkowskiTransport
-import CountingOMinimal.Section2.Lemma22LowDimension
 import CountingOMinimal.Section2.FoldingCore
+import CountingOMinimal.Section2.BallVolume
 import CountingOMinimal.Section2.AdaptedBasis
 
 /-!
@@ -622,7 +621,8 @@ theorem volume_ball_one :
   rw [← hclosed, ← ENNReal.ofReal_toReal (a := volume
     (Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) 1))]
   · congr 1
-    exact (unitBallVolume_eq_closedBall n).symm
+    rw [CountingOMinimal.BallVolume.unitBallVolume_eq_measureReal,
+      CountingOMinimal.BallVolume.volumeReal_unitBall_eq_closedBall, measureReal_def]
   · exact (isCompact_closedBall _ _).measure_lt_top.ne
 
 theorem volume_eucBall (n : ℕ) : volume (eucBall n) = ENNReal.ofReal (unitBallVolume n) := by

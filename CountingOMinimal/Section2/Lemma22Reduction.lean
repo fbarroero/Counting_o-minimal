@@ -3,7 +3,6 @@ Copyright: TBD (the repository has no licence or copyright holder yet).
 -/
 import Mathlib
 import CountingOMinimal.Section2.Glue
-import CountingOMinimal.Section2.MinkowskiTransport
 
 /-!
 # Lemma 2.2 (`lemma_2_2` of `Section2.lean`): exact characterisation of the missing input
@@ -27,11 +26,9 @@ non-zero `j`-dimensional coordinate projection is the one onto `I`.
 sublattice `Λ_I`, whose covolume is `√det (gram b I)`; and `(M)` is not weaker than target 1, so no
 route can avoid the sharp constant.
 
-**What is already unconditional.** The sharp bound at rank `1` (`sharp_minkowski_rank_one`, from
-the tree's `succMin_one_le_covolume_one_dim`, since `λ₁ = covol` and `B₁ = 2`).  The instances of
-target 1 that this yields — every `n` when `j = 1`, and in full for `n ≤ 5` — are in
-`Section2/Lemma22LowDimension.lean`, which also sharpens the tree's Minkowski constant from
-`(4/3)^(n(n-1)/2)` to `(6/5)^(n(n-1)/2)`.
+**What is unconditional.** `MinkowskiSharp` itself (`Section2/MinkowskiSharp.lean`), and hence
+target 1 in full: `Statement.lemma_2_2` is this file's `lemma_2_2_of_minkowskiSharp` applied to
+it.
 
 Complete; `#print axioms` at the end of the file.
 -/
@@ -172,34 +169,6 @@ theorem lemma_2_2_of_minkowskiSharp (hMinSharp : MinkowskiSharp) {n : ℕ} (Λ :
     (fun r hr _ L => hMinSharp r hr L)
 
 /-! ## Sharp Minkowski II in rank one, from the tree -/
-
-/-- The one-dimensional unit ball has volume `B₁ = 2`. -/
-theorem unitBallVolume_one : unitBallVolume 1 = 2 := by
-  have hset : {x : Space 1 | eucNorm x ≤ 1} = Set.Icc (fun _ : Fin 1 => (-1 : ℝ)) (fun _ => 1) := by
-    ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_Icc, Pi.le_def, eucNorm, Fin.sum_univ_one,
-      Real.sqrt_sq_eq_abs, Fin.forall_fin_one, abs_le]
-  rw [unitBallVolume, hset, measureReal_def, Real.volume_Icc_pi]
-  norm_num
-
-/-- **Sharp Minkowski II in rank one**: `∏_{i<1} λ_i(L) ≤ (2/unitBallVolume 1) · covol L`, i.e.
-`λ₁(L) ≤ det L`, which holds with equality.  Proved from the tree's
-`succMin_one_le_covolume_one_dim`, transported across `subE`. -/
-theorem sharp_minkowski_rank_one (L : Lattice 1) :
-    (∏ i : Fin 1, L.successiveMin i) ≤ ((2 : ℝ) ^ 1 / unitBallVolume 1) * L.covol := by
-  haveI := CountingOMinimal.subE_discrete L
-  haveI := CountingOMinimal.subE_isZLattice L
-  have h := CountingOMinimal.succMin_one_le_covolume_one_dim (CountingOMinimal.subE 1 L)
-  have h1 : CountingOMinimal.succMin (CountingOMinimal.subE 1 L) (0 + 1) = L.successiveMin 0 := by
-    simpa using CountingOMinimal.succMin_subE L (0 : Fin 1)
-  have h2 : ZLattice.covolume (CountingOMinimal.subE 1 L) = L.covol :=
-    CountingOMinimal.covol_subE L
-  rw [h1, h2] at h
-  rw [Fin.prod_univ_one, unitBallVolume_one]
-  norm_num
-  exact h
-
-/-! ## Target 1 unconditionally: the case `j = 1`, any rank -/
 
 /-- The closed unit cube in the coordinates of `I` and `0` in all other coordinates. -/
 def cubeOn {n : ℕ} (I : Finset (Fin n)) : Set (Space n) :=
@@ -431,8 +400,6 @@ end CountingOMinimal.Statement
 #print axioms CountingOMinimal.Statement.lemma_2_2_of_sharp_at_rank
 #print axioms CountingOMinimal.Statement.lemma_2_2_modulo_sharp_minkowski
 #print axioms CountingOMinimal.Statement.lemma_2_2_of_minkowskiSharp
-#print axioms CountingOMinimal.Statement.unitBallVolume_one
-#print axioms CountingOMinimal.Statement.sharp_minkowski_rank_one
 #print axioms CountingOMinimal.Statement.isCompact_cubeOn
 #print axioms CountingOMinimal.Statement.volume_real_restrict_cubeOn_self
 #print axioms CountingOMinimal.Statement.volume_real_restrict_cubeOn_ne
