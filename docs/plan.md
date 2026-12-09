@@ -2108,7 +2108,13 @@ headline theorems already take as explicit hypotheses:
   which stays open;
 * `BoundedDefinableHFinite S` — the finiteness clause of Proposition 5.2, i.e. §5's open
   finiteness problem ("a bounded definable set of dimension `≤ j` has finite `H^j`"), not an
-  artefact of §6;
+  artefact of §6. **The assembly is done**: `Section6/HFinite.lean` proves the residual from
+  §5's `BoundedCellExactRectifiable`, hence from the finite Lipschitz chart property
+  (`boundedDefinableHFinite_of_finiteLipschitzCellChartsFromTwo`), so a proof of that §5 input
+  closes §6's finiteness residual too; it also gives `BoundedDefinableHFinite` **unconditionally
+  for `j ≤ 1`** (`boundedDefinableHFinite_at_most_one`) and for `j ≤ 2` from the 2-cell
+  `H²`-finiteness of `Section5/TwoDimAssembly.lean`. The general residual is not proved — through
+  this assembly it is "bounded `d`-cells have finite `H^d`", the open half of Proposition 5.6;
 * §5's Lemmas 5.4 and 5.8, still `sorry` in `Section5Sets.lean` / `Section5Area.lean`.
 
 A swarm (`smxg23hjr`, 8 members, `moonshotai/kimi-k3.1-pro`, 6 h) was started on the two residuals
