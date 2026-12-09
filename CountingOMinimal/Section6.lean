@@ -1,6 +1,7 @@
 import Mathlib
 import CountingOMinimal.Davenport.Defs
 import CountingOMinimal.Basic
+import CountingOMinimal.Section3.Section6Definability
 
 /-!
 # Barroero–Widmer, §6 "A Geometric Inequality": statement layer
@@ -13,8 +14,13 @@ Lean 4 **statement layer** for §6 of
 §6 contains two numbered items — Lemma 6.2 and Proposition 6.1 — and two unnumbered facts that
 the section states and uses: the orthogonal group `O_n(ℝ) ⊆ ℝ^{n²}` is semialgebraic, and the
 set `S = {(φ,T,y) : φ ∈ O_n(ℝ), y ∈ φ(Z_T)}` is definable. All four are stated below, with the
-paper's numbering opening each docstring; there are no proofs (plan §4, S1): every body is
-`by sorry`, so this file elaborates with `sorry` warnings only.
+paper's numbering opening each docstring. The two unnumbered facts are **proved**: they are
+`orthogonalGroup_isDefinable_proof` and `definableSet_6_2_proof` in
+`CountingOMinimal/Section3/Section6Definability.lean`, which this file imports (the statement file
+sits upstream of §6's own proofs, so it can only import the §3 proof module). The two numbered
+items below are still `by sorry`; their proofs are `Section6/Bounded.lean`'s
+`lemma_6_2_bounded` and `Section6/Proposition.lean`'s `proposition_6_1_of_dim_iso`, which are
+conditional on the two residuals of `Section6/Core.lean` and on §5's Lemmas 5.4 and 5.8.
 
 Everything here is stated against `CountingOMinimal/Basic.lean` (the single
 paper-literal interface): `Space n = Fin n → ℝ`, `pair T x = Fin.append T x`,
@@ -113,8 +119,8 @@ definable in `S`, since an o-minimal structure contains the semialgebraic sets (
 Not numbered in the paper; it is the first step of the proof of Lemma 6.2, whose set `S` below
 is `{(φ,T,y) : φ ∈ O_n(ℝ), y ∈ φ(Z_T)}`. -/
 theorem orthogonalGroup_isDefinable (S : OMinStructure) (n : ℕ) :
-    S.Definable (n * n) (orthogonalGroup n) := by
-  sorry
+    S.Definable (n * n) (orthogonalGroup n) :=
+  orthogonalGroup_isDefinable_proof S n
 
 /-- §6, unnumbered (used in the proof of Lemma 6.2): the set
 `S = {(φ, T, y) ∈ ℝ^{n²+m+n} : φ ∈ O_n(ℝ), y ∈ φ(Z_T)}` is definable.
@@ -126,8 +132,8 @@ theorem definableSet_6_2 (S : OMinStructure) (m n : ℕ) (Z : Set (Space (m + n)
     S.Definable (n * n + m + n)
       {p : Space (n * n + m + n) |
         ∃ (φ : End n) (T : Space m) (y : Space n),
-          p = pair (pair φ T) y ∧ φ ∈ orthogonalGroup n ∧ y ∈ endApply φ '' fiber Z T} := by
-  sorry
+          p = pair (pair φ T) y ∧ φ ∈ orthogonalGroup n ∧ y ∈ endApply φ '' fiber Z T} :=
+  definableSet_6_2_proof S m n hZ
 
 /-! ## §6, numbered -/
 

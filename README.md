@@ -42,7 +42,7 @@ outside that cone.
 | Theorem 3.6 (cell decomposition) | **proved in every dimension in the form Corollary 3.13 consumes** — `IsCellPartitionAdapted`, `theorem36Hypothesis_unconditional`, `Section3/CR/Main.lean`. The paper-literal `IsDecomposition` form is open for `n ≥ 2` and does **not** follow from the adapted one (machine-checked: `Section3/Bridge.lean`'s `cellPartition_not_isDecomposition`) |
 | Corollary 3.13 | **proved**, both clauses, with Theorem 3.6 as its only input (`h313_of_theorem_3_6`) |
 | Lemma 4.1 | **proved** unconditionally (`lemma_4_1_unconditional`, `Section3/CR/Main.lean`); paper-literal statement in `Section4.lean`, proofs in `Section4/` |
-| the two definability facts of §6 (`O_n(ℝ)` is definable; the incidence set of (6.2) is definable) | **proved**, `Section3/Section6Definability.lean` |
+| the two definability facts of §6 (`O_n(ℝ)` is definable; the incidence set of (6.2) is definable) | **proved**, `Section3/Section6Definability.lean`, and imported by `Section6.lean` itself, so the §6 statement layer no longer `sorry`s them |
 | Lemma 3.8 (iv) | **false** as written in the statement layer; the corrected version is open (`Section3/DimCell.lean`) |
 | Theorem 3.10, Corollary 3.11 (Pila–Wilkie) | open; carried as an explicit hypothesis where used |
 | §5 (Lemmas 5.1, 5.3, 5.4, 5.8; Propositions 5.2, 5.6; Theorem 5.7) | statements only, except: rectification modulo null sets in every dimension; **Proposition 5.6 for `d = 1` in every ambient dimension and for `d = 2` with `n ≤ 3`, unconditionally**; the C¹ locus density theorem; many structured `d = 2` families; and the reduction of general `d = 2` to two named inputs — see `docs/plan.md` §5t–§5aa |
@@ -81,8 +81,9 @@ o-minimal form (`theorem_1_3_ominimal`) takes Corollary 3.11 as an explicit hypo
 The paper's interface plus its numbered statements are the top-level files: `Basic.lean` holds
 the definitions (`Space`, `OMinStructure`, `IsCell`, `dim`, `IsParameterization`, …), and
 `Section2.lean` … `Section7.lean` plus `Theorem13.lean` hold the paper's items as
-`theorem … := by sorry` — 40 of them at this commit, read off the build's `sorry` warnings: 22 in
-§3, 10 in §5, 4 in §6, 2 in §7 and 2 in Theorem 1.3. §2's and §4's items are all proved. The
+`theorem … := by sorry` — 38 of them at this commit, read off the build's `sorry` warnings: 22 in
+§3, 10 in §5, 2 in §6, 2 in §7 and 2 in Theorem 1.3. §2's and §4's items are all proved, and §6's
+two unnumbered definability facts are proved and imported by `Section6.lean` itself. The
 docstring of each opens with the paper's
 numbering, and the statements were audited line by line against the paper; the defects found that
 way are recorded in [docs/plan.md](docs/plan.md). Two of them are worth knowing before reading

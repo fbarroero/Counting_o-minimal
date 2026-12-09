@@ -1656,15 +1656,16 @@ a `stmt_*`, `_proof` or `_gen` name; they are `sorry`-ed only because the statem
 | `orthogonalGroup_isDefinable` | `orthogonalGroup_isDefinable_proof`, `Section3/Section6Definability.lean` |
 | `definableSet_6_2` | `definableSet_6_2_proof`, same file |
 
-The remaining 22: §3's five genuinely open items above; §5's ten; §6's `lemma_6_2` and
-`proposition_6_1`; §7's two; Theorem 1.3's two.
+The rest of the ledger: §3's five genuinely open items above; §5's ten; §6's `lemma_6_2` and
+`proposition_6_1`; §7's two; Theorem 1.3's two. The two §6 definability rows are no longer "to be
+wired": they were wired on 2026-12-09 (plan §5ab), so `Section6.lean` now has two `sorry`s, not four.
 
-Discharging the eighteen is a refactor, not mathematics, and it is the same refactor §4 already
-had (§5r): the statement file must import its proofs, so the *definitions* the proofs use have to
-move out first — `Section3Defs.lean`, the §2 analogue (`Section2Defs.lean`). For §3 those
-definitions are `IsDecomposition`, `Partitions`, `cellsOfCut`, `decompEndLeft/Right`,
+Discharging the remaining ledger items is a refactor, not mathematics, and it is the same refactor
+§4 already had (§5r): the statement file must import its proofs, so the *definitions* the proofs
+use have to move out first — `Section3Defs.lean`, the §2 analogue (`Section2Defs.lean`). For §3
+those definitions are `IsDecomposition`, `Partitions`, `cellsOfCut`, `decompEndLeft/Right`,
 `fibreDecomp`, `IsPartitionOf`, `projSpace`, `graphOnSet`, `intFamily`, `clFamily`, `bdFamily`;
-for §6 they are all in `Basic.lean` already, so §6 needs only the import.
+for §6 they were all in `Basic.lean` already, which is why §6 needed only the import.
 
 Do **not** do this by renaming the proofs: `CountingOMinimal.Statement.lemma_2_1` and friends are
 the names the docs and the audit tables use, and `Statement.MinkowskiSharp` is referred to from the
@@ -2074,3 +2075,36 @@ Proposition 5.6 is now:
 | `d ≥ 3` | — | — | open | open |
 
 The frontier is exactly `d = 2` with a curved base in `n ≥ 4`, and `d ≥ 3` in general.
+
+## 5ab. §6: the two definability facts are discharged in the statement layer (2026-12-09)
+
+`CountingOMinimal/Section6.lean` now imports `CountingOMinimal.Section3.Section6Definability` and
+proves `orthogonalGroup_isDefinable` and `definableSet_6_2` by `orthogonalGroup_isDefinable_proof`
+and `definableSet_6_2_proof` (the `example`s at the bottom of that module already checked that their
+types *are* the statement layer's types). Its `sorry` count is therefore **2**, the two numbered
+items `lemma_6_2` and `proposition_6_1`, down from 4. `lake build` is green at 18735 jobs, and
+`lemma_6_2_bounded` / `proposition_6_1_of_dim_iso` keep the axiom print
+`[propext, Classical.choice, Quot.sound]`.
+
+Why the import is safe: `Section3/Section6Definability.lean` imports only `Section3/Elementary`,
+which imports the §3 statement file, and nothing in that cone imports `CountingOMinimal.Section6`.
+So the statement file gains a dependency but no cycle, and `Section6/Reduction.lean` and
+`Section6/Counterexample.lean` — which do import `CountingOMinimal.Section6`, because `orthSupH` is
+defined there — rebuild unchanged.
+
+What is left in §6 is exactly the two residuals of `Section6/Core.lean`, plus the §5 items its two
+headline theorems already take as explicit hypotheses:
+
+* `OrthogonalDimensionReflection S n j`. Note that it is *reducible*:
+  `Section3/DimCell.lean`'s `lemma_3_8_iv_of_dimImageLowerBound` derives dimension invariance under
+  a definable bijection from `DimImageLowerBound S` ("the image of a cell under a definable
+  injection has dimension at least the cell's index"), and `dim_le_iff` turns
+  `dim A ≤ j` into a statement about the cells inside `A`. So one proof of `DimImageLowerBound S`
+  disposes of this residual *and* of the corrected Lemma 3.8 (iv) — it is not §6-only work;
+* `BoundedDefinableHFinite S` — the finiteness clause of Proposition 5.2, i.e. §5's open
+  finiteness problem ("a bounded definable set of dimension `≤ j` has finite `H^j`"), not an
+  artefact of §6;
+* §5's Lemmas 5.4 and 5.8, still `sorry` in `Section5Sets.lean` / `Section5Area.lean`.
+
+A swarm (`smxg23hjr`, 8 members, `moonshotai/kimi-k3.1-pro`, 6 h) was started on the two residuals
+on 2026-12-09; its outcome is not recorded yet.
