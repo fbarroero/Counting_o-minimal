@@ -2404,3 +2404,23 @@ Together with `HigherNullity.lean` and `Lemma58Degenerate.lean`, Lemma 5.8 is no
 Since Proposition 5.6 in full is `BoundedGraphBandMeasureFinite` (§5ab addendum), the whole input
 list of §6 is now three statements: `RectifiablePointCroftonUpper`, `BoundedGraphBandMeasureFinite`
 and `DimImageLowerBoundPos`.
+
+### §5ad addendum 2: the codimension-one graph case, quantitatively (2026-12-09)
+
+`Section5/CodimOneCrofton.lean` (swarm `smxg3ka6q`, m2).  For a C¹ scalar graph over an open domain
+`B ⊆ Space d`, the `j = d` case of Lemma 5.8 in ambient dimension `d + 1` is proved, with an
+explicit constant:
+
+  `(H (d+1) d).real (graph f) ≤ ∑_{|I| = d} `graphCroftonRealConst d · `volume.real (I.restrict '' graph)`
+
+(`H_real_surfaceParam_le_sum_coordinate_projections`, and in the paper's `real` form with the
+injectivity hypothesis discharged from coordinate-connectedness plus one-sign partials,
+`H_real_surfaceParam_le_sum_of_oneSign`); `exists_uniform_coordinate_bound_codimOne_graph_family` is
+the family form with a constant independent of `T`.  The proof splits into the small-partial regime
+(a Lipschitz piece, with a quantitative bounded-derivative bound) and the large-partial regime, where
+the height-first coordinate map is used — with **injectivity as an explicit hypothesis**, never
+inferred from a minor (`Section5/MinorObstruction.lean`, `Section5/LargePartialObstruction.lean`).
+
+Not covered: bands in codimension one, and `1 < j < n - 1`.  So `ProperCodimLemma58` is still open,
+but its graph half at `j = n - 1` is now a theorem under the hypotheses the monotone cell
+decomposition supplies.
