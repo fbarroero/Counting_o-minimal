@@ -2223,3 +2223,28 @@ longer vacuous.
 The first case of the dimension residual that is not settled is `n = 3`, `j = 1`: there, a cell of
 index `1` and its orthogonal image both have intermediate dimension, so neither the finiteness
 argument (`j = 0`) nor the openness argument (`j = n - 1`) applies.
+
+### §5ab addendum 5 (2026-12-09, eighth §6 submission): the open `j = 2` case, pinned to an atlas
+
+`Section6/VectorJacobianAtlas.lean` (swarm `smxg23hjr`, m3, after the duplicate rejection) attacks
+the one genuinely open low-dimensional case — `j = 2` for ambient dimension `m ≥ 4`, a bounded
+definable 2-cell that is a graph over a *curved* 2-cell — and reduces it to a derivative/minor
+statement with explicit constants:
+
+* `H_image_ne_top_of_coordinatePair_inverse` — for C¹ `G : Plane → Space m` on an open `U`: if two
+  output coordinates `P = (G a, G b)` are injective on `U` with bounded image, the Jacobian `δ` is
+  nonzero, and the two families of minors `det ∂(G b, G k)`, `det ∂(G a, G k)` are each bounded by
+  `2|δ|`, then inversion writes every remaining output derivative as a minor over `δ`, of norm at
+  most `4`, and `H m 2 (G '' U) ≠ ⊤`.  Injectivity is an **explicit hypothesis**: the file does not
+  repeat the refuted "nonzero minor gives injectivity" step (`Section5/MinorObstruction.lean`).
+* `BoundedDerivativePatch`, `CoordinatePairMinorPatch`, `PlanarJacobianAtlas` — a finite open cover
+  by patches with bounded derivative, or by minor-controlled coordinate-pair charts;
+  `H_image_ne_top_of_planarJacobianAtlas` assembles them.
+* `PlanarJacobianAtlasAvailable S` — the geometric input (no `H`-measure, no rectifiability, no
+  boundedness of the parameter cell), and `boundedGraphCellTwoExactMeasureFinite_of_jacobianAtlas`,
+  `boundedDefinableHFinite_at_most_two_of_jacobianAtlas`: it implies §5's
+  `BoundedGraphCellTwoExactMeasureFinite` and §6's `j ≤ 2` residual.
+
+What remains for `j = 2`, `m ≥ 4` is therefore *constructing the atlas by definable cell
+decomposition* — an assertion about derivatives and Jacobian minors only.  That is a materially
+smaller statement than the residual, and it is the natural next target for this case.

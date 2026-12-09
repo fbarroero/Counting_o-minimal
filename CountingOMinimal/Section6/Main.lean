@@ -8,6 +8,7 @@ import CountingOMinimal.Section6.HFinite
 import CountingOMinimal.Section6.MCellFinite
 import CountingOMinimal.Section6.DerivativeCharts
 import CountingOMinimal.Section6.CellMeasureReduction
+import CountingOMinimal.Section6.VectorJacobianAtlas
 
 /-!
 # §6 of Barroero--Widmer, compiled: Lemma 6.2 in the bounded form and Proposition 6.1, both from the two residuals named in `Core.lean` (`OrthogonalDimensionReflection`, `BoundedDefinableHFinite`)
