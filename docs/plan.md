@@ -2930,3 +2930,21 @@ exhaustion route to `CellPointCroftonUpperENN` needs, independent of any chart m
 
 Point multiplicity, not component multiplicity — which is exactly where the non-subadditivity of the
 component notion would have broken the argument.
+
+### §5ak addendum 5: uniform point-fibre bounds; a third route to Lemma 5.8 (2026-12-09)
+
+`Section5/UniformFiberCrofton.lean` (swarm `smxg77w1r`, m7):
+
+* `exists_fiberCount_ae_bound_parameterized` — **one natural number `M`, independent of the family
+  parameter**, bounds the genuine *point* multiplicity of every coordinate projection almost
+  everywhere (o-minimal uniform finiteness for the component multiplicity plus the a.e. equality of
+  point and component multiplicity at `dim ≤ |I|`); infinite exceptional fibres live only on a
+  volume-null parameter set;
+* `exists_fiberCount_lintegral_le_nat_mul_volume_parameterized` —
+  `∫⁻ N(π_I|Z_T, y) dy ≤ M · Vol(π_I (Z_T))` for every `T`, **with no boundedness hypothesis**: the
+  cleanest form of (5.2) in the tree;
+* `lemma_5_8_via_uniform_point_fibres` — Lemma 5.8 verbatim, a **third** independent proof.
+
+So the coordinate Crofton inequality now has three routes: the dominant-minor atlas
+(`GeneralCrofton.lean`), the bounded-shell exhaustion (`UnboundedCrofton.lean`), and the uniform
+point-fibre bound here.
