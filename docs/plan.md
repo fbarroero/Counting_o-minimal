@@ -1967,3 +1967,44 @@ A fifth swarm (`smxena9sl`) attacked the `H²`-finiteness of a definable graph o
 * The `M`-cell route remains the cleanest complete route: everything analytic is proved (§5w), and
   what is missing there is FVR Theorem 3.8's finite coordinate-choice decomposition (proved in the
   curve case, `Section5/MCellCoordinateChoice.lean`).
+
+## 5y. `d = 2`: bands done in cover form, three single-input reductions for the rest (2026-12-08)
+
+A sixth swarm (`smxfd0g23`) went after the last shapes at `d = 2`.  Landed:
+
+* `Section5/BandGraphCover.lean` — **a band over a curve has a finite exact cover by bounded
+  Lipschitz graph pieces**, at dimension 2, in any ambient dimension, with *no* regularity on the
+  endpoints (`MCellBand.finiteGraphCover_ereBand_cell_base_one`).  The reason this is not too strong
+  is worth keeping: parameterise the band by `(x,t) ∈ B × ℝ`; the band's height coordinate becomes a
+  *base* coordinate and the graph function is `q ∘ init`, Lipschitz on the parameter set.  Wild
+  endpoints only make the parameter set an arbitrary bounded set, which the landed notion of a graph
+  piece allows.
+* `Section5/GraphOverBand.lean` (+ `GraphOverBandAlternate.lean`) — **a definable continuous graph
+  over a band over a curve has finite `H²`**, every ambient dimension, no regularity on the outer
+  function; proved twice, by definable planar-cell Lipschitz charts and by slicing/pullback.  The
+  chart form is a genuine strengthening of rectifiability: `IsJRectifiable` charts erase
+  definability and are not enough for the reductions below.
+* `Section5/ControlledArcCharts.lean` — the link `controlled arcs + bounded derivative ⇒ Lipschitz`
+  (`WhitneyArcs.lipschitzOnWith_of_controlledLipschitzArcs_of_contDiffOn`), and an **exact** finite
+  cover by bounded Lipschitz graph pieces for every *planar* graph, from two named inputs
+  (`OpenDefinableControlledArcCover`, `LowerIndexPlanarGraphCover`), with the three gradient regions
+  handled separately.  Together with `Section5/GraphCharts.lean` this is the cover form, not merely
+  finiteness.
+* `Section5/CurvedBaseReduction.lean` — `d = 2` from a single vector-valued statement:
+  `C1FullCellVectorImageTwoExactMeasureFinite` (finite `H²` for `C¹` images of full-index planar
+  cells into any `Space m`).
+* `Section5/CroftonFiniteness.lean` — `d = 2` from the coordinate Crofton inequality
+  `H²(A) ≤ Σ_I ∫ (fibre component count)`, with everything else proved: the multiplicities are
+  uniformly bounded by Corollary 3.13 and each projected area is finite, so the inequality gives
+  finiteness outright.  Its hypothesis is the **upper half of Federer's Theorem 5.7**, which §5 needs
+  for Lemma 5.8 anyway.
+* `Section5/MinorObstruction.lean` — the rational Joukowski map on a bounded open rectangle is `C¹`,
+  bounded, with strictly positive Jacobian everywhere, and not injective: a nonzero minor gives no
+  injectivity, so a Lipschitz-graph cover needs a finite-sheet or local-chart argument.
+
+**State of `d = 2`.**  Shapes settled: bands over curves (cover form), graphs over bands (finiteness,
+twice), graphs over planar bases (finiteness, twice; cover form modulo two named inputs).  Backlog:
+graph towers over curved bases, reducible to any one of (i) `C1FullCellVectorImageTwoExactMeasureFinite`,
+(ii) the coordinate Crofton inequality, (iii) `FiniteDefinableCellLipschitzChartsTwo`.  For general
+`d` the gap is unchanged: finiteness of `H^d` for bounded definable `d`-sets, equivalently (M-cell
+route) FVR Theorem 3.8's decomposition.
