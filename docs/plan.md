@@ -14,7 +14,7 @@ records what TauCeti offered and why §4 changed; it is history now, since D1 we
   paper's theorem for a definable family in an arbitrary o-minimal structure, with no hypothesis
   beyond the paper's own; `theorem_1_3_ominimal` is the same statement carrying the paper's
   `ReparameterizationHypothesis`, which it does not use. §5s–§5at below are the campaign that got
-  there; §5an is the commit that closed it.
+  there, and §5an is the entry that records it.
 - **Four declarations in the whole tree are `sorry`ed, and none is used by Theorem 1.3**:
   `theorem_3_10` and `corollary_3_11` (Pila–Wilkie, deliberately not formalized and cited by
   nothing), `theorem_5_7` (statement repaired to carry Federer's measurability hypothesis; the

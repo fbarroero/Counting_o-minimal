@@ -17,7 +17,8 @@ orthogonal projections onto the `j`-dimensional coordinate subspaces.
 ## Status
 
 `lake build` is green at commit `3af032e`: 18 889 jobs, 266 `.lean` files, about 129 000 lines,
-almost all of the jobs Mathlib.
+almost all of the jobs Mathlib. The documentation commits after it change no code — this file,
+`docs/`, and two docstrings — so that measurement still stands for the tree.
 
 **Theorem 1.3 is proved.** `theorem_1_3_unconditional` (`CountingOMinimal/Theorem13.lean`) is the
 paper's theorem for a definable family in an arbitrary o-minimal structure, with no hypothesis
