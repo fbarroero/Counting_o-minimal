@@ -2545,3 +2545,19 @@ on: Lemma 5.8's middle codimensions `1 < j < n`, and `DimImageLowerBoundPos`.  F
   reusable `finite_of_not_one_le_dim`.
 
 Still open in `DimImageLowerBoundPos`: index `≥ 2` in source dimension `≥ 2`.
+
+### §5af addendum: Lemma 5.8 from one cell-level statement (2026-12-09)
+
+`Section5/CellPointCrofton.lean` (swarm `smxg5brd1`, m2):
+
+* `PointCroftonUpperENN j A` — Federer's upper half in untruncated `ℝ≥0∞` form,
+  `H^j(A) ≤ ∑_{|I|=j} ∫⁻ N(π_I|A, y) dy`, **stronger** than the paper's `(H n j).real` form and immune
+  to the `toReal ⊤ = 0` trap;
+* `CellPointCroftonUpperENN S` — **the single analytic residual**: that inequality only for a cell of
+  exactly positive proper index `1 ≤ j < n`, with no boundedness, rectifiability or truncation;
+* `pointCroftonUpperENN_definable_of_dim_le` — from cells to every definable set of dimension `≤ j`
+  (adapted decomposition, higher nullity, point-multiplicity additivity on disjoint pieces);
+* `lemma_5_8_of_cellPointCroftonUpperENN` — **Lemma 5.8 verbatim** from it.
+
+So Lemma 5.8 now rests on one statement about single cells, which the affine case
+(`LinearCrofton.lean`) and the codimension-one graph estimate already feed.
