@@ -18,9 +18,13 @@ Equation (5.2) is the multiplicity step of the paper's proof of Lemma 5.8:
 * `lemma_5_8_of_pointCrofton` — **Lemma 5.8 from the point-Crofton inequality**
   `H^j(A) ≤ ∑_I fiberIntegral I A` on each fibre: (5.2) supplies both the projected volumes and the
   family-independent constants.
-* `RectifiablePointCroftonUpper` — **the upper half of Theorem 5.7** (Federer 3.2.27, in the paper's
-  notation) as a single `Prop` for one `(H^j, j)`-rectifiable set: no family, no constants, no
-  uniformity;
+* `RectifiablePointCroftonUpper` — the upper half of Theorem 5.7 (Federer 3.2.27) as a single `Prop`
+  for one `(H^j, j)`-rectifiable set: no family, no constants, no uniformity.  **Careful: in this
+  literal form it is FALSE** — `IsHJRctifiable` does not require `A` to be measurable, and `∫⁻` of a
+  non-measurable function is its inner integral; the Vitali-set diagonal refutes it.  The repaired
+  forms (`PointCroftonUpperENNConst`, `MeasurableRectifiablePointCroftonUpperENNConst`) and the
+  refutation are in `Section5/FedererCrofton.lean` and plan §5ag.  The reductions below are valid as
+  reductions; only the hypothesis they name needs the measurability repair;
 * `lemma_5_8_of_rectifiablePointCroftonUpper` — Lemma 5.8 in proper codimension from that upper half
   plus rectifiability of the fibres (Proposition 5.6 at `d ≤ j`).
 
