@@ -2347,3 +2347,34 @@ Two wirings landed with the Lemma 5.4 closure result:
 * `Section6/Proposition.lean`'s `proposition_6_1_of_inputs`: Proposition 6.1 from exactly three
   statements — Lemma 5.8, `DimImageLowerBoundPos` (the positive-target cell-image bound), and
   `BoundedGraphBandMeasureFinite`.  This is the target shape for the rest of the campaign.
+
+## 5ad. Lemma 5.8: the degenerate indices are closed, and the residual is proper codimension (2026-12-09)
+
+Swarm `smxg3ka6q` has, besides the closure inequality (§5ac), landed two pieces of Lemma 5.8.
+
+`Section5/Lemma58Degenerate.lean` (m8):
+
+* `lemma_5_8_of_gt` — for `n < j` both sides vanish (`H^j = 0` from top-dimensional rectifiability
+  and boundedness; the coordinate sum is empty);
+* `lemma_5_8_of_eq` — for `j = n`, `H^n = volume` and the unique full coordinate set carries
+  constant `1`;
+* `lemma_5_8_of_le` — the verbatim statement for **every `j ≥ n`**, and `lemma_5_8_space_le_one`
+  for ambient dimension `n ≤ 1`;
+* `ProperCodimLemma58 S` — the remaining case `1 ≤ j < n`, as a single `Prop`;
+  `lemma_5_8_of_properCodim` — **that case implies Lemma 5.8 in full**.
+
+`Section5/HigherNullity.lean` (m3):
+
+* `H_eq_zero_of_dim_lt` — a definable set of dimension `< j` is `H^j`-null, with **no** boundedness
+  and **no** exact-dimensional finiteness hypothesis (every cell of an adapted decomposition has
+  index `< j`, and cell rectification modulo null sets is unconditional);
+* `volume_eq_zero_of_dim_lt`, and `boundedDefinableHigherNull_unconditional` — §5's higher-nullity
+  input, unconditionally;
+* `lemma_5_8_of_exact_dimensional_bound` — Lemma 5.8 reduces to bounding the fibres of dimension
+  **exactly** `j` by a nonnegative family-uniform constant; lower-dimensional fibres are null.
+
+So Lemma 5.8 is now open only in the proper-codimension, exact-dimension case `1 ≤ j < n`,
+`dim Z_T = j`.  Members were redirected there: `j = 1` (curves: length ≤ sum of the coordinate total
+variations, via the one-variable monotonicity theorem) and `j = n - 1` (codimension one: the graph
+area element bounded by the cofactors), while two others continue on the general single-chart bound
+and the Banach-indicatrix route.
