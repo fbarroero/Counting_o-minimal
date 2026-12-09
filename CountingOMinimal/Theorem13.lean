@@ -1,23 +1,35 @@
 import CountingOMinimal.Basic
 import CountingOMinimal.Theorem13.Semialgebraic
+import CountingOMinimal.Section7
 
 /-!
-# Barroero--Widmer, Theorem 1.3: the statement layer
+# Barroero--Widmer, Theorem 1.3: the statement, and its proof
 
-Lean 4 statement layer for Theorem 1.3 of
+Lean 4 statement and proof of Theorem 1.3 of
 
 * F. Barroero and M. Widmer, *Counting Lattice Points and O-Minimal Structures*,
   International Mathematics Research Notices 2014 (18), 4932--4957.
 
-The theorem is stated twice, and both statements are the paper's:
+**The paper's theorem is proved**: `theorem_1_3_ominimal` is its literal statement, and
+`theorem_1_3_unconditional` is the same conclusion without the `ReparameterizationHypothesis`
+hypothesis, which turns out to be **unused** — Pila--Wilkie (Theorem 3.10 / Corollary 3.11) is not
+needed anywhere, because §3's cell decomposition, §5 and §6 are proved for an arbitrary
+`OMinStructure`.  The proof is §7 (`Section7.lean`): `theorem_1_3_of_closed_fibres` applied to
+`theorem_1_3_closed_fibres`.
 
-* `theorem_1_3` — the **unconditional semialgebraic form**, the release target of the
-  semialgebraic-first scope decision: `Z` semialgebraic, bounded fibres, and then
-  `∃ c, ∀ Λ, ∀ T` with `c` depending only on `Z`. No o-minimal structure, no
-  reparameterization hypothesis, no Pila--Wilkie.
-* `theorem_1_3_ominimal` — the **general o-minimal form**, in which the paper's use of
-  Theorem 3.10 / Corollary 3.11 is an *explicit hypothesis*
-  (`ReparameterizationHypothesis`), never a `sorry`-theorem and never Pila--Wilkie.
+The file states the theorem three times:
+
+* `theorem_1_3_unconditional` — the paper's Theorem 1.3 for a family definable in an arbitrary
+  o-minimal structure `S`, with no other hypothesis: `∃ c, ∀ Λ, ∀ T`, `c` depending only on `Z`.
+  **Proved.**
+* `theorem_1_3_ominimal` — the same, carrying the paper's `ReparameterizationHypothesis S`
+  (`ReparameterizationHypothesis`), kept so that the statement matches the paper's proof structure;
+  the hypothesis is not used.  **Proved.**
+* `theorem_1_3` — the semialgebraic form, with no `S` at all.  **Not proved as stated**: it needs an
+  o-minimal structure containing the semialgebraic sets, i.e. Tarski--Seidenberg, which is not
+  formalized here.  What is proved is the exact reduction
+  `theorem_1_3_of_nonempty_structure` (`Nonempty OMinStructure →` the semialgebraic statement),
+  via `Theorem13/Semialgebraic.lean` (the intersection of all o-minimal structures).
 
 Everything but `ReparameterizationHypothesis` comes from `CountingOMinimal/Basic.lean`:
 the space `Space n = ℝⁿ`, the family `fiber Z T = Z_T`, the lattice `Λ` (`Lattice n`) with its
@@ -117,6 +129,30 @@ theorem theorem_1_3 {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
         c * mainSum Λ (fiber Z T) := by
   sorry
 
+/-- **Theorem 1.3**, general o-minimal form, unconditionally: let `S` be an o-minimal structure
+containing the semialgebraic sets (Definition 1.2, `OMinStructure`), let `m` and `n` be positive
+integers and let `Z ⊆ ℝ^{m+n}` be `S`-definable with bounded fibres.  Then there is `c_Z ∈ ℝ`,
+depending only on `Z`, such that
+
+`| |Z_T ∩ Λ| − Vol(Z_T)/det Λ | ≤ c_Z ∑_{j=0}^{n-1} V_j(Z_T)/(λ_1 ⋯ λ_j)`
+
+for every lattice `Λ ⊆ ℝⁿ` and every `T ∈ ℝ^m`.
+
+This is the paper's Theorem 1.3 with **no** reparameterization hypothesis: §3's cell decomposition,
+§5 and §6 are proved unconditionally for an arbitrary `OMinStructure`, so Pila--Wilkie
+(Theorem 3.10 / Corollary 3.11) is never needed.  The proof is §7:
+`theorem_1_3_of_closed_fibres` applied to `theorem_1_3_closed_fibres`. -/
+theorem theorem_1_3_unconditional {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (S : OMinStructure) (Z : Set (Space (m + n))) (hZ : S.Definable (m + n) Z)
+    (hbdd : BoundedFibers Z) :
+    ∃ c : ℝ, ∀ (Λ : Lattice n) (T : Space m),
+      |(Λ.count (fiber Z T) : ℝ) - volume.real (fiber Z T) / Λ.covol| ≤
+        c * mainSum Λ (fiber Z T) :=
+  theorem_1_3_of_closed_fibres S
+    (fun hm hn Z hZ hbdd hcl => theorem_1_3_closed_fibres hm hn S Z hZ hbdd hcl)
+    hm hn Z hZ hbdd
+
+set_option linter.unusedVariables false in
 /-- **Theorem 1.3**, general o-minimal form, with the reparameterization theorem
 (Theorem 3.10 / Corollary 3.11) as an explicit hypothesis: let `S` be an o-minimal structure
 containing the semialgebraic sets (Definition 1.2, `OMinStructure`), let `m` and `n` be positive
@@ -128,14 +164,35 @@ Corollary 3.11 for `S`), then there is `c_Z ∈ ℝ`, depending only on `Z`, suc
 
 for every lattice `Λ ⊆ ℝⁿ` and every `T ∈ ℝ^m`.
 
-This is the paper's theorem under the one hypothesis the project does not formalise
-(Pila--Wilkie); nothing else is weakened. The quantifier order is again `∃ c, ∀ Λ, ∀ T`. -/
+The reparameterization hypothesis is **not used**: this is the paper's statement (where
+Corollary 3.11 is a theorem), and it follows from `theorem_1_3_unconditional`.  It is kept so that
+the file states exactly the paper's theorem, and so that a reader can see that nothing in the
+development assumes Pila--Wilkie. -/
 theorem theorem_1_3_ominimal {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     (S : OMinStructure) (hreparam : ReparameterizationHypothesis S)
     (Z : Set (Space (m + n))) (hZ : S.Definable (m + n) Z) (hbdd : BoundedFibers Z) :
     ∃ c : ℝ, ∀ (Λ : Lattice n) (T : Space m),
       |(Λ.count (fiber Z T) : ℝ) - volume.real (fiber Z T) / Λ.covol| ≤
-        c * mainSum Λ (fiber Z T) := by
-  sorry
+        c * mainSum Λ (fiber Z T) :=
+  theorem_1_3_unconditional hm hn S Z hZ hbdd
+
+/-- **Theorem 1.3, semialgebraic form, from one inhabitation hypothesis.**  This is
+`theorem_1_3` with its only missing input made explicit: an o-minimal structure containing the
+semialgebraic sets (Tarski--Seidenberg).  See `Theorem13/Semialgebraic.lean` for the passage (the
+intersection of all o-minimal structures). -/
+theorem theorem_1_3_of_nonempty_structure (h : Nonempty OMinStructure)
+    {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (Z : Set (Space (m + n))) (hZ : IsSemialgebraic (m + n) Z) (hbdd : BoundedFibers Z) :
+    ∃ c : ℝ, ∀ (Λ : Lattice n) (T : Space m),
+      |(Λ.count (fiber Z T) : ℝ) - volume.real (fiber Z T) / Λ.covol| ≤
+        c * mainSum Λ (fiber Z T) :=
+  theorem_1_3_of_general_semialgebraic
+    (fun hm hn S Z hZ hbdd => theorem_1_3_unconditional hm hn S Z hZ hbdd) h hm hn Z hZ hbdd
 
 end CountingOMinimal
+
+/-! ## Axiom audit -/
+
+#print axioms CountingOMinimal.theorem_1_3_unconditional
+#print axioms CountingOMinimal.theorem_1_3_ominimal
+#print axioms CountingOMinimal.theorem_1_3_of_nonempty_structure

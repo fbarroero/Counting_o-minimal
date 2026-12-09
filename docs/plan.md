@@ -3082,3 +3082,66 @@ order: (1) `theorem_1_3_closed_fibres` over a general `S` from
 `lemma_3_15_proof`, Lemma 5.3/5.4 and monotonicity of `V`/`mainSum`; (3)
 `theorem_1_3_ominimal`; (4) wiring §3's statement layer to its `*_proof` forms (19 declarations,
 `theorem_3_10`/`corollary_3_11` excluded: Pila—Wilkie, deliberately unproved).
+
+### §5am addendum: why §3's statement layer cannot simply be wired (2026-12-09)
+
+`Section3.lean` has 23 `sorry`s, and every one of them has a proved `*_proof` form in
+`CountingOMinimal/Section3/` except `theorem_3_10`, `corollary_3_11` (Pila--Wilkie),
+`proposition_3_12_decomposition` and `lemma_3_8_iv`.  So the obvious move is the §2/§4 pattern:
+import the proof into the statement file.  That does not work here, and the reason is structural:
+
+* `Section3/Elementary.lean`, `Section3/Prop312.lean`, `Section3/Corollary313.lean`,
+  `Section3/Bridge.lean` and `Section4/Reduction.lean` all **import `CountingOMinimal.Section3`**;
+* they do so for the *definitions* that live in it (`IsDecomposition`, `Partitions`, `fibreDecomp`,
+  `intFamily`, `clFamily`, `bdFamily`, the §3 vocabulary), which is also why `Lemma315.lean` —
+  through `Elementary` — imports it transitively.
+
+So importing `Lemma315` into `Section3.lean` is an import cycle.  Wiring §3 needs the same split
+that §2 needed (`Section2Defs.lean`): move §3's definitions into a `Section3Defs.lean`, repoint the
+proof modules at it, and let `Section3.lean` import its proofs.  That is a refactor of ~20 files'
+imports plus the statement file, not a mechanical wrapper.  It is **not** on Theorem 1.3's critical
+path: the §7 proof cites `lemma_3_15_proof` from `Section3/Lemma315.lean` directly, exactly as §6's
+proofs cite §5's proofs.
+
+## 5an. **Theorem 1.3 is proved** (2026-12-09)
+
+§7 is closed and Theorem 1.3 follows.  The tree is green (`lake build`, 18875 jobs) and
+
+* `theorem_1_3_unconditional` — the paper's Theorem 1.3 for a family definable in an **arbitrary**
+  o-minimal structure `S`, with no other hypothesis;
+* `theorem_1_3_ominimal` — the same statement carrying the paper's `ReparameterizationHypothesis`,
+  which is **not used**: Pila--Wilkie is not on the critical path anywhere in the development;
+* `theorem_1_3_of_nonempty_structure` — the semialgebraic form from `Nonempty OMinStructure`;
+
+all print exactly `[propext, Classical.choice, Quot.sound]`.
+
+**What was added.**
+
+* `Section7/ClosedFibres.lean` (swarm `smxg8y5j6` m6, landed `6b5cb51`) — §7 ¶1 for arbitrary `S`:
+  `Statement.lemma_4_1`'s Davenport constant uniform in `T` and in the endomorphism, one
+  `B = ∑_j B_j` from `proposition_6_1_unconditional`, compactness from closed + bounded fibres, and
+  `exists_uniform_mainSum_bound` fed by Lemmas 2.1, 2.2 (sharp `2^j/B_j`) and 2.4 with
+  `exists_cassels_basis`.
+* `Section7/Reduction.lean` (swarm `smxg8y5j6` m8, verified and landed here) — §7 ¶2–3 for arbitrary
+  `S`: `clFamily`/`bdFamily` with `lemma_3_15_proof`, `cl A = A ∪ bd A` for the count,
+  Lemma 5.3 (`Vol bd = 0`, `Vol cl = Vol`), Lemma 5.4 (`V_j cl = V_j`), monotonicity of `V`
+  (`volume.real` monotone because Lemma 5.4 supplies the finiteness), and the observation that the
+  closed-fibre constant for the *boundary* family needs no sign condition since its `mainSum` is the
+  same as `Z_T`'s.
+* `Section7.lean` — restated the two §7 lemmas for an arbitrary `S` (they were phrased for
+  `IsSemialgebraic`, which is *also* blocked by Tarski--Seidenberg: with no `OMinStructure` instance
+  there is no `S` in which a merely semialgebraic `Z` is definable).  Both are proved.
+* `Theorem13.lean` — `theorem_1_3_unconditional`, `theorem_1_3_ominimal` (via the former),
+  `theorem_1_3_of_nonempty_structure` (via `Theorem13/Semialgebraic.lean`).
+
+**What is still `sorry`ed: 26 declarations.**
+
+| file | count | what |
+|---|---|---|
+| `Section3.lean` | 22 | the §3 statement layer, wired to its `*_proof` forms except `theorem_3_10`, `corollary_3_11`, `proposition_3_12_decomposition`, `lemma_3_8_iv`; blocked on the `Section3Defs` split (§5am addendum) |
+| `Section5Sets.lean` | 2 | `lemma_5_1` (the `H^j` image bounds) and `proposition_5_2` (`dim = dimH`, measurability, finiteness) |
+| `Section5Area.lean` | 1 | `theorem_5_7`: the upper half is proved (`FedererSharp`, constant 1); the lower half is false without an `H^j`-measurability hypothesis, which the paper's paraphrase dropped |
+| `Theorem13.lean` | 1 | `theorem_1_3` in the purely semialgebraic form: Tarski--Seidenberg |
+
+None of the 26 is used by `theorem_1_3_unconditional`; each is a paper statement that stands on its
+own (or, for `theorem_3_10`/`corollary_3_11`, deliberately unproved Pila--Wilkie).
