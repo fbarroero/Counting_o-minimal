@@ -2636,3 +2636,36 @@ multiplicity bookkeeping is `≤`-directional and needs no measurability of `fib
 `le_lintegral_add` holds for arbitrary `ℝ≥0∞`-valued functions.  The sharp constant `1` is *not*
 reachable this way — the dominant-minor split loses a factor `#{I}` — and it is not needed: Lemma 5.8
 absorbs any constant into its `E_I`.
+
+## 5ah. `DimImageLowerBoundPos` is proved — §6's input list drops to two (2026-12-09)
+
+Swarm `smxg5brd1`, member m3.  **`dimImageLowerBoundPos (S) : DimImageLowerBoundPos S`** — van den
+Dries, *Tame Topology*, 4.1.3(iv) — is proved, axiom-clean, in
+`Section6/DimImageFull.lean`.  This is the theorem that three campaigns had left open.
+
+The architecture is the correct one:
+
+* `interior_image_nonempty_of_definable_injOn_fullCell` — **Coste's interior-image lemma**: the image
+  of a definable injection on a full-index cell has nonempty interior, by strong induction on the
+  ambient dimension;
+* `not_injective_continuous_definable_of_lt` — no continuous definable injection `Space n → Space m`
+  for `m < n` (slice through `0` and apply the induction hypothesis);
+* `dimImageLowerBoundPos_full_index` — a full-index cell cannot be compressed: decompose the image,
+  refine the source cells against that decomposition, use piecewise continuity and the openness of
+  full-index cells;
+* `dimImageLowerBoundPos` — the general case, by charting an arbitrary cell
+  (`IsCell.exists_definableCellChart`) and reducing to `Space e`.
+
+Consequences, wired in `Section6/OrthogonalResolved.lean`:
+
+* `orthogonalDimensionReflection (S) (n j) : OrthogonalDimensionReflection S n j` — **unconditional**,
+  so §6's dimension residual is closed;
+* `lemma_6_2_of_lemma58`, `proposition_6_1_of_lemma58'` — Lemma 6.2 and Proposition 6.1 from
+  **Lemma 5.8 and the finiteness residual**;
+* `proposition_6_1_of_lemma58_and_graphFinite` — Proposition 6.1 from **Lemma 5.8 and §5's graph
+  finiteness case `(G)`**.
+
+**§6's input list is now two statements**: Lemma 5.8 and (G).  And one proof of
+`DimImageLowerBoundPos` also disposes of the corrected Lemma 3.8(iv)
+(`lemma_3_8_iv_of_dimImageLowerBound`, which needs `0 < k` — exactly the hypothesis the proved form
+carries).
