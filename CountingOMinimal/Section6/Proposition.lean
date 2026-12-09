@@ -2,6 +2,7 @@
 Copyright: TBD (the repository has no licence or copyright holder yet).
 -/
 import CountingOMinimal.Section6.Bounded
+import CountingOMinimal.Section5.FrontierNull
 
 /-!
 # Proposition 6.1, in the paper's exact quantifier order, from the two residuals of `Core.lean` and Lemmas 5.8 / 5.4.  It applies `lemma_6_2_bounded` to the closure family `clFamily Z` (whose
@@ -46,8 +47,34 @@ theorem proposition_6_1_of_dim_iso
       (lemma_6_2_bounded S m n j (clFamily Z) (definable_clFamily S hZ)
         hbcl hj hjn h_iso h58 hH) h58 h54
 
+/-- **Proposition 6.1 with Lemma 5.4 discharged.**  `lemma_5_4_closure`
+(`Section5/FrontierNull.lean`) is the equality clause of Lemma 5.4, so the Lemma 5.4 hypothesis of
+`proposition_6_1_of_dim_iso` is no longer an input: what remains is Lemma 5.8 and the two §6
+residuals. -/
+theorem proposition_6_1_of_lemma58
+    (S : OMinStructure) (m n j : ℕ) (Z : Set (Space (m + n)))
+    (hZ : S.IsDefinableFamily Z) (hb : BoundedFibers Z) (hjn : j ≤ n - 1)
+    (h_iso : OrthogonalDimensionReflection S n j)
+    (h58 : ∀ {p q : ℕ} (W : Set (Space (p + q))), S.IsDefinableFamily W →
+      ∀ (k : ℕ), 1 ≤ k → (∀ T : Space p, Bornology.IsBounded (fiber W T)) →
+      (∀ T : Space p, dim S q (fiber W T) ≤ (k : WithBot ℕ)) →
+      ∃ E : Finset (Fin q) → ℝ, ∀ T : Space p,
+        (H q k).real (fiber W T) ≤
+          ∑ I ∈ Finset.powersetCard k (Finset.univ : Finset (Fin q)),
+            E I * volume.real (I.restrict '' fiber W T))
+    (hH : BoundedDefinableHFinite S) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ T : Space m,
+      V' n (closure (fiber Z T)) j ≤ B * V n (fiber Z T) j := by
+  by_cases hj0 : j = 0
+  · subst j
+    exact ⟨1, zero_le_one, fun T => by simp [V, V']⟩
+  · have hj : 1 ≤ j := Nat.one_le_iff_ne_zero.mpr hj0
+    exact proposition_6_1_of_dim_iso S m n j Z hZ hb hjn h_iso h58
+      (fun T => (lemma_5_4_closure S hZ hb hj hjn).2 T) hH
+
 end
 
 end CountingOMinimal
 
 #print axioms CountingOMinimal.proposition_6_1_of_dim_iso
+#print axioms CountingOMinimal.proposition_6_1_of_lemma58

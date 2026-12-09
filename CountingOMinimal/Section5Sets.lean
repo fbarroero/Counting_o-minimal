@@ -69,6 +69,7 @@ this file divides by, or otherwise identifies, `H n n` and `volume`.
    (`BoundedFibers Z`), and `V_j` is `V n (fiber Z T) j`, with `V n D 0 = 1` by construction.
 -/
 import CountingOMinimal.Basic
+import CountingOMinimal.Section5.FrontierNull
 
 namespace CountingOMinimal
 
@@ -138,8 +139,8 @@ FIDELITY (hconst): the paper derives `Vol (bd A) = 0` from `dim (bd A) < n` toge
 theorem lemma_5_3 (S : OMinStructure) {n : ℕ} {A : Set (Space n)}
     (hdef : S.IsDefinable n A) (hbdd : Bornology.IsBounded A) :
     volume (frontier A) = 0 ∧ MeasurableSet A ∧ volume (interior A) = volume A ∧
-      volume A = volume (closure A) := by
-  sorry
+      volume A = volume (closure A) :=
+  lemma_5_3_proved S hdef hbdd
 
 /-- **Lemma 5.4** (paper, §5). Let `Z ⊆ ℝ^{m+n}` be a definable family and suppose that the
 fibers `Z_T` are bounded. Then for `1 ≤ j ≤ n - 1` the `j`-dimensional volumes of the orthogonal
@@ -160,8 +161,8 @@ theorem lemma_5_4 (S : OMinStructure) {m n j : ℕ} {Z : Set (Space (m + n))}
     (hZ : S.IsDefinableFamily Z) (hb : BoundedFibers Z) (hj : 1 ≤ j) (hjn : j ≤ n - 1) :
     (∀ T : Space m, ∀ s : Finset (Fin n), s.card = j →
         MeasurableSet (s.restrict '' fiber Z T) ∧ volume (s.restrict '' fiber Z T) < ⊤) ∧
-      ∀ T : Space m, V n (fiber Z T) j = V n (closure (fiber Z T)) j := by
-  sorry
+      ∀ T : Space m, V n (fiber Z T) j = V n (closure (fiber Z T)) j :=
+  lemma_5_4_closure S hZ hb hj hjn
 
 /-- **Proposition 5.6** (paper, §5). Let `A ⊆ ℝⁿ` be bounded and definable, and suppose
 `dim A = d > 0`. Then `A` is `(H^j, j)`-rectifiable for every `j` such that `d ≤ j ≤ n`.

@@ -2305,3 +2305,31 @@ certificate that each copy's statement coincides with the canonical one) stay to
 survivors the duplication is ~500 lines, so a canonical `Ball.lean` plus repointing would net
 about 100, at the price of editing the proofs of `Cassels`, `CasselsOrbit` and `Lemma24` — a bad
 trade for a hundred lines. The census is on file if that ever changes.
+
+## 5ac. Lemmas 5.3 and 5.4 are proved — §6's closure inequality is closed (2026-12-09)
+
+Swarm `smxg3ka6q` (8 members, `moonshotai/kimi-k3.1-pro`) was pointed at the two §5 statements that
+§6 still consumed: Lemma 5.4's closure equality and Lemma 5.8.  The first is **done**.
+
+`Section5/FrontierNull.lean` proves `volume_frontier_eq_zero_of_definable`: for every definable
+`A ⊆ Space n`, `volume (frontier A) = 0` — with **no boundedness hypothesis**.  The argument is the
+right one: an adapted cell partition of `A` (`theorem36Hypothesis_unconditional`) has full-index
+cells open and contained in `A` or in `Aᶜ`, so they contribute no frontier point; the frontier is
+therefore covered by the finitely many cells of index `< n`, each `H^n`-null by
+`isJRectifiableModuloNull_cell_all` + `higher_measure_eq_zero`, and `H^n = volume` by
+`H_card_eq_volume_proved`.  Consequences:
+
+* `lemma_5_3_proved` — Lemma 5.3 in full, boundedness unused;
+* `volume_restrict_image_closure`, `V_eq_V_closure_of_definable` — for bounded definable `A`,
+  `volume (s.restrict '' A) = volume (s.restrict '' closure A)` and `V n A j = V n (closure A) j`;
+* `lemma_5_4_closure` — **Lemma 5.4 verbatim**: the projection measurability/finiteness clause
+  (from `Lemma54Projections.lean`) together with the closure equality.
+
+Wiring done at the same time: `Section5Sets.lean`'s `lemma_5_3` and `lemma_5_4` are no longer
+`sorry` (they are now the statements of the two proofs, imported by the statement file — §5's
+remaining `sorry` count drops by two), and `Section6/Proposition.lean` gains
+`proposition_6_1_of_lemma58`, in which the Lemma 5.4 hypothesis of `proposition_6_1_of_dim_iso` is
+supplied from `lemma_5_4_closure`.  So **Proposition 6.1 now rests on three inputs**: Lemma 5.8 and
+the two §6 residuals (`OrthogonalDimensionReflection`, `BoundedDefinableHFinite`).
+
+Still open in this campaign: Lemma 5.8 itself, which seven members are still working on.

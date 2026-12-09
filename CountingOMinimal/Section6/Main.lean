@@ -39,6 +39,7 @@ modulo null sets; the same input gives Proposition 5.6.
 
 #print axioms CountingOMinimal.lemma_6_2_bounded
 #print axioms CountingOMinimal.proposition_6_1_of_dim_iso
+#print axioms CountingOMinimal.proposition_6_1_of_lemma58
 #print axioms CountingOMinimal.orthogonalDimensionReflection_of_dimImageLowerBoundPos
 #print axioms CountingOMinimal.orthogonalDimensionReflection_ambient_le_two
 #print axioms CountingOMinimal.boundedDefinableHFinite_at_most_one
