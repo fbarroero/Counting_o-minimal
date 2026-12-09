@@ -26,9 +26,10 @@ why §4 changed; it is history now, since D1 went the other way.
   `Statement/Section2.lean` has no `sorry`. The hypothesis-taking signatures are kept because
   they mirror the paper (`lemma_2_4_proof` takes Minkowski II as `hMin`). Beyond §2, Lemma 4.1
   and the chain take the conclusion of **Prop 6.1** (`L61`) as an explicit hypothesis.
-- Build state at the current pin, measured 2026-12-07: `lake build` = 18 555 jobs, split as 5 303
-  for the root library and 18 550 for `CountingOMinimal.Proofs` (they share Mathlib). Earlier
-  numbers in this file are the ones measured on their own date.
+- Build state at the current pin, measured 2026-12-08: `lake build` = 18 761 jobs. There is one
+  library now (a glob in `lakefile.toml`), so the split is between the root module's import cone
+  (`lake build CountingOMinimal`, 5 303 jobs, Davenport only) and the whole tree. Earlier numbers
+  in this file are the ones measured on their own date.
 - So the repository currently contains: two complete theorems of the paper (1.1 and the
   conditional 1.3 of §2), one complete lemma of §4, the whole target surface as statements, and
   a clean line where the open work starts: §3 (Theorem 3.6 for `n ≥ 3`), then §§5–7. The two
@@ -1019,9 +1020,9 @@ in one run:
 |---|---|---|
 | `Section2/FoldingCore.lean` | 804 | fold modulo `ℤⁿ` into the unit cube; unfolding vs dilation; `(∏ i<n, g i)·vol C ≤ 1` |
 | `Section2/AdaptedBasis.lean` | 337 | a `ℤ`-basis with the same real flag as given lattice vectors |
-| `Section2/MinkowskiSharp.lean` | 918 | the successive-minima bridge, the assembly, `minkowskiSharp : Statement.MinkowskiSharp` |
-| `Section2/MinkowskiGeneralBody.lean` | 472 | the same for an arbitrary convex symmetric body, via the gauge |
-| `Section2/Blichfeldt.lean` | 336 | Blichfeldt and Minkowski's *first* theorem, sharp |
+| `Section2/MinkowskiSharp.lean` | 918 → **42** | the successive-minima bridge and the assembly; since §5q a corollary of the general theorem |
+| `Section2/MinkowskiGeneralBody.lean` | 472 | the same for an arbitrary convex symmetric body, via the gauge (superseded, §5q) |
+| `Section2/Blichfeldt.lean` | 336 | Blichfeldt and Minkowski's *first* theorem, sharp (retired, §5q) |
 
 The argument is TauCeti's, the code is ours: no dependency, nothing copied, and the port is
 against `Space n = Fin n → ℝ` with Lebesgue measure rather than a general normed space with a Haar
@@ -2248,3 +2249,59 @@ statement with explicit constants:
 What remains for `j = 2`, `m ≥ 4` is therefore *constructing the atlas by definable cell
 decomposition* — an assertion about derivatives and Jacobian minors only.  That is a materially
 smaller statement than the residual, and it is the natural next target for this case.
+
+## 5q. §2 reorganised on TauCeti's architecture: 13 989 lines to 9 843
+
+**Status 2026-12-08: §2 is one third smaller, with the same five outside-facing declarations and
+every statement re-verified.** The trigger was a measurement: TauCeti proves Minkowski's second
+theorem — both bounds, arbitrary convex body — in ~2 100 lines across four files, while §2 carried
+**four parallel developments** of the upper bound and no lower bound at all. The cause was
+historical: Lemma 2.2 needed the sharp constant, the crude rounding induction could not give it,
+and each attempt had added a development rather than replacing one.
+
+What the reorganisation did, in the order it happened:
+
+1. **The chain: three files to one** (`9ce25ca`). `Chain` + `ChainNoCassels` + `Unconditional`
+   were three variants of the same arithmetic; 1 046 lines → 481. Fourteen theorems went, all
+   leaves. Three were kept against the member's recommendation — `section2_mainSum_bound`,
+   `..._of_cassels` and `exists_uniform_mainSum_bound` — because they are the paper's §2 statement
+   in its three quantifier forms and the last is Theorem 1.3's own order. "No consumer" is not
+   "dead": §7 is unwritten.
+2. **The crude rounding path retired** (`aa6e02c`). 11 files, 4 192 lines. The decisive
+   observation, by the audit that preceded it: every Minkowski statement in that cluster concluded
+   `∃ N₀` with `N₀` unspecified, so all eight were three-line corollaries of the sharp theorem with
+   their hypotheses unused. Redundancy requires a different conclusion, and there was none. What
+   survived: `Transfer.lean` (the `Lattice`↔`ZLattice` dictionary, which is not about Minkowski at
+   all), `minkConst` (kept beside the `4/π < 4/3` comparison), and
+   `MinkowskiCorollaries.lean` (56 lines, the `∃ N₀` form).
+3. **TauCeti's successive minima** (`43bb0ea`). `SuccMinGen.lean`: `successiveMinGen Λ K i`,
+   measured by the gauge of an arbitrary convex body, with attainment, monotonicity, the gap lemma,
+   a basis realising them, and — the hinge — `successiveMinGen_unitBall`, without which the general
+   theorem would be a different theorem from the paper's.
+4. **Both bounds** (`d1dd7e9`). `MinkowskiSecondUpper.lean` (357, TauCeti's shape, `volume K` not
+   `volume (interior K)`) and `MinkowskiSecondLower.lean` (602, the weighted cross-polytope — the
+   first time the tree had the lower half).
+5. **Minkowski I as a corollary** (`62a57fd`). `Blichfeldt.lean` (336) proved it by the pigeonhole;
+   with the second theorem it is three lines (`MinkowskiFirst.lean`, 55).
+6. **The corollary layer** (`ec3168e`). `MinkowskiGeneralCorollaries.lean`: the general-body
+   theorem from the gauge-based minima, hence `minkowskiSharp_of_generalBody`, hence the ball case
+   — which is what made the ball assembly redundant.
+7. **The assembly retired** (`4c81f3a`). `MinkowskiSharp.lean` 919 → 42 lines: its 52 other
+   declarations (`FoldCore`, `SuccMinBridge`, `lemma_2_2_sharp`, the ball-specific bridge) had no
+   consumer, and the general form is in `SuccMinGen`.
+8. **The harness becomes permanent** (`a0b4d21`). `Section2/StatementCheck.lean`: §2's seven
+   exported statements transcribed by hand and re-derived, and the thirteen paper objects frozen by
+   `rfl`. It passed every merge unchanged but for import lines, which is the evidence that the
+   4 000-line reduction preserved the statements. Note what it does *not* do: it cannot catch a
+   reorganisation that keeps the statement and loses a proof, only one that changes what is
+   stated.
+
+The measured end state: **9 843 lines in 22 files**, from 13 989 in 29; four proofs of Minkowski II
+become one, two-sided and general; `MinkowskiSharp.lean` from 919 to 42.
+
+Two things were deliberately *not* done. The three Cassels proofs (3 001 lines) are independent on
+purpose and stay. The 84 duplicated ball/norm lemmas (679 lines, measured with a machine-checked
+certificate that each copy's statement coincides with the canonical one) stay too: against the
+survivors the duplication is ~500 lines, so a canonical `Ball.lean` plus repointing would net
+about 100, at the price of editing the proofs of `Cassels`, `CasselsOrbit` and `Lemma24` — a bad
+trade for a hundred lines. The census is on file if that ever changes.

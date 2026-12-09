@@ -26,33 +26,38 @@ statements so that this file can import the proofs instead of their having to im
 
 ## The proofs
 
-The modules of `CountingOMinimal/Section2/`, roughly in dependency order; `lake build` compiles
-all of them.
+The modules of `CountingOMinimal/Section2/`, roughly in dependency order; `lake build`
+compiles all of them, and `StatementCheck` re-verifies this file's statements.
 
 * `Foundation` — the `V_j` bookkeeping: covolume, the successive minima, `V_eq_sum_coordProjection`;
+* `Transfer` — the `Lattice n` ↔ Mathlib `Submodule ℤ E` dictionary (`succMin`, `subE`,
+  `covol_subE`, `eucNorm_eq_norm`), which is not derivable from any theorem about lattices;
+* `BallVolume` — the volume of the Euclidean ball, `B_n = √π^n/Γ(n/2+1)`, `B_n ≤ 2B_{n-1}`;
 * `Lemma24` — Hadamard, Gram–Hadamard, Cramer, the `G1/G2/G3` determinant identities, and
   `lemma_2_4_proof`;
 * `Cassels`, `CasselsOrbit`, `CasselsInduction` — three independent proofs of Cassels' Lemma 8
   (`|v_i| ≤ i·λ_i`), with `CasselsStatement` as the referee record that the statement layer's form
   agrees verbatim;
-* `MinkowskiTransport`, `ProjLat`, `Primitive`, `ProjDisc`, `Shortest`, `Boundary` — the geometry of
-  numbers the two Minkowski proofs rest on, including the rounding lemma `succMin_projLat_le` and
-  the primitive-vector extension;
-* `MinkowskiFinal` — Minkowski's second theorem in the `∃ N₀` form, by the rounding induction, and
-  unconditionally (`hcovol_unconditional`);
-* `MinkowskiAlternate`, `PrimitiveOrbit`, `CovolumePartial` — independent second copies kept as
-  cross-checks;
+* `SuccMinGen` — successive minima measured by the **gauge of an arbitrary convex body**, with
+  attainment, monotonicity, the gap lemma and a basis realising them, plus the bridge
+  `successiveMinGen_unitBall` to the paper's `Lattice.successiveMin`;
+* `FoldingCore`, `AdaptedBasis`, `MinkowskiSecondUpper` — Minkowski's second theorem, upper bound,
+  for an arbitrary convex symmetric body: Davenport's folding argument for `ℤⁿ`, the `ℤ`-basis
+  adapted to a real flag, and the assembly;
+* `MinkowskiSecondLower` — the lower bound `2^n/n! · det Λ ≤ (λ₀⋯λₙ₋₁)·vol K`, by the weighted
+  cross-polytope;
+* `MinkowskiSecondBoth` — the two bounds at one statement;
+* `MinkowskiSharp` — `Statement.MinkowskiSharp`, the ball case of the upper bound;
+* `MinkowskiFirst`, `MinkowskiGeneralCorollaries` — Minkowski's first theorem and TauCeti's tail
+  (`2^n ≤ vol K → ∏λ ≤ covol`), and `lemma_2_2` from the general theorem;
+* `MinkowskiCorollaries` — the `∃ N₀` form, `exists_minkowski_second_unconditional`;
 * `Glue` — the §2 glue that reduces Lemma 2.2 to a Minkowski bound on the sublattice `Λ_I`;
-* `Lemma22Reduction`, `BallVolume`, `FoldingCore`, `AdaptedBasis`, `MinkowskiSharp`,
-  `MinkowskiSecondUpper`, `MinkowskiSecondLower`, `MinkowskiFirst` — Minkowski's second theorem
-  with **both** sharp constants, by Davenport's folding argument and by the weighted
-  cross-polytope, and what follows from it: `minkowskiSharp`, the general convex-body form in each
-  direction, Minkowski's first theorem, and the equivalence between Lemma 2.2 and the sharp product
-  bound;
-* `Lemma22LowDimension` — the unconditional cases of Lemma 2.2 for `j ≤ 4` and in full for `n ≤ 5`,
-  from a sharpened rounding constant;
+* `Lemma22Reduction` — `Statement.MinkowskiSharp`, the equivalence between Lemma 2.2 and the sharp
+  product bound, and `lemma_2_2_of_minkowskiSharp`;
 * `Chain` — the numerical chain to the paper's error term, including the uniform-over-a-family
-  form `exists_uniform_mainSum_bound` (Theorem 1.3's quantifier order).
+  form `exists_uniform_mainSum_bound` (Theorem 1.3's quantifier order);
+* `StatementCheck` — the regression harness: this file's seven exported statements transcribed by
+  hand and re-derived, and the thirteen paper objects frozen by `rfl`.
 -/
 
 open MeasureTheory Set Module

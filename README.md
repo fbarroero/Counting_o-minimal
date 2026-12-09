@@ -35,8 +35,8 @@ outside that cone.
 | Lemma 2.2 | **proved** with the paper's constant `2^j/B_j`, `Section2.lean` |
 | Cassels' Lemma 8 | **proved**, three independent proofs (`Section2/Cassels*.lean`) |
 | Lemma 2.4 | **proved**, `Section2/Lemma24.lean` |
-| Minkowski's second theorem | **proved**, both with the sharp constant `2^n/B_n` (`Section2/MinkowskiSharp.lean`, by Davenport's folding argument) and via the rounding induction (`Section2/MinkowskiFinal.lean`); an input to §2, not a paper statement |
-| §2's error term, one constant uniform in `Λ` | **proved** (`section2_mainSum_bound_unconditional`, `Section2/Unconditional.lean`) |
+| Minkowski's second theorem | **proved two-sided for an arbitrary convex body**: `2^n/n! · det Λ ≤ (λ₀⋯λₙ₋₁)·vol K ≤ 2^n · det Λ` (`Section2/MinkowskiSecondBoth.lean`, from `MinkowskiSecondUpper`/`Lower`, by Davenport's folding argument and the weighted cross-polytope). The ball case is `Section2/MinkowskiSharp.lean` |
+| §2's error term, one constant uniform in `Λ` | **proved** (`section2_mainSum_bound_unconditional`, `Section2/Chain.lean`) |
 | Lemmas 3.1, 3.4, 3.8 (i)–(iii), 3.15; Proposition 3.12 (fibres of cells are cells); Proposition 3.14 (both clauses) | **proved**, `CountingOMinimal/Section3/` |
 | uniform finiteness of finite fibres over a 1-dimensional base | **proved**, three independent proofs (`Section3/UniformFiniteness.lean`, `Section3/WindowLocus.lean`) |
 | Theorem 3.6 (cell decomposition) | **proved in every dimension in the form Corollary 3.13 consumes** — `IsCellPartitionAdapted`, `theorem36Hypothesis_unconditional`, `Section3/CR/Main.lean`. The paper-literal `IsDecomposition` form is open for `n ≥ 2` and does **not** follow from the adapted one (machine-checked: `Section3/Bridge.lean`'s `cellPartition_not_isDecomposition`) |
@@ -102,14 +102,19 @@ out into `Section2Defs.lean`. So `lemma_2_1`, `lemma_2_2`, `lemma_2_4` and
 `Section4.lean` is the other statement file that imports its proof (`Section3/CR/Main.lean`).
 
 The last of them was the interesting one. Lemma 2.2's constant `2^j/B_j` is Minkowski's second
-theorem in *sharp* form, and the rounding induction of `Section2/MinkowskiTransport.lean` cannot
-reach it — its constant grows like `C^(n(n-1)/2)` while the sharp one grows like `2^n/B_n`.
-`Section2/Lemma22Reduction.lean` machine-checks that Lemma 2.2 is *equivalent* to that sharp bound,
-so there was no way around it. The sharp bound is proved in `Section2/MinkowskiSharp.lean` by
-Davenport's folding argument, ported from TauCeti: `Section2/FoldingCore.lean` folds a set modulo
-`ℤⁿ` into the unit cube and trades an unfolding estimate against a dilation estimate, and
-`Section2/AdaptedBasis.lean` supplies the `ℤ`-basis of an arbitrary lattice adapted to the real flag
-spanned by its successive-minima vectors.
+theorem in *sharp* form, and the rounding induction that §2 originally used cannot reach it — its
+constant grows like `C^(n(n-1)/2)` while the sharp one grows like `2^n/B_n`, so no improvement of
+the rounding factor suffices. `Section2/Lemma22Reduction.lean` machine-checks that Lemma 2.2 is
+*equivalent* to that sharp bound, so there was no way around it.
+
+The sharp bound is TauCeti's proof, re-formalised here: `Section2/FoldingCore.lean` folds a set
+modulo `ℤⁿ` into the unit cube and trades an unfolding estimate against a dilation estimate,
+`Section2/AdaptedBasis.lean` supplies the `ℤ`-basis of an arbitrary lattice adapted to the real
+flag spanned by its successive-minima vectors, and `Section2/SuccMinGen.lean` carries the
+successive minima measured by the gauge of an arbitrary convex body, with the bridge
+`successiveMinGen_unitBall` to the paper's `eucNorm`-defined ones. On that architecture
+`Section2/MinkowskiSharp.lean` is a three-line corollary of the general body theorem, and
+`Section2/StatementCheck.lean` re-verifies §2's exported statements on every build.
 
 ## Layout
 
@@ -126,7 +131,8 @@ spanned by its successive-minima vectors.
       Section7.lean            §7's statements
       Theorem13.lean           Theorem 1.3, both forms
       Davenport/               Theorem 1.1: Defs, OneDim, Mixed, Main, Convex
-      Section2/                §2: sublattices, Lemma 2.4, Cassels, Minkowski II, the chain
+      Section2/                §2: sublattices, Lemma 2.4, Cassels, Minkowski II (both bounds,
+                               arbitrary convex body), the chain, StatementCheck
       Section3/                §3: cells, monotonicity, cell decomposition, uniform finiteness
       Section4/                §4: Reduction (the paper's route) and Uniform (the cell-free route)
       Section5/                §5: the Hausdorff-versus-Lebesgue normalisation
@@ -160,8 +166,8 @@ repository root:
   state of §3.
 * [docs/ingredients.md](docs/ingredients.md) — item-by-item status against the paper, with
   sources and sizes.
-* [docs/minkowski-blueprint.md](docs/minkowski-blueprint.md) — Minkowski's second theorem: the two
-  proofs in the tree, why the sharper one was unavoidable, and what remains (the lower bound).
+* [docs/minkowski-blueprint.md](docs/minkowski-blueprint.md) — Minkowski's second theorem: both
+  bounds, the two architectures that were tried, and why the crude one could never be sharpened.
 * [docs/pin-probe.md](docs/pin-probe.md) — the measurement behind the toolchain pin.
 
 ## Contributions

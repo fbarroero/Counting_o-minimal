@@ -214,8 +214,8 @@ Line numbers are the paper's; `§` are its sections.
 | **Thm 1.1** | **Davenport's counting theorem** | ✅ | this repository: `Davenport.abs_latticeCount_sub_volume_le` (three variants), `…_of_convex`; see §5 |
 | Lemma 2.1 | transport to `ℤ^n` via `Ψ` | ✅ | proved (`4ac4b04`): `Statement.lemma_2_1`, axiom-free, character-identical to the paper with no extra hypothesis |
 | Cassels Lemma 8 | lattice basis with `\|v_i\| ≤ i·λ_i` | ✅ | proved in house, three independent proofs (`Section2/Cassels*.lean`); `Statement.exists_cassels_basis` is a theorem |
-| Minkowski 2nd thm | `det Λ_I ≥ (B_j/2^j)·λ_1···λ_j` | ✅ | proved in house with the **sharp** constant, `Section2/MinkowskiSharp.lean` (via Davenport's folding argument, ported from TauCeti: `Section2/FoldingCore.lean` + `Section2/AdaptedBasis.lean`), and for a general convex body in `Section2/MinkowskiGeneralBody.lean`; the crude rounding-induction form in `Section2/MinkowskiFinal.lean` stays as an independent proof |
-| Lemma 2.2 | Thunder: `V_j(Ψ(D)) ≤ Σ_I (2^j/B_j)·Vol_j(D_I)/(λ_1···λ_j)` | ✅ | proved with the paper's constant (`Statement.lemma_2_2`, from `MinkowskiSharp`); `Section2/Lemma22Reduction.lean` machine-checks that it is *equivalent* to the sharp Minkowski bound, and records the unconditional cases `j ≤ 4` / `n ≤ 5` (`Section2/Lemma22LowDimension.lean`) |
+| Minkowski 2nd thm | `det Λ_I ≥ (B_j/2^j)·λ_1···λ_j` | ✅ | proved **two-sided for an arbitrary convex body**: `2^n/n!·det Λ ≤ (λ_0⋯λ_{n-1})·vol K ≤ 2^n·det Λ` (`Section2/MinkowskiSecondBoth.lean`, from `MinkowskiSecondUpper` by Davenport's folding argument and `MinkowskiSecondLower` by the weighted cross-polytope). The ball case is `Section2/MinkowskiSharp.lean`, a corollary |
+| Lemma 2.2 | Thunder: `V_j(Ψ(D)) ≤ Σ_I (2^j/B_j)·Vol_j(D_I)/(λ_1···λ_j)` | ✅ | proved with the paper's constant (`Statement.lemma_2_2`, from `MinkowskiSharp`); `Section2/Lemma22Reduction.lean` machine-checks that it is *equivalent* to the sharp Minkowski bound, so the constant was never avoidable |
 | Lemma 2.4 | `Vol_j(D_I) ≤ c(n,j)·V'_j(D)` | ✅ | proved (`b1b7b1a`): `lemma_2_4_proof`, axiom-free, with `hMin` (Minkowski II) as its only hypothesis and `c = n!·n^n·N₀` |
 | Def 2.3 | `V'_j(D)`: sup over *all* `j`-subspaces | ✅ | defined in `Basic.lean` as `V'` |
 | Def 4 (Davenport const.), **Lemma 4.1** | uniform Davenport constant `M_Z` | ✅ | proved (`b1b7b1a`): `lemma_4_1_proof` axiom-free with two §3 statements as hypotheses; `lemma_4_1_of_section3` is the paper's lemma, and carries `sorryAx` through those two |
@@ -306,8 +306,9 @@ foundations from §1 are imported and compile.
     theorem is proved with the sharp constant** — `Section2/MinkowskiSharp.lean`, by Davenport's
     folding argument ported from TauCeti (`Section2/FoldingCore.lean` for the `ℤⁿ` coordinate
     form, `Section2/AdaptedBasis.lean` for the `ℤ`-basis adapted to the successive-minima flag) —
-    and for a general convex body in `Section2/MinkowskiGeneralBody.lean`; the crude
-    rounding-induction proof stays as an independent one in `Section2/MinkowskiFinal.lean`.
+    and two-sided for a general convex body in `Section2/MinkowskiSecondUpper.lean` /
+    `Section2/MinkowskiSecondLower.lean`. The crude rounding-induction proof was retired: every
+    statement it produced was an unspecified `∃ N₀`, hence a corollary (plan.md §5q).
     **Cassels' Lemma 8** (`|v_i| ≤ i·λ_i`) is proved three times over. Neither is assumed
     anywhere: `lemma_2_2`, `lemma_2_4` and `exists_cassels_basis` in `Section2.lean`
     are theorems, and §2 carries no `sorryAx`.
@@ -317,8 +318,10 @@ foundations from §1 are imported and compile.
     `‖φ^{-1}‖ ≤ j·n!·2^n/B_n` and the Hadamard step via `Matrix.det_le`. Lemma 2.2 is proved with
     the paper's constant `2^j/B_j` as `Statement.lemma_2_2`, from the sharp Minkowski bound;
     `Section2/Lemma22Reduction.lean` machine-checks that the two are *equivalent*, so the constant
-    was never avoidable, and `Section2/Lemma22LowDimension.lean` records the unconditional cases
-    `j ≤ 4` and `n ≤ 5` that follow from the sharpened `(6/5)^(n(n-1)/2)` transport.
+    was never avoidable. The cases `j ≤ 4` / `n ≤ 5` that a sharpened `(6/5)^(n(n-1)/2)`
+    rounding reached are subsumed by the general theorem, and the measurement that even the
+    optimal `2/√3` reaches only `j ≤ 8` is the reason the rounding route was abandoned rather than
+    improved.
 
 11. ~~**Uniform Davenport constant (Lemma 4.1).**~~ **Done** (`Section4.lean`, 1014 lines,
     `lemma_4_1_proof`, axiom-free): the line-section family `B_{I,(i₀)}` is built over
@@ -430,11 +433,10 @@ local check, not an automated one.
 
 What has actually been run, as opposed to read off a README.
 
-- **Build.** `lake build` succeeds: `Build completed successfully (18607 jobs)` — one library,
-  every module under `CountingOMinimal/`, measured at the reorganization commit that moved the
-  statement layer to the top level. Before it, with a separate `CountingOMinimal.Proofs` library,
-  the total was `18555` jobs (2026-12-07), of which `lake build CountingOMinimal` was `5303` and
-  the proofs library `18550`; the difference is Mathlib, which they shared.
+- **Build.** `lake build` succeeds: `Build completed successfully (18761 jobs)` — one library,
+  every module under `CountingOMinimal/`, measured 2026-12-08 after the §2 reorganisation (plan.md
+  §5q). `lake build CountingOMinimal` is `5303` jobs: that is Davenport's import cone, which is
+  what `import CountingOMinimal` gives; the rest of the tree costs the remainder of Mathlib.
   Mathlib is `9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52`, matching `lean-toolchain`
   (`v4.37.0-rc1`), `lakefile.toml` and `lake-manifest.json`. Incremental rebuilds are seconds,
   so re-checking costs nothing. Toolchains are cached in `.scratch/` (gitignored): rc1 at
@@ -535,10 +537,11 @@ reorganization commit:
 `V_eq_sum_coordProjection`), `Lemma24.lean` (1281: Hadamard, Gram, Cramer, the `G1/G2/G3`
 determinant identities, and `lemma_2_4_proof` with `hMin`), `Chain.lean` (543: the numerical
 chain, `section2_mainSum_bound`, `…_of_cassels`, `…_of_section2`), and the geometry of numbers:
-`MinkowskiFinal.lean` (the `∃ N₀` form via the rounding induction), `MinkowskiSharp.lean` with
+`MinkowskiSecondUpper`/`Lower`/`Both` (both bounds, general convex body), `MinkowskiSharp.lean` with
 `FoldingCore.lean` and `AdaptedBasis.lean` (the sharp constant, by Davenport's folding argument),
-`MinkowskiGeneralBody.lean` (the same for an arbitrary convex body), `Blichfeldt.lean`
-(Blichfeldt and Minkowski's first theorem, sharp), and `Cassels{,Orbit,Induction}.lean` (three
+`MinkowskiGeneralCorollaries.lean` and `MinkowskiFirst.lean` (the corollary layer),
+`SuccMinGen.lean` (successive minima by the gauge of a convex body), `StatementCheck.lean` (the
+regression harness), and `Cassels{,Orbit,Induction}.lean` (three
 independent proofs of Cassels' Lemma 8).
 The two statements of the paper that were once assumed there — **Minkowski's second theorem** and
 **Cassels' Lemma 8** — are now proved (`Section2/MinkowskiSharp.lean`,
