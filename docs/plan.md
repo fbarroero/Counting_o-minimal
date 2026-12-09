@@ -2875,3 +2875,13 @@ What made it possible, in order:
 
 §6 is closed.  What remains of the paper is §7 (the assembly of Theorem 1.3) and the statement-layer
 `sorry`s of §§5, 7 and Theorem 1.3.
+
+### §5ak addendum: an independent audit of Lemma 5.8 (2026-12-09)
+
+`Section5/Lemma58Audit.lean` (swarm `smxg77w1r`, m1) audits the load-bearing theorem the way
+`Section2/Minkowski.audit.md` audited Minkowski II: it imports **only** `Section5/GeneralCrofton.lean`
+(not the `sorry`-ed statement files), restates Lemma 5.8 verbatim for every `j`
+(`lemma_5_8_all_j_audited`) and separately in the formerly open range `3 ≤ j ≤ n - 2`
+(`lemma_5_8_intermediate_j_audited`), with no extra hypothesis, and both print exactly
+`[propext, Classical.choice, Quot.sound]`.  So the coordinate Crofton inequality — and §6, which is
+closed from it — rests on no unproved statement.
