@@ -93,16 +93,22 @@ Both sides are the paper's real-valued quantities: `H^j(A)` is finite under the 
 normalisation of the Hausdorff measure is load-bearing — it compares `H^j` with the `L^j`
 integrals `a_I(A)` — and the one in which the ambient metric must be the Euclidean one: see the
 counterexample in the module docstring.
-**The statement needs a measurability hypothesis.**  `IsHJRctifiable` does not require `A` to be
-measurable, and Lean's `∫⁻` of a non-measurable function is its *inner* integral: for a Vitali set
-`V`, the diagonal `{(t,t) : t ∈ V}` has positive `H^1` while both multiplicity integrals vanish, so
-the inequality is false in this generality.  Federer's 3.2.14 includes `H^j`-measurability; the
-paper's paraphrase dropped it.  The repaired constant form is
-`CroftonFiniteness.PointCroftonUpperENNConst` /
-`CroftonFiniteness.MeasurableRectifiablePointCroftonUpperENNConst` in
-`Section5/FedererCrofton.lean`; see `docs/plan.md` §5ag. -/
+**The statement needs a measurability hypothesis, and now carries it.**  `IsHJRctifiable` does not
+require `A` to be measurable, and Lean's `∫⁻` of a non-measurable function is its *inner* integral:
+for a Vitali set `V`, the diagonal `{(t,t) : t ∈ V}` has positive `H^1` while both multiplicity
+integrals vanish, so the inequality is false in this generality.  Federer's 3.2.14 includes
+`H^j`-measurability; the paper's paraphrase dropped it, and the hypothesis `hAmeas` restores it
+(the same kind of repair as `IsBounded` in Proposition 5.2 and `0 < n`, `0 < k` in Lemma 3.8 (iv)).
+
+**What is proved.**  The **upper half in `ℝ≥0∞` form, with the constant `1`**, is
+`Federer.measurable_rectifiable_pointCroftonUpperENN_one` (`Section5/FedererSharp.lean`), together
+with an independent proof with constant `9` (`Section5/FedererMain.lean`); both are in the build and
+axiom-clean.  What is *not* proved is (a) the lower half
+`(∑ a_I²)^{1/2} ≤ H^j(A)`, and (b) the passage from the `ℝ≥0∞` form to the `ℝ`-valued form above,
+which additionally needs `∑_I a_I(A) < ⊤` — true for a rectifiable `A` with `H^j(A) < ⊤`, but not
+formalized.  See `docs/plan.md` §5ag and §5as. -/
 theorem theorem_5_7 {n : ℕ} (j : ℕ) (hj : 1 ≤ j) (hjn : j ≤ n) {A : Set (Space n)}
-    (hA : IsHJRctifiable A j) :
+    (hAmeas : MeasurableSet A) (hA : IsHJRctifiable A j) :
     Real.sqrt (∑ I ∈ Finset.powersetCard j (Finset.univ : Finset (Fin n)),
         (fiberIntegral I A) ^ 2) ≤ (H n j).real A ∧
       (H n j).real A ≤

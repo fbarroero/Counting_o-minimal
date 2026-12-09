@@ -3262,3 +3262,19 @@ proof, not two.
 Tree-wide `sorry`s: **5** — `theorem_3_10` and `corollary_3_11` (Pila--Wilkie), `lemma_5_1`
 (repaired, unproved), `theorem_5_7` (lower half false as literally stated), and `theorem_1_3`
 (Tarski--Seidenberg).
+
+## 5as. The last defective statement repaired: Theorem 5.7's measurability hypothesis
+
+`theorem_5_7` (`Section5Area.lean`) was the last statement in the tree that was *false as written*:
+Federer's 3.2.14 includes `H^j`-measurability of `A`, and the paper's paraphrase dropped it (a
+Vitali diagonal has positive `H^1` while both multiplicity integrals vanish).  It now carries
+`(hAmeas : MeasurableSet A)`, the same kind of repair as `IsBounded` in Proposition 5.2 and
+`0 < n`, `0 < k` in Lemma 3.8 (iv).  The statement is still `sorry`, but it is no longer false.
+
+Two things are worth recording about what remains there.  The **upper half in `ℝ≥0∞` form with the
+constant 1** is proved (`Federer.measurable_rectifiable_pointCroftonUpperENN_one`,
+`Section5/FedererSharp.lean`, plus an independent proof with constant 9), so the paper's use of
+Theorem 5.7 — the upper half only — is available.  What is *not* proved is the lower half, and the
+passage from the `ℝ≥0∞` form to the `ℝ`-valued form: the latter needs `∑_I a_I(A) < ⊤`, true for a
+rectifiable `A` with `H^j(A) < ⊤` but not formalized (it is the `a_I ≤ C·H^j` direction, which is
+not the Crofton direction the tree proves).
