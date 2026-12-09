@@ -2741,3 +2741,55 @@ Swarm `smxg5brd1` ended solved: **8 submissions accepted, 0 rejected**.
 So Lemma 5.8 stands as: **proved at `j = 1`, at `j = 2` (family form), and at `j ≥ n`**; open for
 `3 ≤ j ≤ n - 2`, where `CellPointCroftonUpperENN` is the single cell-level statement and the affine
 case (Cauchy–Binet, `Section5/LinearCrofton.lean`) is done.
+
+## 5ab. **Proposition 5.6 is proved** (2026-12-09)
+
+`proposition_5_6` in `CountingOMinimal/Section5Sets.lean` is a theorem.  It is the paper's own
+statement — `IsDefinable`, `IsBounded`, `dim = d`, `0 < d`, conclusion `∀ j, d ≤ j → j ≤ n →
+IsHJRctifiable A j` — with `#print axioms` = `[propext, Classical.choice, Quot.sound]`.  No
+Pila–Wilkie, no Lipschitz-parameterization hypothesis, no statement of `Section5Sets`/`Section5Area`
+used in its proof.
+
+**Two independent proofs**, both in the build:
+
+* `Section5/CompleteFinitenessGeneral.lean` — `MaximalRank.proposition_5_6_unconditional`, the one
+  wired into `Section5Sets.lean`.  Regular region: finitely many dominant `d × d` minor regions, each
+  peeled into *definable injective layers* (uniform fibre bound), bounded-derivative charts, finite
+  `H^d` — finiteness of sheets, never global injectivity of a minor (the Joukowski obstruction).
+  Singular region: every coordinate projection of the singular image is a `C¹` self-map of `Space d`
+  with vanishing determinant, hence null by same-space Sard; a definable set of dimension `d` would
+  contain a `d`-cell with an injective coordinate projection of positive volume — contradiction — so
+  the dimension drops and `H^d = 0`.
+* `Section5/CompleteFinitenessAlternate.lean` — `proposition_5_6_coordinateSard`, by a different
+  route: cell-projection positivity (`IsCell.volume_coordinateProjection_pos`) instead of the
+  regular/singular split and the induction.
+
+A third independent proof (member m6, `.ultramath/smxg5ig3i/m6/FullProof.lean`) confirms the same
+statement and shows in particular that Mathlib's Sard theorem is available at exactly the dimension
+needed (`k = d`); not landed, since it redeclares the already-landed maximal-rank theorems.
+
+**What the campaign built on the way**, all unconditional and in the build: rectification modulo null
+sets in every dimension (`Section3/C1Density.lean`, `Section3/C1Band.lean`,
+`Section5/TwoDimAssembly.lean`); the general assembly (`Section5/GeneralDimAssembly.lean`); the
+monotone cell decomposition (`Section3/MonotoneCells.lean`); the Banach-indicatrix formula
+(`Section5/BanachIndicatrix.lean`); the cylinder theorem (`Section5/BandCylinder.lean`); the graph-only
+reduction (`Section5/GraphOnlyReduction.lean`); the maximal-rank minor charts in general `d`
+(`Section5/MaximalRankGeneral.lean`); the measure glue (`Section5/SingularInductionGlue.lean`,
+`Section5/LocalImageMeasure.lean`); and `d = 1`, `d = 2` in every ambient dimension, plus the graph
+case at codimension one and a library of structured families.
+
+**Obstructions recorded as guards** (all machine-checked): a large partial does not give injectivity
+(`LargePartialObstruction`), nor a positive Jacobian (`MinorObstruction`); `√x` is not Lipschitz but
+its graph is rectifiable (`Obstruction`); bounded derivative on a non-convex open set gives no
+Lipschitz chart (`DetourCounterexample`); the Crofton bound for all rectifiable-modulo-null sets is
+false (`CroftonCounterexample`); component multiplicity is not monotone and its union inequality runs
+the wrong way (`CroftonCodimZero`, `DefinableCrofton`); the unweighted grid estimate is false
+(`GridTelescopingTwo`); a graph's measure is not multiplicatively bounded by its base's
+(`SteepGraphObstruction`); finite `H^d` gives no covering exponent (`EntropyObstruction`); and a
+positive-radius thickening of a rank-deficient image has infinite `H^d` in a higher-dimensional
+target, so the naive tube/Sard-in-ambient argument fails.
+
+**What remains in the paper**: `Section5Sets.lean` still has `lemma_5_1` and `proposition_5_2`;
+`Section5Area.lean`'s Theorem 5.7 and Lemma 5.8 (the Banach-indicatrix formula and the point
+multiplicity additivity landed here are most of the shape); §6 (`lemma_6_2`, `proposition_6_1`), §7,
+and Theorem 1.3.
