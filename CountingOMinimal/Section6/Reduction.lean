@@ -3,7 +3,7 @@ Copyright: TBD (the repository has no licence or copyright holder yet).
 -/
 import CountingOMinimal.Section6.Geometry
 import CountingOMinimal.Section3.Lemma315
-import CountingOMinimal.Section6
+import CountingOMinimal.Section6.Defs
 
 /-!
 # Proposition 6.1 from Lemma 6.2, Lemma 5.8 (the `E_I`) and the equality half of Lemma 5.4.

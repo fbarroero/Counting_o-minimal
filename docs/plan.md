@@ -2846,3 +2846,32 @@ locus into injective charts, apply the injective-piece Crofton, sum with `Federe
 final `Space` ↔ `EuclideanSpace` transport of the statement.  The assembly works in
 `EuclideanSpace`, where `normDet` and `det` live; `Space` enters only through `H = μHE.map
 WithLp.ofLp`, and `FedererTopDimension.lean` carries the corresponding multiplicity transport.
+
+## 5ak. §6 HAS ZERO SORRIES (2026-12-09)
+
+`CountingOMinimal/Section6.lean` — the §6 statement file — now elaborates with **no `sorry` at all**,
+and all four of its declarations print exactly `[propext, Classical.choice, Quot.sound]`:
+
+* `orthogonalGroup_isDefinable`, `definableSet_6_2` (the two unnumbered facts);
+* **`lemma_6_2`** — Lemma 6.2 with `BoundedFibers Z`;
+* **`proposition_6_1`** — Proposition 6.1, paper's quantifier order.
+
+What made it possible, in order:
+
+1. **Lemma 5.8, the coordinate Crofton inequality, proved in full generality** —
+   `Section5/GeneralCrofton.lean`'s `lemma_5_8_unconditional`, verbatim, with `E` independent of `T`.
+   The proof generalises the planar dominant-minor atlas: `ScaledFiberCrofton` as a multiplicative
+   point-Crofton bound, closed under finite unions and over the singular locus (via the singular-locus
+   nullity of `Section5/CompleteFinitenessGeneral.lean`), a C¹ cell refinement producing open pieces
+   with a nonzero `j × j` coordinate minor, definable disjointening of the injective layers, and the
+   affine Cauchy–Binet bound (`Section5/LinearCrofton.lean`) on each.
+2. `Section6/FinitenessResolved.lean` — the finiteness residual from Proposition 5.6 (whose
+   `IsHJRctifiable` conclusion contains `H^j ≠ ⊤`);
+3. `Section6/OrthogonalResolved.lean` — the dimension residual from `DimImageLowerBoundPos`;
+4. `Section6/Unconditional.lean` — `lemma_6_2_unconditional` and `proposition_6_1_unconditional`;
+5. `Section6/Defs.lean` — `orthSupH` moved out of the statement file so that it can import its own
+   proofs (the §5r pattern), with `Section6/{Reduction,Counterexample,Geometry}.lean` repointed at the
+   definitions module.
+
+§6 is closed.  What remains of the paper is §7 (the assembly of Theorem 1.3) and the statement-layer
+`sorry`s of §§5, 7 and Theorem 1.3.

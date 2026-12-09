@@ -2,7 +2,7 @@
 Copyright: TBD (the repository has no licence or copyright holder yet).
 -/
 import CountingOMinimal.Section6.OriginalGraph
-import CountingOMinimal.Section6
+import CountingOMinimal.Section6.Defs
 
 /-!
 # The geometric core of (6.3): `H^j` against Lebesgue measure (`H_eq_volume`), invariance of `H^j` under isometries for *arbitrary* sets, non-increase under coordinate projections, and the

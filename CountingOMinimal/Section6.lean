@@ -2,6 +2,8 @@ import Mathlib
 import CountingOMinimal.Davenport.Defs
 import CountingOMinimal.Basic
 import CountingOMinimal.Section3.Section6Definability
+import CountingOMinimal.Section6.Defs
+import CountingOMinimal.Section6.Unconditional
 
 /-!
 # Barroero–Widmer, §6 "A Geometric Inequality": statement layer
@@ -99,15 +101,8 @@ noncomputable section
 
 /-! ## The supremum in (6.3) -/
 
-/-- The right-hand side of Lemma 6.2 (6.3): `sup_{φ ∈ O_n(ℝ)} H^j(Z'_{(φ,T)})`, as a real
-number, the supremum being taken over the points `φ` of the **definable** family `Z'` that
-happen to lie in `O_n(ℝ)`.
-
-This is the whole uniformity point of §6: `φ` is never chosen outside the definable family, so
-the bound obtained from `Z'` is independent of `T` and of the subspace `Σ` that `V'_j`
-supremises over. `Z'` depends only on `Z` (and on the fixed `j`). -/
-def orthSupH {m n : ℕ} (Z' : Set (Space (n * n + m + n))) (j : ℕ) (T : Space m) : ℝ :=
-  sSup {t : ℝ | ∃ φ : End n, φ ∈ orthogonalGroup n ∧ t = (H n j (fiber Z' (pair φ T))).toReal}
+/- `orthSupH`, the supremum of (6.3), is defined in `Section6/Defs.lean` so that the §6 proof
+modules can import it without importing this statement file. -/
 
 /-! ## §6, unnumbered: `O_n(ℝ)` is semialgebraic, hence definable -/
 
@@ -185,8 +180,8 @@ theorem lemma_6_2 (S : OMinStructure) (m n j : ℕ) (Z : Set (Space (m + n)))
       S.Definable (n * n + m + n) Z' ∧
       (∀ (φ : End n) (T : Space m), dim S n (fiber Z' (pair φ T)) ≤ (j : WithBot ℕ)) ∧
       (∀ (φ : End n) (T : Space m), fiber Z' (pair φ T) ⊆ fiber Z T) ∧
-      (∀ T : Space m, V' n (fiber Z T) j ≤ orthSupH Z' j T) := by
-  sorry
+      (∀ T : Space m, V' n (fiber Z T) j ≤ orthSupH Z' j T) :=
+  lemma_6_2_unconditional S m n j Z hZ hb hj hjn
 
 /-- **Proposition 6.1** (Barroero–Widmer, §6): let `Z ⊆ ℝ^{m+n}` be a definable family such
 that the fibres `Z_T` are bounded, and let `j` be an integer with `0 ≤ j ≤ n - 1`. Then there
@@ -210,8 +205,8 @@ Fidelity notes.
 * No `H^j` occurs: both `V` and `V'` are Lebesgue-based, so no `hconst` question arises here. -/
 theorem proposition_6_1 (S : OMinStructure) (m n j : ℕ) (Z : Set (Space (m + n)))
     (hZ : S.IsDefinableFamily Z) (hb : BoundedFibers Z) (hjn : j ≤ n - 1) :
-    ∃ B : ℝ, 0 ≤ B ∧ ∀ T : Space m, V' n (closure (fiber Z T)) j ≤ B * V n (fiber Z T) j := by
-  sorry
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ T : Space m, V' n (closure (fiber Z T)) j ≤ B * V n (fiber Z T) j :=
+  proposition_6_1_unconditional S m n j Z hZ hb hjn
 
 end
 

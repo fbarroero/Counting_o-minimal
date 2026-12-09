@@ -1,7 +1,7 @@
 /-
 Copyright: TBD (the repository has no licence or copyright holder yet).
 -/
-import CountingOMinimal.Section6
+import CountingOMinimal.Section6.Defs
 
 /-!
 A semialgebraic example testing the real-valued formulation of Section 6.
