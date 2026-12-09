@@ -2100,7 +2100,12 @@ headline theorems already take as explicit hypotheses:
   a definable bijection from `DimImageLowerBound S` ("the image of a cell under a definable
   injection has dimension at least the cell's index"), and `dim_le_iff` turns
   `dim A ≤ j` into a statement about the cells inside `A`. So one proof of `DimImageLowerBound S`
-  disposes of this residual *and* of the corrected Lemma 3.8 (iv) — it is not §6-only work;
+  disposes of this residual *and* of the corrected Lemma 3.8 (iv) — it is not §6-only work. **The
+  reduction itself is done**: `Section6/OrthogonalReduction.lean` proves
+  `orthogonalDimensionReflection_of_dimImageLowerBound` for every `n`, `j` (including `n = 0`),
+  together with the definability of a fixed matrix action (`definable_graphOf_endApply`,
+  `isDefinableOn_endApply`), all axiom-clean; so §6's dimension input is `DimImageLowerBound`,
+  which stays open;
 * `BoundedDefinableHFinite S` — the finiteness clause of Proposition 5.2, i.e. §5's open
   finiteness problem ("a bounded definable set of dimension `≤ j` has finite `H^j`"), not an
   artefact of §6;
