@@ -3206,3 +3206,29 @@ vs Euclidean operator norm confusion and the `IsBounded` repair of Proposition 5
 first one to be caught by a member's refutation rather than by a stalled proof.  **Lemma 5.1 itself
 is still `sorry`**, now as a true statement; it needs the measure transport described in
 `Section5Sets.lean`'s fidelity note.
+
+## 5aq. Theorem 3.6 in the paper-literal form — §3 is down to Pila--Wilkie (2026-12-09)
+
+Swarm `smxg9uxjw` m1 did what the first §3 campaign did not: it proved `theorem_3_6` with
+Definition 3.5's *inductive* `IsDecomposition`, and with it `corollary_3_13_decomposition`.
+Landed as `Section3/LiteralDecomposition.lean`, both `[propext, Classical.choice, Quot.sound]`, and
+wired into `Section3.lean` (which now has two `sorry`s left, both Pila--Wilkie).
+
+The idea is short and is the one `Bridge.lean` said was needed.  Induct on `n` with the
+*finite-family* strengthening `LiteralDecompositionFam S n` ("for every finite family of definable
+sets there is one decomposition partitioning all of them").  At `n + 1`, take the proved
+family-adapted cell partition `D₀` of `ℝⁿ⁺¹` (`cellDecompositionFam_of_piecewiseContinuity` with
+`piecewiseContinuity_succ_unconditional`), apply the induction hypothesis to **all** projections
+`init '' C` (`C ∈ D₀`) at once, getting a literal decomposition `E` of `ℝⁿ`, and refine:
+
+  `D = {C ∩ init ⁻¹' B : C ∈ D₀, B ∈ E, B ⊆ init '' C}`.
+
+Each member is a cell — `isCell_restrict_init`, by cases on `C`'s constructor: a graph or an
+interval restricted over a cell of its projection is again a graph or an interval, with projection
+exactly that cell — the members partition `ℝⁿ⁺¹`, and their projections are *exactly* `E`: `E`
+partitions every `init '' C`, and every `B ∈ E` is nonempty (it is a cell).  That last point is what
+`IsDecomposition.succ` wants and what the adapted form alone does not give.
+
+So §3's only remaining `sorry`s are the two Pila--Wilkie items.  Tree-wide the count is **6**:
+`theorem_3_10`, `corollary_3_11`, `lemma_5_1` (repaired, still unproved), `proposition_5_2` (a
+member proof is being verified), `theorem_5_7` and `theorem_1_3`.

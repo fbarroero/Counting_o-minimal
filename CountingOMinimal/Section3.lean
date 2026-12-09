@@ -15,7 +15,7 @@ Every paper item's docstring opens with the paper's numbering.
 
 ## Status
 
-Of the 22 numbered items below, **18 are proved**, each importing its proof from
+Of the 22 numbered items below, **20 are proved**, each importing its proof from
 `CountingOMinimal/Section3/` and each printing exactly `[propext, Classical.choice, Quot.sound]`:
 Proposition 3.12 (both clauses), Corollary 3.13, Proposition 3.14 (both forms), Lemma 3.15, Lemmas
 3.1 (i)--(vi), display (3.1), Lemma 3.4, Lemmas 3.8 (i)--(iv) (with Lemma 3.8 (iv) in its corrected
@@ -23,16 +23,14 @@ form `0 < n`, `0 < k`), and Corollary 3.13's fibre-uniform `M`.  The definitions
 `Section3Defs.lean` — the same split as `Section2Defs.lean`, needed because §3's proofs need the
 definitions and this file needs the proofs.
 
-Four items are still `sorry`:
+Two items are still `sorry`, and they are Pila--Wilkie: `theorem_3_10` and `corollary_3_11`
+(reparameterization), deliberately not formalized.  Nothing in §§5--7 cites them: Proposition 5.6
+and Theorem 1.3 are proved without them.
 
-* `theorem_3_6` — the paper-literal form, with `IsDecomposition` (Definition 3.5's inductive
-  decomposition), as opposed to the adapted cell partition `Theorem36Hypothesis`, which *is* proved
-  (`Section3/CR/Main.lean`).  `Section3/Bridge.lean` machine-checks that the adapted form does not
-  imply the literal one, so this needs an induction that carries `IsDecomposition.succ`;
-* `corollary_3_13_decomposition` — follows from `theorem_3_6` and Proposition 3.12's decomposition
-  clause (`Section3/Bridge.lean`, `corollary_3_13_decomposition_of_theorem_3_6`);
-* `theorem_3_10` and `corollary_3_11` — Pila--Wilkie reparameterization, deliberately not
-  formalized.  Nothing in §§5--7 cites them: `Prop 5.6` and Theorem 1.3 are proved without them.
+The paper-literal Theorem 3.6 — with Definition 3.5's *inductive* `IsDecomposition`, which is
+strictly stronger than the adapted cell partition (`Section3/Bridge.lean` machine-checks that the
+adapted form does not imply it) — is proved in `Section3/LiteralDecomposition.lean`, together with
+Corollary 3.13's decomposition form.
 
 ## Provenance (assembled by member m5, board direction d7)
 
@@ -66,6 +64,7 @@ Nothing here cites Theorem 3.10 (Pila--Wilkie): it is stated, never used, as req
 import CountingOMinimal.Basic
 import CountingOMinimal.Section3Defs
 import CountingOMinimal.Section3.Cells
+import CountingOMinimal.Section3.LiteralDecomposition
 import CountingOMinimal.Section3.Elementary
 import CountingOMinimal.Section3.Lemma315
 import CountingOMinimal.Section3.Prop312
@@ -203,8 +202,8 @@ set `S ⊆ ℝⁿ`, there is a decomposition of `ℝⁿ` partitioning `S`.
 `n ≥ 1`, see fidelity note 2. -/
 theorem theorem_3_6 (S : OMinStructure) {n : ℕ} (hn : 0 < n) {A : Set (Space n)}
     (hA : S.IsDefinable n A) :
-    ∃ D : Finset (Set (Space n)), IsDecomposition S n D ∧ Partitions D A := by
-  sorry
+    ∃ D : Finset (Set (Space n)), IsDecomposition S n D ∧ Partitions D A :=
+  theorem_3_6_literal S hn hA
 
 /-! ## Proposition 3.12: fibres of cells and of decompositions -/
 
@@ -277,8 +276,8 @@ theorem corollary_3_13_decomposition (S : OMinStructure) {m n : ℕ} (hn : 0 < n
     ∃ M : ℕ,
       ∀ a : Space m,
         ∃ D : Finset (Set (Space n)),
-          IsDecomposition S n D ∧ Partitions D (fiber Z a) ∧ D.card ≤ M := by
-  sorry
+          IsDecomposition S n D ∧ Partitions D (fiber Z a) ∧ D.card ≤ M :=
+  corollary_3_13_decomposition_of_literal S hn hZ
 
 /-! ## Proposition 3.14: definable Skolem functions -/
 
