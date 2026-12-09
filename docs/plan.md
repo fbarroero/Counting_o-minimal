@@ -2491,3 +2491,27 @@ cover of the fibres.
 So `RectifiablePointCroftonUpper` is now: the affine case (done) plus countable unions of Lipschitz
 pieces; and Lemma 5.8 has three parallel reductions — point-Crofton (affine case done), uniform
 graph-chart covers, and the `j = 1` sharp chart cover.
+
+## 5ae. Lemma 5.8 at `j = 1` is proved; the swarm's board (§5ac–§5ad) (2026-12-09)
+
+Swarm `smxg3ka6q` (8 members, `moonshotai/kimi-k3.1-pro`) ended solved: **8 submissions accepted,
+2 rejected as duplicates**, everything landed and axiom-audited by the coordinator.
+
+* **Lemma 5.4 and Lemma 5.3 are proved** (§5ac): `Section5/FrontierNull.lean`, with a definable set's
+  frontier null in every dimension, and the two statement-layer `sorry`s replaced.
+* **Lemma 5.8 at `j ≥ n` is proved**, and the full statement reduced to proper codimension
+  (`Section5/Lemma58Degenerate.lean`).
+* **Higher nullity is unconditional** (`Section5/HigherNullity.lean`), and Lemma 5.8 reduced to the
+  exact-dimension fibres.
+* **Equation (5.2) is proved in every dimension** (`Section5/Equation52.lean`), and Lemma 5.8 reduced
+  to the upper half of Federer's Theorem 5.7 plus Proposition 5.6.
+* **Cauchy–Binet for `LinearMap.normDet`** and the **affine case of the point-Crofton upper bound**
+  (`Section5/LinearCrofton.lean`), plus a uniform graph-chart reduction (`Section5/GraphChartCrofton.lean`).
+* **Lemma 5.8 at `j = 1` is proved** (`Section5/CurveCrofton.lean`): the verbatim inequality with a
+  constant independent of the parameter, via injective cell charts, monotone breakpoints, exact point
+  multiplicities and the sharp signed-speed one-chart bound.
+* The codimension-one graph estimate, quantitative and with the right constants
+  (`Section5/CodimOneCrofton.lean`).
+
+After the run, Lemma 5.8 is open exactly for `1 < j < n`: the codimension-one **band** case and the
+middle codimensions.  Everything else in §5 that §6 consumes is a theorem.
