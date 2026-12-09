@@ -3232,3 +3232,33 @@ partitions every `init '' C`, and every `B ∈ E` is nonempty (it is a cell).  T
 So §3's only remaining `sorry`s are the two Pila--Wilkie items.  Tree-wide the count is **6**:
 `theorem_3_10`, `corollary_3_11`, `lemma_5_1` (repaired, still unproved), `proposition_5_2` (a
 member proof is being verified), `theorem_5_7` and `theorem_1_3`.
+
+## 5ar. Proposition 5.2 is proved (2026-12-09)
+
+`proposition_5_2` (`Section5Sets.lean`) is a theorem: `dimH A = d` for a nonempty definable
+`A ⊆ ℝⁿ` of o-minimal dimension `d`, with the bounded-measurability, finite-`H^d` and
+`H^j = 0 (j > d)` conjuncts.  Axioms `[propext, Classical.choice, Quot.sound]`.
+
+Landed as `Section5/DimH.lean` (swarm `smxg9uxjw` m5, verified and recompiled by the coordinator),
+with the general API kept: `dimH_toLp_image`, `le_dimH_of_H_ne_zero`, `dimH_le_of_H_ne_top`,
+`dimH_le_of_isJRectifiableModuloNull`, and the two halves
+`dimH_le_of_definable_dim_eq` / `dimH_ge_of_definable_dim_eq`.
+
+The two halves are worth recording, because they are the paper's actual mathematical content here:
+
+* **upper**: `A` is `d`-rectifiable modulo null sets
+  (`CroftonFiniteness.isJRectifiableModuloNull_definable_of_dim_le`), each rectifying piece is
+  bounded so `dimH ≤ d` there by finiteness of `H^d`, and `dimH` is countably stable;
+* **lower**: `dim A = d` forces a **`d`-cell inside `A`** (`exists_isCell_subset_of_dim_eq`: if not,
+  every contained cell has index `< d` and `dim_le_of_cells` gives `dim A ≤ d - 1`, resp. `⊥` at
+  `d = 0`), a cell of index `d` has `H^d ≠ 0` (`H_cell_ne_zero`), and nonzero `d`-dimensional
+  Hausdorff measure gives `d ≤ dimH`.
+
+Two side effects: `HausdorffMeasurable` moved from `Section5Sets.lean` to `Basic.lean` (a proof of
+Proposition 5.2 must state it, and a proof file cannot import the statement layer that imports it);
+and a member (m7) submitted a **byte-identical copy** of m5's file, which is recorded here as one
+proof, not two.
+
+Tree-wide `sorry`s: **5** — `theorem_3_10` and `corollary_3_11` (Pila--Wilkie), `lemma_5_1`
+(repaired, unproved), `theorem_5_7` (lower half false as literally stated), and `theorem_1_3`
+(Tarski--Seidenberg).

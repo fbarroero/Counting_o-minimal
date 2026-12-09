@@ -21,8 +21,17 @@ this file: it is `IsJRectifiable` / `IsHJRctifiable` in `CountingOMinimal/Basic.
 and `proposition_5_6` below is stated with them.
 
 The other half of §5 — the multiplicity notation (5.1), Theorem 5.7 (Federer 3.2.27) and
-Lemma 5.8 — is *not* here (it is `Section5Area.lean`). No proof is given in this file: every
-paper item is `by sorry`.
+Lemma 5.8 — is *not* here (it is `Section5Area.lean`).
+
+## Status
+
+`lemma_5_3`, `lemma_5_4`, `proposition_5_2` and `proposition_5_6` are **proved** (their proofs are
+in `Section5/FrontierNull.lean`, `Section5/DimH.lean` and `Section5/CompleteFinitenessGeneral.lean`,
+and each prints exactly `[propext, Classical.choice, Quot.sound]`).  `lemma_5_1` is the one
+remaining `sorry` here: the statement was **false** until 2026-12-09, because `eucOpNorm` was
+defined as the `sSup` of an upward-closed set and was therefore identically `0`; it is now the
+`sInf` (the operator norm, `Section5/LinearImageBound.lean`), and the lemma is true but still
+unproved — see `docs/plan.md` §5ap.
 
 ## The Hausdorff normalisation: `hconst`
 
@@ -73,6 +82,7 @@ this file divides by, or otherwise identifies, `H n n` and `volume`.
 import CountingOMinimal.Basic
 import CountingOMinimal.Section5.FrontierNull
 import CountingOMinimal.Section5.CompleteFinitenessGeneral
+import CountingOMinimal.Section5.DimH
 
 namespace CountingOMinimal
 
@@ -82,10 +92,9 @@ open scoped ENNReal NNReal Topology
 
 /-! ## The paper's “`j`-Hausdorff measurable” -/
 
-/-- The paper's “`A` is `j`-Hausdorff measurable”: `A` is Carathéodory measurable for `H n j`
-(the measurability hypothesis of the first two items below). -/
-def HausdorffMeasurable {n : ℕ} (j : ℕ) (A : Set (Space n)) : Prop :=
-  ∀ B : Set (Space n), H n j (B ∩ A) + H n j (B \ A) = H n j B
+-- `HausdorffMeasurable` — the paper's “`A` is `j`-Hausdorff measurable”, i.e. Carathéodory
+-- measurable for `H n j` — lives in `Basic.lean`, next to `H` and `IsHJRctifiable`, so that the
+-- proof of Proposition 5.2 (`Section5/DimH.lean`) can state it.
 
 /-! ## The numbered items of §5 -/
 
@@ -129,8 +138,8 @@ theorem proposition_5_2 (S : OMinStructure) {n : ℕ} {A : Set (Space n)}
     dimH A = (d : ℝ≥0∞) ∧
       (Bornology.IsBounded A → ∀ j : ℕ, d ≤ j → j ≤ n → HausdorffMeasurable j A) ∧
       (Bornology.IsBounded A → H n d A < ⊤) ∧
-      (∀ j : ℕ, d < j → j ≤ n → H n j A = 0) := by
-  sorry
+      (∀ j : ℕ, d < j → j ≤ n → H n j A = 0) :=
+  proposition_5_2_unconditional S hne hdef hdim
 
 /-- **Lemma 5.3** (paper, §5). Let `A ⊆ ℝⁿ` be a bounded definable set. Then `Vol (bd A) = 0`. In
 particular `A` is measurable and `Vol (int A) = Vol (A) = Vol (cl A)`.

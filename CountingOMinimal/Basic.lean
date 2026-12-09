@@ -500,6 +500,11 @@ def IsHJRctifiable {n : ℕ} (A : Set (Space n)) (j : ℕ) : Prop :=
   ∃ T : Set (Set (Space n)), T.Countable ∧ (∀ A' ∈ T, IsJRectifiable A' j) ∧
     H n j (A \ ⋃₀ T) = 0 ∧ H n j (⋃₀ T \ A) = 0 ∧ H n j A ≠ ⊤
 
+/-- The paper's “`A` is `j`-Hausdorff measurable”: `A` is Carathéodory measurable for `H n j`
+(§5, the measurability hypothesis of Lemma 5.1 and of the repaired Theorem 5.7). -/
+def HausdorffMeasurable {n : ℕ} (j : ℕ) (A : Set (Space n)) : Prop :=
+  ∀ B : Set (Space n), H n j (B ∩ A) + H n j (B \ A) = H n j B
+
 /-! ## Davenport constants (§4) -/
 
 /-- The paper's §4 terminology: `h` is a *Davenport constant* for `D ⊆ ℝⁿ` if `D` satisfies
