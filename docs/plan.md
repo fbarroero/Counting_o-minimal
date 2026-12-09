@@ -2793,3 +2793,23 @@ target, so the naive tube/Sard-in-ambient argument fails.
 `Section5Area.lean`'s Theorem 5.7 and Lemma 5.8 (the Banach-indicatrix formula and the point
 multiplicity additivity landed here are most of the shape); §6 (`lemma_6_2`, `proposition_6_1`), §7,
 and Theorem 1.3.
+
+## 5aj. The finiteness residual is discharged — §6's input list is ONE statement (2026-12-09)
+
+The other session's `MaximalRank.proposition_5_6_unconditional`
+(`Section5/CompleteFinitenessGeneral.lean`) gives `IsHJRctifiable A j` for every bounded definable `A`
+of dimension `d` and `d ≤ j ≤ n` — and `IsHJRctifiable` **contains the finiteness clause**
+`H n j A ≠ ⊤`.  So applying it at `j = d` to a bounded cell of index `d` gives cell measure finiteness
+outright, and the cell-to-set assembly of `CellMeasureReduction.lean` gives the residual:
+
+* `boundedCellExactMeasureFinite_unconditional` (`Section6/FinitenessResolved.lean`);
+* **`boundedDefinableHFinite_unconditional (S) : BoundedDefinableHFinite S`**;
+* **`lemma_6_2_of_lemma58_only`** — Lemma 6.2 (bounded fibres) from **Lemma 5.8 alone**;
+* **`proposition_6_1_of_lemma58_only`** — Proposition 6.1 from **Lemma 5.8 alone**.
+
+Together with §5ah (the dimension residual closed by `DimImageLowerBoundPos`), **§6's input list is now
+a single statement**: Lemma 5.8, the coordinate Crofton inequality.  It is proved at `j = 1`
+(`Section5/CurveCrofton.lean`), at `j = 2` in the family form (`Section5/PlanarCellCrofton.lean`) and
+for `j ≥ n` (`Section5/Lemma58Degenerate.lean`); the open case is `3 ≤ j ≤ n - 2`, where
+`CellPointCroftonUpperENN` (`Section5/CellPointCrofton.lean`) is the single cell-level statement and
+the affine case (Cauchy–Binet, `Section5/LinearCrofton.lean`) is done.
