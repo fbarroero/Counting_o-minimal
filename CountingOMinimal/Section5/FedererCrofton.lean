@@ -39,6 +39,7 @@ planar sets; Proposition 5.6 at `d ≤ 2` (`proposition_5_6_dimension_two`) is n
 -/
 import CountingOMinimal.Section5.CellPointCrofton
 import CountingOMinimal.Section5.CompleteFinitenessTwo
+import CountingOMinimal.Section5.CompleteFinitenessGeneral
 
 namespace CountingOMinimal
 namespace CroftonFiniteness
@@ -114,6 +115,78 @@ theorem lemma_5_8_two_of_pointCroftonUpperENNConst
     _ = ∑ I ∈ P, (C.toReal * E I) * volume.real (I.restrict '' fiber Z T) := by
         rw [Finset.mul_sum]
         exact Finset.sum_congr rfl fun I _ => by ring
+
+
+/-- **Lemma 5.8 in full**, from the constant form of the point-Crofton inequality for measurable
+rectifiable sets and Proposition 5.6.  The constants `E I` are independent of the parameter. -/
+theorem lemma_5_8_of_pointCroftonUpperENNConst
+    (C : ℝ≥0∞) (hC : C ≠ ⊤)
+    (hcrofton : ∀ {n j : ℕ}, 1 ≤ j → j ≤ n → ∀ {A : Set (Space n)},
+      MeasurableSet A → IsHJRctifiable A j → PointCroftonUpperENNConst C j A)
+    {m n : ℕ} (S : OMinStructure) (Z : Set (Space (m + n)))
+    (hZ : S.IsDefinableFamily Z) (j : ℕ) (hj : 1 ≤ j)
+    (hbdd : ∀ T : Space m, Bornology.IsBounded (fiber Z T))
+    (hdim : ∀ T : Space m, dim S n (fiber Z T) ≤ (j : WithBot ℕ)) :
+    ∃ E : Finset (Fin n) → ℝ, ∀ T : Space m, (H n j).real (fiber Z T) ≤
+      ∑ I ∈ Finset.powersetCard j (Finset.univ : Finset (Fin n)),
+        E I * volume.real (I.restrict '' fiber Z T) := by
+  classical
+  by_cases hnj : n ≤ j
+  · exact lemma_5_8_of_le S Z hZ hj hbdd hdim hnj
+  push Not at hnj
+  have hn : 0 < n := by omega
+  have hjn : j ≤ n := le_of_lt hnj
+  set P := Finset.powersetCard j (Finset.univ : Finset (Fin n)) with hP
+  have h52 : ∀ I ∈ P, ∃ E : ℝ, ∀ T : Space m,
+      fiberIntegral I (fiber Z T) ≤ E * volume.real (I.restrict '' fiber Z T) := by
+    intro I hI
+    exact eq_5_2_proved S Z hZ j hj hbdd hdim I hI
+  let E : Finset (Fin n) → ℝ := fun I => if hI : I ∈ P then Classical.choose (h52 I hI) else 0
+  have hE : ∀ I ∈ P, ∀ T : Space m,
+      fiberIntegral I (fiber Z T) ≤ E I * volume.real (I.restrict '' fiber Z T) := by
+    intro I hI T
+    simp only [E, dite_eq_left hI]
+    exact Classical.choose_spec (h52 I hI) T
+  refine ⟨fun I => C.toReal * E I, fun T => ?_⟩
+  have hdefT : S.IsDefinable n (fiber Z T) := lemma_3_1_vi_proof S hZ T
+  have hmeasT : MeasurableSet (fiber Z T) := S.measurableSet_of_definable hdefT
+  have hupper : PointCroftonUpperENNConst C j (fiber Z T) := by
+    rcases eq_or_ne (dim S n (fiber Z T)) ⊥ with hbot | hbot
+    · have hzero : H n j (fiber Z T) = 0 :=
+        H_eq_zero_of_dim_lt S hdefT hj hjn (by rw [hbot]; exact WithBot.bot_lt_coe j)
+      simp only [PointCroftonUpperENNConst, hzero]
+      exact bot_le
+    · obtain ⟨d, hd⟩ := WithBot.ne_bot_iff_exists.1 hbot
+      have hdj : d ≤ j := by
+        have h := hdim T
+        rw [← hd] at h
+        exact WithBot.coe_le_coe.1 h
+      exact hcrofton hj hjn hmeasT
+        (MaximalRank.proposition_5_6_unconditional S hdefT (hbdd T) hd.symm j hdj hjn)
+  have hfin : ∀ I ∈ P, (∫⁻ y : I → ℝ, (fiberCount I (fiber Z T) y : ℝ≥0∞)) ≠ ⊤ := by
+    intro I hI
+    exact fiberLintegral_ne_top_of_bounded_dim_le S hn Z hZ I hbdd
+      (fun U => by rw [(Finset.mem_powersetCard.1 hI).2]; exact hdim U) T
+  have hsumfin : (∑ I ∈ P, ∫⁻ y : I → ℝ,
+      (fiberCount I (fiber Z T) y : ℝ≥0∞)) ≠ ⊤ := ENNReal.sum_ne_top.mpr hfin
+  show (H n j (fiber Z T)).toReal ≤ _
+  calc (H n j (fiber Z T)).toReal
+      ≤ (C * ∑ I ∈ P, ∫⁻ y : I → ℝ,
+          (fiberCount I (fiber Z T) y : ℝ≥0∞)).toReal :=
+        ENNReal.toReal_mono (ENNReal.mul_ne_top hC hsumfin) hupper
+    _ = C.toReal * (∑ I ∈ P, ∫⁻ y : I → ℝ,
+          (fiberCount I (fiber Z T) y : ℝ≥0∞)).toReal := ENNReal.toReal_mul
+    _ = C.toReal * ∑ I ∈ P, fiberIntegral I (fiber Z T) := by
+        rw [ENNReal.toReal_sum (fun I hI => hfin I hI)]
+        rfl
+    _ ≤ C.toReal * ∑ I ∈ P, E I * volume.real (I.restrict '' fiber Z T) := by
+        gcongr with I hI
+        exact hE I hI T
+    _ = ∑ I ∈ P, (C.toReal * E I) * volume.real (I.restrict '' fiber Z T) := by
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun I _ => by ring
+
+#print axioms lemma_5_8_of_pointCroftonUpperENNConst
 
 #print axioms lemma_5_8_two_of_pointCroftonUpperENNConst
 
