@@ -2196,3 +2196,30 @@ re-audited.)
 A second file submitted with m4 (`LowDimensionalHFinite.lean`) was not landed: its `j ≤ 1` case is
 the landed `boundedDefinableHFinite_at_most_one`, its `j ≤ 2, n ≤ 3` case is weaker than the landed
 `boundedDefinableHFinite_of_ambient_le_three`, and its `n ≤ j` case is trivial.
+
+### §5ab addendum 4 (2026-12-09, seventh §6 submission): the dimension residual, honestly restated
+
+The false literal `DimImageLowerBound` is now separated from its repair, and the reduction is no
+longer vacuous.
+
+* `Section3/DimImagePos.lean` — `DimImageLowerBoundPos S`: the same cell-image lower bound **with
+  the paper's `0 < k` on the target dimension**, plus `dimImageLowerBoundPos_index_zero`
+  (the `e = 0` case the false boundary hid).  `DimImageLowerBound` itself stays in the tree only as
+  the refuted literal form, with the refutation in `Section3/DimImageRefutation.lean`.
+* `Section6/OrthogonalReduction.lean` — `orthogonalDimensionReflection_of_dimImageLowerBoundPos`:
+  `DimImageLowerBoundPos S → OrthogonalDimensionReflection S n j`, for every `n`, `j`
+  (`n = 0` trivial because `dim S 0 A = ⊥`).  This replaces the earlier landing, whose hypothesis
+  was the refuted all-`k` form and which was therefore vacuously true.  So §6's dimension input is
+  now the true statement, and one proof of it disposes of Lemma 3.8 (iv) as well.
+* `Section6/OrthogonalLowDim.lean` — unconditional cases of the residual itself, for arbitrary `A`:
+  `orthogonalDimensionReflection_zero_index` (`j = 0`, every `n`),
+  `orthogonalDimensionReflection_pred` (`j = n - 1`, every `n`), and hence
+  `orthogonalDimensionReflection_two` and `orthogonalDimensionReflection_ambient_le_two` (every
+  `n ≤ 2`, every `j`).  Reusable by-products: `IsCell.index_eq_zero_of_finite`,
+  `finite_of_dim_le_zero` (a definable set of dimension `≤ 0` is finite, via the unconditional cell
+  decomposition), `dim_of_isOpen_definable` (a nonempty definable open set has full dimension) and
+  `isOpen_endApply_image`.
+
+The first case of the dimension residual that is not settled is `n = 3`, `j = 1`: there, a cell of
+index `1` and its orthogonal image both have intermediate dimension, so neither the finiteness
+argument (`j = 0`) nor the openness argument (`j = n - 1`) applies.

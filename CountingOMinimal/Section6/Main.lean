@@ -3,6 +3,7 @@ Copyright: TBD (the repository has no licence or copyright holder yet).
 -/
 import CountingOMinimal.Section6.Proposition
 import CountingOMinimal.Section6.OrthogonalReduction
+import CountingOMinimal.Section6.OrthogonalLowDim
 import CountingOMinimal.Section6.HFinite
 import CountingOMinimal.Section6.MCellFinite
 import CountingOMinimal.Section6.DerivativeCharts
@@ -14,8 +15,12 @@ import CountingOMinimal.Section6.CellMeasureReduction
 and the paper's Lemmas 5.8 and 5.4.
 
 The first residual, `OrthogonalDimensionReflection`, is itself reduced in
-`OrthogonalReduction.lean` to `DimImageLowerBound S` — the single missing statement of the
-corrected Lemma 3.8 (iv) — together with the definability of a fixed matrix action.  The second,
+`OrthogonalReduction.lean` to the *positive-target* cell-image lower bound
+`DimImageLowerBoundPos` — the corrected form of the missing half of Lemma 3.8 (iv); the literal
+all-`k` form `DimImageLowerBound` is false at `k = 0` (`Section3/DimImageRefutation.lean`) — together
+with the definability of a fixed matrix action.  `OrthogonalLowDim.lean` proves the residual
+outright at `j = 0` and at `j = n - 1` in every ambient dimension, and in every ambient dimension
+`n ≤ 2` for all `j`.  The second,
 `BoundedDefinableHFinite`, is assembled in `HFinite.lean` from a cell decomposition: it follows
 from §5's `BoundedCellExactRectifiable` (in particular from the finite Lipschitz chart property),
 it is *unconditional* for `j ≤ 1`, and for `j ≤ 2` it follows from the 2-cell `H²`-finiteness of
@@ -33,5 +38,6 @@ modulo null sets; the same input gives Proposition 5.6.
 
 #print axioms CountingOMinimal.lemma_6_2_bounded
 #print axioms CountingOMinimal.proposition_6_1_of_dim_iso
-#print axioms CountingOMinimal.orthogonalDimensionReflection_of_dimImageLowerBound
+#print axioms CountingOMinimal.orthogonalDimensionReflection_of_dimImageLowerBoundPos
+#print axioms CountingOMinimal.orthogonalDimensionReflection_ambient_le_two
 #print axioms CountingOMinimal.boundedDefinableHFinite_at_most_one

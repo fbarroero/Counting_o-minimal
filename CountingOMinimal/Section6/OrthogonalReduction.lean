@@ -2,6 +2,7 @@
 Copyright: TBD (the repository has no licence or copyright holder yet).
 -/
 import CountingOMinimal.Section6.Twisted
+import CountingOMinimal.Section3.DimImagePos
 import CountingOMinimal.Section6.Core
 
 /-!
@@ -85,9 +86,33 @@ theorem orthogonalDimensionReflection_of_dimImageLowerBound
   have himage : endApply φ '' C ⊆ endApply φ '' A := Set.image_mono hCA
   exact_mod_cast hlower.trans ((dim_mono himage).trans hdim)
 
+/-- **The orthogonal residual from the corrected cell-image lower bound.**
+
+`DimImageLowerBound` (the literal all-`k` form) is false at `k = 0` — see
+`Section3/DimImageRefutation.lean` — so the honest reduction uses the positive-target form
+`DimImageLowerBoundPos`.  The case `n = 0` is trivial because `dim S 0 A = ⊥`. -/
+theorem orthogonalDimensionReflection_of_dimImageLowerBoundPos
+    (S : OMinStructure) (h : DimImageLowerBoundPos S) (n j : ℕ) :
+    OrthogonalDimensionReflection S n j := by
+  rcases Nat.eq_zero_or_pos n with hn0 | hn
+  · subst hn0
+    intro A φ _hφ _hdim
+    rw [dim_space_zero]
+    exact bot_le
+  · intro A φ hφ hdim
+    rw [dim_le_iff]
+    intro C e hC hCA
+    have hCdef : S.IsDefinableOn C (endApply φ) :=
+      lemma_3_8_ii_proof S (isDefinableOn_endApply S φ) (IsCell.nonempty hC)
+        (IsCell.definable S hC) (Set.subset_univ C)
+    have hinj : InjOn (endApply φ) C :=
+      (injective_endApply_of_mem_orthogonalGroup hφ).injOn
+    have hlower : (e : WithBot ℕ) ≤ dim S n (endApply φ '' C) :=
+      h hn C e hC (endApply φ) hCdef hinj
+    exact_mod_cast hlower.trans ((dim_mono (image_mono hCA)).trans hdim)
+
 end
 end CountingOMinimal
 
 #print axioms CountingOMinimal.definable_graphOf_endApply
-#print axioms CountingOMinimal.isDefinableOn_endApply
-#print axioms CountingOMinimal.orthogonalDimensionReflection_of_dimImageLowerBound
+#print axioms CountingOMinimal.orthogonalDimensionReflection_of_dimImageLowerBoundPos
