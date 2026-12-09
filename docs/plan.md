@@ -2378,3 +2378,29 @@ So Lemma 5.8 is now open only in the proper-codimension, exact-dimension case `1
 variations, via the one-variable monotonicity theorem) and `j = n - 1` (codimension one: the graph
 area element bounded by the cofactors), while two others continue on the general single-chart bound
 and the Banach-indicatrix route.
+
+### §5ad addendum: (5.2) is proved in every dimension; Lemma 5.8 reduces to Federer's upper half
+
+`Section5/Equation52.lean` (swarm `smxg3ka6q`, m4, landed and axiom-audited):
+
+* `eq_5_2_proved` — **equation (5.2) verbatim, every `m, n, j`**: for each `j`-subset `I` there is a
+  constant `E_I` with `∫ N(π_I|Z_T, y) dL^j y ≤ E_I · Vol_j(π_I(Z_T))` uniformly in `T`.  The proof
+  is the paper's: Corollary 3.13's parametrised uniform bound on the component multiplicity, the a.e.
+  identification of actual and component multiplicity (from unconditional cell rectification), then
+  integration.  The statement layer's `eq_5_2` is still `sorry` only because `Section5Area.lean` and
+  the proof file share the definitions `fiberIntegral`/`fiberCount`; discharging it needs the
+  definitions moved to a defs module first (the §5r pattern), which has not been done.
+* `lemma_5_8_of_pointCrofton` — Lemma 5.8 from the point-Crofton inequality on each fibre.
+* `RectifiablePointCroftonUpper` — **the upper half of Theorem 5.7** (Federer 3.2.27) as one `Prop`
+  about a single `(H^j,j)`-rectifiable set: no definable family, no constants, no uniformity.  This
+  is the second of the three interchangeable §5 inputs recorded in §5y.
+* `lemma_5_8_of_rectifiablePointCroftonUpper` — Lemma 5.8 in proper codimension from that upper half
+  plus rectifiability of the fibres.
+
+Together with `HigherNullity.lean` and `Lemma58Degenerate.lean`, Lemma 5.8 is now exactly:
+
+  **(Federer upper)** `RectifiablePointCroftonUpper` **+ (Prop 5.6 at `d ≤ j`) fibre rectifiability**.
+
+Since Proposition 5.6 in full is `BoundedGraphBandMeasureFinite` (§5ab addendum), the whole input
+list of §6 is now three statements: `RectifiablePointCroftonUpper`, `BoundedGraphBandMeasureFinite`
+and `DimImageLowerBoundPos`.
