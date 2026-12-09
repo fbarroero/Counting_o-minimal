@@ -43,69 +43,59 @@ variable {U V : Type*}
   [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   [MeasurableSpace U] [BorelSpace U] [MeasurableSpace V] [BorelSpace V]
 
-omit [InnerProductSpace ℝ U] [FiniteDimensional ℝ U] [InnerProductSpace ℝ V]
-  [FiniteDimensional ℝ V] in
-/-- A `K`-Lipschitz map increases the *normalised* Euclidean Hausdorff measure `μHE[d]` by at most
-the factor `K ^ d`.  Mathlib's `LipschitzOnWith.hausdorffMeasure_image_le` gives the statement for
-`μH[d]`; both sides here are the same positive multiple of it. -/
-theorem lipschitzOnWith_euclideanHausdorffMeasure_image_le_rpow {f : U → V} {s : Set U}
-    {K : ℝ≥0} (hf : LipschitzOnWith K f s) (d : ℕ) :
-    μHE[d] (f '' s) ≤ (K : ℝ≥0∞) ^ (d : ℝ) * μHE[d] s := by
-  have h := hf.hausdorffMeasure_image_le (d := (d : ℝ)) (by positivity)
-  rw [MeasureTheory.Measure.euclideanHausdorffMeasure_def,
-    MeasureTheory.Measure.euclideanHausdorffMeasure_def]
-  simp only [smul_apply]
-  calc MeasureTheory.Measure.addHaarScalarFactor (volume : Measure (EuclideanSpace ℝ (Fin d)))
-        μH[d] * μH[d] (f '' s)
-      ≤ MeasureTheory.Measure.addHaarScalarFactor (volume : Measure (EuclideanSpace ℝ (Fin d)))
-          μH[d] * ((K : ℝ≥0∞) ^ (d : ℝ) * μH[d] s) := by gcongr
-    _ = (K : ℝ≥0∞) ^ (d : ℝ) *
-          (MeasureTheory.Measure.addHaarScalarFactor (volume : Measure (EuclideanSpace ℝ (Fin d)))
-            μH[d] * μH[d] s) := by
-        rw [mul_left_comm]
+section Generic
 
-omit [InnerProductSpace ℝ U] [FiniteDimensional ℝ U] [InnerProductSpace ℝ V]
-  [FiniteDimensional ℝ V] in
-/-- The `ℕ`-power form of `lipschitzOnWith_euclideanHausdorffMeasure_image_le_rpow`, which is the
-shape in which the estimates are used. -/
-theorem lipschitzOnWith_euclideanHausdorffMeasure_image_le {f : U → V} {s : Set U} {K : ℝ≥0}
-    (hf : LipschitzOnWith K f s) (d : ℕ) :
-    μHE[d] (f '' s) ≤ (K : ℝ≥0∞) ^ d * μHE[d] s := by
-  simpa only [ENNReal.rpow_natCast] using lipschitzOnWith_euclideanHausdorffMeasure_image_le_rpow hf d
+variable {E F G : Type*}
+  [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
+  [NormedAddCommGroup G] [NormedSpace ℝ G]
 
-omit [FiniteDimensional ℝ V] in
-/-- **Area bound near a linear map.**  If `f` is approximated on `s` up to `δ` by a linear map `A`
-with `‖x‖ ≤ K ‖A x‖`, then the normalised `dim U`-Hausdorff measure of `f '' s` is at most
-`(1 + δ K) ^ (dim U)` times `A.normDet · volume s`.  This is the quantitative form of "a Lipschitz
-map is area-bounded by the Jacobian of its linearisation" and the pointwise input of Federer's
-3.2.27 upper bound. -/
-theorem ApproximatesLinearOn.euclideanHausdorffMeasure_image_le {f : U → V} {A : U →L[ℝ] V}
-    {s : Set U} {δ K : ℝ≥0} (hf : ApproximatesLinearOn f A s δ) (hA : AntilipschitzWith K A) :
-    μHE[finrank ℝ U] (f '' s) ≤
-      ((1 + δ * K) ^ finrank ℝ U : ℝ≥0) * (ENNReal.ofReal A.normDet * volume s) := by
-  classical
-  set g : V → V := f ∘ Function.invFun A with hg_def
-  have hg (x : U) : g (A x) = f x := by
-    simp only [hg_def, Function.comp_apply]
-    rw [Function.leftInverse_invFun hA.injective x]
-  have himage : f '' s = g '' (A '' s) := by
-    rw [image_image]
-    simp only [hg]
-  have hlip : LipschitzOnWith (1 + δ * K) g (A '' s) := by
-    refine LipschitzOnWith.of_dist_le_mul ?_
-    rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-    have hxy : ‖x - y‖ ≤ K * ‖A x - A y‖ := by
-      simpa [dist_eq_norm] using hA.le_mul_dist x y
-    rw [hg, hg, dist_eq_norm, dist_eq_norm, NNReal.coe_add, NNReal.coe_one, NNReal.coe_mul]
-    calc ‖f x - f y‖ = ‖(A x - A y) + (f x - f y - A (x - y))‖ := by rw [map_sub]; abel_nf
-      _ ≤ ‖A x - A y‖ + ‖f x - f y - A (x - y)‖ := norm_add_le _ _
-      _ ≤ ‖A x - A y‖ + δ * (K * ‖A x - A y‖) := by
-          gcongr
-          exact (hf x hx y hy).trans (by gcongr)
-      _ = (1 + δ * K) * ‖A x - A y‖ := by ring
-  rw [himage, ENNReal.coe_pow,
-    ← (A : U →ₗ[ℝ] V).euclideanHausdorffMeasure_image_eq_normDet_mul_volume]
-  exact lipschitzOnWith_euclideanHausdorffMeasure_image_le (d := finrank ℝ U) hlip
+/-- A `δ`-approximation by an antilipschitz linear map is injective as soon as `δ K < 1`: the
+linearisation keeps the points apart.  This is the computation that turns an injective derivative
+into injectivity on a piece of the linearisation partition. -/
+theorem ApproximatesLinearOn.injOn {f : E → F} {A : E →L[ℝ] F} {s : Set E} {δ K : ℝ≥0}
+    (hf : ApproximatesLinearOn f A s δ) (hA : AntilipschitzWith K A) (hδK : δ * K < 1) :
+    InjOn f s := by
+  intro x hx y hy hxy
+  have h1 : ‖x - y‖ ≤ (K : ℝ) * ‖A (x - y)‖ := by
+    simpa [dist_eq_norm] using hA.le_mul_dist x y
+  have h2 : ‖A (x - y)‖ ≤ (δ : ℝ) * ‖x - y‖ := by
+    have h := hf x hx y hy
+    rw [hxy, sub_self, zero_sub, norm_neg] at h
+    exact h
+  have h3 : ‖x - y‖ ≤ (K : ℝ) * ((δ : ℝ) * ‖x - y‖) :=
+    h1.trans (mul_le_mul_of_nonneg_left h2 (by positivity))
+  have hlt : (K : ℝ) * (δ : ℝ) < 1 := by
+    have hc : ((δ * K : ℝ≥0) : ℝ) < 1 := by exact_mod_cast hδK
+    push_cast at hc
+    linarith
+  have hzero : ‖x - y‖ = 0 := by nlinarith [norm_nonneg (x - y)]
+  exact sub_eq_zero.mp (norm_eq_zero.mp hzero)
+
+/-- Composing a `δ`-approximation with a continuous linear map keeps it an approximation, with
+constant `‖B‖ δ`. -/
+theorem ApproximatesLinearOn.comp_linearMap {f : E → F} {A : E →L[ℝ] F} {s : Set E} {δ : ℝ≥0}
+    (hf : ApproximatesLinearOn f A s δ) (B : F →L[ℝ] G) :
+    ApproximatesLinearOn (fun x => B (f x)) (B.comp A) s (‖B‖₊ * δ) := by
+  intro x hx y hy
+  have h : ‖f x - f y - A (x - y)‖ ≤ (δ : ℝ) * ‖x - y‖ := hf x hx y hy
+  have hB : ‖B (f x - f y - A (x - y))‖ ≤ ‖B‖ * ‖f x - f y - A (x - y)‖ := B.le_opNorm _
+  have heq : B (f x) - B (f y) - (B.comp A) (x - y) = B (f x - f y - A (x - y)) := by
+    simp only [map_sub, ContinuousLinearMap.comp_apply]
+  have hcast : ((‖B‖₊ * δ : ℝ≥0) : ℝ) = ‖B‖ * (δ : ℝ) := NNReal.coe_mul ..
+  rw [heq, hcast]
+  calc ‖B (f x - f y - A (x - y))‖ ≤ ‖B‖ * ‖f x - f y - A (x - y)‖ := hB
+    _ ≤ ‖B‖ * ((δ : ℝ) * ‖x - y‖) := mul_le_mul_of_nonneg_left h (norm_nonneg B)
+    _ = ‖B‖ * (δ : ℝ) * ‖x - y‖ := by ring
+
+/-- Injectivity of the projection composed with a linear map forces the composed map to be injective
+on a piece where it is approximated by that linear map with small relative error. -/
+theorem ApproximatesLinearOn.injOn_comp {f : E → F} {A : E →L[ℝ] F} {s : Set E} {δ : ℝ≥0}
+    (hf : ApproximatesLinearOn f A s δ) (B : F →L[ℝ] G) (K : ℝ≥0)
+    (hK : AntilipschitzWith K (B.comp A)) (hδK : (‖B‖₊ * δ) * K < 1) :
+    InjOn (fun x => B (f x)) s :=
+  ApproximatesLinearOn.injOn (ApproximatesLinearOn.comp_linearMap hf B) hK hδK
+
+end Generic
 
 end
 
