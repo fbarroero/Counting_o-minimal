@@ -2700,3 +2700,21 @@ along a route independent of `DimImageLowerBoundPos`, kept the way the two Minko
 * `orthogonalDimensionReflection_proved` — the residual.
 
 Reusable: `H_cell_ne_zero` and the active-coordinate charts.
+
+### §5ah addendum 3: a second, graph-decomposition proof of `DimImageLowerBoundPos` (2026-12-09)
+
+`Section6/DimImageGraph.lean` (swarm `smxg5brd1`, m4) proves `DimImageLowerBoundPos S` along a route
+independent of Coste's interior-image lemma, kept like the two Minkowski proofs:
+
+* `exists_cell_fst_image_of_subset_graphOnSet` — a cell inside a graph projects to a domain cell of
+  the same index;
+* **`exists_cell_index_ge_of_finite_cover`** — a cell of index `e` admits no finite cover by cells of
+  lower index (the load-bearing combinatorial fact);
+* `exists_cell_index_ge_of_subset_graphOnSet_cell` — so a cell inside the graph of an injection gives
+  an image cell of index `≥ e`;
+* `CoordinateSwapDimLower`, `coordinateSwapDimLower_proved` — the block swap, by the Hausdorff-measure
+  argument of `Section6/OrthogonalMeasure.lean`;
+* `dimImageLowerBoundPos_graphDecomposition` — the theorem.
+
+The tree now carries **two independent proofs** of van den Dries 4.1.3(iv) in the positive-target form
+(`Section6/DimImageFull.lean` and `Section6/DimImageGraph.lean`).
