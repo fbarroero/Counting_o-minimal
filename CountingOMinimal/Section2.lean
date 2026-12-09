@@ -44,10 +44,11 @@ all of them.
   cross-checks;
 * `Glue` — the §2 glue that reduces Lemma 2.2 to a Minkowski bound on the sublattice `Λ_I`;
 * `Lemma22Reduction`, `BallVolume`, `FoldingCore`, `AdaptedBasis`, `MinkowskiSharp`,
-  `MinkowskiGeneralBody`, `Blichfeldt` — Minkowski's second theorem with the **sharp** constant, by
-  Davenport's folding argument, and what follows from it: `minkowskiSharp`, the general-body form,
-  Blichfeldt and Minkowski's first theorem, and the equivalence between Lemma 2.2 and the sharp
-  product bound;
+  `MinkowskiSecondUpper`, `MinkowskiSecondLower`, `MinkowskiFirst` — Minkowski's second theorem
+  with **both** sharp constants, by Davenport's folding argument and by the weighted
+  cross-polytope, and what follows from it: `minkowskiSharp`, the general convex-body form in each
+  direction, Minkowski's first theorem, and the equivalence between Lemma 2.2 and the sharp product
+  bound;
 * `Lemma22LowDimension` — the unconditional cases of Lemma 2.2 for `j ≤ 4` and in full for `n ≤ 5`,
   from a sharpened rounding constant;
 * `Chain` — the numerical chain to the paper's error term, including the uniform-over-a-family
