@@ -2166,3 +2166,33 @@ still open, where the concrete missing statement is the bounded graph-cell `H²`
 A duplicate submission (swarm `smxg23hjr`, m3) re-proved the already-landed `j ≤ 1` case and the
 `n ≤ 3` case in a weaker form; it was rejected as duplicated, with the open `j = 2`, `n ≥ 4` case
 as the redirection.  Nothing from it was landed.
+
+### §5ab addendum 3 (2026-12-09, fifth and sixth §6 submissions): the input set is minimal
+
+Two more reductions, both landed and axiom-clean, shrink §6's finiteness input to its minimal form.
+
+**Rectification is free; only finiteness is missing.** `Section6/CellMeasureReduction.lean`
+(swarm `smxg23hjr`, m4) first proves `isJRectifiableModuloNull_cell_allC1` — every cell is
+rectifiable modulo `H^d`-null sets, from the completed C¹ ladder (`c1RefinedBase_pos_all_proved`) —
+and then `boundedCellExactRectifiable_of_cellMeasureFinite_allC1`: since `IsJRectifiableModuloNull`
+lacks only the exact-measure clause, **`BoundedCellExactMeasureFinite S` upgrades to
+`BoundedCellExactRectifiable S` with no Lipschitz-cover input at all**.  Consequences:
+`boundedDefinableHFinite_of_cellExactMeasureFinite_allC1` (§6's residual),
+`boundedCellExactMeasureFinite_of_positiveProper_allC1` (indices `0` and `n` discharged, so only
+positive proper cells are needed), and `proposition_5_6_of_cellMeasureFinite_allC1` (Proposition 5.6
+from the same input).  So §6's finiteness residual and §5's Proposition 5.6 now have *one* common
+geometric input: finite `H^d` of a bounded positive-proper `d`-cell.
+
+**Bounded derivative suffices, not Lipschitz.** `Section6/DerivativeCharts.lean` (swarm
+`smxg23hjr`, m5) defines `FiniteC1DerivativeCellChartsFromTwo` — finite exact C¹ charts with a
+uniform bound on `fderivWithin`, on measurable bounded *non-convex* domains, only for bounded cells
+of index `2 ≤ d < n` — and proves
+`boundedDefinableHFinite_of_finiteC1DerivativeCellChartsFromTwo`.  This is strictly weaker than the
+Lipschitz-chart input of `Section5/FiniteCharts.lean`, and it is what the M-cell/flatness theorem of
+Fornasiero–Vasquez Rifo supplies.  (The member's verbatim copy of the cell assembly was dropped in
+landing in favour of `H_ne_top_of_dim_le_of_cell_rectification`; the edited file was recompiled and
+re-audited.)
+
+A second file submitted with m4 (`LowDimensionalHFinite.lean`) was not landed: its `j ≤ 1` case is
+the landed `boundedDefinableHFinite_at_most_one`, its `j ≤ 2, n ≤ 3` case is weaker than the landed
+`boundedDefinableHFinite_of_ambient_le_three`, and its `n ≤ j` case is trivial.
