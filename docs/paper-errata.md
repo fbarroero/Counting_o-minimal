@@ -1,10 +1,10 @@
 # Errors found in Barroero–Widmer, *Counting Lattice Points and O-Minimal Structures*
 
-Consolidated list, at commit `541626c`. Every paper item except the four `sorry`s
-(`theorem_3_10`, `corollary_3_11`, `theorem_5_7`, the semialgebraic `theorem_1_3`) is
-formalized; `theorem_1_3_unconditional` is proved. This file separates what is wrong **in the
+Consolidated list, at commit `2207831`. Every paper item except the three `sorry`s
+(`theorem_3_10`, `corollary_3_11`, the semialgebraic `theorem_1_3`) is formalized;
+`theorem_1_3_unconditional` is proved. This file separates what is wrong **in the
 paper** from what was wrong **in our own statement layer**, because the two have been confused
-in status reports before. Sources: `docs/plan.md` §5ag, §5as, §5t, §5ap, §5e, §5p and the
+in status reports before. Sources: `docs/plan.md` §5ag, §5as, §5av, §5t, §5ap, §5e, §5p and the
 docstrings of `Section3.lean`, `Section5Sets.lean`, `Section5Area.lean`, `Section6.lean`.
 
 ## A. Statements that are false as printed
@@ -17,10 +17,13 @@ sets cover `A` up to an `H^j`-null set and `H^j(A) < ∞`. It does not require `
 (the diagonal map is Lipschitz on the bounded set `V`), `H^1(A) = √2 · H^1(V) > 0`, while both
 coordinate multiplicity functions are indicators of inner-null sets, so both integrals in the
 statement are `0`. In Lean this is exactly the behaviour of `∫⁻` on a non-measurable function (the
-inner integral). Repair: `theorem_5_7` now carries `(hAmeas : MeasurableSet A)`. Status: the
-**upper** half, which is the only half the paper uses, is proved with Federer's sharp constant `1`
-for measurable sets (`Section5/FedererSharp.lean`, independent proof with constant `9` in
-`Section5/FedererMain.lean`); the lower half is not proved anywhere. The same defect, machine
+inner integral). Repair: `theorem_5_7` now carries `(hAmeas : MeasurableSet A)`. Status: **both
+halves are proved, and Theorem 5.7 is closed.** The upper half, which is the only half the paper
+uses, with Federer's sharp constant `1` (`Section5/FedererSharp.lean`, independent proof with
+constant `9` in `Section5/FedererMain.lean`); the lower half `(∑ a_I²)^{1/2} ≤ H^j(A)`
+(`Section5/FedererLowerHalf.lean`, independent proof in `Section5/FedererLowerHalfAlternate.lean`);
+and the real-valued assembly, including the finiteness `∑_I a_I(A) < ⊤` that `toReal` needs, in
+`Section5/Theorem57.lean` (plan §5av). The same defect, machine
 checked: `Section5/CroftonCounterexample.lean` refutes the unrestricted coordinate Crofton bound
 with a Vitali square. The diagonal witness for Theorem 5.7 itself is a paper argument recorded in
 `Section5/FedererCrofton.lean`'s docstring, not a Lean theorem.
@@ -45,8 +48,9 @@ first applied.
 ## B. Proof-level findings
 
 **B1. Theorem 5.7's lower bound is cited, not proved.** `(Σ_{|I|=j} a_I(A)²)^{1/2} ≤ H^j(A)` is
-part of the quoted Federer theorem and the paper never uses it. We did not formalize it either.
-Reported as unverified, not as wrong.
+part of the quoted Federer theorem and the paper never uses it; the paper cites it rather than
+deriving it. It is now formalized here (`Section5/FedererLowerHalf.lean`, plan §5av), so this is a
+gap in the paper's exposition only, not in what it proves.
 
 **B2. Federer's affine reduction cannot be run by "pick the dominant minor and invert".** A nonzero
 Jacobian determinant, or a constant-sign nonzero minor, does **not** give injectivity of the

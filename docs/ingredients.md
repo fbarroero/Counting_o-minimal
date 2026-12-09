@@ -14,10 +14,9 @@ about this repository (§5) come from an actual build at the pin.
 > an arbitrary o-minimal structure, with no hypothesis beyond the paper's own, and
 > `theorem_1_3_ominimal` is the same statement carrying the paper's `ReparameterizationHypothesis`,
 > which it does not use. **Pila–Wilkie is used nowhere**: §3's cell decomposition, §5's
-> rectifiability and Crofton material and §6 are proved without it. Four declarations remain
-> `sorry`ed — `theorem_3_10` and `corollary_3_11` (Pila–Wilkie, deliberately unformalized),
-> `theorem_5_7` (statement repaired to carry Federer's measurability hypothesis; its upper half is
-> proved in `ℝ≥0∞` form with constant `1`) and the purely semialgebraic `theorem_1_3` (reduced to
+> rectifiability and Crofton material and §6 are proved without it. Three declarations remain
+> `sorry`ed — `theorem_3_10` and `corollary_3_11` (Pila–Wilkie, deliberately unformalized) and
+> the purely semialgebraic `theorem_1_3` (reduced to
 > `Nonempty OMinStructure`, i.e. Tarski–Seidenberg) — and none is used by `theorem_1_3_unconditional`.
 > The items of §2 below that this file once listed as gaps are all closed in house: Lemma 2.2 with
 > the paper's constant, Cassels' Lemma 8, Minkowski's second theorem two-sided for a general convex
@@ -194,8 +193,9 @@ Greedy successive minima and the weak form of Minkowski's second theorem for `�
   Yomdin–Gromov algebraic lemma.
 - Any formalization of the Federer projection/area inequality 3.2.27 (Thm 5.7) *as stated*.
   The multiplicity area formula it rests on does now exist, in TauCeti (§1.4). In this repository
-  the **upper** half of 3.2.27 is proved with the sharp constant `1`, for measurable rectifiable
-  sets and in `ℝ≥0∞` form (`Section5/FedererSharp.lean`); the lower half is not.
+  3.2.27 is now **proved in full**: both halves, with the sharp constant `1` in the upper half, and
+  the `ℝ`-valued form (`theorem_5_7`, from `Section5/Theorem57.lean`). Elsewhere in the literature
+  it is quoted, not formalized.
 - Mathlib content on o-minimal structures, semialgebraic sets, cells, rectifiability, coarea.
   (No file in Mathlib mentions `semialgebraic`, `o-minimal`, `rectifiab*` or `coarea`.)
 
@@ -217,7 +217,7 @@ Line numbers are the paper's; `§` are its sections. "here" means proved in this
 | Lemma 3.1 | closure properties of definable sets | ✅ | here: `Section3/Elementary.lean`, imported by `Section3.lean` |
 | Thm 3.6 | cell decomposition | ✅ | here, in **both** forms and every dimension: the adapted `IsCellPartitionAdapted` form (`Section3/CR/Main.lean`, `theorem36Hypothesis_unconditional`) and the paper-literal `IsDecomposition` form (`Section3/LiteralDecomposition.lean`) |
 | Def 3.7, Lemma 3.8 | cells, dimension, invariance of dimension | ✅ | here: `Section3/Cells.lean`, `Section3/DimCell.lean`. Lemma 3.8 (iv) needed `0 < n`, `0 < k`; a refutation of the literal form is kept beside the proof |
-| **Thm 3.10** | **Pila–Wilkie `p`-parameterization** | ❌ | nothing anywhere, and nothing needs it: `theorem_3_10` is one of the four `sorry`s |
+| **Thm 3.10** | **Pila–Wilkie `p`-parameterization** | ❌ | nothing anywhere, and nothing needs it: `theorem_3_10` is one of the three `sorry`s |
 | **Cor 3.11** | Lipschitz parameterization of a bounded definable set | ❌ | not formalized (`corollary_3_11` is a `sorry`). The tree's `ReparameterizationHypothesis` states it; §5's central finding is that Proposition 5.6, and with it Theorem 1.3, does not need it |
 | Prop 3.12, **Cor 3.13** | fibers of a decomposition are cells; uniform bound `M_S` on cells/components in fibers | ✅ | here: `Section3/Prop312.lean`, `Section3/Corollary313.lean`, both clauses, with Theorem 3.6 as the only input |
 | Prop 3.14 | definable Skolem functions ("definable choice") | ✅ | here: `Section3/Prop314.lean`, both clauses, from the axioms |
@@ -236,13 +236,13 @@ Line numbers are the paper's; `§` are its sections. "here" means proved in this
 | **Lemma 5.3** | `Vol(bd A) = 0`, `Vol(int A) = Vol(A) = Vol(cl A)` | ✅ | here: `Section5/FrontierNull.lean` |
 | Lemma 5.4 | `V_j(cl Z_T) = V_j(Z_T)` | ✅ | here: `Section5/FrontierNull.lean`, `Section5/Lemma54Projections.lean` |
 | Def 5.5, **Prop 5.6** | `j`-rectifiability, `(H^j,j)`-rectifiability of bounded definable sets | ✅ | here, **without Pila–Wilkie**: `proposition_5_6_unconditional` (`Section5/CompleteFinitenessGeneral.lean`), from cell decomposition, `C¹`-locus density and Sard nullity |
-| **Thm 5.7** | Federer 3.2.27: `(Σ_I a_I²)^{1/2} ≤ H^j(A) ≤ Σ_I a_I`, `a_I = ∫ N(π_I\|A,y) dy` | 🟡 | the upper half with the sharp constant `1` for measurable rectifiable sets is proved here (`Federer.measurable_rectifiable_pointCroftonUpperENN_one`, `Section5/FedererSharp.lean`; an independent constant-9 proof in `Section5/FedererMain.lean`), in `ℝ≥0∞` form. The lower half and the passage to the `ℝ`-valued form are not proved, and the statement needed Federer's measurability hypothesis added |
+| **Thm 5.7** | Federer 3.2.27: `(Σ_I a_I²)^{1/2} ≤ H^j(A) ≤ Σ_I a_I`, `a_I = ∫ N(π_I\|A,y) dy` | ✅ | here, both halves and the `ℝ`-valued form: `theorem_5_7` (`Section5/Theorem57.lean`). Upper half with the sharp constant `1` for measurable rectifiable sets (`Federer.measurable_rectifiable_pointCroftonUpperENN_one`, `Section5/FedererSharp.lean`; independent constant-9 proof in `Section5/FedererMain.lean`); lower half `(Σ_I a_I²)^{1/2} ≤ H^j` in `Section5/FedererLowerHalf.lean` (independent proof in `Section5/FedererLowerHalfAlternate.lean`); the finiteness `Σ_I a_I < ⊤` that `toReal` needs is derived in `Theorem57.lean`. The statement needed Federer's measurability hypothesis added |
 | **Lemma 5.8** | `H^j(S_a) ≤ Σ_I E_I·Vol_j(π_I(S_a))` | ✅ | here: `Section5/GeneralCrofton.lean` (`lemma_5_8_unconditional`), with four independent proofs in total (dominant-minor atlas, shell exhaustion, uniform point fibres, measurable rectification) and the cell-level sharp form `cellPointCroftonUpperENN_unconditional` |
 | §6 | `O_n(ℝ) ⊂ ℝ^{n²}` is compact and semialgebraic; `(φ,x) ↦ φ x` definable | ✅ | here: both definability facts in `Section3/Section6Definability.lean` (imported by `Section6.lean`, which no longer `sorry`s them). The `sup` over `φ ∈ O_n(ℝ)` in (6.3) is handled through `orthSupH` with an explicit boundedness argument (`Section6/Geometry.lean`), not by appealing to compactness of `O_n(ℝ)` — no `IsCompact (orthogonalGroup n)` is stated anywhere in the tree |
 | **Lemma 6.2** | definable section of `{(φ,T,y) : y ∈ φ(Z_T)}` with `dim ≤ j` and `V'_j ≤ sup_φ H^j` | ✅ | here: `Section6.lean` (`lemma_6_2`, `Section6/Unconditional.lean`). It carries `BoundedFibers Z`, the paper's own hypothesis in force there; without it the statement is false for the paper's construction (`Section6/Counterexample.lean`) |
 | **Prop 6.1** | `V'_j(cl Z_T) ≤ B_Z·V_j(Z_T)` | ✅ | here: `Section6.lean` (`proposition_6_1`), in the paper's quantifier order — one constant, uniform in `T` |
 | §7 | the reduction `Z_T → cl(Z_T)`, `bd(Z_T)` and the final assembly | ✅ | here: `Section7/ClosedFibres.lean`, `Section7/Reduction.lean`, over an arbitrary `OMinStructure` |
-| **Thm 1.3** | the main theorem | ✅ | here: `theorem_1_3_unconditional` (`Theorem13.lean`), no hypothesis beyond the paper's. The **purely semialgebraic** form `theorem_1_3` is the fourth `sorry`, reduced to `Nonempty OMinStructure` (Tarski–Seidenberg) by the proved `theorem_1_3_of_nonempty_structure` |
+| **Thm 1.3** | the main theorem | ✅ | here: `theorem_1_3_unconditional` (`Theorem13.lean`), no hypothesis beyond the paper's. The **purely semialgebraic** form `theorem_1_3` is one of the three `sorry`s, reduced to `Nonempty OMinStructure` (Tarski–Seidenberg) by the proved `theorem_1_3_of_nonempty_structure` |
 
 ---
 
@@ -291,14 +291,15 @@ Fourteen items, as first drawn up. Most of them are now closed; each entry says 
    presupposed: the rectification half had to be built (§5u–§5z).
 
 6. **Rectifiability of definable sets (Prop 5.6) and Federer 3.2.27 (Thm 5.7).** *Prop 5.6*:
-   **done, and without Pila–Wilkie** — `proposition_5_6_unconditional`. *Theorem 5.7*: the
-   **upper** half is done with Federer's sharp constant `1` for measurable rectifiable sets, in
-   `ℝ≥0∞` form (`Federer.measurable_rectifiable_pointCroftonUpperENN_one`,
-   `Section5/FedererSharp.lean`; an independent constant-9 proof in `Section5/FedererMain.lean`),
-   which is the half the paper uses. What is left of this item is exactly the fourth `sorry` and
-   its neighbourhood: the **lower** half `(∑_I a_I²)^{1/2} ≤ H^j(A)`, and the passage from the
-   `ℝ≥0∞` form to the `ℝ`-valued form, which needs `∑_I a_I(A) < ⊤`. The statement also needed
-   Federer's measurability hypothesis added — without it it is false. **M** for what is left.
+   **done, and without Pila–Wilkie** — `proposition_5_6_unconditional`. *Theorem 5.7*: **done in
+   full**, both halves and the `ℝ`-valued form (`theorem_5_7`, `Section5/Theorem57.lean`). The upper
+   half carries Federer's sharp constant `1` for measurable rectifiable sets
+   (`Federer.measurable_rectifiable_pointCroftonUpperENN_one`, `Section5/FedererSharp.lean`; an
+   independent constant-9 proof in `Section5/FedererMain.lean`); the lower half
+   `(∑_I a_I²)^{1/2} ≤ H^j(A)` is `Section5/FedererLowerHalf.lean` (independent proof in
+   `Section5/FedererLowerHalfAlternate.lean`); the passage to `ℝ` needed `∑_I a_I(A) < ⊤`, which
+   `Theorem57.lean` derives from the chart-level bound. The statement also needed
+   Federer's measurability hypothesis added — without it it is false. Nothing is left of this item.
 
 7. ~~**`Vol(bd A) = 0` and its consequences (Lemmas 5.3, 5.4).**~~ **Done.**
    `Section5/FrontierNull.lean` (`lemma_5_3_proved`, `lemma_5_4_closure`) and
@@ -428,15 +429,15 @@ Status as of 2026-12-09, commit `3af032e`; the finer-grained S-labels are in [pl
   `CountingOMinimal/` held the paper-literal interface and every numbered statement of the paper,
   `sorry`-ed where unproved, kept out of the root module's import cone. Most of those files now
   import their own proofs; the definitions they need were split into `Section2Defs.lean` and
-  `Section3Defs.lean`. Four statements are still `sorry`ed, all listed at the top.
+  `Section3Defs.lean`. Three statements are still `sorry`ed, all listed at the top.
 - **P1 — Theorem 1.3 conditional on Davenport. DONE.** The counting framework, `V_j`/`V'_j`, the
   `Ψ` transport and the numerical chain are proved (`section2_mainSum_bound`), and so are the
   geometric inequality (Prop 6.1, Lemma 6.2) and §7's assembly.
 - **P2 — Davenport's theorem (Thm 1.1). DONE.** See `CountingOMinimal/Davenport/`.
 - **P3 — the theorem itself. DONE, unconditionally, and without Pila–Wilkie.**
   `theorem_1_3_unconditional`: §3's cell decomposition in every dimension, Prop 5.2, 5.6,
-  Lemmas 5.3/5.4/5.8, Prop 6.1, §7. The one thing that is not done is Theorem 5.7's two
-  real-valued halves, which nothing needs.
+  Lemmas 5.3/5.4/5.8, Prop 6.1, §7. Theorem 5.7 is closed too (`Section5/Theorem57.lean`),
+  though nothing in this chain needs it.
 - **P4 — abstract o-minimal structure. DONE without the port.** The general theorem is proved, so
   there is nothing left to state conditionally; `theorem_1_3_ominimal` keeps the paper's
   `ReparameterizationHypothesis` in its statement for fidelity and does not use it.
@@ -484,7 +485,7 @@ What has actually been run, as opposed to read off a README.
   | `theorem_1_3_closed_fibres`, `theorem_1_3_of_closed_fibres` | `[propext, Classical.choice, Quot.sound]` |
   | `theorem_1_3_unconditional`, `theorem_1_3_ominimal`, `theorem_1_3_of_nonempty_structure` | `[propext, Classical.choice, Quot.sound]` |
 
-  The four statements that are still `sorry`ed report `sorryAx` instead, as they should; nothing
+  The three statements that are still `sorry`ed report `sorryAx` instead, as they should; nothing
   else in the tree does. §2's honest frontier is one named hypothesis kept on purpose — Prop 6.1's
   conclusion (`L61`) in `Section2/Chain.lean`, which `proposition_6_1` now proves and which the
   chain has not yet been rewired to use — plus the hypothesis shapes `hMin`/`hCassels`, kept
@@ -538,11 +539,11 @@ What has actually been run, as opposed to read off a README.
   need are in `Section2Defs.lean` and `Section3Defs.lean`, so that a proof file does not have to
   import the statement file that imports it.
 - Most statement files now import their proofs rather than being `sorry`-ed shells: `Section2.lean`,
-  `Section4.lean`, `Section5Sets.lean`, `Section6.lean`, `Section7.lean` and `Theorem13.lean` are
-  proved outright apart from the `theorem_1_3` `sorry`, and `Section3.lean` apart from the two
-  Pila–Wilkie items.
+  `Section4.lean`, `Section5Sets.lean`, `Section5Area.lean`, `Section6.lean`, `Section7.lean` and
+  `Theorem13.lean` are proved outright apart from the `theorem_1_3` `sorry`, and `Section3.lean`
+  apart from the two Pila–Wilkie items.
 
-The four remaining `sorry`s, by file, counted from the build's `sorry` warnings at `3af032e`:
+The three remaining `sorry`s, by file, counted from the source at `2207831`:
 
 | file | `sorry`s | what is still open |
 |---|---|---|
@@ -550,7 +551,7 @@ The four remaining `sorry`s, by file, counted from the build's `sorry` warnings 
 | `Section3.lean` | 2 | `theorem_3_10`, `corollary_3_11` (Pila–Wilkie; nothing cites them) |
 | `Section4.lean` | 0 | — Lemma 4.1 is proved |
 | `Section5Sets.lean` | 0 | — Lemma 5.1, Prop 5.2, Lemmas 5.3, 5.4, Prop 5.6 are all proved |
-| `Section5Area.lean` | 1 | `theorem_5_7` (repaired; upper half in `ℝ≥0∞` form with constant `1` is proved) |
+| `Section5Area.lean` | 0 | — Theorem 5.7, both halves and the `ℝ`-valued form (`Section5/Theorem57.lean`) |
 | `Section6.lean` | 0 | — Lemma 6.2 and Prop 6.1 are proved |
 | `Section7.lean` | 0 | — both steps are proved |
 | `Theorem13.lean` | 1 | `theorem_1_3`, the purely semialgebraic form (reduced to `Nonempty OMinStructure`) |

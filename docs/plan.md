@@ -15,21 +15,20 @@ records what TauCeti offered and why §4 changed; it is history now, since D1 we
   beyond the paper's own; `theorem_1_3_ominimal` is the same statement carrying the paper's
   `ReparameterizationHypothesis`, which it does not use. §5s–§5at below are the campaign that got
   there, and §5an is the entry that records it.
-- **Four declarations in the whole tree are `sorry`ed, and none is used by Theorem 1.3**:
+- **Three declarations in the whole tree are `sorry`ed, and none is used by Theorem 1.3**:
   `theorem_3_10` and `corollary_3_11` (Pila–Wilkie, deliberately not formalized and cited by
-  nothing), `theorem_5_7` (statement repaired to carry Federer's measurability hypothesis; the
-  upper half is proved in `ℝ≥0∞` form with constant `1`), and the purely semialgebraic
-  `theorem_1_3`, which is reduced to `Nonempty OMinStructure` (Tarski–Seidenberg) by the proved
-  `theorem_1_3_of_nonempty_structure`. Counted from the build's `sorry` warnings at `3af032e`, not
-  from a docstring grep.
-- **Every section of the paper is closed except the four items above.** §2 in full, with the
+  nothing), and the purely semialgebraic `theorem_1_3`, which is reduced to `Nonempty OMinStructure`
+  (Tarski–Seidenberg) by the proved `theorem_1_3_of_nonempty_structure`. Counted from the source at
+  `2207831` (every `sorry` term outside comments), and cross-checked against the build's `sorry`
+  warnings.
+- **Every section of the paper is closed except the three items above.** §2 in full, with the
   paper's constant `2^j/B_j` in Lemma 2.2 (it is *equivalent* to Minkowski's second theorem in
   sharp form, `Section2/Lemma22Reduction.lean`), with Cassels' Lemma 8 proved three times over and
   Minkowski II two-sided for an arbitrary convex body; §3 complete except the two Pila–Wilkie
   items, in **both** forms of Theorem 3.6 (the adapted `IsCellPartitionAdapted` form the tree
   consumes, and the paper-literal inductive `IsDecomposition` form, §5aq); §4's Lemma 4.1
-  unconditionally; §5 complete except Theorem 5.7's two real-valued halves, with Prop 5.6 proved
-  without Pila–Wilkie; §6 with zero `sorry`s; §7 closed.
+  unconditionally; §5 complete, Theorem 5.7 in its real-valued form included (§5av), with Prop 5.6
+  proved without Pila–Wilkie; §6 with zero `sorry`s; §7 closed.
 - **The statement layer is no longer a layer of shells.** The top-level files
   (`Basic.lean`, `Section2.lean` … `Section7.lean`, `Theorem13.lean`) still hold the paper's items
   with the paper's numbering in the docstring, but most of them now import their own proofs; the
@@ -3404,3 +3403,44 @@ the sharp per-piece *lower* area inequality `∫⁻ normDet (Df) ≤ H^j (f '' s
 `a_I(f '' s) = ∫⁻ |det D(σ_I ∘ f)|` (`FedererMultiplicity`), Cauchy–Binet squared
 (`LinearCrofton`), the `ℓ²` dual-norm step `√(∑ a_I²) = sup_{‖c‖≤1} ∑ c_I a_I ≤ ∫ √(∑ g_I²) = ∫ J`,
 and the assembly over the rectifiable set using `fiberCount_iUnion`.
+
+> Delivered; see §5av.  The lower half is proved and Theorem 5.7 is closed.
+
+## 5av. **Theorem 5.7 is closed** — the real-valued form of Federer 3.2.27 (2026-12-09)
+
+`theorem_5_7` was the last `sorry` in §5 and is now proved, axiom-clean
+(`[propext, Classical.choice, Quot.sound]`).  The state it was left in by §5ag addendum 3 was: the
+lower half proved in `ℝ` for measurable rectifiable sets
+(`Federer.measurable_rectifiable_sqrt_sum_sq_fiberIntegral_le`), the upper half proved in `ℝ≥0∞` with
+the sharp constant one (`Federer.measurable_rectifiable_pointCroftonUpperENN_one`), and no bridge
+between the two worlds.
+
+**What was actually missing was one finiteness fact, and the lower half supplies it.**  `Measure.real`
+is `ENNReal.toReal`, which sends `⊤` to `0`; so `toReal` cannot be applied to the upper bound
+`H^j(A) ≤ ∑_I a_I` unless `∑_I a_I(A) < ⊤`, and that is not part of `IsHJRctifiable`.  The route
+(`Section5/Theorem57.lean`):
+
+* on each chart of `exists_disjoint_regular_chart_cover_of_isHJRctifiable`, the sharp *chart-level*
+  bound `(∑_I a_I(D_q)²)^{1/2} ≤ H^j(D_q)` (in `ℝ≥0∞`, `rpow_sum_sq_fiberIntegralENNReal_ofLp_image_le`)
+  gives `a_I(D_q) ≤ H^j(D_q)` for each coordinate `I` — the `ℓ²` norm dominates each member;
+* the charts are pairwise disjoint and measurable, so `∑'_q a_I(D_q) ≤ ∑'_q H^j(D_q) = `
+  `H^j(⋃_q D_q) ≤ H^j(A) < ⊤`, and `lintegral_fiberCount_eq_tsum_of_countable_disjoint_exhaustion`
+  identifies `a_I(A)` with that series;
+* hence each `a_I(A)` and the finite sum `∑_I a_I(A)` are finite, and `ENNReal.toReal_mono` plus
+  `ENNReal.toReal_sum` turn the `ℝ≥0∞` upper half into `H^j(A) ≤ ∑_I a_I(A)` in `ℝ`.
+
+Two independent routes were open and are *not* used: going through
+`Lower.sum_fiberIntegralENNReal_ne_top_of_ennreal` (which wants an `ℝ≥0∞` lower bound at set level,
+not available as a theorem), and proving `a_I ≤ H^j(A)` per coordinate directly (which needs the area
+formula `∫ N ≤ ∫ J`).  The two halves are re-proof-checked by their own files; the finiteness above
+is the only new content, and it is 3 lemmas.
+
+**Consequences.**  §5 is complete: every item of the paper's §5 is now a theorem, with the paper's
+statements as printed except the four repaired hypotheses (Lemma 5.1's Euclidean operator norm,
+Proposition 5.2's `IsBounded A`, Lemma 3.8 (iv)'s `0 < n`, `0 < k`, Theorem 5.7's `MeasurableSet A`).
+Tree-wide `sorry`s drop from four to **three**: Pila–Wilkie's `theorem_3_10` and `corollary_3_11`,
+and the semialgebraic `theorem_1_3`.  `lake build` green at `2207831`, 18 907 jobs, 275 `.lean` files.
+
+The §5ag addendum 3 note on the 49-file `IsHJRctifiable` → `IsHJRctifiableMeas` refactor still
+stands: it was not done, and Theorem 5.7 did not need it, because the lower half is available with
+`MeasurableSet A` and `IsHJRctifiable A j` as they are.

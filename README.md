@@ -16,9 +16,9 @@ orthogonal projections onto the `j`-dimensional coordinate subspaces.
 
 ## Status
 
-`lake build` is green at commit `3af032e`: 18 889 jobs, 266 `.lean` files, about 129 000 lines,
-almost all of the jobs Mathlib. The documentation commits after it change no code — this file,
-`docs/`, and two docstrings — so that measurement still stands for the tree.
+`lake build` is green at commit `2207831`: 18 907 jobs, 275 `.lean` files, about 133 000 lines,
+almost all of the jobs Mathlib. The documentation commits after it change no code — this file and
+`docs/` — so that measurement still stands for the tree.
 
 **Theorem 1.3 is proved.** `theorem_1_3_unconditional` (`CountingOMinimal/Theorem13.lean`) is the
 paper's theorem for a definable family in an arbitrary o-minimal structure, with no hypothesis
@@ -27,11 +27,10 @@ beyond the paper's own; `theorem_1_3_ominimal` is the same statement carrying th
 path: §3's cell decomposition, §5 and §6 are proved without it, and §7's two steps are in
 `CountingOMinimal/Section7/`.
 
-**Four declarations in the tree are still `sorry`ed, and none of them is used by
+**Three declarations in the tree are still `sorry`ed, and none of them is used by
 `theorem_1_3_unconditional`**: Pila–Wilkie's `theorem_3_10` and `corollary_3_11` (deliberately not
-formalized), `theorem_5_7` (repaired statement; its upper half is proved in `ℝ≥0∞` form with the
-constant `1`), and the purely semialgebraic `theorem_1_3`, which is reduced to
-`Nonempty OMinStructure` (Tarski–Seidenberg).
+formalized) and the purely semialgebraic `theorem_1_3`, which is reduced to `Nonempty OMinStructure`
+(Tarski–Seidenberg). Every other paper item is proved, including Theorem 5.7.
 
 | paper item | state |
 |---|---|
@@ -52,7 +51,7 @@ constant `1`), and the purely semialgebraic `theorem_1_3`, which is reduced to
 | Lemmas 5.3, 5.4 (`Vol(bd A) = 0` and its consequences) | **proved** (`Section5/FrontierNull.lean`) |
 | Proposition 5.6 (rectifiability of definable sets) | **proved unconditionally** (`Section5/CompleteFinitenessGeneral.lean`), from cell decomposition and Sard nullity — Pila–Wilkie is not used |
 | Lemma 5.8 and Federer 3.2.27's upper half | **proved**: Lemma 5.8 (`Section5/GeneralCrofton.lean`, four independent proofs in all), and Federer's upper half with the sharp constant `1` for measurable rectifiable sets (`Federer.measurable_rectifiable_pointCroftonUpperENN_one`, `Section5/FedererSharp.lean`; an independent proof with constant `9` in `Section5/FedererMain.lean`) |
-| Theorem 5.7 (Federer 3.2.27) | **repaired and partly proved**: the paper's statement is false without Federer's measurability hypothesis, which `theorem_5_7` now carries. The upper half in `ℝ≥0∞` form is proved; the `sorry` covers the lower half `(∑ a_I²)^{1/2} ≤ H^j(A)` and the passage to the `ℝ`-valued form |
+| Theorem 5.7 (Federer 3.2.27) | **repaired and proved, both halves**: the paper's statement is false without Federer's measurability hypothesis, which `theorem_5_7` carries. Lower half `(∑ a_I²)^{1/2} ≤ H^j(A)` (`Federer.measurable_rectifiable_sqrt_sum_sq_fiberIntegral_le`, with an independent proof in `Section5/FedererLowerHalfAlternate.lean`), upper half with the sharp constant `1` (`Section5/FedererSharp.lean`, independent proof with constant `9` in `Section5/FedererMain.lean`), and the real-valued assembly with the finiteness `∑_I a_I(A) < ⊤` in `Section5/Theorem57.lean` |
 | §6: Lemma 6.2 and Proposition 6.1 | **proved** (`Section6/Unconditional.lean`), with no `sorry` left in `Section6.lean`. Lemma 6.2 carries `BoundedFibers Z`, the paper's own hypothesis in force at that point — without it the statement is false for the paper's construction (`Section6/Counterexample.lean`) |
 | §7: the closed-fibre case and the reduction | **proved** (`Section7/ClosedFibres.lean`, `Section7/Reduction.lean`), over an arbitrary `OMinStructure` |
 | **Theorem 1.3** | **proved** unconditionally as `theorem_1_3_unconditional`; the purely semialgebraic form `theorem_1_3` is reduced to `Nonempty OMinStructure` by the proved `theorem_1_3_of_nonempty_structure` |
@@ -61,20 +60,19 @@ constant `1`), and the purely semialgebraic `theorem_1_3`, which is reduced to
 Every declaration marked proved above prints exactly `[propext, Classical.choice, Quot.sound]`.
 They were re-checked with `#print axioms` at this commit, together with
 `theorem_1_3_unconditional`, `theorem_1_3_ominimal`, `theorem_3_6`, `corollary_3_13`,
-`lemma_4_1`, `lemma_5_1`, `proposition_5_2`, `lemma_5_3`, `lemma_5_4`, `lemma_5_8`, `lemma_6_2`,
-`proposition_6_1`, `lemma_2_1`, `lemma_2_2`, `lemma_2_4`, `exists_cassels_basis`,
+`lemma_4_1`, `lemma_5_1`, `proposition_5_2`, `lemma_5_3`, `lemma_5_4`, `lemma_5_8`, `theorem_5_7`,
+`lemma_6_2`, `proposition_6_1`, `lemma_2_1`, `lemma_2_2`, `lemma_2_4`, `exists_cassels_basis`,
 `section2_mainSum_bound_unconditional` and Davenport's theorem.
 
 ### What is still missing
 
-1. **Theorem 5.7's two real-valued halves.** The upper half is available in `ℝ≥0∞` form with
-   constant `1`, which is all the paper uses. Missing: the lower half `(∑_I a_I²)^{1/2} ≤ H^j(A)`,
-   which the paper cites and never uses, and the passage from the `ℝ≥0∞` form to the `ℝ`-valued
-   form, which needs `∑_I a_I(A) < ⊤` — true for a rectifiable `A` with `H^j(A) < ⊤`, but not
-   formalized. See [docs/plan.md](docs/plan.md) §5ag and §5as.
-2. **Pila–Wilkie** (`theorem_3_10`, `corollary_3_11`) — not formalized and not assumed anywhere.
-3. **The purely semialgebraic `theorem_1_3`** — reduced, exactly, to `Nonempty OMinStructure`
-   (Tarski–Seidenberg) by `theorem_1_3_of_nonempty_structure`.
+1. **Pila–Wilkie** (`theorem_3_10`, `corollary_3_11`) — not formalized and not assumed anywhere.
+   These are the paper's only unformalized arguments: §3's reparameterization is replaced, not
+   reproduced, everywhere it is used.
+2. **The purely semialgebraic `theorem_1_3`** — reduced, exactly, to `Nonempty OMinStructure`
+   (Tarski–Seidenberg) by `theorem_1_3_of_nonempty_structure`. This is the one substantial piece of
+   mathematics still missing from the paper's own statement of Theorem 1.3; the repo has no
+   `OMinStructure` instance at all.
 
 One refactor is deliberately not done: §2's chain still takes Proposition 6.1's estimate
 `V'_j(D) ≤ B · V_j(D)` as an explicit hypothesis `L61` (`Section2/Chain.lean`), as the paper
@@ -90,10 +88,10 @@ definitions (`Space`, `OMinStructure`, `IsCell`, `dim`, `IsParameterization`, �
 numbering.
 
 Most of the statement files now import their own proofs, so they are not `sorry`-ed shells:
-`Section2.lean`, `Section4.lean`, `Section5Sets.lean`, `Section6.lean`, `Section7.lean` and
-`Theorem13.lean` are proved outright except for the four items listed above. Two splits made that
-possible: `Section2Defs.lean` and `Section3Defs.lean` hold the definitions the proofs need, so a
-proof file no longer has to import the statement file that imports it.
+`Section2.lean`, `Section4.lean`, `Section5Sets.lean`, `Section5Area.lean`, `Section6.lean`,
+`Section7.lean` and `Theorem13.lean` are proved outright except for the three items listed above. Two
+splits made that possible: `Section2Defs.lean` and `Section3Defs.lean` hold the definitions the
+proofs need, so a proof file no longer has to import the statement file that imports it.
 
 The statements were audited line by line against the paper. **Four of them were false as our
 layer first stated them** and now carry a repaired hypothesis: Lemma 3.8 (iv) needs `0 < n`,
@@ -118,14 +116,14 @@ of `CountingOMinimal`.
       SectionN.lean            §N's statements, with their proofs imported
       Theorem13.lean           Theorem 1.3, every form
       Davenport/                5 files,   ~1 000 lines   Theorem 1.1
-      Section2/                22 files,  ~10 100 lines   sublattices, Lemma 2.4, Cassels,
+      Section2/                24 files,  ~10 300 lines   sublattices, Lemma 2.4, Cassels,
                                                           Minkowski II (both bounds, arbitrary
                                                           convex body), the chain
-      Section3/                81 files,  ~54 400 lines   cells, monotonicity, cell
+      Section3/                91 files,  ~56 900 lines   cells, monotonicity, cell
                                                           decomposition, uniform finiteness
       Section4/                 3 files,   ~1 300 lines   Lemma 4.1: the paper's route and a
                                                           cell-free route
-      Section5/               104 files,  ~50 800 lines   Hausdorff measure and dimension,
+      Section5/               113 files,  ~55 100 lines   Hausdorff measure and dimension,
                                                           rectifiability, Crofton, Federer
       Section6/                27 files,   ~6 000 lines   Lemma 6.2, Proposition 6.1,
                                                           counterexamples
@@ -136,7 +134,7 @@ of `CountingOMinimal`.
 
 Many `Section3/` and all `Section5/` files are proofs of one named residual or obstructions to a
 route that did not work. A directory's size is therefore not a measure of what remains: the honest
-ledger is the four `sorry`s above.
+ledger is the three `sorry`s above.
 
 ## Toolchain
 
