@@ -2008,3 +2008,40 @@ graph towers over curved bases, reducible to any one of (i) `C1FullCellVectorIma
 (ii) the coordinate Crofton inequality, (iii) `FiniteDefinableCellLipschitzChartsTwo`.  For general
 `d` the gap is unchanged: finiteness of `H^d` for bounded definable `d`-sets, equivalently (M-cell
 route) FVR Theorem 3.8's decomposition.
+
+## 5z. The unrestricted Crofton bound is false; definability is essential (2026-12-08)
+
+I landed `Section5/CroftonFiniteness.lean` in §5y as a single-input reduction of `d = 2`, whose input
+was the coordinate Crofton inequality for every `IsJRectifiableModuloNull` set at dimension 2.  **That
+proposition is false**, proved independently three times in the next swarm (`smxfw6llt`, members m5,
+m3, m6) and checked line by line:
+
+* `Section5/CroftonCounterexample.lean` — `not_coordinateComponentProjectionBound`.  The witness is a
+  `ℚ²`-orbit selector in the unit square: it is `IsJRectifiableModuloNull` at 2, has `H 2 2 ≠ 0`
+  (equal to volume), yet each coordinate fibre is a singleton or empty and every *measurable* subset
+  of each projection is null, so both multiplicity integrals vanish.
+
+Two structural facts came out of it:
+
+1. **`IsJRectifiable A j` is very weak when `j` is the ambient dimension**: it asks only for a
+   *bounded* domain and a Lipschitz map onto `A`, with no measurability — so every bounded set is
+   `IsJRectifiable` in its own dimension (`isJRectifiable_of_isBounded`), and every bounded planar set
+   is even a bounded Lipschitz *graph piece* at dimension 2
+   (`isBoundedLipschitzGraphPiece_of_isBounded_two`, m3).  The paper's Definition 5.5 has the same
+   weakness.  `IsHJRctifiable` (adding `H^j A ≠ ⊤`) is the notion that does work.
+2. **Definability is essential** in any Crofton-type inequality here, not cosmetic: it is exactly what
+   excludes a null set hiding inside a non-measurable witness.
+
+Consequences, landed: `Section5/MinimalCrofton.lean` (member m6) states the repaired fragments and
+proves they suffice — `BoundedDefinableDimLeTwoCoordinateComponentProjectionBound`,
+`BoundedDefinableCoordinateComponentProjectionBound`, and the minimal
+`BoundedGraphCellTwoCoordinateComponentProjectionBound` (the inequality only for bounded definable
+scalar graphs over two-cells), giving `proposition_5_6_dimension_two_of_boundedDefinableCrofton` and
+`..._of_graphCellCrofton`.  It also proves that at dimension two `IsJRectifiableModuloNull` is not an
+extra input for definable sets (`isJRectifiableModuloNull_definable_of_dim_le_two`).
+
+`Section5/CroftonFiniteness.lean`'s header is corrected in place: the stated hypothesis is false, the
+implication chain from it is vacuous, and the repaired statements are the live target.  So the honest
+list of single inputs for `d = 2` is now: the vector-valued planar `C¹` finiteness
+(`C1FullCellVectorImageTwoExactMeasureFinite`), or the coordinate Crofton inequality **for bounded
+definable sets** (minimally: for scalar graphs over two-cells).
