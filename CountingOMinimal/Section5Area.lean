@@ -91,7 +91,15 @@ Both sides are the paper's real-valued quantities: `H^j(A)` is finite under the 
 `Measure.real` of `paperHausdorff` is its value.  This is the statement in which the
 normalisation of the Hausdorff measure is load-bearing — it compares `H^j` with the `L^j`
 integrals `a_I(A)` — and the one in which the ambient metric must be the Euclidean one: see the
-counterexample in the module docstring. -/
+counterexample in the module docstring.
+**The statement needs a measurability hypothesis.**  `IsHJRctifiable` does not require `A` to be
+measurable, and Lean's `∫⁻` of a non-measurable function is its *inner* integral: for a Vitali set
+`V`, the diagonal `{(t,t) : t ∈ V}` has positive `H^1` while both multiplicity integrals vanish, so
+the inequality is false in this generality.  Federer's 3.2.14 includes `H^j`-measurability; the
+paper's paraphrase dropped it.  The repaired constant form is
+`CroftonFiniteness.PointCroftonUpperENNConst` /
+`CroftonFiniteness.MeasurableRectifiablePointCroftonUpperENNConst` in
+`Section5/FedererCrofton.lean`; see `docs/plan.md` §5ag. -/
 theorem theorem_5_7 {n : ℕ} (j : ℕ) (hj : 1 ≤ j) (hjn : j ≤ n) {A : Set (Space n)}
     (hA : IsHJRctifiable A j) :
     Real.sqrt (∑ I ∈ Finset.powersetCard j (Finset.univ : Finset (Fin n)),
