@@ -3009,3 +3009,30 @@ factor —
 Useful bookkeeping for any route covering a cell by finitely many charts or balls without first
 disjointening.  (The member's two restatements of Lemma 5.8 were duplicates of
 `Section5/Lemma58Audit.lean` and were dropped in landing.)
+
+## 5al. The sharp cell-level point-Crofton bound is proved; the third run's board (2026-12-09)
+
+Swarm `smxg77w1r` ended solved: **8 submissions accepted, 0 rejected**.  Its original target (the
+remaining case `3 ≤ j ≤ n - 2` of Lemma 5.8) was reached in the first submission, and the rest of the
+run became verification and strengthening.
+
+* **`Section5/GeneralCrofton.lean` — Lemma 5.8, the coordinate Crofton inequality, proved in full
+  generality**, verbatim, with constants independent of the parameter.  This closed §6 (§5ak).
+* `Section5/Lemma58Audit.lean` — an independent statement-and-axiom audit: the theorem recompiled
+  from a module importing only the proof, no reliance on the `sorry`-ed statement files.
+* `Section5/UnboundedCrofton.lean` — the scaled bound **without boundedness**, by countable shell
+  exhaustion; a second proof of Lemma 5.8.
+* `Section5/UniformFiberCrofton.lean` — one uniform natural bound on the *point* multiplicity of every
+  coordinate projection a.e., hence `∫⁻ N(π_I|Z_T) ≤ M · Vol(π_I Z_T)` with no boundedness (the
+  cleanest (5.2) in the tree); a third proof of Lemma 5.8.
+* `Section5/CroftonAssembly.lean`, `Section5/CroftonCover.lean` — the glue: monotonicity, null-set
+  invariance, finite disjoint covers, and overlapping covers with the cardinality factor.
+* `Section5/ScalarGraphCrofton.lean` — the cell-level residual reduces to scalar graph cells.
+* **`Section5/FedererChartCrofton.lean` — `cellPointCroftonUpperENN_unconditional`**: the untruncated
+  `ℝ≥0∞` point-Crofton bound **with constant one** for a cell of positive proper index, in the
+  **unbounded** form, via measurable rectifiable-modulo-null point Crofton without an `H^j`-finiteness
+  hypothesis (injective linearisation pieces, singular image discarded, Cauchy–Binet, Banach
+  indicatrix).  This is the sharp form of the residual `Section5/CellPointCrofton.lean` isolated.
+
+So the coordinate Crofton inequality now has **four independent proofs** (dominant-minor atlas,
+shell exhaustion, uniform point fibres, measurable rectification), one of them sharp and unbounded.
