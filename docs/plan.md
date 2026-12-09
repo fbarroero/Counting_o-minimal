@@ -2685,3 +2685,18 @@ bounded definable planar set into an injective layer and dominant-minor regions.
 This is the single-set form.  §6's `h58` needs the **family** form (one constant uniform in the
 parameter), which is the other session's route in `Section5/FedererCrofton.lean`.  So Lemma 5.8 at
 `j = 2` in the form §6 consumes still comes from there, not from this file.
+
+### §5ah addendum 2: a second, measure-theoretic proof of the orthogonal residual (2026-12-09)
+
+`Section6/OrthogonalMeasure.lean` (swarm `smxg5brd1`, m6) proves `OrthogonalDimensionReflection S n j`
+along a route independent of `DimImageLowerBoundPos`, kept the way the two Minkowski proofs are:
+
+* `ActiveCellChart` — an active-coordinate chart for every cell, by induction on the
+  point/interval/graph/band constructors (a `coordMap`-selection retraction with open image in
+  `Space e`); `exists_coordMap_volume_pos_of_isCell` — the image is a nonempty open set;
+* **`H_cell_ne_zero`** — a cell of index `e` has `H^e C ≠ 0` (Lipschitz image bound plus `H^e = volume`);
+* `dimImageLowerBoundPos_orthogonal` — for orthogonal `φ`, `e ≤ dim (φ '' C)`, from `H_cell_ne_zero`,
+  the landed `H_eq_zero_of_dim_lt` and isometry-invariance of Hausdorff measure;
+* `orthogonalDimensionReflection_proved` — the residual.
+
+Reusable: `H_cell_ne_zero` and the active-coordinate charts.
