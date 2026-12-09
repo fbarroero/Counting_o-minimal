@@ -2045,3 +2045,32 @@ implication chain from it is vacuous, and the repaired statements are the live t
 list of single inputs for `d = 2` is now: the vector-valued planar `C¹` finiteness
 (`C1FullCellVectorImageTwoExactMeasureFinite`), or the coordinate Crofton inequality **for bounded
 definable sets** (minimally: for scalar graphs over two-cells).
+
+## 5aa. Proposition 5.6 is unconditional for ambient dimension ≤ 3 (2026-12-08, by hand)
+
+Composing the landed pieces, without a swarm:  in ambient dimension `n ≤ 3` the `H²`-finiteness clause
+that `Section5/TwoDimAssembly.lean` asks for is available from results already on disk, because a
+2-cell in `Space 3` is either a `graph` over a *planar* 2-cell
+(`PlanarGraphAssembly.H_graph_cell_two_ne_top`) or an `ivl` band over a 1-cell
+(`Ruled.isHJRctifiable_ereBand_of_base_index_one`), and in `Space 2` it can only be a band.
+
+`Section5/SurfacesInR3.lean`:
+
+* `bounded_cell_two_measure_finite_space_two`, `..._space_three` — every bounded 2-cell has finite
+  `H²` in `Space 2` / `Space 3`;
+* `isHJRctifiable_of_dim_eq_two_of_cellFinite` — the assembly at a *fixed* ambient dimension (the
+  uniform-in-`n` form is `isHJRctifiable_of_dim_eq_two_of_cellMeasureFinite`);
+* **`proposition_5_6_space_two`** — Proposition 5.6 for `A ⊆ ℝ²` of dimension 2;
+* **`proposition_5_6_space_three`** — Proposition 5.6 for `A ⊆ ℝ³` of dimension 2, i.e.
+  `(H^j,j)`-rectifiable for `j = 2, 3`.
+
+Together with `Section5/DimensionOne.lean` (`d = 1`, every ambient dimension) the status of
+Proposition 5.6 is now:
+
+| | `n = 1` | `n = 2` | `n = 3` | `n ≥ 4` |
+|---|---|---|---|---|
+| `d = 1` | ✅ | ✅ | ✅ | ✅ |
+| `d = 2` | — | ✅ | ✅ | open |
+| `d ≥ 3` | — | — | open | open |
+
+The frontier is exactly `d = 2` with a curved base in `n ≥ 4`, and `d ≥ 3` in general.

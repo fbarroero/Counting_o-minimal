@@ -45,7 +45,7 @@ outside that cone.
 | the two definability facts of §6 (`O_n(ℝ)` is definable; the incidence set of (6.2) is definable) | **proved**, `Section3/Section6Definability.lean` |
 | Lemma 3.8 (iv) | **false** as written in the statement layer; the corrected version is open (`Section3/DimCell.lean`) |
 | Theorem 3.10, Corollary 3.11 (Pila–Wilkie) | open; carried as an explicit hypothesis where used |
-| §5 (Lemmas 5.1, 5.3, 5.4, 5.8; Propositions 5.2, 5.6; Theorem 5.7) | statements only, except: rectification modulo null sets in every dimension, Proposition 5.6 at `d = 1`, `H²`-finiteness for surfaces over planar bases (hence `d = 2` for `ℝ³`), the C¹ locus density theorem, and many structured `d = 2` families — see `docs/plan.md` §5t–§5x |
+| §5 (Lemmas 5.1, 5.3, 5.4, 5.8; Propositions 5.2, 5.6; Theorem 5.7) | statements only, except: rectification modulo null sets in every dimension; **Proposition 5.6 for `d = 1` in every ambient dimension and for `d = 2` with `n ≤ 3`, unconditionally**; the C¹ locus density theorem; many structured `d = 2` families; and the reduction of general `d = 2` to two named inputs — see `docs/plan.md` §5t–§5aa |
 | §6 (Lemma 6.2, Proposition 6.1) | **proved from four named inputs** (`Section6/`): the paper's Lemmas 5.8 and 5.4, plus `OrthogonalDimensionReflection` and `BoundedDefinableHFinite`. `lemma_6_2` carries `BoundedFibers Z`, which is the paper's own hypothesis in force at that point; the unbounded form fails for the paper's construction (`Section6/Counterexample.lean`) |
 | §7 and Theorem 1.3, in both forms | statements only |
 
