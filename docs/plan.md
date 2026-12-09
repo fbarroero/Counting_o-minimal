@@ -2885,3 +2885,17 @@ What made it possible, in order:
 (`lemma_5_8_intermediate_j_audited`), with no extra hypothesis, and both print exactly
 `[propext, Classical.choice, Quot.sound]`.  So the coordinate Crofton inequality — and §6, which is
 closed from it — rests on no unproved statement.
+
+### §5ak addendum 2: the cell-level Crofton residual reduces to scalar graph cells (2026-12-09)
+
+`Section5/ScalarGraphCrofton.lean` (swarm `smxg77w1r`, m6): the `ℝ≥0∞` point-Crofton bound for an
+arbitrary cell of positive proper index (`CellPointCroftonUpperENN`) reduces to the **scalar graph
+cells** alone — `ScalarGraphCellPointCroftonUpperENN`, i.e. only `graphOver X f` with `X` a cell of
+index `j ≥ 1` and `f` continuous.  The permutation machinery (`pointCroftonUpperENN_permIso` and the
+`fiberCount`/`lintegral` invariance lemmas) plus `graphUpToPerm_of_isCell_of_index_lt` removes the
+band case entirely, and `lemma_5_8_of_scalarGraphCellPointCroftonUpperENN` gives Lemma 5.8 from the
+fragment.
+
+Scope: this targets the stronger **unbounded-cell** form needed by the §5 statement layer.
+§6 is closed in the paper's bounded-family form (`Section5/GeneralCrofton.lean`'s
+`lemma_5_8_unconditional`), so this is not on §6's critical path.
