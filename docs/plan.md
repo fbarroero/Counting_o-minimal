@@ -2333,3 +2333,17 @@ supplied from `lemma_5_4_closure`.  So **Proposition 6.1 now rests on three inpu
 the two §6 residuals (`OrthogonalDimensionReflection`, `BoundedDefinableHFinite`).
 
 Still open in this campaign: Lemma 5.8 itself, which seven members are still working on.
+
+### §5ac addendum: the three remaining inputs of Proposition 6.1, in one statement
+
+Two wirings landed with the Lemma 5.4 closure result:
+
+* `Section6/CellMeasureReduction.lean`'s `boundedDefinableHFinite_of_graphBand`: §5's
+  `BoundedGraphBandMeasureFinite S` (the graph case over an arbitrary-codimension base plus the band
+  case, `Section5/GraphBandAssembly.lean`) implies §6's finiteness residual — it gives finite `H^d`
+  of every bounded `d`-cell, and the assembly turns that into `BoundedDefinableHFinite`.  So the
+  finiteness residual now has a single named §5 input, the same one that gives Proposition 5.6 in
+  full.
+* `Section6/Proposition.lean`'s `proposition_6_1_of_inputs`: Proposition 6.1 from exactly three
+  statements — Lemma 5.8, `DimImageLowerBoundPos` (the positive-target cell-image bound), and
+  `BoundedGraphBandMeasureFinite`.  This is the target shape for the rest of the campaign.

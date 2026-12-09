@@ -2,6 +2,7 @@
 Copyright: TBD (the repository has no licence or copyright holder yet).
 -/
 import CountingOMinimal.Section6.HFinite
+import CountingOMinimal.Section5.GraphBandAssembly
 import CountingOMinimal.Section3.C1Band
 
 /-!
@@ -98,5 +99,19 @@ theorem proposition_5_6_of_cellMeasureFinite_allC1
 #print axioms CountingOMinimal.boundedDefinableHFinite_of_positiveProperCellMeasureFinite_allC1
 #print axioms CountingOMinimal.proposition_5_6_of_cellMeasureFinite_allC1
 
+/-- **The §5 graph/band package implies §6's finiteness residual.**
+
+`Section5/GraphBandAssembly.lean` derives finite `H^d` of every bounded `d`-cell from
+`BoundedGraphBandMeasureFinite S` — the graph case over an arbitrary-codimension base and the band
+case — and the cell-to-residual assembly above turns that into `BoundedDefinableHFinite S`.  So §6's
+finiteness input is now that single §5 package (which in turn is what remains of Proposition 5.6). -/
+theorem boundedDefinableHFinite_of_graphBand (S : OMinStructure)
+    (hGB : BoundedGraphBandMeasureFinite S) : BoundedDefinableHFinite S :=
+  boundedDefinableHFinite_of_cellExactMeasureFinite_allC1 S
+    (fun {_n _C _d} hC hbdd =>
+      boundedCellMeasureFiniteAt_all_of_graphBand S hGB _ hC hbdd)
+
 end
 end CountingOMinimal
+
+#print axioms CountingOMinimal.boundedDefinableHFinite_of_graphBand

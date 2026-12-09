@@ -3,6 +3,8 @@ Copyright: TBD (the repository has no licence or copyright holder yet).
 -/
 import CountingOMinimal.Section6.Bounded
 import CountingOMinimal.Section5.FrontierNull
+import CountingOMinimal.Section6.OrthogonalReduction
+import CountingOMinimal.Section6.CellMeasureReduction
 
 /-!
 # Proposition 6.1, in the paper's exact quantifier order, from the two residuals of `Core.lean` and Lemmas 5.8 / 5.4.  It applies `lemma_6_2_bounded` to the closure family `clFamily Z` (whose
@@ -72,9 +74,34 @@ theorem proposition_6_1_of_lemma58
     exact proposition_6_1_of_dim_iso S m n j Z hZ hb hjn h_iso h58
       (fun T => (lemma_5_4_closure S hZ hb hj hjn).2 T) hH
 
+/-- **Proposition 6.1 from the three remaining inputs**, in the form the rest of the campaign
+targets: Lemma 5.8, the positive-target cell-image lower bound `DimImageLowerBoundPos` (which gives
+the orthogonal residual), and §5's graph/band finiteness package `BoundedGraphBandMeasureFinite`
+(which gives `BoundedDefinableHFinite`).  Each of the three is a statement about geometry alone. -/
+theorem proposition_6_1_of_inputs
+    (S : OMinStructure) (m n j : ℕ) (Z : Set (Space (m + n)))
+    (hZ : S.IsDefinableFamily Z) (hb : BoundedFibers Z) (hjn : j ≤ n - 1)
+    (h_dim : DimImageLowerBoundPos S)
+    (h58 : ∀ {p q : ℕ} (W : Set (Space (p + q))), S.IsDefinableFamily W →
+      ∀ (k : ℕ), 1 ≤ k → (∀ T : Space p, Bornology.IsBounded (fiber W T)) →
+      (∀ T : Space p, dim S q (fiber W T) ≤ (k : WithBot ℕ)) →
+      ∃ E : Finset (Fin q) → ℝ, ∀ T : Space p,
+        (H q k).real (fiber W T) ≤
+          ∑ I ∈ Finset.powersetCard k (Finset.univ : Finset (Fin q)),
+            E I * volume.real (I.restrict '' fiber W T))
+    (hGB : BoundedGraphBandMeasureFinite S) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ T : Space m,
+      V' n (closure (fiber Z T)) j ≤ B * V n (fiber Z T) j :=
+  proposition_6_1_of_lemma58 S m n j Z hZ hb hjn
+    (orthogonalDimensionReflection_of_dimImageLowerBoundPos S h_dim n j) h58
+    (boundedDefinableHFinite_of_graphBand S hGB)
+
 end
 
 end CountingOMinimal
+
+#print axioms CountingOMinimal.proposition_6_1_of_inputs
+
 
 #print axioms CountingOMinimal.proposition_6_1_of_dim_iso
 #print axioms CountingOMinimal.proposition_6_1_of_lemma58
