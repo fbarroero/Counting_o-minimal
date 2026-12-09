@@ -16,11 +16,16 @@ orthogonal projections onto the `j`-dimensional coordinate subspaces.
 
 ## Status
 
-`lake build` is green at 18 607 jobs, almost all of them Mathlib (measured at the reorganization
-commit; the count moves as work lands). **Theorem 1.3 is not proved.** What is proved is the
-lattice-counting half of the paper (§§2 and 4, complete, with no `sorry` and no `sorryAx`
-anywhere in §2), and §3's cell decomposition (Theorem 3.6) in every dimension, with Corollary
-3.13 and Lemma 4.1 as its consumers; §§5–7 and with them the main theorem are statements so far.
+`lake build` is green at 18 879 jobs, almost all of them Mathlib. **Theorem 1.3 is proved**:
+`theorem_1_3_unconditional` (`Theorem13.lean`) is the paper's theorem for a definable family in an
+arbitrary o-minimal structure, with no hypothesis beyond the paper's, and
+`theorem_1_3_ominimal` is the same statement carrying the paper's `ReparameterizationHypothesis`
+— which is not used. Pila--Wilkie is nowhere on the critical path: §3's cell decomposition, §5 and
+§6 are proved unconditionally, and §7's two steps are in `Section7/`. Every one of those
+declarations prints exactly `[propext, Classical.choice, Quot.sound]`.
+
+Twenty-six of the paper's numbered statements are still `sorry`ed in the statement layer, and none
+of them is used by Theorem 1.3 (see below).
 
 One Lean library, with one glob (`CountingOMinimal.*` in `lakefile.toml`), so `lake build`
 compiles every module under `CountingOMinimal/` and no module can rot outside the build graph.
@@ -37,15 +42,16 @@ outside that cone.
 | Lemma 2.4 | **proved**, `Section2/Lemma24.lean` |
 | Minkowski's second theorem | **proved two-sided for an arbitrary convex body**: `2^n/n! · det Λ ≤ (λ₀⋯λₙ₋₁)·vol K ≤ 2^n · det Λ` (`Section2/MinkowskiSecondBoth.lean`, from `MinkowskiSecondUpper`/`Lower`, by Davenport's folding argument and the weighted cross-polytope). The ball case is `Section2/MinkowskiSharp.lean` |
 | §2's error term, one constant uniform in `Λ` | **proved** (`section2_mainSum_bound_unconditional`, `Section2/Chain.lean`) |
-| Lemmas 3.1, 3.4, 3.8 (i)–(iii), 3.15; Proposition 3.12 (fibres of cells are cells); Proposition 3.14 (both clauses) | **proved**, `CountingOMinimal/Section3/` |
+| Lemmas 3.1, 3.4, 3.8 (i)–(iv), 3.15; Proposition 3.12 (both clauses); Proposition 3.14 (both clauses) | **proved**, `CountingOMinimal/Section3/`, and imported by `Section3.lean` itself, which is `sorry`-free except for the four items listed below. Lemma 3.8 (iv) is proved in its corrected form (`0 < n`, `0 < k`) from `DimImageLowerBoundPos`; Proposition 3.12's decomposition clause from `cutIsPartition` and `cellPartitionIsCut` |
 | uniform finiteness of finite fibres over a 1-dimensional base | **proved**, three independent proofs (`Section3/UniformFiniteness.lean`, `Section3/WindowLocus.lean`) |
 | Theorem 3.6 (cell decomposition) | **proved in every dimension in the form Corollary 3.13 consumes** — `IsCellPartitionAdapted`, `theorem36Hypothesis_unconditional`, `Section3/CR/Main.lean`. The paper-literal `IsDecomposition` form is open for `n ≥ 2` and does **not** follow from the adapted one (machine-checked: `Section3/Bridge.lean`'s `cellPartition_not_isDecomposition`) |
 | Corollary 3.13 | **proved**, both clauses, with Theorem 3.6 as its only input (`h313_of_theorem_3_6`) |
 | Lemma 4.1 | **proved** unconditionally (`lemma_4_1_unconditional`, `Section3/CR/Main.lean`); paper-literal statement in `Section4.lean`, proofs in `Section4/` |
 | the two definability facts of §6 (`O_n(ℝ)` is definable; the incidence set of (6.2) is definable) | **proved**, `Section3/Section6Definability.lean`, and imported by `Section6.lean` itself, so the §6 statement layer no longer `sorry`s them |
-| Lemma 3.8 (iv) | **false** as written in the statement layer; the corrected version is open (`Section3/DimCell.lean`) |
-| Theorem 3.10, Corollary 3.11 (Pila–Wilkie) | open; carried as an explicit hypothesis where used |
+| Lemma 3.8 (iv) | **false** as the paper's phrasing suggests; the corrected form (`0 < n`, `0 < k`) is **proved** (`Section3.lean`, from `DimImageLowerBoundPos`), with the refutation kept beside it (`Section3/DimCell.lean`) |
+| Theorem 3.10, Corollary 3.11 (Pila–Wilkie) | open, deliberately not formalized; **nothing cites them** — the `ReparameterizationHypothesis` of `Theorem13.lean` is a statement of Corollary 3.11 that the proof of Theorem 1.3 does not use |
 | §5 (Lemmas 5.1, 5.3, 5.4, 5.8; Propositions 5.2, 5.6; Theorem 5.7) | **Lemmas 5.3, 5.4 and 5.8 proved** (`Section5/FrontierNull.lean`, `Section5/GeneralCrofton.lean` — the coordinate Crofton inequality, verbatim) and **Proposition 5.6 proved** (unconditionally, no Pila–Wilkie). Lemma 5.1 and Proposition 5.2 remain. Theorem 5.7's literal statement is **false** — `IsHJRctifiable` does not require measurability and `∫⁻` of a non-measurable function is its inner integral (Vitali-diagonal witness); the **repaired upper half is proved** with the paper's constant `1` for measurable sets (`Section5/FedererSharp.lean`, an independent proof with constant `9` in `FedererMain.lean`); the lower half is not proved and the statement needs a fidelity decision — see `docs/plan.md` §5ag |
+| **§7 and Theorem 1.3** | **proved**: `theorem_1_3_unconditional` — the paper's theorem, no reparameterization hypothesis — plus `theorem_1_3_ominimal` (same, with the unused hypothesis). §7's closed-fibre case (`Section7/ClosedFibres.lean`) and the `clFamily`/`bdFamily` reduction (`Section7/Reduction.lean`) are proved for an arbitrary `OMinStructure`, and `Theorem13/Semialgebraic.lean` reduces the purely semialgebraic form to `Nonempty OMinStructure` (Tarski–Seidenberg), the only form of the theorem not proved |
 | §6 (Lemma 6.2, Proposition 6.1) | **CLOSED, unconditionally** (`Section6.lean` has no `sorry`): Lemma 6.2 with `BoundedFibers Z` — which is the paper's own hypothesis in force at that point, the unbounded form being false for the paper's construction (`Section6/Counterexample.lean`) — and Proposition 6.1 in the paper's quantifier order. All four §6 declarations print exactly `[propext, Classical.choice, Quot.sound]` |
 | §7 and Theorem 1.3, in both forms | statements only |
 
@@ -59,31 +65,38 @@ hypothesis, and wiring the proof in is a mechanical refactor not yet done.
 
 ### What is still missing, and in what order
 
-Theorem 1.3 needs §7's assembly, which needs §6 (Lemma 6.2, Proposition 6.1) and §5 (Lemmas
-5.3/5.4 and the rectifiability behind Propositions 5.2/5.6). §3's decomposition, which both
-rested on, is done in the form they consume — Theorem 3.6 as a cell partition; its paper-literal
-`IsDecomposition` form is open, but nothing in the paper's chain needs it. So the open frontier
-of the whole project is, in order:
+**Theorem 1.3 is done**, so what remains is the statement layer's own completeness, in order:
 
-1. §5's statement layer — Lemma 5.1 and Proposition 5.2 remain, and Theorem 5.7's literal statement
-   needs the measurability repair (its repaired forms are landed). Lemmas 5.3, 5.4, 5.8, equation
-   (5.2) and Proposition 5.6 are theorems.
-2. §7's assembly, i.e. Theorem 1.3 — the last open chapter.
+1. **§3's paper-literal Theorem 3.6** — the adapted cell partition (`IsCellPartitionAdapted`,
+   `theorem36Hypothesis_unconditional`) is proved in every dimension and is what Corollary 3.13
+   and everything downstream consume; the literal `IsDecomposition` form is strictly stronger
+   (`Section3/Bridge.lean` machine-checks that it does not follow) and needs an induction carrying
+   `IsDecomposition.succ`. `corollary_3_13_decomposition` follows from it
+   (`corollary_3_13_decomposition_of_theorem_3_6`).
+2. **§5's statement layer** — Lemma 5.1 and Proposition 5.2 remain, and Theorem 5.7's literal
+   statement needs the measurability repair (its repaired upper half is landed, with constant 1).
+   Lemmas 5.3, 5.4, 5.8, equation (5.2) and Proposition 5.6 are theorems.
+3. **`theorem_1_3`, the purely semialgebraic form** — reduced, exactly, to
+   `Nonempty OMinStructure` (Tarski–Seidenberg) in `Theorem13/Semialgebraic.lean`;
+   `theorem_1_3_of_nonempty_structure` is that implication, proved.
 
 Pila–Wilkie's reparameterization theorem (Theorem 3.10 / Corollary 3.11) is deliberately not
-formalized: the semialgebraic form of Theorem 1.3 (`theorem_1_3`) is unconditional, and the
-o-minimal form (`theorem_1_3_ominimal`) takes Corollary 3.11 as an explicit hypothesis
-(`ReparameterizationHypothesis`), never as a `sorry`-theorem and never as an axiom.
+formalized, and it is not assumed anywhere: the paper's Theorem 1.3 is
+`theorem_1_3_unconditional` (`Theorem13.lean`), and `theorem_1_3_ominimal` carries
+Corollary 3.11 only as an unused hypothesis (`ReparameterizationHypothesis`), never as a
+`sorry`-theorem and never as an axiom.
 
 ## The statement layer
 
 The paper's interface plus its numbered statements are the top-level files: `Basic.lean` holds
 the definitions (`Space`, `OMinStructure`, `IsCell`, `dim`, `IsParameterization`, …), and
 `Section2.lean` … `Section7.lean` plus `Theorem13.lean` hold the paper's items as
-`theorem … := by sorry` — 29 of them at this commit: 22 in §3, 2 in §5 sets, 1 in §5 area,
-2 in §7 and 2 in Theorem 1.3 (the 2 in §5 area and §5 sets counted here are the ones still open:
-Lemma 5.1, Proposition 5.2, Theorem 5.7). §2, §4 and **§6 are fully proved** — `Section6.lean` has no
-`sorry` at all. The
+`theorem … := by sorry` — **eight** of them at this commit: 4 in §3 (`theorem_3_6` in the
+paper-literal `IsDecomposition` form, `corollary_3_13_decomposition`, and Pila–Wilkie's
+`theorem_3_10`/`corollary_3_11`), 2 in §5 sets (Lemma 5.1, Proposition 5.2), 1 in §5 area
+(Theorem 5.7 — its literal lower half is false without an `H^j`-measurability hypothesis) and 1 in
+Theorem 1.3 (the purely semialgebraic form, which needs Tarski–Seidenberg). §2, §4, §6 and §7 are
+fully proved, as are 18 of §3's 22 items. The
 docstring of each opens with the paper's
 numbering, and the statements were audited line by line against the paper; the defects found that
 way are recorded in [docs/plan.md](docs/plan.md). Two of them are worth knowing before reading
