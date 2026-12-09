@@ -2915,3 +2915,18 @@ hypothesis by a countable exhaustion:
 
 The constant is `regularAreaConst j n`, not 1: strictly weaker than `CellPointCroftonUpperENN` but
 sufficient for Lemma 5.8, where any constant is absorbed into `E`.
+
+### §5ak addendum 4: the point-Crofton glue layer (2026-12-09)
+
+`Section5/CroftonAssembly.lean` (swarm `smxg77w1r`, m2): the general-`j` bookkeeping every chart or
+exhaustion route to `CellPointCroftonUpperENN` needs, independent of any chart method —
+
+* `fiberCount_mono`, `pointCroftonRHS_mono` — point multiplicity and its coordinate sum are monotone;
+* `pointCroftonUpperENN_union_null`, `pointCroftonUpperENN_of_subset_diff_null` — the bound survives
+  adding an `H^j`-null set, and passes from `A ⊆ C` with `H^j (C \ A) = 0` (with `Const`-scaled
+  versions);
+* `pointCroftonUpperENN_of_finite_disjoint_null_cover` — assembly from a finite pairwise-disjoint
+  cover plus an `H^j`-null remainder.
+
+Point multiplicity, not component multiplicity — which is exactly where the non-subadditivity of the
+component notion would have broken the argument.
