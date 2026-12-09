@@ -3304,3 +3304,24 @@ with constant 1, and the passage to `ℝ` needs `∑_I a_I < ⊤`.
 
 Tree-wide `sorry`s: **4** — `theorem_3_10`, `corollary_3_11` (Pila--Wilkie), `theorem_5_7`,
 `theorem_1_3` (Tarski--Seidenberg).
+
+### §5aq addendum: a second, independent proof of the paper-literal Theorem 3.6
+
+Swarm `smxg9uxjw` m2 attacked the same target from its own direction (a refinement theorem rather
+than a direct induction) and produced `.ultramath/smxg9uxjw/m2/Main.lean`: `IsCell.restrictBase`,
+`decompLift`, `isDecomposition_decompLift` (with the partition hypothesis as an explicit argument),
+`partitions_decompLift`, `cellDecompositionFam_one`, and a `Nat.strong_induction_on` — no code shared
+with m1's landed file, statement character-identical, axioms
+`[propext, Classical.choice, Quot.sound]`.  The two directions were registered before either file
+existed, so this is a genuine independent confirmation of the paper-literal Theorem 3.6, the same
+kind of redundancy as the two Minkowski proofs.  Not landed (it redeclares the landed names); kept
+as evidence.
+
+### §5at addendum: an independent, *stable* record of the `eucOpNorm` defect
+
+Swarm `smxg9uxjw` m8 saw the risk in m3's refutation: once `eucOpNorm` is repaired, a file that
+proves `eucOpNorm p = 0` no longer compiles.  Its `.ultramath/smxg9uxjw/m8/OriginalLemma51Counterexample.lean`
+defines the old expression verbatim as `originalEucOpNorm`, proves `originalEucOpNorm_eq_zero`, the
+identity-on-`Space 1`/`A = univ`/`j = 1` counterexample and
+`original_lemma_5_1_not_valid_as_stated`, all axiom-clean.  So the defect stays reproducible after
+the repair, which is what a record of it should be.
