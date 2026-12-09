@@ -29,7 +29,7 @@ fibres.  Both are §5 statements about a single bounded definable set.
 -/import CountingOMinimal.Section5.DefinableCrofton
 import CountingOMinimal.Section5.GeneralDimAssembly
 import CountingOMinimal.Section5.Lemma54Projections
-import CountingOMinimal.Section5Area
+import CountingOMinimal.Section5.FiberNotation
 
 namespace CountingOMinimal.CroftonFiniteness
 

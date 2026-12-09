@@ -1,6 +1,9 @@
 import Mathlib
 import CountingOMinimal.Davenport.Defs
 import CountingOMinimal.Basic
+import CountingOMinimal.Section5.FiberNotation
+import CountingOMinimal.Section5.MeasureNormalization
+import CountingOMinimal.Section5.Equation52
 
 /-!
 # Barroero–Widmer §5: Hausdorff measure, rectifiability and the area formula
@@ -48,26 +51,9 @@ namespace CountingOMinimal
 -- `H n j` of the interface is the paper's `H^j`; see the module docstring.
 /-! ## §5: multiplicities (5.1), rectifiability (Definition 5.5) -/
 
--- MERGE: interface — new definition of this file (§5, (5.1)): candidate for
--- `Basic.lean`.
-/-- **(5.1)**: for `A ⊆ ℝⁿ`, `I ⊆ {1, …, n}` and `y ∈ ℝ^I`, the multiplicity
-`N(π_I | A, y) = |{x ∈ A : π_I(x) = y}| = |π_I⁻¹(y) ∩ A|` of the coordinate projection `π_I`
-over `y`, as a cardinal number in `ℕ∞` — the paper's `N` is allowed to be infinite, and
-`Set.encard` is its honest value (`0` for the empty fiber, `⊤` for an infinite one).  For the
-`(H^j, j)`-rectifiable sets of Theorem 5.7, `y ↦ N(π_I|A, y)` is finite almost everywhere
-(Federer's theorem, of which Theorem 5.7 is the quantitative form). -/
-noncomputable def fiberCount {n : ℕ} (I : Finset (Fin n)) (A : Set (Space n)) (y : I → ℝ) : ℕ∞ :=
-  (A ∩ {x | I.restrict x = y}).encard
-
--- MERGE: interface — new definition of this file (§5, the paper's `a_I`): candidate for
--- `Basic.lean`.
-/-- The paper's `a_I(A) = ∫ N(π_I | A, y) dL^j y`: the integral of the multiplicity (5.1) of the
-coordinate projection `π_I` against `j`-dimensional Lebesgue measure `L^j`, `j = #I`.  The
-integral is taken over `I → ℝ`, which is `ℝ^j`, and is written as a real number exactly as
-`volume.real` is: as the `.toReal` of its `ℝ≥0∞` integral.  It is finite for the
-`(H^j, j)`-rectifiable sets of Theorem 5.7, so `.toReal` does not lose information there. -/
-noncomputable def fiberIntegral {n : ℕ} (I : Finset (Fin n)) (A : Set (Space n)) : ℝ :=
-  (∫⁻ y : I → ℝ, (fiberCount I A y : ℝ≥0∞) ∂volume).toReal
+/-! ## §5: multiplicities (5.1) — `fiberCount` and `fiberIntegral` live in
+`Section5/FiberNotation.lean`, so that this statement file can import the proofs of its
+own items. -/
 
 /-! ## §5: the statements -/
 
@@ -83,15 +69,15 @@ This is the statement that calibrates `hconst`: it fails by the factor `hconst j
 theorem H_coord_subspace {n : ℕ} (I : Finset (Fin n)) {s : Set (I → ℝ)}
     (hs : MeasurableSet s) :
     H n I.card {x : Space n | I.restrict x ∈ s ∧ ∀ i : Fin n, i ∉ I → x i = 0} =
-      volume s := by
-  sorry
+      volume s :=
+  H_coord_subspace_proved I hs
 
 /-- §5, p. 4948 (unnumbered): on `ℝⁿ` the `n`-Hausdorff measure coincides with the Lebesgue
 measure, `Hⁿ = Vol` ([21, 2.8. Corollary]).  The special case `j = n` of
 `H_coord_subspace`, in the form in which the paper quotes it. -/
 theorem H_card_eq_volume {n : ℕ} :
-    H n n = (volume : Measure (Space n)) := by
-  sorry
+    H n n = (volume : Measure (Space n)) :=
+  H_card_eq_volume_proved
 
 /-- **Theorem 5.7** ([14, 3.2.27 Theorem], Federer).  If `1 ≤ j ≤ n`, and if `A` is a
 `(H^j, j)`-rectifiable subset of `ℝⁿ`, then
@@ -127,8 +113,8 @@ theorem eq_5_2 {m n : ℕ} (S : OMinStructure) (Z : Set (Space (m + n))) (hZ : S
     (hdim : ∀ T : Space m, dim S n (fiber Z T) ≤ (j : WithBot ℕ)) :
     ∀ I ∈ Finset.powersetCard j (Finset.univ : Finset (Fin n)),
       ∃ E : ℝ, ∀ T : Space m,
-        fiberIntegral I (fiber Z T) ≤ E * volume.real (I.restrict '' fiber Z T) := by
-  sorry
+        fiberIntegral I (fiber Z T) ≤ E * volume.real (I.restrict '' fiber Z T) :=
+  CroftonFiniteness.eq_5_2_proved S Z hZ j hj hbdd hdim
 
 /-- **Lemma 5.8**.  Let `Z ⊆ ℝ^{m+n}` be a definable family whose fibers `Z_T ⊆ ℝⁿ` are bounded
 and of dimension at most `j ≥ 1`.  Then there exists a real constant `E_I = E_I(Z)` (the paper

@@ -2515,3 +2515,18 @@ Swarm `smxg3ka6q` (8 members, `moonshotai/kimi-k3.1-pro`) ended solved: **8 subm
 
 After the run, Lemma 5.8 is open exactly for `1 < j < n`: the codimension-one **band** case and the
 middle codimensions.  Everything else in §5 that §6 consumes is a theorem.
+
+### §5ae addendum: three more §5 statement-layer items discharged (2026-12-09)
+
+The only definitions `Section5Area.lean` contained were `fiberCount` and `fiberIntegral` (the paper's
+(5.1) and `a_I`).  Moving them to `Section5/FiberNotation.lean` — the §5r "definitions first" pattern —
+lets the statement file import the proofs of its own items, and three are now discharged:
+
+* `H_coord_subspace` ← `MeasureNormalization.lean`'s `H_coord_subspace_proved`;
+* `H_card_eq_volume` ← `H_card_eq_volume_proved`;
+* `eq_5_2` ← `Equation52.lean`'s `eq_5_2_proved` (equation (5.2), proved above).
+
+`Section5Area.lean` therefore has **two** `sorry`s left: `theorem_5_7` (Federer, both halves) and
+`lemma_5_8`.  With `Lemma58Degenerate.lean`, `HigherNullity.lean`, `Equation52.lean`,
+`LinearCrofton.lean` and `CurveCrofton.lean` landed, `lemma_5_8` can be discharged as soon as its
+middle codimensions `1 < j < n` are proved.

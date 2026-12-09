@@ -2,7 +2,7 @@
 Copyright: TBD (the repository has no licence or copyright holder yet).
 -/
 import CountingOMinimal.Section5.LipschitzTransport
-import CountingOMinimal.Section5Area
+import CountingOMinimal.Section5.FiberNotation
 import Mathlib.Analysis.InnerProductSpace.NormDet
 import Mathlib.Analysis.InnerProductSpace.ExteriorPower
 
