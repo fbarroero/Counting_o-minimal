@@ -2994,3 +2994,18 @@ already discharged in `Section5Area.lean` through the cell-level Crofton route
 `theorem_5_7` therefore remains a `sorry`-ed conjunction (with a docstring pointing at the correct
 measurable form of the upper half).  The sharpness here is in the constant, not in the measurability
 hypothesis: for non-measurable `A` the statement is refuted.
+
+### §5ak addendum 6: point-Crofton from an overlapping finite cover (2026-12-09)
+
+`Section5/CroftonCover.lean` (swarm `smxg77w1r`, m8): where `CroftonAssembly.lean` needs a
+*pairwise-disjoint* cover, this file handles covers that may overlap, at the cost of the cardinality
+factor —
+
+* `pointCroftonUpperENNConst_sum_of_finite_cover` — `A ⊆ ⋃ i, U i`, each `U i ⊆ A` with constant `K i`,
+  gives the bound on `A` with constant `∑ i, K i`;
+* `pointCroftonUpperENNConst_of_finite_cover` — a common `K` gives `#ι · K`;
+* `pointCroftonUpperENNConst_of_fin_cover` — the `Fin N` form for ball and chart covers.
+
+Useful bookkeeping for any route covering a cell by finitely many charts or balls without first
+disjointening.  (The member's two restatements of Lemma 5.8 were duplicates of
+`Section5/Lemma58Audit.lean` and were dropped in landing.)
