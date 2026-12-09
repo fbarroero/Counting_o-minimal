@@ -3182,3 +3182,27 @@ carrying `IsDecomposition.succ`), `corollary_3_13_decomposition` (from it, via
 Tree-wide the `sorry` count is now **8 declarations**: §3's four, `lemma_5_1` and `proposition_5_2`,
 `theorem_5_7`, and `theorem_1_3` (semialgebraic, Tarski--Seidenberg).  None is used by
 `theorem_1_3_unconditional`.
+
+## 5ap. A statement-layer defect in Lemma 5.1: `eucOpNorm` was identically zero (2026-12-09)
+
+Swarm `smxg9uxjw` m3 (target B) did not prove Lemma 5.1 — it **refuted** it, and was right.
+
+`Basic.lean` defined `eucOpNorm p := sSup {c : ℝ | ∀ x, eucNorm (endApply p x) ≤ c * eucNorm x}`.
+That set is upward closed: if `c` is in it then so is `c + 1`. It is therefore unbounded above, and
+`Real.sSup` of an unbounded set is `0` by convention.  So **`eucOpNorm p = 0` for every `p`**
+(machine-checked, `.ultramath/smxg9uxjw/m3/Lemma51.lean`, `eucOpNorm_eq_zero`), and Lemma 5.1's
+first conjunct reads `H^j (φ(A)) ≤ ofReal (0^j) · H^j(A) = 0`, which is false already for `φ = id`,
+`A = univ ⊆ ℝ¹`, `j = 1` (`lemma_5_1_not_valid_as_stated`, same file, axiom-clean).
+
+The paper's `‖φ‖_op` is the *least* admissible constant, so the definition is repaired to
+`eucOpNorm p := sInf {c | ∀ x, eucNorm (endApply p x) ≤ c * eucNorm x}`.  That is the operator norm:
+`Section5/LinearImageBound.lean` proves `eucOpNorm_eq_opNorm`,
+`eucOpNorm p = ‖Matrix.toEuclideanCLM (toMatrix p)‖` on `EuclideanSpace ℝ (Fin n)` (for `0 < n`,
+the only case Lemma 5.1 uses, since `1 ≤ j ≤ n`), together with the bound
+`eucNorm (endApply p x) ≤ eucOpNorm p * eucNorm x` and the least-ness of `eucOpNorm`.
+
+The old defect is the third of its kind in this corner of the statement layer (after the sup-norm
+vs Euclidean operator norm confusion and the `IsBounded` repair of Proposition 5.2) and it is the
+first one to be caught by a member's refutation rather than by a stalled proof.  **Lemma 5.1 itself
+is still `sorry`**, now as a true statement; it needs the measure transport described in
+`Section5Sets.lean`'s fidelity note.

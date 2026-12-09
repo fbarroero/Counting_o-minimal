@@ -52,7 +52,9 @@ this file divides by, or otherwise identifies, `H n n` and `volume`.
 2. **Lemma 5.1 is stated over `End n`.** The paper's endomorphisms of `ℝⁿ` are the interface's
    `End n = ℝ^{n²}` (§3: an endomorphism is identified with the vector of images of the standard
    basis), acting by `endApply p`. The operator norm is the paper's Euclidean operator norm
-   `eucOpNorm p` (`sup {c | |p x| ≤ c |x|}` for the Euclidean norm `eucNorm`), *not* the operator
+   `eucOpNorm p` (`inf {c | |p x| ≤ c |x|}` for the Euclidean norm `eucNorm` — the *least*
+   admissible constant, which is the operator norm; see `Section5/LinearImageBound.lean` and
+   `docs/plan.md` §5ap for the repaired definition), *not* the operator
    norm for the sup metric of `Space n`, and `p` is an orthogonal projection exactly when its
    matrix is symmetric and idempotent (`IsOrthogonalProjection`), `p ∈ Oₙ(ℝ)` exactly when its
    matrix is orthogonal (`orthogonalGroup`). With these readings all three claims of the paper

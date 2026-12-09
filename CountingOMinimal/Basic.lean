@@ -435,10 +435,17 @@ def endGraph (n : ℕ) : Set (Space (n * n + (n + n))) :=
 -- MERGE: interface (invented: the paper's `‖φ‖_op` in Lemma 5.1 is the Euclidean operator
 -- norm, whereas `Space n` carries the sup norm, for which a Euclidean orthogonal projection
 -- can have operator norm > 1.  `eucOpNorm` is the paper's).
+-- DEFECT REPAIRED: this was defined with `sSup`, but the defining set `{c | ∀ x, |φ x| ≤ c |x|}`
+-- is upward closed (`c` in it implies `c + 1` in it), hence unbounded above, and `Real.sSup` of
+-- an unbounded set is `0`.  So the old definition was identically zero and made Lemma 5.1 false
+-- (machine-checked refutation: `.ultramath/smxg9uxjw/m3/Lemma51.lean`, swarm `smxg9uxjw` m3).
+-- The operator norm is the *infimum* of that set, which is what the `sInf` below computes; the
+-- set is nonempty and bounded below because `φ` is a continuous linear map on a finite-dimensional
+-- space (`eucOpNorm_eq_opNorm` in `Section5/LinearImageBound.lean`).
 /-- The Euclidean operator norm `‖φ‖_op` of an endomorphism (paper Lemma 5.1): the least `c`
 with `|φ x| ≤ c |x|` for the Euclidean norm `|·| = eucNorm`. -/
 def eucOpNorm {n : ℕ} (p : End n) : ℝ :=
-  sSup {c : ℝ | ∀ x : Space n, eucNorm (endApply p x) ≤ c * eucNorm x}
+  sInf {c : ℝ | ∀ x : Space n, eucNorm (endApply p x) ≤ c * eucNorm x}
 
 -- MERGE: interface (invented: the paper's "φ is an orthogonal projection" in Lemma 5.1,
 -- stated intrinsically as symmetry + idempotence of the matrix, which is norm-independent —
