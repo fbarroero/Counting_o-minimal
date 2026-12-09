@@ -1,4 +1,5 @@
 import CountingOMinimal.Basic
+import CountingOMinimal.Theorem13.Semialgebraic
 
 /-!
 # Barroero--Widmer, Theorem 1.3: the statement layer
@@ -100,7 +101,15 @@ the `j`-dimensional coordinate subspaces of `ℝⁿ`, `V_0 = 1`, `λ_i` are the 
 The quantifier order is part of the statement: `∃ c, ∀ Λ, ∀ T`, with `c` independent of the
 lattice — the paper's constant depends only on `Z`. No o-minimality, reparameterization or
 Pila--Wilkie hypothesis occurs: for a semialgebraic family these are theorems (§3, §5, §6), not
-assumptions. -/
+assumptions.
+
+**Status.**  This form is not yet proved, and it is not implied by `theorem_1_3_ominimal` alone:
+`OMinStructure` has no instance in this development, so there is no `S` in which a semialgebraic
+`Z` could be seen to be definable.  What *is* proved is the exact reduction
+`theorem_1_3_of_general_semialgebraic` (`CountingOMinimal/Theorem13/Semialgebraic.lean`): this
+statement follows from the general form (without `ReparameterizationHypothesis`) together with
+`Nonempty OMinStructure`, the latter being Tarski--Seidenberg ("the semialgebraic sets form an
+o-minimal structure").  The passage is the intersection of all o-minimal structures. -/
 theorem theorem_1_3 {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     (Z : Set (Space (m + n))) (hZ : IsSemialgebraic (m + n) Z) (hbdd : BoundedFibers Z) :
     ∃ c : ℝ, ∀ (Λ : Lattice n) (T : Space m),

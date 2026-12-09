@@ -3036,3 +3036,49 @@ run became verification and strengthening.
 
 So the coordinate Crofton inequality now has **four independent proofs** (dominant-minor atlas,
 shell exhaustion, uniform point fibres, measurable rectification), one of them sharp and unbounded.
+
+## 5am. Theorem 1.3: the last four `sorry`s, and what the semialgebraic form needs (2026-12-09)
+
+After §5al the tree is green at `5406bc6` (18869 jobs, 2.2 s) and **§§2–6 are closed for an
+arbitrary `S : OMinStructure`**: the §2 chain, §3's cell decomposition, §4's Lemma 4.1, §5's
+Lemma 5.3/5.4/5.8 and Prop 5.6, and §6's Lemma 6.2 and Prop 6.1 are all unconditional, and
+`Section6.lean` has no `sorry`.  What is left of the paper is the final assembly, four `sorry`s:
+
+| file | declaration | what it is |
+|---|---|---|
+| `Section7.lean` | `theorem_1_3_closed_fibres` | §7 ¶1: the closed-fibre case |
+| `Section7.lean` | `theorem_1_3_of_closed_fibres` | §7 ¶2–3: reduction to it via `clFamily`/`bdFamily` |
+| `Theorem13.lean` | `theorem_1_3_ominimal` | the paper's theorem, general `S` |
+| `Theorem13.lean` | `theorem_1_3` | the semialgebraic form |
+
+**The general form is the paper's form and it is now within reach.**  The two §7 lemmas are
+auxiliary (NOT NUMBERED IN THE PAPER) and currently phrased for `IsSemialgebraic`, but every
+ingredient they cite is already proved for an arbitrary `OMinStructure`, so they should be stated
+that way and `theorem_1_3_ominimal` follows with `hreparam` *unused* — Pila—Wilkie is not on the
+critical path at all, which is what §5ab already showed for Prop 5.6.
+
+**The semialgebraic form is a different matter, and the obstacle is exact.**  `theorem_1_3` is
+stated with `IsSemialgebraic (m+n) Z` and no `S`.  `IsSemialgebraic` is the *inductive* predicate of
+`Basic.lean` (polynomial zero/negativity sets, boolean algebra), it is **not** shown to be an
+`OMinStructure`, and no `OMinStructure` instance exists anywhere in the tree.  Tarski—Seidenberg is
+not formalized, so there is no way to turn "semialgebraic" into "`S`-definable".  The precise
+reduction is:
+
+    theorem_1_3  ⟸  theorem_1_3_ominimal  +  Nonempty OMinStructure,
+
+because the **intersection of a nonempty family of o-minimal structures**,
+`S.Definable n A := ∀ i, S_i.Definable n A`, is again an `OMinStructure`: every field axiom is
+`∀ i`-introduced, o-minimality is inherited from any one member (the same set `A ⊆ ℝ` is then a
+finite union of intervals), and the `semialgebraic` field holds in every member.  So the
+intersection of *all* o-minimal structures contains every semialgebraic set, and `theorem_1_3`
+needs only that the type `OMinStructure` be inhabited.  That inhabitation is exactly the classical
+"the semialgebraic sets form an o-minimal structure" theorem (Tarski—Seidenberg plus o-minimality in
+dimension 1), and it is the only thing standing between the tree and the literal paper statement.
+
+**Campaign (swarm `smxg8y5j6`, 8 members, `moonshotai/kimi-k3.1-pro`, 300 min).**  Targets, in
+order: (1) `theorem_1_3_closed_fibres` over a general `S` from
+`Section2/Chain.lean`'s `exists_uniform_mainSum_bound` + `Statement.lemma_4_1` +
+`proposition_6_1_unconditional`; (2) `theorem_1_3_of_closed_fibres` via `clFamily`/`bdFamily`,
+`lemma_3_15_proof`, Lemma 5.3/5.4 and monotonicity of `V`/`mainSum`; (3)
+`theorem_1_3_ominimal`; (4) wiring §3's statement layer to its `*_proof` forms (19 declarations,
+`theorem_3_10`/`corollary_3_11` excluded: Pila—Wilkie, deliberately unproved).
