@@ -30,7 +30,6 @@ This file proves, from `Mathlib` and the definition layer only (no `sorry`, ever
 import Mathlib
 import CountingOMinimal.Basic
 import CountingOMinimal.Section2.Glue
-import CountingOMinimal.Section2.MinkowskiTransport
 
 open MeasureTheory MeasureTheory.Measure Set
 open scoped ENNReal Real
@@ -226,6 +225,19 @@ theorem kappa_one : (2 : ℝ) ^ 1 / unitBallVolume 1 = 1 := by
 theorem two_pow_two_div_unitBallVolume_two : (2 : ℝ) ^ 2 / unitBallVolume 2 = 4 / Real.pi := by
   rw [unitBallVolume_two]
   norm_num
+
+/-- The constant `C N = (4/3)^(N(N-1)/2)` that the *rounding* induction of Minkowski's second
+theorem produces.  That induction is not in the tree any more — the sharp constant is proved by
+Davenport's folding argument in `Section2/MinkowskiSharp.lean` — but the constant is kept here so
+that the comparison below stays on record. -/
+def minkConst : ℕ → ℝ
+  | 0 => 1
+  | (n + 1) => (4 / 3) ^ n * minkConst n
+
+theorem minkConst_pos (N : ℕ) : 0 < minkConst N := by
+  induction N with
+  | zero => norm_num [minkConst]
+  | succ n ih => rw [minkConst]; positivity
 
 /-- `minkConst 2 = (4/3)^(2·1/2) = 4/3`. -/
 theorem minkConst_two : minkConst 2 = 4 / 3 := by

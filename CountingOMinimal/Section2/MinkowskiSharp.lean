@@ -5,6 +5,7 @@ import Mathlib
 import CountingOMinimal.Section2.Lemma22Reduction
 import CountingOMinimal.Section2.FoldingCore
 import CountingOMinimal.Section2.BallVolume
+import CountingOMinimal.Section2.Transfer
 import CountingOMinimal.Section2.AdaptedBasis
 
 /-!

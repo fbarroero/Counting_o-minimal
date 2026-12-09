@@ -7,7 +7,7 @@ import CountingOMinimal.Davenport.Main
 import CountingOMinimal.Basic
 import CountingOMinimal.Section2Defs
 import CountingOMinimal.Section2.Lemma24
-import CountingOMinimal.Section2.MinkowskiFinal
+import CountingOMinimal.Section2.MinkowskiCorollaries
 import CountingOMinimal.Section2.Cassels
 import CountingOMinimal.Section2.MinkowskiSharp
 
@@ -135,7 +135,7 @@ theorem lemma_2_4 {n : ℕ} (j : ℕ) (hj : 1 ≤ j) (hjn : j < n) :
       (∀ i : Fin n, eucNorm (b i) ≤ ((i : ℕ) + 1) * Λ.successiveMin i) →
       ∀ (D : Set (Space n)), IsCompact D → ∀ I : Finset (Fin n), I.card = j →
         volDI b D I ≤ c * V' n D j := by
-  obtain ⟨N₀, hN₀, hMin⟩ := MinkowskiFinal.exists_minkowski_second_unconditional n (by omega)
+  obtain ⟨N₀, hN₀, hMin⟩ := exists_minkowski_second_unconditional n (by omega)
   exact lemma_2_4_proof j hj hjn N₀ hN₀ hMin
 
 /-! ## The input of §2 from the geometry of numbers -/
