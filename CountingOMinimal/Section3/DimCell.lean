@@ -517,7 +517,12 @@ inverse map, is Lemma 3.8 (iii), already in the repository.) -/
 
 /-- **The one missing statement for Lemma 3.8 (iv)**: images of cells under definable injections do
 not lower the dimension.  This is the "cells cannot be compressed" half of van den Dries 4.1.3;
-`IsCell.index_le_of_subset` is its trivial counterpart for inclusions. -/
+`IsCell.index_le_of_subset` is its trivial counterpart for inclusions.
+
+**Careful**: as stated (with no hypothesis on the target dimension `k`) this is **false** — there
+are no cells in `Space 0`, so a point of `Space 1` is a counterexample; see
+`Section3/DimImageRefutation.lean`'s `dimImageLowerBound_false`.  The usable form carries the
+paper's convention `0 < k`, which `lemma_3_8_iv_of_dimImageLowerBound` already assumes. -/
 def DimImageLowerBound (S : OMinStructure) : Prop :=
   ∀ {n k : ℕ} (C : Set (Space n)) (e : ℕ), IsCell S n C e → ∀ (g : Space n → Space k),
     S.IsDefinableOn C g → InjOn g C → (e : WithBot ℕ) ≤ dim S k (g '' C)

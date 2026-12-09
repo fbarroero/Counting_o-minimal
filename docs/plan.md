@@ -2119,3 +2119,30 @@ headline theorems already take as explicit hypotheses:
 
 A swarm (`smxg23hjr`, 8 members, `moonshotai/kimi-k3.1-pro`, 6 h) was started on the two residuals
 on 2026-12-09; its outcome is not recorded yet.
+
+### §5ab addendum (2026-12-09, second and third §6 submissions)
+
+**Lemma 5.4's projection clause is proved.** `Section5/Lemma54Projections.lean` (swarm `smxg23hjr`,
+m2) gives `lemma_5_4_projections`: for a definable family with bounded fibres, *every* coordinate
+projection `s.restrict '' fiber Z T` is Borel measurable with finite volume — the paper's
+`s.card = j` and `1 ≤ j ≤ n-1` restrictions dropped, so stronger than the paper's clause. Also
+`restrict_image_closure` (for bounded `A`, `s.restrict '' closure A = closure (s.restrict '' A)`)
+and `V_le_V_closure`. The reverse inequality `V n (closure A) j ≤ V n A j` — bounded definable
+frontier-nullity, i.e. Lemma 5.3's content — is the only part of Lemma 5.4 still missing.
+
+**`DimImageLowerBound` is FALSE as declared** (swarm `smxg23hjr`, m1, machine-checked):
+`Section3/DimImageRefutation.lean` proves `¬ DimImageLowerBound S` for every `S`. The defect is the
+same convention as `lemma_3_8_iv_false`: the target dimension `k` must be positive. There are no
+cells in `Space 0`, `dim S 0 A = ⊥` for every `A`, and a point of `Space 1` is a cell of index `0`
+mapping definably and injectively to `Space 0`.
+
+Consequences to keep straight:
+
+* `lemma_3_8_iv_of_dimImageLowerBound` already carries `hk : 0 < k`, so Lemma 3.8 (iv)'s route is
+  unaffected; the docstring of `DimImageLowerBound` now points at the refutation.
+* The landed `Section6/OrthogonalReduction.lean`'s `orthogonalDimensionReflection_of_dimImageLowerBound`
+  takes the *literal* `DimImageLowerBound S` as its hypothesis, hence is **vacuously true** as it
+  stands and is not yet a reduction: it must be restated with the positive-target variant
+  (`0 < n` on the target, `n = 0` being trivial because `dim S 0 A = ⊥`). That repair is in
+  progress (swarm `smxg23hjr`, m1); until it lands, §6's dimension input is the *positive-target*
+  cell-image lower bound, not the literal `DimImageLowerBound`.
