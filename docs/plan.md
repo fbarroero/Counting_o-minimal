@@ -2448,3 +2448,24 @@ graph's `H^d` is **not** bounded multiplicatively by its base's (semialgebraic, 
 `steepGraph N` with base measure `1/N` and graph measure `≥ 1`).  So any proof of (G) needs an
 additive oscillation term or a derivative-controlled covering argument — the product/slab idea is
 refuted.
+
+### §5ad addendum 4: the `j = 1` case of Lemma 5.8, sharp (2026-12-09)
+
+`Section5/OneChartCrofton.lean` (swarm `smxg3ka6q`, m5):
+
+* `H_one_chart_le`, `H_one_chart_real_le` — the single-chart inequality with an explicit constant:
+  for a curve `γ` on an interval whose coordinates are monotone up to sign and whose signed-speed
+  parametrization `∑ᵢ σᵢ γᵢ` is strictly monotone,
+  `(H n 1).real (γ '' Icc a b) ≤ ∑_{|I| = 1} chartConst n · Vol_1(π_I (γ '' Icc a b))`.
+  The reparametrization is Euclidean 1-Lipschitz and its parameter length is *exactly* the sum of the
+  coordinate projected lengths — no `√n` loss, and sharper than the crude total-variation bound;
+* `H_one_curve_of_coordinate_pieces` — piecewise-monotone coordinates, which is what the one-variable
+  monotonicity theorem (`exists_breakpoints`) supplies;
+* `H_real_le_of_finite_one_charts` — a finite `K`-cover costs a factor `K`;
+* `UniformFiniteOneChartCover Z` — one `K`, independent of `T`, with each fibre covered by at most
+  `K` monotone-coordinate curve charts; `lemma_5_8_one_of_uniformFiniteOneChartCover` — **Lemma 5.8
+  at `j = 1`** from it.
+
+Still open: the uniform chart cover, which should follow from a cell decomposition of the family
+(each 1-cell of a fibre is a graph over an interval, split into monotone pieces; the number of pieces
+is uniform in `T` because a decomposition of the total space is finite).
