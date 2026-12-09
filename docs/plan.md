@@ -3278,3 +3278,29 @@ Theorem 5.7 — the upper half only — is available.  What is *not* proved is t
 passage from the `ℝ≥0∞` form to the `ℝ`-valued form: the latter needs `∑_I a_I(A) < ⊤`, true for a
 rectifiable `A` with `H^j(A) < ⊤` but not formalized (it is the `a_I ≤ C·H^j` direction, which is
 not the Crofton direction the tree proves).
+
+## 5at. Lemma 5.1 is proved against the repaired norm — §5's statement file is closed (2026-12-09)
+
+`lemma_5_1` (`Section5Sets.lean`) is a theorem, for the repaired `eucOpNorm` (the `sInf`, i.e. the
+operator norm): `Section5/Lemma51.lean`, axioms `[propext, Classical.choice, Quot.sound]`.
+
+Landed from swarm `smxg9uxjw` m3's `Lemma51Proof.lean`, verified line by line and recompiled.  The
+three conjuncts: the image bound transports along `WithLp.toLp` to `EuclideanSpace ℝ (Fin n)`, where
+`endApply p` becomes `Matrix.toEuclideanCLM (toMatrix p)` of norm `eucOpNorm p`
+(`eucOpNorm_eq_opNorm`) and the Euclidean Hausdorff measure's scalar factor cancels
+(`Section6Geometry.H_apply_toLp`); an orthogonal projection has `eucOpNorm p ≤ 1` from
+`|p x|² = ⟪x, p x⟫ ≤ |x| |p x|` (symmetry + idempotence); an orthogonal matrix preserves `H^j` by
+`H_endApply_image'`.  The paper's `HausdorffMeasurable j A` hypothesis is kept but not needed (the
+estimates are for an outer measure).
+
+Two provenance notes.  Member m6 submitted a **byte-identical copy** of m3's file, so the record has
+one proof of Lemma 5.1, not two; and m3's own transport lemmas (`H_apply_toLp_m3`,
+`orthogonalEndLinear_m3`, …) were duplicates of `Section6/`'s and were dropped in landing — the file
+uses `Section6Geometry.H_apply_toLp`, `orthogonalEndIsometry` and `H_endApply_image'`.
+
+**The whole §5 statement layer is now proved** except `theorem_5_7`, whose statement is repaired
+(measurability) but whose two real-valued halves remain: the upper half is proved in `ℝ≥0∞` form
+with constant 1, and the passage to `ℝ` needs `∑_I a_I < ⊤`.
+
+Tree-wide `sorry`s: **4** — `theorem_3_10`, `corollary_3_11` (Pila--Wilkie), `theorem_5_7`,
+`theorem_1_3` (Tarski--Seidenberg).

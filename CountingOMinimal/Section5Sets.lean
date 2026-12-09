@@ -25,13 +25,15 @@ Lemma 5.8 — is *not* here (it is `Section5Area.lean`).
 
 ## Status
 
-`lemma_5_3`, `lemma_5_4`, `proposition_5_2` and `proposition_5_6` are **proved** (their proofs are
-in `Section5/FrontierNull.lean`, `Section5/DimH.lean` and `Section5/CompleteFinitenessGeneral.lean`,
-and each prints exactly `[propext, Classical.choice, Quot.sound]`).  `lemma_5_1` is the one
-remaining `sorry` here: the statement was **false** until 2026-12-09, because `eucOpNorm` was
-defined as the `sSup` of an upward-closed set and was therefore identically `0`; it is now the
-`sInf` (the operator norm, `Section5/LinearImageBound.lean`), and the lemma is true but still
-unproved — see `docs/plan.md` §5ap.
+**Every item of this file is proved.**  `lemma_5_1` is `Section5/Lemma51.lean`, `lemma_5_3` and
+`lemma_5_4` are `Section5/FrontierNull.lean`, `proposition_5_2` is `Section5/DimH.lean` and
+`proposition_5_6` is `Section5/CompleteFinitenessGeneral.lean`; each prints exactly
+`[propext, Classical.choice, Quot.sound]`.
+
+`lemma_5_1` needed a repair first: the statement was **false** until 2026-12-09, because
+`eucOpNorm` was defined as the `sSup` of an upward-closed set of Lipschitz bounds and was therefore
+identically `0`.  It is now the `sInf` (the operator norm, `Section5/LinearImageBound.lean`); with
+that, `Section5/Lemma51.lean` proves all three conjuncts.  See `docs/plan.md` §5ap and §5at.
 
 ## The Hausdorff normalisation: `hconst`
 
@@ -83,6 +85,7 @@ import CountingOMinimal.Basic
 import CountingOMinimal.Section5.FrontierNull
 import CountingOMinimal.Section5.CompleteFinitenessGeneral
 import CountingOMinimal.Section5.DimH
+import CountingOMinimal.Section5.Lemma51
 
 namespace CountingOMinimal
 
@@ -114,8 +117,8 @@ theorem lemma_5_1 {n j : ℕ} {A : Set (Space n)}
     (p : End n) :
     H n j (endApply p '' A) ≤ ENNReal.ofReal (eucOpNorm p ^ j) * H n j A ∧
       (IsOrthogonalProjection p → H n j (endApply p '' A) ≤ H n j A) ∧
-      (p ∈ orthogonalGroup n → H n j (endApply p '' A) = H n j A) := by
-  sorry
+      (p ∈ orthogonalGroup n → H n j (endApply p '' A) = H n j A) :=
+  lemma_5_1_proof hj hjn hA p
 
 /-- **Proposition 5.2** (paper, §5). Suppose `A ⊆ ℝⁿ` is nonempty and definable. Then `dim A`
 coincides with the Hausdorff dimension. Moreover, if `dim A = d` and `A` is bounded, then `A` is
