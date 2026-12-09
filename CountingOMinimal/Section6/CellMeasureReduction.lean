@@ -3,6 +3,7 @@ Copyright: TBD (the repository has no licence or copyright holder yet).
 -/
 import CountingOMinimal.Section6.HFinite
 import CountingOMinimal.Section5.GraphBandAssembly
+import CountingOMinimal.Section5.GraphOnlyReduction
 import CountingOMinimal.Section3.C1Band
 
 /-!
@@ -111,7 +112,21 @@ theorem boundedDefinableHFinite_of_graphBand (S : OMinStructure)
     (fun {_n _C _d} hC hbdd =>
       boundedCellMeasureFiniteAt_all_of_graphBand S hGB _ hC hbdd)
 
+/-- **The graph case alone implies §6's finiteness residual.**
+
+`Section5/GraphOnlyReduction.lean` eliminates the band case: every cell of index `d < n` is, up to a
+coordinate permutation, a graph over an extended cell of the same index, so bounded-cell finiteness
+at `d` is *equivalent* to the graph-cell statement at `d`.  Hence `(G)`, the finiteness of a bounded
+definable scalar graph over a base of dimension `d` in any ambient dimension, already gives
+`BoundedDefinableHFinite S` — no band hypothesis is needed. -/
+theorem boundedDefinableHFinite_of_graphMeasureFinite (S : OMinStructure)
+    (hG : ∀ d, BoundedGraphMeasureFiniteAt S d) : BoundedDefinableHFinite S :=
+  boundedDefinableHFinite_of_cellExactMeasureFinite_allC1 S
+    (fun {_n _C d} hC hbdd =>
+      boundedCellMeasureFiniteAt_of_graphCell S
+        (boundedGraphCellMeasureFiniteAt_of_graphMeasureFiniteAt S hG d) hC hbdd)
+
 end
 end CountingOMinimal
 
-#print axioms CountingOMinimal.boundedDefinableHFinite_of_graphBand
+#print axioms CountingOMinimal.boundedDefinableHFinite_of_graphMeasureFinite

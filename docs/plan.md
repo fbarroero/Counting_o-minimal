@@ -2424,3 +2424,27 @@ inferred from a minor (`Section5/MinorObstruction.lean`, `Section5/LargePartialO
 Not covered: bands in codimension one, and `1 < j < n - 1`.  So `ProperCodimLemma58` is still open,
 but its graph half at `j = n - 1` is now a theorem under the hypotheses the monotone cell
 decomposition supplies.
+
+### §5ad addendum 3: §6's finiteness input is the graph case alone (2026-12-09)
+
+`Section6/CellMeasureReduction.lean` now has
+`boundedDefinableHFinite_of_graphMeasureFinite`: `∀ d, BoundedGraphMeasureFiniteAt S d` — the graph
+case (G), a bounded definable scalar graph over a base of dimension `d` in any ambient dimension has
+finite `H^d` — implies §6's finiteness residual.  This uses the other session's
+`Section5/GraphOnlyReduction.lean`, which eliminates the band case entirely (every cell of index
+`d < n` is, up to a coordinate permutation, a graph over an extended cell of the same index, so
+bounded-cell finiteness at `d` is *equivalent* to the graph-cell statement at `d`).
+
+So the input list of §6 is now three statements, all about a single bounded definable set:
+
+1. **(G)** `∀ d, BoundedGraphMeasureFiniteAt S d` — gives Proposition 5.6 (rectifiability) **and**
+   §6's finiteness residual;
+2. **(Federer upper)** `RectifiablePointCroftonUpper` — with (5.2) and Proposition 5.6, gives
+   Lemma 5.8;
+3. **`DimImageLowerBoundPos`** — gives the orthogonal dimension residual.
+
+Note the other session's companion result, `no_finite_heightOnly_graph_measure_multiplier`: a
+graph's `H^d` is **not** bounded multiplicatively by its base's (semialgebraic, bounded witness
+`steepGraph N` with base measure `1/N` and graph measure `≥ 1`).  So any proof of (G) needs an
+additive oscillation term or a derivative-controlled covering argument — the product/slab idea is
+refuted.
