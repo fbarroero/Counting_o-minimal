@@ -2718,3 +2718,26 @@ independent of Coste's interior-image lemma, kept like the two Minkowski proofs:
 
 The tree now carries **two independent proofs** of van den Dries 4.1.3(iv) in the positive-target form
 (`Section6/DimImageFull.lean` and `Section6/DimImageGraph.lean`).
+
+## 5ai. Lemma 5.8 at `j = 2` in the family form; the second run's board (2026-12-09)
+
+Swarm `smxg5brd1` ended solved: **8 submissions accepted, 0 rejected**.
+
+**`DimImageLowerBoundPos` is proved** — §5ah — twice over: by Coste's interior-image lemma
+(`Section6/DimImageFull.lean`) and independently by graph decomposition
+(`Section6/DimImageGraph.lean`), with a third, measure-theoretic proof of the orthogonal residual in
+`Section6/OrthogonalMeasure.lean` and the reusable `H_cell_ne_zero`.  §6's dimension input is closed.
+
+**Lemma 5.8's remaining cases were pushed hard.** Landed:
+
+* `Section5/CellPointCrofton.lean` — Lemma 5.8 from one cell-level statement, in untruncated `ℝ≥0∞`
+  form (`CellPointCroftonUpperENN`), avoiding the `toReal ⊤ = 0` trap;
+* `Section5/BandLipschitzCrofton.lean` — the codimension-one band estimate, quantitative, arbitrary
+  endpoints over a `K`-Lipschitz graph (`permutedGraphBandConst d n K`);
+* `Section5/RankTwoCrofton.lean` — the `j = 2` single-set Crofton bound, unconditional;
+* **`Section5/PlanarCellCrofton.lean`** — **`lemma_5_8_j_two`: Lemma 5.8 at `j = 2` in the family
+  form**, i.e. the exact shape §6's `h58` consumes, unconditional, for every `m, n, S`.
+
+So Lemma 5.8 stands as: **proved at `j = 1`, at `j = 2` (family form), and at `j ≥ n`**; open for
+`3 ≤ j ≤ n - 2`, where `CellPointCroftonUpperENN` is the single cell-level statement and the affine
+case (Cauchy–Binet, `Section5/LinearCrofton.lean`) is done.
