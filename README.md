@@ -23,14 +23,17 @@ almost all of the jobs Mathlib. The documentation commits after it change no cod
 **Theorem 1.3 is proved.** `theorem_1_3_unconditional` (`CountingOMinimal/Theorem13.lean`) is the
 paper's theorem for a definable family in an arbitrary o-minimal structure, with no hypothesis
 beyond the paper's own; `theorem_1_3_ominimal` is the same statement carrying the paper's
-`ReparameterizationHypothesis`, which it does not use. Pila–Wilkie is nowhere on the critical
-path: §3's cell decomposition, §5 and §6 are proved without it, and §7's two steps are in
-`CountingOMinimal/Section7/`.
+`ReparameterizationHypothesis`, which it does not use. The **purely semialgebraic** form
+`theorem_1_3`, with no o-minimal structure in sight, is proved as well: the structure it needs is
+`CountingOMinimal.semialgebraicStructure` (`CountingOMinimal/Theorem13/SemialgebraicStructure.lean`),
+Definition 1.2 for `Definable n A := IsSemialgebraic n A`, which is Tarski–Seidenberg
+(`isSemialgebraic_proj`, `CountingOMinimal/TarskiSeidenberg/Bridge.lean`) together with
+o-minimality in dimension one. Pila–Wilkie is nowhere on the critical path: §3's cell decomposition,
+§5 and §6 are proved without it, and §7's two steps are in `CountingOMinimal/Section7/`.
 
-**Three declarations in the tree are still `sorry`ed, and none of them is used by
-`theorem_1_3_unconditional`**: Pila–Wilkie's `theorem_3_10` and `corollary_3_11` (deliberately not
-formalized) and the purely semialgebraic `theorem_1_3`, which is reduced to `Nonempty OMinStructure`
-(Tarski–Seidenberg). Every other paper item is proved, including Theorem 5.7.
+**Two declarations in the tree are still `sorry`ed, and neither is used by Theorem 1.3**:
+Pila–Wilkie's `theorem_3_10` and `corollary_3_11` (deliberately not formalized). Every other paper
+item is proved, including Theorem 5.7 and the semialgebraic `theorem_1_3`.
 
 | paper item | state |
 |---|---|
@@ -54,12 +57,12 @@ formalized) and the purely semialgebraic `theorem_1_3`, which is reduced to `Non
 | Theorem 5.7 (Federer 3.2.27) | **repaired and proved, both halves**: the paper's statement is false without Federer's measurability hypothesis, which `theorem_5_7` carries. Lower half `(∑ a_I²)^{1/2} ≤ H^j(A)` (`Federer.measurable_rectifiable_sqrt_sum_sq_fiberIntegral_le`, with an independent proof in `Section5/FedererLowerHalfAlternate.lean`), upper half with the sharp constant `1` (`Section5/FedererSharp.lean`, independent proof with constant `9` in `Section5/FedererMain.lean`), and the real-valued assembly with the finiteness `∑_I a_I(A) < ⊤` in `Section5/Theorem57.lean` |
 | §6: Lemma 6.2 and Proposition 6.1 | **proved** (`Section6/Unconditional.lean`), with no `sorry` left in `Section6.lean`. Lemma 6.2 carries `BoundedFibers Z`, the paper's own hypothesis in force at that point — without it the statement is false for the paper's construction (`Section6/Counterexample.lean`) |
 | §7: the closed-fibre case and the reduction | **proved** (`Section7/ClosedFibres.lean`, `Section7/Reduction.lean`), over an arbitrary `OMinStructure` |
-| **Theorem 1.3** | **proved** unconditionally as `theorem_1_3_unconditional`; the purely semialgebraic form `theorem_1_3` is reduced to `Nonempty OMinStructure` by the proved `theorem_1_3_of_nonempty_structure` |
+| **Theorem 1.3** | **proved** unconditionally as `theorem_1_3_unconditional`, and **proved in its purely semialgebraic form** as `theorem_1_3`, from the concrete o-minimal structure `semialgebraicStructure` (Tarski–Seidenberg) |
 | Theorem 3.10, Corollary 3.11 (Pila–Wilkie) | open, deliberately not formalized, and cited by nothing |
 
 Every declaration marked proved above prints exactly `[propext, Classical.choice, Quot.sound]`.
 They were re-checked with `#print axioms` at this commit, together with
-`theorem_1_3_unconditional`, `theorem_1_3_ominimal`, `theorem_3_6`, `corollary_3_13`,
+`theorem_1_3`, `theorem_1_3_unconditional`, `theorem_1_3_ominimal`, `theorem_3_6`, `corollary_3_13`,
 `lemma_4_1`, `lemma_5_1`, `proposition_5_2`, `lemma_5_3`, `lemma_5_4`, `lemma_5_8`, `theorem_5_7`,
 `lemma_6_2`, `proposition_6_1`, `lemma_2_1`, `lemma_2_2`, `lemma_2_4`, `exists_cassels_basis`,
 `section2_mainSum_bound_unconditional` and Davenport's theorem.
@@ -69,10 +72,11 @@ They were re-checked with `#print axioms` at this commit, together with
 1. **Pila–Wilkie** (`theorem_3_10`, `corollary_3_11`) — not formalized and not assumed anywhere.
    These are the paper's only unformalized arguments: §3's reparameterization is replaced, not
    reproduced, everywhere it is used.
-2. **The purely semialgebraic `theorem_1_3`** — reduced, exactly, to `Nonempty OMinStructure`
-   (Tarski–Seidenberg) by `theorem_1_3_of_nonempty_structure`. This is the one substantial piece of
-   mathematics still missing from the paper's own statement of Theorem 1.3; the repo has no
-   `OMinStructure` instance at all.
+2. **The licensing of `CountingOMinimal/TarskiSeidenberg/`** — the Tarski–Seidenberg port that the
+   semialgebraic `theorem_1_3` rests on. It comes from the public repository
+   `github.com/jbaelaw/tarski-seidenberg-lean-20261011`, which carries **no `LICENSE` file**, so
+   this has to be settled together with the repository's own licence before any release. Nothing
+   else in the tree is third-party code.
 
 One refactor is deliberately not done: §2's chain still takes Proposition 6.1's estimate
 `V'_j(D) ≤ B · V_j(D)` as an explicit hypothesis `L61` (`Section2/Chain.lean`), as the paper
