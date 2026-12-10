@@ -1,3 +1,6 @@
+/-
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
+-/
 -- §5: the sharp Cauchy–Binet identity for the lower half of Theorem 5.7.
 --
 -- `normDet_fderiv_sq_eq_sum_det_orderedCoordProj_comp_sq` and `sqrt_sum_det_orderedCoordProj_comp_sq`:

@@ -1,5 +1,5 @@
 /-
-Copyright: TBD (no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # §5: finiteness of H² for graphs, by projection charts — and the exact residual reduction
 

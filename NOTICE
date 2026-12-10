@@ -1,0 +1,30 @@
+Counting_o-minimal — a Lean 4 formalisation of
+
+  F. Barroero and M. Widmer, "Counting Lattice Points and O-Minimal Structures",
+  International Mathematics Research Notices 2014 (18), 4932--4957.
+
+Copyright 2026 Fabrizio Barroero.
+
+Except as noted below, this repository is released under the Apache License,
+Version 2.0; see the file LICENSE.
+
+Exception — third-party material NOT covered by that licence
+------------------------------------------------------------
+
+The directory
+
+  CountingOMinimal/TarskiSeidenberg/
+
+is a port, with library-level adaptations to the Lean/Mathlib version used
+here, of the public repository
+
+  https://github.com/jbaelaw/tarski-seidenberg-lean-20261011
+
+That upstream repository carries no licence file and therefore grants no right
+to redistribute its contents.  Those files are present only because
+`CountingOMinimal/Theorem13/SemialgebraicStructure.lean` uses them (via
+`CountingOMinimal/TarskiSeidenberg/Bridge.lean`) to prove Tarski--Seidenberg,
+and they are not licensed under the Apache License 2.0.  Before this repository
+is published, that material must either be relicensed with the upstream
+author's permission or replaced by an independent proof of the same lemma.
+Nothing else in the tree is third-party code.

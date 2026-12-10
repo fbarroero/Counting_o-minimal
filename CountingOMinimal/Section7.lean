@@ -1,3 +1,6 @@
+/-
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
+-/
 import CountingOMinimal.Basic
 import CountingOMinimal.Section7.ClosedFibres
 import CountingOMinimal.Section7.Reduction

@@ -1,5 +1,5 @@
 /-
-Copyright: TBD (no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # §5: the graph over a cell of index ≤ 1 is H^j-null — the lower-index step of the d = 2 plan
 

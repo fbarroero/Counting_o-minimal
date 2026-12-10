@@ -1,5 +1,5 @@
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # §3 of Barroero--Widmer: the bridge between the two forms of Theorem 3.6, and the `n = 1` base case
 

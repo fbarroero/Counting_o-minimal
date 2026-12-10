@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 Fabrizio Barroero -- for the adaptations to this repository only.
+The proof text below is a port of https://github.com/jbaelaw/tarski-seidenberg-lean-20261011,
+which carries no licence file; these files are therefore NOT covered by this repository's
+Apache 2.0 licence.  See the file NOTICE.
+-/
 -- Ported verbatim (up to the two adaptations below) from the public repository
 --   https://github.com/jbaelaw/tarski-seidenberg-lean-20261011   (file TS/Induction.lean)
 -- which carries **no licence file**: the licensing of this port has to be settled together

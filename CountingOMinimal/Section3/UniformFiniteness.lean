@@ -1,5 +1,5 @@
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # `u1` (uniform finiteness of the vertical fibres of a definable `A ⊆ ℝ²`): complete proof
 
