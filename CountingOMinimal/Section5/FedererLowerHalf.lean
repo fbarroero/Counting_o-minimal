@@ -1,3 +1,6 @@
+/-
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
+-/
 import CountingOMinimal.Section5.FedererAssembly
 import CountingOMinimal.Section5.FedererLowerArea
 import CountingOMinimal.Section5.FedererLowerCoordinate

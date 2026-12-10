@@ -1,9 +1,9 @@
 import CountingOMinimal.Section3.Theorem36Induction
 import CountingOMinimal.Section3.GoodDense
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # The `OpenSubsetContinuity` engine, and simultaneous piecewise continuity
 

@@ -173,6 +173,16 @@ that may move once.
 `Copyright too short!` lints; it also decides whether TauCeti's Apache-2.0 code can be
 vendored rather than depended on, if D1 goes that way. I will not invent either.
 
+**D2 — decided, 2026-12-10.** The author: *"add license under my name Fabrizio Barroero"*. The
+repository is **Apache License 2.0, © 2026 Fabrizio Barroero**: `LICENSE` carries the canonical
+text with the appendix filled in, `NOTICE` records the attribution and the one exception, and all
+source files carry `Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license`
+in place of the `Copyright: TBD` placeholders. The exception is
+`CountingOMinimal/TarskiSeidenberg/`, the port of `jbaelaw/tarski-seidenberg-lean-20261011`
+(a repository with no `LICENSE` file): those files are **not** covered by the Apache licence and
+must be relicensed or replaced by an independent proof before publication. The standard Mathlib
+lints stay off in `lakefile.toml`; nothing about them was changed to satisfy the licence.
+
 **D3 — scope.** Ship the unconditional **semialgebraic** Theorem 1.3 as the release target, and
 state the general o-minimal theorem with reparameterization as a hypothesis. Recommendation:
 yes — it removes Pila–Wilkie from the critical path.

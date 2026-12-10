@@ -1,5 +1,5 @@
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # The good locus is dense at every base dimension
 
@@ -20,7 +20,7 @@ import Mathlib.Topology.Order.Compact
 
 /-! # part: DenseGeo -/
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # Geometry of boxes and slabs on `Space n`: the coordinate ball, openness, nesting
 
@@ -135,7 +135,7 @@ end CountingOMinimal
 
 /-! # part: DenseNormalPoint -/
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # Normal points of a definable set, first-order at general base dimension
 
@@ -353,7 +353,7 @@ end CountingOMinimal
 
 /-! # part: DenseNormalGap -/
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # Normal points from a continuous gap: the last step of the density argument
 
@@ -491,7 +491,7 @@ end CountingOMinimal
 
 /-! # part: DenseDefinable -/
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # Definability of the normal-point predicate at general base dimension
 
@@ -1462,7 +1462,7 @@ end CountingOMinimal
 
 /-! # part: DenseDensity -/
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # The non-normal-height function and the bad locus at general base dimension
 
@@ -1674,7 +1674,7 @@ end CountingOMinimal
 
 /-! # part: DenseInterior -/
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # Interior of the bad locus and the least non-normal height
 
@@ -1795,7 +1795,7 @@ end CountingOMinimal
 
 /-! # part: DenseAssembly -/
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # `beta` and the good-height set: the assembly of the density argument
 
@@ -1878,7 +1878,7 @@ end CountingOMinimal
 
 /-! # part: DenseChi -/
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # The indicator of the bad locus, and its definability
 
@@ -2018,7 +2018,7 @@ end CountingOMinimal
 
 /-! # part: DenseMain -/
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # The good-height density theorem at general base dimension, assembled
 
@@ -2134,7 +2134,7 @@ end CountingOMinimal
 
 /-! # part: GoodDenseM -/
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # The good locus is dense at every base dimension: `dense_goodFiberLocus`
 

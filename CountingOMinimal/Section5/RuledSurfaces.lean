@@ -1,5 +1,5 @@
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # §5: ruled surfaces, the √x graph, and `d = 2` reduced to the graph constructor
 
@@ -38,7 +38,7 @@ Provenance: swarm `smxei0lx1`, member m8; every declaration prints only
 `[propext, Classical.choice, Quot.sound]`.
 -/
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # Finite rectification for ruled surfaces and bands over one-cells
 

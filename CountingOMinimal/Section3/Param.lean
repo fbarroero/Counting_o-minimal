@@ -1,5 +1,5 @@
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # Parameterizations of o-minimal cells (Barroero--Widmer §3, Definition 3.9)
 

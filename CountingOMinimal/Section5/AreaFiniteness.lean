@@ -1,5 +1,5 @@
 /-
-Copyright: TBD (no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # §5: finite `H^d` for images and graphs of maps with bounded derivative — no convexity needed
 

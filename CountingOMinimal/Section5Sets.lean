@@ -1,4 +1,7 @@
 /-
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
+-/
+/-
 # Statement layer: Barroero–Widmer, §5 (Hausdorff measure, sets and measure)
 
 Paper: F. Barroero and M. Widmer, *Counting Lattice Points and O-Minimal Structures*,

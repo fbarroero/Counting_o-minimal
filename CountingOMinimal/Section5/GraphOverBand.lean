@@ -1,5 +1,5 @@
 /-
-Copyright: TBD (no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # §5: a graph over a band over a curve has finite H² — the hard shape at d = 2, done
 

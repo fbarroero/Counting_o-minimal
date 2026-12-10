@@ -1,3 +1,6 @@
+/-
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
+-/
 import CountingOMinimal.TarskiSeidenberg.Semialg
 import CountingOMinimal.TarskiSeidenberg.PseudoDiv
 import CountingOMinimal.TarskiSeidenberg.RealPoly

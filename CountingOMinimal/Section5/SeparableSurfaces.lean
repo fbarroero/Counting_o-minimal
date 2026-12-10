@@ -1,5 +1,5 @@
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # §5: additive surfaces z = f(x) + g(y) are finitely 2-rectifiable, with no regularity on f, g
 

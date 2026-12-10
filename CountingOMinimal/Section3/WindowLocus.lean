@@ -1,5 +1,5 @@
 /-
-Copyright: TBD.
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # The (definable) window locus: a direct route to uniform finiteness
 

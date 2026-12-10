@@ -73,9 +73,11 @@ They were re-checked with `#print axioms` at this commit, together with
    reproduced, everywhere it is used.
 2. **The licensing of `CountingOMinimal/TarskiSeidenberg/`** — the Tarski–Seidenberg port that the
    semialgebraic `theorem_1_3` rests on. It comes from the public repository
-   `github.com/jbaelaw/tarski-seidenberg-lean-20261011`, which carries **no `LICENSE` file**, so
-   this has to be settled together with the repository's own licence before any release. Nothing
-   else in the tree is third-party code.
+   `github.com/jbaelaw/tarski-seidenberg-lean-20261011`, which carries **no `LICENSE` file**. The
+   repository's own licence is now settled (Apache 2.0, © 2026 Fabrizio Barroero), but that licence
+   cannot cover this port; see `NOTICE`. Before publishing, either obtain the upstream author's
+   permission or replace the port by an independent proof (about 2800 lines of Lean — the
+   Cohen–Hörmander argument). Nothing else in the tree is third-party code.
 
 One refactor is deliberately not done: §2's chain still takes Proposition 6.1's estimate
 `V'_j(D) ≤ B · V_j(D)` as an explicit hypothesis `L61` (`Section2/Chain.lean`), as the paper
@@ -184,4 +186,12 @@ the import cone of the root module `CountingOMinimal`.
 
 ## Licence
 
-No licence has been chosen yet; the source files carry `Copyright: TBD`.
+**Apache License 2.0, © 2026 Fabrizio Barroero** — the full text is in [LICENSE](LICENSE), and the
+source files carry `Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license`.
+
+One exception, recorded in [NOTICE](NOTICE): `CountingOMinimal/TarskiSeidenberg/` is a port of
+`github.com/jbaelaw/tarski-seidenberg-lean-20261011`, which carries **no licence file** and so
+grants no right to redistribute. Those files are present only because the semialgebraic
+`theorem_1_3` uses them (`CountingOMinimal/TarskiSeidenberg/Bridge.lean`), and they are **not**
+covered by the Apache 2.0 licence above: before publishing, that material needs either the
+upstream author's permission or an independent proof of the same lemma.

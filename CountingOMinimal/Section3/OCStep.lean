@@ -1,5 +1,5 @@
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # The open-subset-continuity step `OC_m → CD_{m+1} → OC_{m+1}`, chart-free
 
@@ -26,7 +26,7 @@ noncomputable section
 variable {S : OMinStructure} {m : ℕ}
 
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # Ingredients of the `m -> m+1` step of `OpenSubsetContinuity`, in our vocabulary
 
@@ -156,7 +156,7 @@ theorem continuousOn_slab_of_monotone_slices {m : ℕ} {U : Set (Space m)} {a b 
   rw [snocPt_init_lastCoord]
 
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # Slice definability: `y ↦ f (y, t)` for a definable `f` on a definable set
 
@@ -274,7 +274,7 @@ theorem dRealOn_slice {A : Set (Space (m + 1))} {f : Space (m + 1) → ℝ}
   rwa [hset] at hsub
 
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # The `Space (m+1)` box plumbing for the OC `m → m+1` step
 
@@ -378,7 +378,7 @@ theorem definable_ball (x : Space m) {r : ℝ} (hr : 0 < r) :
   exact hb
 
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # Definability of the horizontal continuity locus
 
@@ -953,7 +953,7 @@ theorem definable_horizCont_slab {U : Set (Space m)} {a b : ℝ} {f : Space (m +
   exact hmain
 
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # The `m -> m+1` step of Coste's open-subset continuity, chart-free
 

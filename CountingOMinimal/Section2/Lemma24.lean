@@ -1,3 +1,6 @@
+/-
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
+-/
 import Mathlib
 import CountingOMinimal.Section2Defs
 import CountingOMinimal.Section2.Foundation
@@ -636,8 +639,6 @@ def sumEquiv (I : Finset (Fin n)) : I ⊕ (Iᶜ : Finset (Fin n)) ≃ Fin n :=
         have hle : I.card ≤ n := by simpa using Finset.card_le_univ I
         omega)
 
-theorem sumEquiv_inl (I : Finset (Fin n)) (i : I) :
-    sumEquiv I (Sum.inl i) = (i : Fin n) := rfl
 
 theorem sumEquiv_inr (I : Finset (Fin n)) (q : (Iᶜ : Finset (Fin n))) :
     sumEquiv I (Sum.inr q) = (q : Fin n) := rfl

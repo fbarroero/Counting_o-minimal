@@ -1,3 +1,6 @@
+/-
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
+-/
 -- §5: Federer 3.2.27, upper half, for measurable rectifiable sets — the sharp constant.
 --
 -- `measurable_rectifiable_pointCroftonUpperENN_one`: for every measurable `(H^j,j)`-rectifiable

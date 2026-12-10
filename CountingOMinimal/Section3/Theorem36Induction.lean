@@ -1,6 +1,6 @@
 import CountingOMinimal.Section3.Monotonicity
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # `IIₙ` (piecewise continuity) for Barroero--Widmer, Theorem 3.6, and the exact fibre gap
 

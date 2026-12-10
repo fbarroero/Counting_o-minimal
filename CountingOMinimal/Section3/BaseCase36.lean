@@ -1,5 +1,5 @@
 /-
-Copyright: TBD (the repository has no licence or copyright holder yet).
+Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
 # Refinement in dimension 1: the cut collection of `IsDecomposition.cut` is a cell
 # partition, and every definable subset of `ℝ` is adapted to a suitable cut
