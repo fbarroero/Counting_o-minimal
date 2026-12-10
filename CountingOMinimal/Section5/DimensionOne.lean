@@ -83,11 +83,6 @@ lemma verticalCoord_eq {p : X × ℝ} (hp : p ∈ paramDomain U a b f) :
   rw [dif_pos hp]
   exact (Classical.choose_spec hp.2).2
 
-lemma fst_mem_of_mem_paramDomain {p : X × ℝ} (hp : p ∈ paramDomain U a b f) : p.1 ∈ U :=
-  hp.1
-
-/-- Monotonicity in the vertical variable makes `t ↦ t + f x t` strictly monotone,
-so the chosen vertical coordinate is unique. -/
 lemma verticalCoord_unique {p : X × ℝ} (hp : p ∈ paramDomain U a b f)
     (hmono : MonotoneOn (f p.1) (Ioo a b)) {t : ℝ} (ht : t ∈ Ioo a b)
     (hpt : p.2 = t + f p.1 t) : verticalCoord U a b f p = t := by
@@ -230,23 +225,6 @@ lemma graphParam_image (hmono : ∀ x ∈ U, MonotoneOn (f x) (Ioo a b)) :
       rw [htau]
       linarith
 
-/-- **Derivative-free monotone-slice graph theorem.**  A bounded graph which is
-uniformly horizontally Lipschitz and vertically monotone is exactly one Lipschitz
-image of a bounded subset of `X × ℝ`, with no differentiability hypothesis. -/
-theorem bounded_lipschitz_graphParam {K : NNReal} (hU : Bornology.IsBounded U)
-    (hmono : ∀ x ∈ U, MonotoneOn (f x) (Ioo a b))
-    (hf : ∀ x ∈ U, ∀ y ∈ U, ∀ t ∈ Ioo a b,
-      dist (f x t) (f y t) ≤ (K : ℝ) * dist x y)
-    (C : ℝ) (hfC : ∀ x ∈ U, ∀ t ∈ Ioo a b, |f x t| ≤ C) :
-    Bornology.IsBounded (paramDomain U a b f) ∧
-      LipschitzOnWith (2 + K) (graphParam U a b f) (paramDomain U a b f) ∧
-      graphParam U a b f '' paramDomain U a b f = graphSlab U a b f :=
-  ⟨isBounded_paramDomain hU C hfC, lipschitzOnWith_graphParam hmono hf,
-    graphParam_image hmono⟩
-
-/-! ## Repository coordinates -/
-
-/-- Product of two isometry equivalences (not yet provided under this name by Mathlib). -/
 def prodIsometry {X Y Z W : Type*} [PseudoEMetricSpace X] [PseudoEMetricSpace Y]
     [PseudoEMetricSpace Z] [PseudoEMetricSpace W] (e : X ≃ᵢ Y) (e' : Z ≃ᵢ W) :
     (X × Z) ≃ᵢ (Y × W) where

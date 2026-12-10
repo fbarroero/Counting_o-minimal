@@ -56,13 +56,7 @@ theorem edot_smul_right (c : ℝ) (x y : Space n) : edot x (c • y) = c * edot 
 theorem edot_neg_left (x y : Space n) : edot (-x) y = -edot x y := by
   simp only [edot, Pi.neg_apply, neg_mul, Finset.sum_neg_distrib]
 
-theorem edot_neg_right (x y : Space n) : edot x (-y) = -edot x y := by
-  simp only [edot, Pi.neg_apply, mul_neg, Finset.sum_neg_distrib]
 
-theorem edot_self_nonneg (x : Space n) : 0 ≤ edot x x :=
-  Finset.sum_nonneg fun _ _ => mul_self_nonneg _
-
-/-- `eucNorm` is the square root of the Euclidean inner product of a vector with itself. -/
 theorem eucNorm_sq (x : Space n) : eucNorm x ^ 2 = edot x x := by
   rw [eucNorm, edot, Real.sq_sqrt (Finset.sum_nonneg fun i _ => sq_nonneg _)]
   exact Finset.sum_congr rfl fun i _ => by ring
@@ -100,8 +94,6 @@ theorem eproj_orth (w u : Space n) : edot (eproj w u) w = 0 := by
     simp only [eproj_apply, sub_eq_add_neg, edot_add_left, edot_neg_left, edot_smul_left,
       div_mul_cancel₀ _ hww, add_neg_cancel]
 
-theorem eproj_zero (w : Space n) : eproj w 0 = 0 := by
-  simp [eproj_apply]
 
 theorem eproj_add (w u v : Space n) : eproj w (u + v) = eproj w u + eproj w v := by
   simp only [eproj_apply, edot_add_left, add_div, add_smul]
@@ -135,12 +127,6 @@ theorem eucNorm_eproj_le {w : Space n} (u : Space n) : eucNorm (eproj w u) ≤ e
       mul_nonneg (sq_nonneg _) (sq_nonneg _)
     nlinarith [eucNorm_nonneg' (eproj w u), eucNorm_nonneg' u]
 
-theorem eproj_eproj {w : Space n} (u : Space n) :
-    eproj w (eproj w u) = eproj w u :=
-  eproj_of_orth (eproj_orth w u)
-
-/-- **The sharp rounding bound.**  Every `u` is within squared distance `|eproj w u|² + |w|²/4` of
-a `ℤ`-multiple of `w` (round the coefficient of `w` to the nearest integer). -/
 theorem exists_int_sub_smul_sq_le_quarter {w : Space n} (u : Space n) :
     ∃ m : ℤ, eucNorm (u - (m : ℝ) • w) ^ 2 ≤
       eucNorm (eproj w u) ^ 2 + (1 / 4) * eucNorm w ^ 2 := by
@@ -160,19 +146,6 @@ theorem exists_int_sub_smul_sq_le_quarter {w : Space n} (u : Space n) :
   have := mul_le_mul_of_nonneg_right h3 (sq_nonneg (eucNorm w))
   linarith
 
-/-- **The rounding bound.**  Every `u` is within squared distance `|eproj w u|² + |w|²` of a
-`ℤ`-multiple of `w` (the corollary of `exists_int_sub_smul_sq_le_quarter` with constant `1`). -/
-theorem exists_int_sub_smul_sq_le {w : Space n} (u : Space n) :
-    ∃ m : ℤ, eucNorm (u - (m : ℝ) • w) ^ 2 ≤ eucNorm (eproj w u) ^ 2 + eucNorm w ^ 2 := by
-  obtain ⟨m, hm⟩ := exists_int_sub_smul_sq_le_quarter (w := w) u
-  exact ⟨m, hm.trans (by linarith [sq_nonneg (eucNorm w)])⟩
-
-/-! ## Navigating the lattice: the shortest vector and the projection onto `w^⊥`
-
-The plan of the proof of `exists_cassels_basis` is the rank induction described in the header.
-This section supplies the pieces that are used at every step: the shortest non-zero lattice
-vector, the fact that the lattice vectors on a line are integral multiples of a shortest one
-(primitivity), and the basic properties of the projection `eproj w` onto `w^⊥`. -/
 
 theorem eucNorm_smul (c : ℝ) (x : Space n) : eucNorm (c • x) = |c| * eucNorm x := by
   unfold eucNorm
@@ -190,11 +163,6 @@ theorem eproj_self (w : Space n) : eproj w w = 0 := by
   · simp [eproj_apply, edot]
   · rw [eproj_apply, div_self (ne_of_gt (edot_self_pos hw)), one_smul, sub_self]
 
-theorem eproj_neg (w u : Space n) : eproj w (-u) = -eproj w u := by
-  simp only [eproj_apply, edot_neg_left, neg_div, neg_smul]
-  abel
-
-/-- The orthogonal projection onto `w^⊥`, as a linear map. -/
 def piLin (w : Space n) : Space n →ₗ[ℝ] Space n where
   toFun := eproj w
   map_add' := eproj_add w
@@ -251,16 +219,6 @@ theorem eq_int_smul_of_eproj_eq_zero {Λ : Submodule ℤ (Space n)} {w : Space n
       nlinarith
     exact absurd (hwmin _ hmem hne) (not_le.mpr hlt)
 
-/-- The squared norm of a vector orthogonal to `w` plus a multiple of `w` splits. -/
-theorem eucNorm_sq_eproj_add {w c : Space n} (hc : edot c w = 0) (t : ℝ) :
-    eucNorm (c + t • w) ^ 2 = eucNorm c ^ 2 + t ^ 2 * eucNorm w ^ 2 :=
-  eucNorm_add_smul_sq c w hc t
-
-
-/-! ## Successive minima of a `ℤ`-submodule of `ℝⁿ` -/
-
-/-- The set whose infimum is the `k`-th successive minimum: the `lam` such that `lam · B₀` contains
-`k` linearly independent lattice vectors. -/
 def sminSet (Λ : Submodule ℤ (Space n)) (k : ℕ) : Set ℝ :=
   {lam : ℝ | ∃ v : Fin k → Space n,
     (∀ i, v i ∈ Λ) ∧ LinearIndependent ℝ v ∧ ∀ i, eucNorm (v i) ≤ lam}
@@ -709,14 +667,6 @@ theorem exists_cassels_basis' {n : ℕ} (Λ : Lattice n) :
 
 namespace Statement
 
-/-- **Cassels' Lemma 8** in the exact form of `CountingOMinimal/Section2.lean`
-(which states it as `exists_cassels_basis`): every lattice `Λ ⊆ ℝⁿ` has an `ℝ`-basis whose
-`ℤ`-span is `Λ` and whose `i`-th vector has length at most `(i+1)·λ_{i+1}`.  Proved unconditionally (only
-`Mathlib` and `CountingOMinimal.*`), with no further hypotheses. -/
-theorem exists_cassels_basis_induction {n : ℕ} (Λ : Lattice n) :
-    ∃ b : Basis (Fin n) ℝ (Space n), Λ.toSubmodule = Submodule.span ℤ (Set.range b) ∧
-      ∀ i : Fin n, eucNorm (b i) ≤ ((i : ℕ) + 1) * Λ.successiveMin i :=
-  exists_cassels_basis' Λ
 
 end Statement
 

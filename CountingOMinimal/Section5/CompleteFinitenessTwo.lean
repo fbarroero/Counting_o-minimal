@@ -855,11 +855,6 @@ lemma dependent_of_minor_zero {a₀ a₁ k₀ k₁ v₀ v₁ : ℝ}
 /-- The planar map with first output `f` and second output one source coordinate. -/
 def firstHeight (f : Plane → ℝ) (j : Fin 2) (p : Plane) : Plane := ![f p, p j]
 
-lemma firstHeight_zero (f : Plane → ℝ) (j : Fin 2) (p : Plane) :
-    firstHeight f j p 0 = f p := rfl
-lemma firstHeight_one (f : Plane → ℝ) (j : Fin 2) (p : Plane) :
-    firstHeight f j p 1 = p j := by
-  simp [firstHeight]
 
 lemma contDiffOn_firstHeight {f : Plane → ℝ} {C : Set Plane}
     (hf : ContDiffOn ℝ 1 f C) (j : Fin 2) :
@@ -882,11 +877,7 @@ lemma graphOf_firstHeight (S : OMinStructure) {f : Plane → ℝ}
 def horizontalParam (r : ℝ) (z : Space 1) : Plane :=
   Function.update (Function.update (0 : Plane) 1 r) 0 (z 0)
 
-lemma horizontalParam_zero (r : ℝ) (z : Space 1) : horizontalParam r z 0 = z 0 := by
-  simp [horizontalParam]
 
-lemma horizontalParam_one (r : ℝ) (z : Space 1) : horizontalParam r z 1 = r := by
-  simp [horizontalParam]
 
 lemma horizontalParam_of_real (q : Plane) (r : ℝ) :
     horizontalParam r (fun _ => q 0) = Function.update q 1 r := by

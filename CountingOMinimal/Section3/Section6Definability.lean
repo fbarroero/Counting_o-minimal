@@ -110,9 +110,6 @@ theorem set6_phi {m n : ℕ} (φ : End n) (T : Space m) (y z : Space n) (k : Fin
     pair (pair (pair φ T) y) z (iPhi n m k) = φ k := by
   simp [iPhi, pair]
 
-theorem set6_T {m n : ℕ} (φ : End n) (T : Space m) (y z : Space n) (j : Fin m) :
-    pair (pair (pair φ T) y) z (iT n m j) = T j := by
-  simp [iT, pair]
 
 theorem set6_Y {m n : ℕ} (φ : End n) (T : Space m) (y z : Space n) (i : Fin n) :
     pair (pair (pair φ T) y) z (iY n m i) = y i := by
@@ -158,12 +155,6 @@ theorem coord_Tz_block {m n : ℕ} (p : Space (n * n + m + n)) (z : Space n) :
   · simp [coordMap, pair, iT, fst, snd]
   · simp [coordMap, pair, iZ, snd]
 
-/-- Coordinate identity: the `y`-block. -/
-theorem coord_y_block {m n : ℕ} (p : Space (n * n + m + n)) (z : Space n) (i : Fin n) :
-    pair p z (iY n m i) = snd (m := n * n + m) (n := n) p i := by
-  simp [pair, iY, snd]
-
-/-- The `i`-th row equation, read at `(φ,T,y,z)`: `eval` vanishes iff `y i = (φ z) i`. -/
 theorem row_iff {m n : ℕ} (φ : End n) (T : Space m) (y z : Space n) (i : Fin n) :
     MvPolynomial.eval (pair (pair (pair φ T) y) z) (rowPoly n m i) = 0 ↔
       y i = endApply φ z i := by

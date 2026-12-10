@@ -90,12 +90,6 @@ theorem inBall.triangle {n : ℕ} {z y x : Space n} {d e : ℝ}
   rw [abs_sub_lt_iff] at h1 h2 ⊢
   constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
 
-/-- A box around `x` of radius `d` sits inside the box of radius `d' ≥ d`. -/
-theorem inBall_subset {n : ℕ} {x : Space n} {d d' : ℝ} (h : d ≤ d') :
-    {y : Space n | inBall y x d} ⊆ {y : Space n | inBall y x d'} :=
-  fun _ hy => hy.mono h
-
-/-! ## 2. `snocPt`, `init`, `lastCoord` -/
 
 theorem snocPt_castSucc {n : ℕ} (x : Space n) (t : ℝ) (i : Fin n) :
     snocPt x t (Fin.castSucc i) = x i :=
@@ -113,17 +107,6 @@ theorem snocPt_init_lastCoordG {n : ℕ} (p : Space (n + 1)) :
   · rw [snocPt_castSucc]
     rfl
 
-/-- `snocPt` is injective in a strong form: equal `snocPt`s have equal bases and heights. -/
-theorem snocPt_inj {n : ℕ} {x y : Space n} {s t : ℝ} (h : snocPt x s = snocPt y t) :
-    x = y ∧ s = t := by
-  refine ⟨?_, ?_⟩
-  · funext i
-    have := congrFun h (Fin.castSucc i)
-    rwa [snocPt_castSucc, snocPt_castSucc] at this
-  · have := congrFun h (Fin.last n)
-    rwa [snocPt_last, snocPt_last] at this
-
-/-- Two points agreeing in base and height are equal. -/
 theorem eq_of_init_last {n : ℕ} {p q : Space (n + 1)} (h1 : init p = init q)
     (h2 : lastCoord p = lastCoord q) : p = q := by
   rw [← snocPt_init_lastCoordG p, ← snocPt_init_lastCoordG q, h1, h2]
@@ -688,7 +671,6 @@ theorem definable_emptySlab (S : OMinStructure) {A : Set (Space (m + 1))}
         exact hz z (fun i => by simpa using h1 i) (by simpa using h2)
   rw [← hset]
   exact h4
-
 
 
 section GraphPart
@@ -1336,18 +1318,6 @@ abbrev nestedC4 (p : Space (m + 1)) (r s d : ℝ) (y : Space m) (u : Space 1) (e
 abbrev nestedC3 (p : Space (m + 1)) (r s d : ℝ) (y : Space m) (u : Space 1) (e : Space 1) :
     Space (NC3 m) := pair (pair (pair (nested p r s d) y) u) e
 
-/-- The vertical coordinate map at the deepest level is `snocPt`. -/
-theorem nestedC_vert (p : Space (m + 1)) (r s d : ℝ) (y : Space m) (u e dd : Space 1)
-    (y' : Space m) (u' : Space 1) :
-    coordMap (vertIdx (y'C (m := m)) (u'C (m := m))) (nestedC p r s d y u e dd y' u')
-      = snocPt y' (u' 0) := by
-  rw [coordMap_vertIdx]
-  congr 1
-  · funext i
-    simp only [nested, nestedC, nestedC5, nestedC4, nestedC3, nestedU, pair, uC, eC, ddC, u'C, y'C, yC, embC, embC5, embC2, yC5, yC2, y'C5, uC2, eC3, ddC4, ddC5, uU1, yU1, embU1, pP4, dP4, sP4, rP4, lastCoord, mk1, init, Fin.append_left, Fin.append_right]
-  · simp only [nested, nestedC, nestedC5, nestedC4, nestedC3, nestedU, pair, uC, eC, ddC, u'C, y'C, yC, embC, embC5, embC2, yC5, yC2, y'C5, uC2, eC3, ddC4, ddC5, uU1, yU1, embU1, pP4, dP4, sP4, rP4, lastCoord, mk1, init, Fin.append_left, Fin.append_right]
-
-/-- The vertical coordinate map at the `(p,r,s,d,y,u)` level is `snocPt`. -/
 theorem vert_pair_near (p : Space (m + 1)) (r s d : ℝ) (y : Space m) (u : Space 1) :
     coordMap (vertIdx (yC2 (m := m)) (uC2 (m := m)))
       (pair (pair (nested p r s d) y) u) = snocPt y (u 0) := by

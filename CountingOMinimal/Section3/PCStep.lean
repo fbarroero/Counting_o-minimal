@@ -82,11 +82,7 @@ theorem cXU_natAdd (n : ℕ) (k : Fin 1) : pcXU n (Fin.natAdd n k) = cU n := by
   simp only [pcXU]
   rw [dif_neg h]
 
-theorem bodyXU_castAdd (n : ℕ) (i : Fin n) : bodyXU n (Fin.castAdd 1 i) = bX n i := by
-  rw [bodyXU, cXU_castAdd, bX]
 
-theorem bodyXU_natAdd (n : ℕ) (k : Fin 1) : bodyXU n (Fin.natAdd n k) = bU n := by
-  rw [bodyXU, cXU_natAdd, bU]
 
 theorem bodyYV_castAdd (n : ℕ) (i : Fin n) : bodyYV n (Fin.castAdd 1 i) = bY n i := by
   have h : ((Fin.castAdd 1 i : Fin (n + 1)) : ℕ) < n := i.isLt
@@ -114,15 +110,6 @@ theorem mem_graphOn_pair {m : ℕ} {f : Space m → ℝ} {X : Space m} {u : Spac
     pair X u ∈ graphOn f ↔ f X = u 0 := by
   simp only [graphOn, mem_ofPred_eq, init_pair_one, lastCoord_pair_one]
 
-theorem mem_graphOn_snocPt {m : ℕ} {f : Space m → ℝ} {x : Space m} {u : ℝ} :
-    snocPt x u ∈ graphOn f ↔ f x = u := by
-  rw [snocPt_eq_pair]
-  exact mem_graphOn_pair
-
-/-! ## 2. The bad body in the form used below -/
-
-/-- The bad body of the ε-δ formula: `0 < e`, `0 < d`, `y` in the `d`-box of `x`, the graph points
-`(x,u)` and `(y,v)`, and `|v - u| ≥ e`. -/
 def body0 (n : ℕ) (G : Set (Space (n + 1))) : Set (Space (PB n + n)) :=
   {q | 0 < q (pcbE n)} ∩ {q | 0 < q (bD n)} ∩
     {q | ∀ i : Fin n, |q (bY n i) - q (bX n i)| < q (bD n)} ∩
@@ -308,32 +295,8 @@ theorem pair_apply_last {m : ℕ} (u : Space m) (z : Space 1) (i : Fin (m + 1))
   rw [pair_apply_of_ge u z i h]
   exact congrArg z (Fin.ext (by simp only [Fin.val_mk]; omega))
 
-theorem coordMap_cXU_pair {n : ℕ} (q : Space (((n + 1) + 1) + 1)) (z : Space 1) :
-    coordMap (pcXU n) (pair q z) = coordMap (vXU n) q := by
-  funext i
-  refine Fin.addCases (m := n) (n := 1) (fun j => ?_) (fun k => ?_) i
-  · rw [coordMap_apply, cXU_castAdd,
-      pair_apply_lt_eq q z (pcX n j) (by have := j.isLt; simp only [pcX, PB]; omega) (vX n j) rfl,
-      coordMap_apply, vXU_castAdd]
-  · rw [coordMap_apply, cXU_natAdd,
-      pair_apply_lt_eq q z (cU n) (by simp only [cU, PB]; omega) (vU n) rfl,
-      coordMap_apply, vXU_natAdd]
 
-theorem coordMap_vX_pair {n : ℕ} (q : Space ((n + 1) + 1)) (z : Space 1) :
-    coordMap (vX n) (pair q z) = coordMap (uX n) q := by
-  funext i
-  rw [coordMap_apply,
-    pair_apply_lt_eq q z (vX n i) (by have := i.isLt; simp only [vX]; omega) (uX n i) rfl,
-    coordMap_apply]
 
-theorem coordMap_uX_pair {n : ℕ} (q : Space (n + 1)) (z : Space 1) (i : Fin n) :
-    coordMap (uX n) (pair q z) i = q (wX n i) := by
-  rw [coordMap_apply,
-    pair_apply_lt_eq q z (uX n i) (by have := i.isLt; simp only [uX]; omega) (wX n i) rfl]
-
-/-! ## 4. The remaining blocks: `v`, `u`, `d`, `e` -/
-
-/-- `v` eliminated. -/
 def bodyV (n : ℕ) (G : Set (Space (n + 1))) : Set (Space (((n + 1) + 1) + 1)) :=
   {q | ∃ z : Space 1, pair q z ∈ bodyY n G}
 

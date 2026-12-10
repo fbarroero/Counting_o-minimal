@@ -38,11 +38,6 @@ noncomputable section
 def fibreReal {k : ℕ} (Z : Set (Space (k + 1))) (a : Space k) : Set ℝ :=
   {t : ℝ | snocPt a t ∈ Z}
 
-theorem mem_fibreReal {k : ℕ} {Z : Set (Space (k + 1))} {a : Space k} {t : ℝ} :
-    t ∈ fibreReal Z a ↔ snocPt a t ∈ Z := Iff.rfl
-
-/-- The order boundary of a subset of `ℝ`: every open interval around `t` meets `T` and
-`Tᶜ`. -/
 def bdSet (T : Set ℝ) : Set ℝ :=
   {t : ℝ | ∀ l u : ℝ, l < t → t < u →
     (∃ s ∈ T, l < s ∧ s < u) ∧ (∃ s ∉ T, l < s ∧ s < u)}
@@ -234,10 +229,6 @@ noncomputable section
 def clSet (T : Set ℝ) : Set ℝ :=
   {t : ℝ | ∀ l u : ℝ, l < t → t < u → ∃ s ∈ T, l < s ∧ s < u}
 
-theorem mem_clSet {T : Set ℝ} {t : ℝ} :
-    t ∈ clSet T ↔ ∀ l u : ℝ, l < t → t < u → ∃ s ∈ T, l < s ∧ s < u := Iff.rfl
-
-/-- The order interior of a subset of `ℝ`. -/
 def intSet (T : Set ℝ) : Set ℝ :=
   {t : ℝ | ∃ l u : ℝ, l < t ∧ t < u ∧ ∀ s : ℝ, l < s → s < u → s ∈ T}
 
@@ -252,19 +243,7 @@ def clFam {k : ℕ} (Z : Set (Space (k + 1))) : Set (Space (k + 1)) :=
 def intFam {k : ℕ} (Z : Set (Space (k + 1))) : Set (Space (k + 1)) :=
   {p : Space (k + 1) | lastCoord p ∈ intSet (fibreReal Z (init p))}
 
-theorem clSet_eq_closure (T : Set ℝ) : clSet T = closure T :=
-  Set.ext fun _ => mem_closure_iff_Ioo.symm
 
-theorem intSet_eq_interior (T : Set ℝ) : intSet T = interior T := by
-  ext x
-  rw [mem_intSet, mem_interior_iff_Ioo]
-  constructor
-  · rintro ⟨l, u, hl, hu, hsub⟩
-    exact ⟨l, u, hl, hu, fun y hy => hsub y hy.1 hy.2⟩
-  · rintro ⟨l, u, hl, hu, hsub⟩
-    exact ⟨l, u, hl, hu, fun s h1 h2 => hsub ⟨h1, h2⟩⟩
-
-/-! ## 4. Definability of the closure family -/
 
 theorem definable_clFam (S : OMinStructure) {k : ℕ} {Z : Set (Space (k + 1))}
     (hZ : S.Definable (k + 1) Z) : S.Definable (k + 1) (clFam Z) := by

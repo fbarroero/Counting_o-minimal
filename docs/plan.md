@@ -3493,3 +3493,23 @@ commit's own green build.  Anyone touching that file should read `git log` first
 file for three things: unused hypotheses, declarations nothing outside their own file cites, and
 proofs that shorten materially without changing their statement.  Every claim it makes has to come
 with a copy that `lake env lean` accepts, so landing is mechanical; nothing below §5aw depends on it.
+
+**Dead-declaration sweep.**  A static scan for declarations that no line of the tree mentions — not
+in prose, not attributed, not a paper item (`lemma_*`, `theorem_*`, …), not in an audit or guard
+file, not Davenport, not the Tarski–Seidenberg port — produced **234 candidates**.  **154 went, in 55
+files, 1 366 lines**, each gated on `lake env lean` re-accepting the modified file; `def`s were left
+alone, because a definition is vocabulary and not dead weight even when unused.  Docstrings that the
+deletions stranded above a *different* declaration were removed too (32 of them); Lean does not warn
+about those, so they were found from the diff.
+
+The whole-tree `lake build` is the final gate, and it earned its keep: it caught two declarations used
+only through `name.mp`/`name.mpr` (`mem_unitCube_succ`, `mem_fibSet_iff`) and one used inside its own
+file (`fibreBound_of_layerOnFinitePartition`); those were restored, the last with its whole file.
+The lesson is worth keeping: "nothing mentions this name" is cheap to compute and *wrong* about
+projection-style uses, so the compiler, not the grep, decides.
+
+What the sweep cannot see is the **cones** — groups of declarations that keep each other alive while
+nothing outside the group uses any of them.  That is what the swarm is for, and the §2 answer alone
+is 1 222 lines across seven files (m1's findings, on the board of `smxgsgvo7`).
+
+Nothing mathematical changed in this commit: no statement, no hypothesis, no definition.

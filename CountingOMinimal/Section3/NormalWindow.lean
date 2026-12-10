@@ -44,13 +44,6 @@ def NFiber (A : Set (Space (m + 1))) (x : Space m) (t : ℝ) : Prop :=
 /-- The fibre of `A` over `x` as a set of heights. -/
 def fibH (A : Set (Space (m + 1))) (x : Space m) : Set ℝ := {t | snocPt x t ∈ A}
 
-theorem mem_fibH {A : Set (Space (m + 1))} {x : Space m} {t : ℝ} :
-    t ∈ fibH A x ↔ snocPt x t ∈ A := Iff.rfl
-
-/-- **The window gap lemma.**  If `β` is a continuous height selector on an open `U`, `lo` and
-`hi` are continuous fibre neighbours of `β`, the fibre over each point of `U` misses `(lo, hi)`
-outside `β`, and "`β` is in the fibre" is constant on `U`, then *every* height of a window
-around `β x` is normal at `x`. -/
 theorem normalWindow_of_continuous_gap {A : Set (Space (m + 1))} {U : Set (Space m)}
     {β lo hi : Space m → ℝ} {x : Space m}
     (hU : IsOpen U) (hx : x ∈ U) (hβ : ContinuousOn β U) (hlo : ContinuousOn lo U)

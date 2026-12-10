@@ -124,9 +124,6 @@ lemma additiveCellGraph_eq_separableGraph (f g : ℝ → ℝ) (a b c d : ℝ) :
   change q 0 ∈ Ioo a b ∧ q 1 ∈ Ioo c d ∧ q 2 = f (q 0) + g (q 1) ↔ _
   rfl
 
-lemma init_mem_rectangle_iff {q : Space 3} {a b c d : ℝ} :
-    init q ∈ rectangle a b c d ↔ q 0 ∈ Ioo a b ∧ q 1 ∈ Ioo c d := by
-  rfl
 
 lemma definable_additive_graphOn (S : OMinStructure) {f g : ℝ → ℝ}
     (hf : S.Definable 2 (graphF f)) (hg : S.Definable 2 (graphF g)) :

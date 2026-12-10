@@ -73,23 +73,11 @@ theorem mk_eta (p : Space 2) : mk (p 0) (p 1) = p := by
   funext i
   fin_cases i <;> simp
 
-theorem mk_inj {x y x' y' : ℝ} (h : mk x y = mk x' y') : x = x' ∧ y = y' := by
-  rw [mk_eq_pair, mk_eq_pair] at h
-  have h1 : sm x = sm x' := by
-    have := congrArg (fst (m := 1) (n := 1)) h
-    simpa using this
-  have h2 : sm y = sm y' := by
-    have := congrArg (snd (m := 1) (n := 1)) h
-    simpa using this
-  exact ⟨congrFun h1 0, congrFun h2 0⟩
 
 theorem mem_fiber_mk {A : Set (Space 2)} {x y : ℝ} :
     (sm y : Space 1) ∈ fiber A (sm x) ↔ mk x y ∈ A := by
   rw [mem_fiber, mk_eq_pair]
 
-theorem mem_vfib_mk {A : Set (Space 2)} {x y : ℝ} : y ∈ vfib A (sm x) ↔ mk x y ∈ A := Iff.rfl
-
-/-- The open interval `(i1,i2)` as a subset of `ℝ¹`. -/
 def ivl1 (i1 i2 : ℝ) : Set (Space 1) := {z | i1 < z 0 ∧ z 0 < i2}
 
 @[simp] theorem mem_ivl1 {i1 i2 : ℝ} {z : Space 1} :
@@ -208,8 +196,6 @@ theorem definable_boxPiece : S.Definable 6 (boxPiece) := by
 def exBody (A : Set (Space 2)) : Set (Space 8) :=
   {q | q 2 < q 7 ∧ q 7 < q 3 ∧ mk (q 6) (q 7) ∈ A}
 
-theorem mem_exBody {A : Set (Space 2)} {q : Space 8} :
-    q ∈ exBody A ↔ q 2 < q 7 ∧ q 7 < q 3 ∧ mk (q 6) (q 7) ∈ A := Iff.rfl
 
 theorem definable_exBody {A : Set (Space 2)} (hA : S.Definable 2 A) :
     S.Definable 8 (exBody A) := by
@@ -385,9 +371,6 @@ def badBody (A : Set (Space 2)) : Set (Space 12) :=
   {q | (q 0 < q 10 ∧ q 10 < q 1) ∧ |q 10 - q 6| < q 9 ∧
     (q 2 < q 11 ∧ q 11 < q 3) ∧ mk (q 10) (q 11) ∈ A}
 
-theorem mem_badBody {A : Set (Space 2)} {q : Space 12} :
-    q ∈ badBody A ↔ (q 0 < q 10 ∧ q 10 < q 1) ∧ |q 10 - q 6| < q 9 ∧
-      (q 2 < q 11 ∧ q 11 < q 3) ∧ mk (q 10) (q 11) ∈ A := Iff.rfl
 
 theorem definable_badBody {A : Set (Space 2)} (hA : S.Definable 2 A) :
     S.Definable 12 (badBody A) := by

@@ -97,17 +97,7 @@ def bigIdx (k N : ℕ) (i : Fin N) : Fin (k + 1) → Fin (k + N) :=
   fun j => if h : (j : ℕ) < k then ⟨j.val, by omega⟩
     else ⟨k + i.val, by have h1 := j.isLt; have h2 := i.isLt; omega⟩
 
-theorem bigIdx_apply_castAdd {k N : ℕ} (i : Fin N) (j : Fin k) :
-    bigIdx k N i (Fin.castAdd 1 j) = Fin.castAdd N j := by
-  rw [bigIdx]
-  rw [dite_eq_left (show ((Fin.castAdd 1 j : Fin (k + 1)) : ℕ) < k from j.isLt)]
-  exact Fin.ext (by simp)
 
-theorem bigIdx_apply_last {k N : ℕ} (i : Fin N) :
-    bigIdx k N i (Fin.last k) = Fin.natAdd k i := by
-  rw [bigIdx]
-  rw [dite_eq_right (by simp)]
-  exact Fin.ext (by simp)
 
 theorem coordMap_bigIdx {k N : ℕ} (i : Fin N) (p : Space (k + N)) :
     coordMap (bigIdx k N i) p = snocPt (fst p) (snd p i) := by

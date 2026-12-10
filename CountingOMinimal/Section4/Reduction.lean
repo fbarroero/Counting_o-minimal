@@ -79,26 +79,6 @@ theorem isUnionOfIntervals_of_finite_cover {ι : Type*} [Fintype ι] {M : ℕ}
       · exact Set.mem_iUnion.mpr ⟨_, ht⟩
       · exact absurd ht (notMem_empty t)
 
-/-- The set of reals corresponding to a preconnected subset of `Space 1` is an interval. -/
-theorem ordConnected_of_preconnected_one {J : Set (Space 1)} (hJ : IsPreconnected J) :
-    {t : ℝ | (fun _ : Fin 1 => t) ∈ J}.OrdConnected := by
-  have hsub : {t : ℝ | (fun _ : Fin 1 => t) ∈ J} = (fun x : Space 1 => x 0) '' J := by
-    ext t
-    constructor
-    · intro ht
-      exact ⟨fun _ => t, ht, rfl⟩
-    · rintro ⟨x, hx, rfl⟩
-      have hx' : (fun _ : Fin 1 => x 0) = x := by
-        funext i
-        congr 1
-        exact Fin.ext (by omega)
-      show (fun _ : Fin 1 => x 0) ∈ J
-      rw [hx']
-      exact hx
-  rw [hsub]
-  exact (hJ.image _ (continuous_apply 0).continuousOn).ordConnected
-
-/-- `IsUnionOfIntervals` is monotone in the number of intervals. -/
 theorem Davenport.IsUnionOfIntervals.mono {h h' : ℕ} (hh : h ≤ h') {S : Set ℝ}
     (H : Davenport.IsUnionOfIntervals h S) : Davenport.IsUnionOfIntervals h' S := by
   classical
@@ -845,33 +825,7 @@ variable {m n : ℕ}
 
 /-! ## Reading the coordinates of `pair (pair x p) T` -/
 
-theorem pair_pair_x {x : Space n} {p : Space (n * n)} {T : Space m} (j : Fin n) :
-    pair (pair x p) T ⟨j.1, by omega⟩ = x j := by
-  simp only [pair, Fin.append_apply]
-  rw [dif_pos (by omega), dif_pos (by omega)]
 
-theorem pair_pair_p {x : Space n} {p : Space (n * n)} {T : Space m} (v : Fin (n * n)) :
-    pair (pair x p) T ⟨n + v.1, by omega⟩ = p v := by
-  simp only [pair, Fin.append_apply]
-  rw [dif_pos (by omega), dif_neg (by omega)]
-  exact congrArg p (Fin.ext (by simp))
-
-theorem pair_pair_T {x : Space n} {p : Space (n * n)} {T : Space m} (τ : Fin m) :
-    pair (pair x p) T ⟨n + n * n + τ.1, by omega⟩ = T τ := by
-  simp only [pair, Fin.append_apply]
-  rw [dif_neg (by omega)]
-  exact congrArg T (Fin.ext (by simp))
-
-theorem pair_last {a : Space (n + n * n + m)} (u : Space 1) :
-    pair a u ⟨n + n * n + m, by omega⟩ = u 0 := by
-  simp only [pair, Fin.append_apply]
-  rw [dif_neg (by omega)]
-  exact congrArg u (Fin.ext (by omega))
-
-/-! ## The line sections of `cyl s (endApply p '' Z_T)` are the fibres of `lineFam` -/
-
-/-- The line section of `cyl s R` through `x` in the `i`-th direction, for `i ∈ s`, is the set of
-points of `R` whose `i`-th coordinate is `t` and whose `s`-coordinates off `i` are those of `x`. -/
 theorem lineSection_cyl_eq {R : Set (Space n)} {s : Finset (Fin n)} {i : Fin n} (hi : i ∈ s)
     (x : Space n) :
     Davenport.lineSection (Davenport.cyl s R) i x

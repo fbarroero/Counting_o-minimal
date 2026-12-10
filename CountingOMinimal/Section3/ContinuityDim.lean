@@ -22,10 +22,6 @@ variable (S : OMinStructure)
 /-- The *bad locus* of `f : ℝⁿ → ℝ`: the points at which `f` is discontinuous. -/
 def discLocus {n : ℕ} (f : Space n → ℝ) : Set (Space n) := {x | ¬ ContinuousAt f x}
 
-theorem mem_discLocus {n : ℕ} {f : Space n → ℝ} {x : Space n} :
-    x ∈ discLocus f ↔ ¬ ContinuousAt f x := Iff.rfl
-
-/-- The bad locus of a definable function is definable. -/
 theorem definable_discLocus {n : ℕ} {f : Space n → ℝ}
     (hf : S.Definable (n + 1) (graphOn f)) : S.Definable n (discLocus f) :=
   S.definable_compl n (definable_continuousAt_locus (S := S) hf)
@@ -200,18 +196,6 @@ theorem openSubsetContinuityOC_three : OpenSubsetContinuityOC S 3 :=
   openSubsetContinuityOC_succ (S := S) (m := 2) (openSubsetContinuityOC_two (S := S))
     (fun _ hA => theorem36_three_unconditional (S := S) hA)
 
-/-- **The continuity theorem at `n = 2`, unconditionally.** -/
-theorem exists_lowerCells_covering_discLocus_two {f : Space 2 → ℝ}
-    (hf : S.Definable 3 (graphOn f)) :
-    ∃ D : Finset (Set (Space 2)),
-      (∀ C ∈ D, ∃ e : ℕ, IsCell S 2 C e ∧ e < 2) ∧
-        (∀ C ∈ D, C ⊆ discLocus f) ∧
-          discLocus f ⊆ ⋃ C ∈ (D : Set (Set (Space 2))), C :=
-  exists_lowerCells_covering_discLocus (S := S) hf
-    (openSubsetContinuityOC_two (S := S)) (cellDecomposition_two (S := S))
-
-/-- **The continuity theorem at `n = 3`, unconditionally**: the discontinuity locus of a
-definable `f : ℝ³ → ℝ` is a finite union of cells of index at most two. -/
 theorem exists_lowerCells_covering_discLocus_three {f : Space 3 → ℝ}
     (hf : S.Definable 4 (graphOn f)) :
     ∃ D : Finset (Set (Space 3)),

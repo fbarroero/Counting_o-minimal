@@ -33,8 +33,6 @@ theorem ccK_mem (y : ℝ) : -1 < ccK y ∧ ccK y < 1 := by
 theorem ccK_le_one (y : ℝ) : ccK y ≤ 1 := (ccK_mem y).2.le
 theorem ccK_neg_one_le (y : ℝ) : -1 ≤ ccK y := (ccK_mem y).1.le
 
-theorem ccK_neg (y : ℝ) : ccK (-y) = -ccK y := by
-  rw [ccK, ccK, abs_neg, neg_div]
 
 theorem ccK_of_nonneg {y : ℝ} (hy : 0 ≤ y) : ccK y = y / (1 + y) := by
   rw [ccK, abs_of_nonneg hy]
@@ -43,9 +41,6 @@ theorem ccK_of_nonpos {y : ℝ} (hy : y ≤ 0) : ccK y = y / (1 - y) := by
   rw [ccK, abs_of_nonpos hy]
   rw [show (1 : ℝ) + -y = 1 - y by ring]
 
-theorem ccK_pos {y : ℝ} (hy : 0 < y) : 0 < ccK y := by
-  rw [ccK_of_nonneg hy.le]
-  positivity
 
 theorem ccK_neg' {y : ℝ} (hy : y < 0) : ccK y < 0 := by
   rw [ccK_of_nonpos hy.le]
@@ -65,11 +60,6 @@ theorem ccK_strictMono : StrictMono ccK := by
     rw [ccK_of_nonneg hx, ccK_of_nonneg hy.le, div_lt_div_iff₀ (by linarith) (by linarith)]
     nlinarith
 
-theorem ccK_injective : Function.Injective ccK := ccK_strictMono.injective
-
-/-! ### The inverse `v ↦ v/(1-|v|)` -/
-
-/-- The inverse of `ccK` on `(-1,1)`. -/
 def ccKinv (v : ℝ) : ℝ := v / (1 - |v|)
 
 theorem ccKinv_denom_pos {v : ℝ} (hv : |v| < 1) : 0 < 1 - |v| := by linarith
@@ -314,9 +304,6 @@ theorem ccEK_continuous : Continuous ccEK := by
     rw [ccEK_top]
     exact ccEK_tendsto_top
 
-theorem ccEK_continuousOn_comp {α : Type*} [TopologicalSpace α] {X : Set α} {f : α → EReal}
-    (hf : ContinuousOn f X) : ContinuousOn (fun x => ccEK (f x)) X :=
-  ccEK_continuous.comp_continuousOn hf
 
 end
 end CountingOMinimal
@@ -348,29 +335,7 @@ theorem ccOmega_mem {A B s : ℝ} (hA : -1 ≤ A) (hB : B ≤ 1) (hAB : A < B) :
   rw [ccK_ccOmega hA hB hAB]
   constructor <;> nlinarith [hs.1, hs.2]
 
-theorem ccOmega_strictMono {A B : ℝ} (hA : -1 ≤ A) (hB : B ≤ 1) (hAB : A < B) :
-    StrictMono (ccOmega A B) := by
-  intro x y hxy
-  have hx := ccOmega_inside (A := A) (B := B) (s := x) hA hB hAB
-  have hy := ccOmega_inside (A := A) (B := B) (s := y) hA hB hAB
-  rw [ccOmega, ccOmega]
-  refine ccKinv_strictMonoOn ⟨(abs_lt.1 hx).1, (abs_lt.1 hx).2⟩
-    ⟨(abs_lt.1 hy).1, (abs_lt.1 hy).2⟩ ?_
-  have := ccSig_strictMono hxy
-  nlinarith
 
-theorem ccOmega_surj {A B t : ℝ} (hA : -1 ≤ A) (hB : B ≤ 1) (hAB : A < B)
-    (h : A < ccK t) (h' : ccK t < B) : ∃ s : ℝ, ccOmega A B s = t := by
-  have hBA : 0 < B - A := by linarith
-  set w : ℝ := (ccK t - A) / (B - A) with hwdef
-  have hw0 : 0 < w := by rw [hwdef]; exact div_pos (by linarith) hBA
-  have hw1 : w < 1 := by rw [hwdef, div_lt_one hBA]; linarith
-  refine ⟨ccSigInv w, ?_⟩
-  have hres : A + ccSig (ccSigInv w) * (B - A) = ccK t := by
-    rw [ccSig_ccSigInv hw0 hw1, hwdef]
-    field_simp
-    ring
-  rw [ccOmega, hres, ccKinv_ccK]
 
 theorem ccOmega_left {A B s : ℝ} (hA : -1 ≤ A) (hB : B ≤ 1) (hAB : A < B) :
     ccSigInv ((ccK (ccOmega A B s) - A) / (B - A)) = s := by

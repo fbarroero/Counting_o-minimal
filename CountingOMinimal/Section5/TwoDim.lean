@@ -271,7 +271,6 @@ theorem isBounded_bandLiftDomain {B : Set (Space 1)} (hB : Bornology.IsBounded B
     exact hu.2
 
 
-
 lemma exists_coord_bound_of_isBounded {n : ℕ} {A : Set (Space n)}
     (hA : Bornology.IsBounded A) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ p ∈ A, ∀ i, |p i| ≤ C := by
@@ -566,7 +565,6 @@ lemma isBounded_augmentedCurve_of_realBand {m : ℕ} {γ : ℝ → Space (m + 2)
       exact hb'.trans (by linarith)
 
 
-
 /-- A cell-shaped band between two `EReal`-valued functions. -/
 def erealBand {m : ℕ} (X : Set (Space m)) (F G : Space m → EReal) : Set (Space (m + 1)) :=
   {p | init p ∈ X ∧ F (init p) < (lastCoord p : EReal) ∧
@@ -725,31 +723,6 @@ theorem isHJRctifiable_realBand_of_base_index_one
   exact isHJRctifiable_curveBand_of_definable_coordinates S hγdef
     (by norm_num : (-1 : ℝ) < 1) hbγ
 
-/-- The corresponding `IsCell.ivl` set with real-valued endpoints coerced into `EReal`. -/
-theorem isHJRctifiable_ivl_real_cell_of_base_index_one
-    (S : OMinStructure) {m : ℕ} {X : Set (Space m)} (hX : IsCell S m X 1)
-    {f g : Space m → ℝ}
-    (hfd : S.Definable (m + 1) {p : Space (m + 1) |
-      init p ∈ X ∧ lastCoord p = f (init p)})
-    (hgd : S.Definable (m + 1) {p : Space (m + 1) |
-      init p ∈ X ∧ lastCoord p = g (init p)})
-    (hfg : ∀ x ∈ X, f x < g x)
-    (hbdd : Bornology.IsBounded {p : Space (m + 1) | init p ∈ X ∧
-      (f (init p) : EReal) < (lastCoord p : EReal) ∧
-      (lastCoord p : EReal) < (g (init p) : EReal)}) :
-    IsHJRctifiable {p : Space (m + 1) | init p ∈ X ∧
-      (f (init p) : EReal) < (lastCoord p : EReal) ∧
-      (lastCoord p : EReal) < (g (init p) : EReal)} 2 := by
-  have hset : {p : Space (m + 1) | init p ∈ X ∧
-      (f (init p) : EReal) < (lastCoord p : EReal) ∧
-      (lastCoord p : EReal) < (g (init p) : EReal)} = realBand X f g := by
-    ext p
-    simp only [realBand, Set.mem_ofPred_eq, EReal.coe_lt_coe_iff]
-  rw [hset] at hbdd ⊢
-  exact isHJRctifiable_realBand_of_base_index_one S hX hfd hgd hfg hbdd
-
-/-- Every bounded `EReal`-endpoint band over a one-cell has a finite exact
-two-dimensional Lipschitz rectification. -/
 theorem finiteJRectification_erealBand_of_base_index_one
     (S : OMinStructure) {m : ℕ} {X : Set (Space m)} (hX : IsCell S m X 1)
     {F G : Space m → EReal}

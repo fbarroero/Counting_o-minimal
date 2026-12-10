@@ -1064,16 +1064,6 @@ theorem definable_smallBothRegion_of_graphOn {S : OMinStructure} {f : Plane → 
   have hy := definable_norm_lt_const_of_graphOn (definable_fderiv_plane_one_graph hf) 2
   exact lemma_3_1_i_proof S (lemma_3_1_i_proof S hB hx) hy
 
-/-- The dominant-first-partial region is definable. -/
-theorem definable_dominantXRegion_of_graphOn {S : OMinStructure} {f : Plane → ℝ}
-    {B : Set Plane} (hB : S.Definable 2 B) (hf : S.Definable 3 (graphOn f)) :
-    S.Definable 2 (dominantXRegion f B) := by
-  have hx := definable_const_lt_norm_of_graphOn (definable_fderiv_plane_zero_graph hf) 1
-  have hxy := definable_norm_lt_const_mul_norm_of_graphOn
-    (definable_fderiv_plane_one_graph hf) (definable_fderiv_plane_zero_graph hf) 2
-  exact lemma_3_1_i_proof S (lemma_3_1_i_proof S hB hx) hxy
-
-/-- The dominant-second-partial region is definable. -/
 theorem definable_dominantYRegion_of_graphOn {S : OMinStructure} {f : Plane → ℝ}
     {B : Set Plane} (hB : S.Definable 2 B) (hf : S.Definable 3 (graphOn f)) :
     S.Definable 2 (dominantYRegion f B) := by
@@ -1116,14 +1106,6 @@ theorem definable_sideFirst_image_of_graphOn {S : OMinStructure} {f : Plane → 
     S.Definable 2 (sideFirst f '' U) := by
   simpa only [inter_univ] using definableMap_image S hU (dmapOn_sideFirst_of_graphOn hf)
 
-/-- A height-first image with definable source and total height graph is definable. -/
-theorem definable_heightFirst_image_of_graphOn {S : OMinStructure} {f : Plane → ℝ}
-    {U : Set Plane} (hU : S.Definable 2 U) (hf : S.Definable 3 (graphOn f)) :
-    S.Definable 2 (heightFirst f '' U) := by
-  simpa only [inter_univ] using definableMap_image S hU (dmapOn_heightFirst_of_graphOn hf)
-
-/-- The remaining global geometric input: every bounded open definable planar
-set has a finite open controlled-arc cover. -/
 def OpenDefinableControlledArcCover (S : OMinStructure) : Prop :=
   ∀ U : Set Plane, S.Definable 2 U → IsOpen U → Bornology.IsBounded U →
     OpenControlledArcCover U

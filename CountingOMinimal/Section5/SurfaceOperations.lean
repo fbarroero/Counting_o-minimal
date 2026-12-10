@@ -283,19 +283,6 @@ theorem finiteJRectification_operationGraph_of_definable
     rw [hq.2]
     exact hgC _ hq.1
 
-/-- The corresponding full `(H²,2)`-rectifiability statement. -/
-theorem isHJRctifiable_operationGraph_of_definable
-    (S : OMinStructure) {H : ℝ → ℝ → ℝ} {M : NNReal} {Cf Cg : ℝ}
-    (hH : LipschitzOnWith M (fun z : ℝ × ℝ => H z.1 z.2)
-      (Icc (-Cf) Cf ×ˢ Icc (-Cg) Cg))
-    {f g : ℝ → ℝ} (hf : S.Definable 2 (graphF f)) (hg : S.Definable 2 (graphF g))
-    {a b c d : ℝ} (hab : a < b) (hcd : c < d)
-    (hfC : ∀ t ∈ Ioo a b, |f t| ≤ Cf) (hgC : ∀ t ∈ Ioo c d, |g t| ≤ Cg) :
-    IsHJRctifiable (operationGraph H f g (Ioo a b) (Ioo c d)) 2 :=
-  (finiteJRectification_operationGraph_of_definable S hH hf hg hab hcd hfC hgC).isHJRctifiable
-
-/-- Multiplication is Lipschitz on a bounded product of real intervals, with
-constant `Cf + Cg`. -/
 lemma lipschitzOnWith_mul_pair (Cf Cg : NNReal) :
     LipschitzOnWith (Cf + Cg) (fun z : ℝ × ℝ => z.1 * z.2)
       (Icc (-(Cf : ℝ)) (Cf : ℝ) ×ˢ Icc (-(Cg : ℝ)) (Cg : ℝ)) := by

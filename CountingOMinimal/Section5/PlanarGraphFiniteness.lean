@@ -520,11 +520,6 @@ lemma permIso_apply_eq_permSpace_symm {n : ℕ} (σ : Equiv.Perm (Fin n)) (x : S
   simp [permIso, permSpace, IsometryEquiv.piCongrLeft,
     Equiv.piCongrLeft_apply, Equiv.piCongrLeft']
 
-lemma permCLE_apply_eq_permSpace_symm {n : ℕ} (σ : Equiv.Perm (Fin n)) (x : Space n) :
-    permCLE σ x = permSpace σ.symm x := by
-  funext i
-  simp [permCLE, permSpace, ContinuousLinearEquiv.piCongrLeft,
-    Equiv.piCongrLeft_apply, Equiv.piCongrLeft']
 
 lemma permIso_apply_eq_permCLE {n : ℕ} (σ : Equiv.Perm (Fin n)) (x : Space n) :
     permIso σ x = permCLE σ x := rfl

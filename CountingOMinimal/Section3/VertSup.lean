@@ -28,12 +28,6 @@ variable {S : OMinStructure}
 /-- The real fibre of `A ⊆ Space (m+1)` over `x : Space m`. -/
 def rfibVC {m : ℕ} (A : Set (Space (m + 1))) (x : Space m) : Set ℝ := {t : ℝ | snocPt x t ∈ A}
 
-theorem mem_rfibVC {m : ℕ} {A : Set (Space (m + 1))} {x : Space m} {t : ℝ} :
-    t ∈ rfibVC A x ↔ snocPt x t ∈ A := Iff.rfl
-
-/-! ## 1. The index map `(q, u) ↦ (init q, u)` -/
-
-/-- The coordinates of `q` except its last, read inside `Space ((m+1)+1)`. -/
 def initIdxA (m : ℕ) : Fin m → Fin ((m + 1) + 1) := fun i => Fin.castAdd 2 i
 
 /-- The coordinate of `u`, read inside `Space ((m+1)+1)`. -/

@@ -51,9 +51,6 @@ variable (S : OMinStructure)
 /-- The point of `Space 1` with coordinate `a`. -/
 def sm1 (a : ℝ) : Space 1 := fun _ => a
 
-theorem sm1_ext {a b : ℝ} (h : a = b) : sm1 a = sm1 b := by rw [h]
-
-/-- `MapCalculus`'s real fibre `preFibR` is the tree's `vfib`. -/
 theorem preFibR_eq_vfib {A : Set (Space 2)} (x : Space 1) : preFibR A x = vfib A x := by
   simp only [preFibR, vfib, fibSet]
   rw [show (fun _ : Fin 1 => x 0) = x from funext fun i => by fin_cases i; rfl]
@@ -97,9 +94,7 @@ theorem snd3_eq' (q : Space 3) :
   funext j
   fin_cases j <;> rfl
 
-theorem snd3_apply_zero (q : Space 3) : snd (m := 1) (n := 2) q 0 = q 1 := rfl
 
-theorem snd3_apply_one (q : Space 3) : snd (m := 1) (n := 2) q 1 = q 2 := rfl
 
 theorem init_snd3 (q : Space 3) :
     init (snd (m := 1) (n := 2) q) = fun _ : Fin 1 => q 1 := by
@@ -369,16 +364,6 @@ theorem uniformBound_ivlSegmentCell {A : Set (Space 3)} (hA : S.Definable 3 A)
 
 /-! ## 5. Every cell of index `≤ 1` in `Space 2` carries a uniform fibre bound -/
 
-theorem isCell_one_index_zero {X : Set (Space 1)} (hX : IsCell S 1 X 0) :
-    ∃ r : ℝ, X = singl r := by
-  cases hX with
-  | point r => exact ⟨r, rfl⟩
-  | graph hX' hf' hd' => cases hX'
-
-/-- **`U₂` on the low-dimensional cells.**  For a definable `A ⊆ ℝ³` with finite vertical
-fibres, every cell of `ℝ²` of index `≤ 1` — a point, a graph of a function over a cell of `ℝ`,
-or a vertical open segment — carries a uniform bound on the fibre count.  This is the branch of
-`hasUniformFiniteness_of_lowerDimensions` at `m = 2` that consumes `u1` only. -/
 theorem uniformBound_lowDimCell_two {A : Set (Space 3)} (hA : S.Definable 3 A)
     (hfin : ∀ y : Space 2, (preFibR A y).Finite)
     {C : Set (Space 2)} {k : ℕ} (hC : IsCell S 2 C k) (hk : k ≤ 1) :

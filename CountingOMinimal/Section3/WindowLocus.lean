@@ -352,8 +352,6 @@ theorem mem_locBody {A : Set (Space 2)} {q : Space 5} :
       ¬ (|q 3 - q 0| < q 2) ∨ ¬ (q 1 < q 4 ∨ q 4 < -q 1) ∨ mk (q 3) (q 4) ∉ A :=
   Iff.rfl
 
-theorem definable_coord_lt5 (i j : Fin 5) : S.Definable 5 {q : Space 5 | q i < q j} :=
-  def_coord_lt S i j
 
 theorem definable_locBody {A : Set (Space 2)} (hA : S.Definable 2 A) :
     S.Definable 5 (locBody A) := by

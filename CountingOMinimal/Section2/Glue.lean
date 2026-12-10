@@ -60,9 +60,6 @@ theorem bv_indep (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n)) :
 def emb (I : Finset (Fin n)) (i : Fin I.card) : Fin n :=
   ⟨i.val, lt_of_lt_of_le i.isLt (by simpa using Finset.card_le_univ I)⟩
 
-theorem emb_val (I : Finset (Fin n)) (i : Fin I.card) : (emb I i).val = i.val := rfl
-
-/-- The subspace `Σ_I` of `EuclideanSpace ℝ (Fin n)`. -/
 abbrev SigmaE (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n)) :
     Submodule ℝ (EuclideanSpace ℝ (Fin n)) :=
   Submodule.span ℝ (Set.range fun k => toE (bv b I k))

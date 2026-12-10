@@ -412,21 +412,11 @@ theorem volume_eq_lintegral_fiber_glue {m : ℕ} {S : Set (Fin n → ℝ)} (hS :
 
 /-! #### Basic equations -/
 
-theorem shift_eq (m : ℕ) (y : (i : {i : Fin n // (i : ℕ) < m}) → ℝ)
-    (k : (i : {i : Fin n // (i : ℕ) < m}) → ℤ) :
-    shift m y k = y + fun i => (k i : ℝ) := rfl
 
-theorem shift'_eq (m : ℕ) (y : (i : {i : Fin n // (i : ℕ) < m}) → ℝ)
-    (k : Fin n → ℤ) : shift' m y k = y + fun i => (k i.val : ℝ) := rfl
 
-theorem extendInt_eq (m : ℕ) (k : (i : {i : Fin n // (i : ℕ) < m}) → ℤ) :
-    extendInt m k = fun (i : Fin n) => ((if h : (i : ℕ) < m then k ⟨i, h⟩ else 0 : ℤ) : ℝ) :=
-  rfl
 
 theorem toRealVec_eq (k : Fin n → ℤ) : toRealVec k = fun i => (k i : ℝ) := rfl
 
-theorem extendInt_eq_toRealVec (m : ℕ) (k : (i : {i : Fin n // (i : ℕ) < m}) → ℤ) :
-    extendInt m k = toRealVec (extendToInt m k) := rfl
 
 @[simp] theorem shift_apply (m : ℕ) (y : (i : {i : Fin n // (i : ℕ) < m}) → ℝ)
     (k : (i : {i : Fin n // (i : ℕ) < m}) → ℤ) (i : {i : Fin n // (i : ℕ) < m}) :

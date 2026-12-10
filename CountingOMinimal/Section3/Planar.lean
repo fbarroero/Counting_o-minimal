@@ -405,11 +405,6 @@ def cellLev (S : OMinStructure) {A : Set (Space 2)} (hA : S.Definable 2 A) (M : 
     (C : Set (Space 1)) (j : Fin (fibCount A M C)) (x : Space 1) : ℝ :=
   levelFun S hA (fibCount A M C) j x
 
-theorem cellLev_eq (S : OMinStructure) {A : Set (Space 2)} (hA : S.Definable 2 A) (M : ℕ)
-    (C : Set (Space 1)) (j : Fin (fibCount A M C)) (x : Space 1) :
-    cellLev S hA M C j x = enumFun S hA (fibCount A M C) x j := rfl
-
-/-- **Theorem 3.6 at `n = 2`**, conditional on a uniform bound on the vertical fibres of `A`. -/
 theorem theorem36_two_of_fibre_bound {A : Set (Space 2)} (hA : S.Definable 2 A)
     (hfin : ∀ x : Space 1, (vfib A x).Finite) {M : ℕ}
     (hM : ∀ x : Space 1, (vfib A x).ncard ≤ M) :

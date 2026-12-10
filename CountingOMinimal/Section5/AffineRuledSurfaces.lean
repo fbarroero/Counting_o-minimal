@@ -223,16 +223,6 @@ lemma lipschitzWith_dropMiddleMap :
 /-- Insert a fixed transverse coordinate in a planar curve. -/
 def curveSection (j : ℝ) (p : Space 2) : Space 3 := ![p 0, j, p 1]
 
-lemma lipschitzWith_curveSection (j : ℝ) : LipschitzWith 1 (curveSection j) := by
-  apply LipschitzWith.of_dist_le_mul
-  intro p q
-  simp only [NNReal.coe_one, one_mul]
-  apply (dist_pi_le_iff dist_nonneg).2
-  intro i
-  fin_cases i
-  · exact dist_le_pi_dist p q 0
-  · simp [curveSection]
-  · exact dist_le_pi_dist p q 1
 
 @[simp] lemma dropMiddle_curveSection (j : ℝ) (p : Space 2) :
     dropMiddleMap (curveSection j p) = p := by
