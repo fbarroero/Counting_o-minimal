@@ -12,7 +12,6 @@ open Set Function Filter Topology
 namespace CountingOMinimal
 noncomputable section
 variable {S : OMinStructure}
-set_option linter.unusedVariables false
 
 /-! ## 1. The image of a set under the `graph` chart -/
 
@@ -151,24 +150,24 @@ theorem IsCell.exists_cellChart_definable_image_of
     (hpoint : ∀ r : ℝ, ∃ c : CellChart 1 0 {x : Space 1 | x 0 = r},
       S.Definable (0 + 1) (graphOf c.φ) ∧
         ∀ {E : Set (Space 0)} {e : ℕ}, IsCell S 0 E e → ∃ e', IsCell S 1 (c.φ '' E) e')
-    (hinterval : ∀ {a b : EReal} (hab : a < b),
+    (hinterval : ∀ {a b : EReal} (_hab : a < b),
       ∃ c : CellChart 1 1 {x : Space 1 | a < (x 0 : EReal) ∧ (x 0 : EReal) < b},
         S.Definable (1 + 1) (graphOf c.φ) ∧
           ∀ {E : Set (Space 1)} {e : ℕ}, IsCell S 1 E e → ∃ e', IsCell S 1 (c.φ '' E) e')
-    (hgraph : ∀ {n d : ℕ} {X : Set (Space n)} {f : Space n → ℝ} (hf : ContinuousOn f X)
-      (hgr : S.Definable (n + 1) {p : Space (n + 1) | init p ∈ X ∧ lastCoord p = f (init p)})
+    (hgraph : ∀ {n d : ℕ} {X : Set (Space n)} {f : Space n → ℝ} (_hf : ContinuousOn f X)
+      (_hgr : S.Definable (n + 1) {p : Space (n + 1) | init p ∈ X ∧ lastCoord p = f (init p)})
       (c' : CellChart n d X), S.Definable (d + n) (graphOf c'.φ) →
       (∀ {E : Set (Space d)} {e : ℕ}, IsCell S d E e → ∃ e', IsCell S n (c'.φ '' E) e') →
       ∃ c : CellChart (n + 1) d {p : Space (n + 1) | init p ∈ X ∧ lastCoord p = f (init p)},
         S.Definable (d + (n + 1)) (graphOf c.φ) ∧
           ∀ {E : Set (Space d)} {e : ℕ}, IsCell S d E e → ∃ e', IsCell S (n + 1) (c.φ '' E) e')
     (hivl : ∀ {n d : ℕ} {X : Set (Space n)} {f g : Space n → EReal}
-      (hf : ContinuousOn f X) (hg : ContinuousOn g X)
-      (hfd : S.Definable (n + 1) {p : Space (n + 1) | init p ∈ X ∧
+      (_hf : ContinuousOn f X) (_hg : ContinuousOn g X)
+      (_hfd : S.Definable (n + 1) {p : Space (n + 1) | init p ∈ X ∧
         f (init p) = (lastCoord p : EReal)})
-      (hgd : S.Definable (n + 1) {p : Space (n + 1) | init p ∈ X ∧
+      (_hgd : S.Definable (n + 1) {p : Space (n + 1) | init p ∈ X ∧
         g (init p) = (lastCoord p : EReal)})
-      (hfg : ∀ x ∈ X, f x < g x) (c' : CellChart n d X), S.Definable (d + n) (graphOf c'.φ) →
+      (_hfg : ∀ x ∈ X, f x < g x) (c' : CellChart n d X), S.Definable (d + n) (graphOf c'.φ) →
       (∀ {E : Set (Space d)} {e : ℕ}, IsCell S d E e → ∃ e', IsCell S n (c'.φ '' E) e') →
       ∃ c : CellChart (n + 1) (d + 1) {p : Space (n + 1) | init p ∈ X ∧
         f (init p) < (lastCoord p : EReal) ∧ (lastCoord p : EReal) < g (init p)},
@@ -192,17 +191,17 @@ theorem IsCell.exists_cellChart_definable_image_of
 /-- **Lemma 2 of four**, with the `graph` and `point` steps discharged: what is left is the
 `interval` chart and the `ivl` chart. -/
 theorem IsCell.exists_cellChart_definable_image_of_ivl
-    (hinterval : ∀ {a b : EReal} (hab : a < b),
+    (hinterval : ∀ {a b : EReal} (_hab : a < b),
       ∃ c : CellChart 1 1 {x : Space 1 | a < (x 0 : EReal) ∧ (x 0 : EReal) < b},
         S.Definable (1 + 1) (graphOf c.φ) ∧
           ∀ {E : Set (Space 1)} {e : ℕ}, IsCell S 1 E e → ∃ e', IsCell S 1 (c.φ '' E) e')
     (hivl : ∀ {n d : ℕ} {X : Set (Space n)} {f g : Space n → EReal}
-      (hf : ContinuousOn f X) (hg : ContinuousOn g X)
-      (hfd : S.Definable (n + 1) {p : Space (n + 1) | init p ∈ X ∧
+      (_hf : ContinuousOn f X) (_hg : ContinuousOn g X)
+      (_hfd : S.Definable (n + 1) {p : Space (n + 1) | init p ∈ X ∧
         f (init p) = (lastCoord p : EReal)})
-      (hgd : S.Definable (n + 1) {p : Space (n + 1) | init p ∈ X ∧
+      (_hgd : S.Definable (n + 1) {p : Space (n + 1) | init p ∈ X ∧
         g (init p) = (lastCoord p : EReal)})
-      (hfg : ∀ x ∈ X, f x < g x) (c' : CellChart n d X), S.Definable (d + n) (graphOf c'.φ) →
+      (_hfg : ∀ x ∈ X, f x < g x) (c' : CellChart n d X), S.Definable (d + n) (graphOf c'.φ) →
       (∀ {E : Set (Space d)} {e : ℕ}, IsCell S d E e → ∃ e', IsCell S n (c'.φ '' E) e') →
       ∃ c : CellChart (n + 1) (d + 1) {p : Space (n + 1) | init p ∈ X ∧
         f (init p) < (lastCoord p : EReal) ∧ (lastCoord p : EReal) < g (init p)},

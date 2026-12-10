@@ -11,28 +11,24 @@ Lean 4 statement and proof of Theorem 1.3 of
 * F. Barroero and M. Widmer, *Counting Lattice Points and O-Minimal Structures*,
   International Mathematics Research Notices 2014 (18), 4932--4957.
 
-**The paper's theorem is proved**: `theorem_1_3_ominimal` is its literal statement, and
-`theorem_1_3_unconditional` is the same conclusion without the `ReparameterizationHypothesis`
-hypothesis, which turns out to be **unused** — Pila--Wilkie (Theorem 3.10 / Corollary 3.11) is not
-needed anywhere, because §3's cell decomposition, §5 and §6 are proved for an arbitrary
-`OMinStructure`.  The proof is §7 (`Section7.lean`): `theorem_1_3_of_closed_fibres` applied to
+**The paper's theorem is proved**: `theorem_1_3_unconditional` is it, for a family definable in an
+arbitrary o-minimal structure `S`.  Pila--Wilkie (Theorem 3.10 / Corollary 3.11) is **not needed
+anywhere**, because §3's cell decomposition, §5 and §6 are proved for an arbitrary `OMinStructure`.
+The proof is §7 (`Section7.lean`): `theorem_1_3_of_closed_fibres` applied to
 `theorem_1_3_closed_fibres`.
 
-The file states the theorem three times:
+The file states the theorem twice:
 
 * `theorem_1_3_unconditional` — the paper's Theorem 1.3 for a family definable in an arbitrary
   o-minimal structure `S`, with no other hypothesis: `∃ c, ∀ Λ, ∀ T`, `c` depending only on `Z`.
   **Proved.**
-* `theorem_1_3_ominimal` — the same, carrying the paper's `ReparameterizationHypothesis S`
-  (`ReparameterizationHypothesis`), kept so that the statement matches the paper's proof structure;
-  the hypothesis is not used.  **Proved.**
-* `theorem_1_3` — the semialgebraic form, with no `S` at all.  **Not proved as stated**: it needs an
-  o-minimal structure containing the semialgebraic sets, i.e. Tarski--Seidenberg, which is not
-  formalized here.  What is proved is the exact reduction
+* `theorem_1_3` — the semialgebraic form, with no `S` at all.  **Proved**: Tarski--Seidenberg, in the
+  form of the o-minimal structure `semialgebraicStructure`
+  (`Theorem13/SemialgebraicStructure.lean`), through the exact reduction
   `theorem_1_3_of_nonempty_structure` (`Nonempty OMinStructure →` the semialgebraic statement),
   via `Theorem13/Semialgebraic.lean` (the intersection of all o-minimal structures).
 
-Everything but `ReparameterizationHypothesis` comes from `CountingOMinimal/Basic.lean`:
+Everything comes from `CountingOMinimal/Basic.lean`:
 the space `Space n = ℝⁿ`, the family `fiber Z T = Z_T`, the lattice `Λ` (`Lattice n`) with its
 covolume `Λ.covol` (`det Λ`), its counting function `Λ.count D = |D ∩ Λ|` and its successive
 minima `Λ.successiveMin`/`Λ.lambdaProd` (`λ_i`, `λ_1 ⋯ λ_j`), the volume `V n D j` (`V_j(D)`,
@@ -69,37 +65,6 @@ open MeasureTheory Set
 
 namespace CountingOMinimal
 
-/-! ## BEGIN MERGE: interface -/
-
-/-- **Corollary 3.11 (reparameterization)**, packaged as an explicit hypothesis: every bounded
-definable set `A ⊆ ℝⁿ` of dimension `d > 0` can be parameterized by a finite set of Lipschitz maps
-`φ : (0,1)^d → A`, i.e. `A` is the union of the images `φ ((0,1)^d)`.
-
-This is the paper's Corollary 3.11 as the paper uses it: `dim` is Definition 3.7's dimension
-(`dim S n A`), `(0,1)^d` is `unitCube d`, "a finite number of maps" is a `Finset` of maps, and the
-parameterizing maps are taken to be *parameterizations in the sense of Definition 3.9* (definable,
-mapping `(0,1)^d` into `A`, covering `A`) that are moreover Lipschitz; that is exactly what the
-proof of Corollary 3.11 produces from Theorem 3.10's `p`-parameterization, so assuming it is
-assuming Corollary 3.11 and nothing more. `dim S n A = (d : WithBot ℕ)` uses the convention
-`dim ∅ = ⊥` (the paper's `−∞`).
-
-This definition is *identical* to `ReparameterizationHypothesis` in
-`CountingOMinimal/Section3.lean` (§3's statement of the same hypothesis), so at merge time
-exactly one of the two copies is to be kept, in `Basic.lean`.
-
-MERGE: this definition belongs in `CountingOMinimal/Basic.lean` (§3's vocabulary); it is
-here so that Theorem 1.3's general form is statable.
-
-Pila--Wilkie (Theorem 3.10) is **not** assumed anywhere in this development: this predicate is a
-hypothesis of `theorem_1_3_ominimal` and of nothing else. -/
-def ReparameterizationHypothesis (S : OMinStructure) : Prop :=
-  ∀ (n d : ℕ) (A : Set (Space n)), S.Definable n A → Bornology.IsBounded A →
-    dim S n A = (d : WithBot ℕ) → 0 < d →
-      ∃ P : Finset (Space d → Space n), IsLipschitzParameterization S A P
-
-/-! ## END MERGE: interface -/
-
-
 /-- **Theorem 1.3**, general o-minimal form, unconditionally: let `S` be an o-minimal structure
 containing the semialgebraic sets (Definition 1.2, `OMinStructure`), let `m` and `n` be positive
 integers and let `Z ⊆ ℝ^{m+n}` be `S`-definable with bounded fibres.  Then there is `c_Z ∈ ℝ`,
@@ -122,30 +87,6 @@ theorem theorem_1_3_unconditional {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
   theorem_1_3_of_closed_fibres S
     (fun hm hn Z hZ hbdd hcl => theorem_1_3_closed_fibres hm hn S Z hZ hbdd hcl)
     hm hn Z hZ hbdd
-
-set_option linter.unusedVariables false in
-/-- **Theorem 1.3**, general o-minimal form, with the reparameterization theorem
-(Theorem 3.10 / Corollary 3.11) as an explicit hypothesis: let `S` be an o-minimal structure
-containing the semialgebraic sets (Definition 1.2, `OMinStructure`), let `m` and `n` be positive
-integers and let `Z ⊆ ℝ^{m+n}` be `S`-definable with bounded fibres. If every bounded definable
-set of positive dimension is Lipschitz-parameterizable (`ReparameterizationHypothesis S`, i.e.
-Corollary 3.11 for `S`), then there is `c_Z ∈ ℝ`, depending only on `Z`, such that
-
-`| |Z_T ∩ Λ| − Vol(Z_T)/det Λ | ≤ c_Z ∑_{j=0}^{n-1} V_j(Z_T)/(λ_1 ⋯ λ_j)`
-
-for every lattice `Λ ⊆ ℝⁿ` and every `T ∈ ℝ^m`.
-
-The reparameterization hypothesis is **not used**: this is the paper's statement (where
-Corollary 3.11 is a theorem), and it follows from `theorem_1_3_unconditional`.  It is kept so that
-the file states exactly the paper's theorem, and so that a reader can see that nothing in the
-development assumes Pila--Wilkie. -/
-theorem theorem_1_3_ominimal {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
-    (S : OMinStructure) (hreparam : ReparameterizationHypothesis S)
-    (Z : Set (Space (m + n))) (hZ : S.Definable (m + n) Z) (hbdd : BoundedFibers Z) :
-    ∃ c : ℝ, ∀ (Λ : Lattice n) (T : Space m),
-      |(Λ.count (fiber Z T) : ℝ) - volume.real (fiber Z T) / Λ.covol| ≤
-        c * mainSum Λ (fiber Z T) :=
-  theorem_1_3_unconditional hm hn S Z hZ hbdd
 
 /-- **Theorem 1.3, semialgebraic form, from one inhabitation hypothesis.**  This is
 `theorem_1_3` with its only missing input made explicit: an o-minimal structure containing the
@@ -198,6 +139,5 @@ end CountingOMinimal
 /-! ## Axiom audit -/
 
 #print axioms CountingOMinimal.theorem_1_3_unconditional
-#print axioms CountingOMinimal.theorem_1_3_ominimal
 #print axioms CountingOMinimal.theorem_1_3_of_nonempty_structure
 #print axioms CountingOMinimal.theorem_1_3

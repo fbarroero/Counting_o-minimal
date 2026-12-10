@@ -9,7 +9,6 @@ import CountingOMinimal.Section3.Capstone
 import CountingOMinimal.Section3.OCHpc
 import CountingOMinimal.Section3.U2LowDim
 
-set_option linter.unusedVariables false
 
 open Set Function
 open scoped Topology
