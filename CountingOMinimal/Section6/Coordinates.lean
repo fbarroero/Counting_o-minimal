@@ -199,10 +199,6 @@ theorem definable_skolemInput (S : OMinStructure) {a n b c : ℕ} (h : n = b + c
     S.Definable ((a + b) + c) (skolemInput h Z) :=
   definable_unassoc S (definable_splitLast S h hZ)
 
-theorem definable_skolemProjection (S : OMinStructure) {a n b c : ℕ} (h : n = b + c)
-    {Z : Set (Space (a + n))} (hZ : S.Definable (a + n) Z) :
-    S.Definable (a + b) (skolemProjection h Z) := by
-  exact definable_projLastRight S (definable_splitLast S h hZ)
 
 @[simp] theorem mem_skolemInput {a n b c : ℕ} {h : n = b + c}
     {Z : Set (Space (a + n))} {p : Space a} {q : Space b} {z : Space c} :
@@ -368,16 +364,6 @@ theorem exists_skolem_graphRight (S : OMinStructure) {a n b c : ℕ}
   rw [transportSet_unassoc] at hsub'
   exact hsub'
 
-/-- A point of the normalized Skolem graph corresponds to a point of the
-original source set. -/
-theorem mem_source_of_graphRight {a n b c : ℕ} {h : n = b + c}
-    {Z : Set (Space (a + n))} {f : Space (a + b) → Space c}
-    {P : Set (Space (a + b))}
-    (hsub : graphRight f P ⊆ splitLast h Z)
-    {p : Space a} {q : Space b} {z : Space c}
-    (hg : pair p (pair q z) ∈ graphRight f P) :
-    pair p (castSpace h.symm (pair q z)) ∈ Z := by
-  exact mem_splitLast.mp (hsub hg)
 
 end
 end Section6Coord

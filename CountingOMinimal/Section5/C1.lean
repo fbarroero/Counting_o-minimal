@@ -96,22 +96,6 @@ open scoped ENNReal NNReal MeasureTheory
 
 noncomputable section
 
-private theorem H_apply_aux (n j : ℕ) (A : Set (Space n)) :
-    H n j A = MeasureTheory.Measure.euclideanHausdorffMeasure j
-      (WithLp.toLp 2 '' A : Set (EuclideanSpace ℝ (Fin n))) := by
-  rw [H]
-  change (Measure.map (MeasurableEquiv.toLp 2 (Space n)).symm
-    (MeasureTheory.Measure.euclideanHausdorffMeasure j : Measure (EuclideanSpace ℝ (Fin n)))) A = _
-  rw [MeasurableEquiv.map_apply]
-  congr 1
-  ext x
-  constructor
-  · intro hx
-    exact ⟨WithLp.ofLp x, hx, by simp⟩
-  · rintro ⟨a, ha, rfl⟩
-    simpa using ha
-
-/-- A countable exact cover by `j`-rectifiable sets (without a finiteness assertion). -/
 def CountableJRectification {n : ℕ} (A : Set (Space n)) (j : ℕ) : Prop :=
   ∃ T : Set (Set (Space n)), T.Countable ∧ (∀ A' ∈ T, IsJRectifiable A' j) ∧ A = ⋃₀ T
 

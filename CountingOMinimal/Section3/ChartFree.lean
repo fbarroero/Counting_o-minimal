@@ -20,7 +20,6 @@ namespace CountingOMinimal
 noncomputable section
 
 
-
 variable (S : OMinStructure)
 
 /-! ## 0. Coordinates: continuity and distance -/
@@ -33,21 +32,10 @@ theorem continuous_init {n : ℕ} : Continuous (init : Space (n + 1) → Space n
 theorem continuous_lastCoord {n : ℕ} : Continuous (lastCoord : Space (n + 1) → ℝ) :=
   continuous_apply _
 
-/-- A vertical line `t ↦ (x, t)` is continuous. -/
-theorem continuous_snocPt_right' {n : ℕ} (x : Space n) :
-    Continuous (fun t : ℝ => snocPt x t) :=
-  continuous_snocPt.comp (continuous_const.prodMk continuous_id)
-
-/-- The last coordinate as a continuous `EReal`-valued function. -/
 theorem continuous_lastCoord_ereal {n : ℕ} :
     Continuous (fun p : Space (n + 1) => ((lastCoord p : ℝ) : EReal)) :=
   continuous_coe_real_ereal.comp continuous_lastCoord
 
-/-- A point of `ℝⁿ⁺¹` read from its coordinates: `(init p, lastCoord p) = p`. -/
-theorem snocPt_init_lastCoord'' {n : ℕ} (p : Space (n + 1)) :
-    snocPt (init p) (lastCoord p) = p := snocPt_init_lastCoord p
-
-/-- `init` does not increase distances. -/
 theorem dist_init_le {n : ℕ} (p q : Space (n + 1)) :
     dist (init p) (init q) ≤ dist p q := by
   rw [dist_pi_le_iff dist_nonneg]
@@ -421,7 +409,6 @@ theorem exists_mem_open_of_fullCellSet {n : ℕ} (D : Finset (Set (Space n)))
 /-! # Part II. Cube images of cells -/
 
 
-
 variable {S : OMinStructure}
 
 /-! ## 1. The graph of `t ↦ ereInterpOn a b t` is definable -/
@@ -553,27 +540,6 @@ theorem pair_spaceOne {n : ℕ} (x : Space n) (y : Space 1) :
     simp only [pair, Fin.append_right_eq_snoc, Fin.snoc_last, snocPt, Fin.val_last,
       dite_eq_right (Nat.lt_irrefl n)]
 
-/-- A `Space 1`-valued map is definable exactly when its two-variable graph is. -/
-theorem dmapOn_spaceOne_iff {d : ℕ} {ψ : Space d → Space 1} :
-    DMapOn S univ ψ ↔ S.Definable (d + 1) {q : Space (d + 1) | lastCoord q = ψ (init q) 0} := by
-  have hset : {q : Space (d + 1) | fst q ∈ (univ : Set (Space d)) ∧ snd q = ψ (fst q)}
-      = {q : Space (d + 1) | lastCoord q = ψ (init q) 0} := by
-    ext q
-    rw [mem_ofPred_eq, mem_ofPred_eq]
-    constructor
-    · rintro ⟨-, h⟩
-      show lastCoord q = ψ (init q) 0
-      rw [show lastCoord q = (snd q : Space 1) 0 from rfl, show init q = fst q from rfl, ← h]
-    · intro h
-      refine ⟨trivial, ?_⟩
-      show snd q = ψ (fst q)
-      funext i
-      rw [Subsingleton.elim i 0]
-      rw [show (snd q : Space 1) 0 = lastCoord q from rfl, show fst q = init q from rfl]
-      exact h
-  rw [DMapOn, hset]
-
-/-- The graph of the interval parametrisation is definable. -/
 theorem definable_intervalParam_graph {a b : EReal} (hab : a < b) :
     S.Definable 2 (graphOf (fun u : Space 1 => fun _ : Fin 1 => ereInterpOn a b (u 0))) := by
   have hset : graphOf (fun u : Space 1 => fun _ : Fin 1 => ereInterpOn a b (u 0))

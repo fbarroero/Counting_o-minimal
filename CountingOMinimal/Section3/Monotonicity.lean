@@ -157,47 +157,12 @@ theorem mem_localMaxNCReal {g : ℝ → ℝ} {x : ℝ} :
 theorem mem_localMinNCReal {g : ℝ → ℝ} {x : ℝ} :
     x ∈ localMinNCReal g ↔ IsLocalMin g x ∧ ¬ IsLocalConst g x := Iff.rfl
 
-/-- Every point of `Space 1` is determined by its coordinate, so a set of points is finite iff
-its set of coordinates is. -/
-theorem finite_space1_iff {A : Set (Space 1)} :
-    A.Finite ↔ ((fun p : Space 1 => p 0) '' A).Finite := by
-  constructor
-  · exact Set.Finite.image _
-  · intro h
-    refine Set.Finite.of_finite_image h ?_
-    intro p _ q _ hpq
-    funext i
-    have hi : i = 0 := Subsingleton.elim i 0
-    rw [hi]
-    exact hpq
 
 theorem space1_eq_apply_zero (p : Space 1) : p = fun _ : Fin 1 => p 0 := by
   funext i
   rw [Subsingleton.elim i 0]
 
-theorem image_localMaxNCReal (g : ℝ → ℝ) :
-    (fun p : Space 1 => p 0) '' localMaxNC g = localMaxNCReal g := by
-  ext x
-  constructor
-  · rintro ⟨p, hp, rfl⟩
-    rw [space1_eq_apply_zero p] at hp
-    exact (mem_localMaxNC (g := g)).mp hp
-  · intro hx
-    refine ⟨fun _ => x, ?_, rfl⟩
-    rw [space1_eq_apply_zero (fun _ : Fin 1 => x)]
-    exact (mem_localMaxNC (g := g)).mpr hx
 
-theorem image_localMinNCReal (g : ℝ → ℝ) :
-    (fun p : Space 1 => p 0) '' localMinNC g = localMinNCReal g := by
-  ext x
-  constructor
-  · rintro ⟨p, hp, rfl⟩
-    rw [space1_eq_apply_zero p] at hp
-    exact (mem_localMinNC (g := g)).mp hp
-  · intro hx
-    refine ⟨fun _ => x, ?_, rfl⟩
-    rw [space1_eq_apply_zero (fun _ : Fin 1 => x)]
-    exact (mem_localMinNC (g := g)).mpr hx
 
 theorem definable_localMaxNCReal {g : ℝ → ℝ} (hg : S.Definable 2 (graphF g)) :
     S.Definable 1 {x : Space 1 | x 0 ∈ localMaxNCReal g} := by

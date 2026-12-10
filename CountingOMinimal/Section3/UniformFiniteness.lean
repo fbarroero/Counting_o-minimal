@@ -217,13 +217,6 @@ def normalHeightSet (A : Set (Space 2)) : Set (Space 2) := emptyHeightSet A ∪ 
 def NormalHeight (A : Set (Space 2)) (x : Space 1) (t : ℝ) : Prop :=
   snocPt x t ∈ normalHeightSet A
 
-theorem normalHeight_iff {A : Set (Space 2)} {x : Space 1} {t : ℝ} :
-    NormalHeight A x t ↔ EmptyBox A (snocPt x t) ∨ Normal A (snocPt x t) := by
-  rw [NormalHeight, normalHeightSet, mem_union, emptyHeightSet, normalSet, mem_ofPred_eq,
-    mem_ofPred_eq]
-
-/-- **Step 1 of the chain: the set of normal heights of a definable `A ⊆ ℝ²` is definable.**
-(lean-OMIN's `definableNormalFiberPoints`, in the slab form of their `normalFiberPoint_iff`.) -/
 theorem definable_normalHeightSet {A : Set (Space 2)} (hA : S.Definable 2 A) :
     S.Definable 2 (normalHeightSet A) :=
   S.definable_union 2 (definable_emptyHeightSet S hA) (definable_normalSet S hA)
@@ -243,12 +236,6 @@ theorem exists_interval_subset_of_isOpen {U : Set (Space 1)} (hU : IsOpen U) {x 
   obtain ⟨d, hd, hball⟩ := Metric.isOpen_iff.mp hU x hx
   exact ⟨d, hd, fun y hy => hball (by rwa [Metric.mem_ball, dist_spaceOne])⟩
 
-/-- An open subset of `Space 1` containing `x` meets every interval around `x 0`. -/
-theorem mem_of_abs_lt_of_isOpen {U : Set (Space 1)} (hU : IsOpen U) {x : Space 1} (hx : x ∈ U) :
-    ∃ d : ℝ, 0 < d ∧ ∀ y : Space 1, |y 0 - x 0| < d → y ∈ U :=
-  exists_interval_subset_of_isOpen hU hx
-
-/-- The ε-δ form of `ContinuousOn` at a point of `Space 1`, in coordinates. -/
 theorem continuousOn_delta {U : Set (Space 1)} {f : Space 1 → ℝ} (hf : ContinuousOn f U)
     {x : Space 1} (hx : x ∈ U) :
     ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ y : Space 1, y ∈ U → |y 0 - x 0| < δ →
@@ -668,11 +655,6 @@ theorem snocPt_mk_self (p : Space 2) : snocPt (sm (p 0)) (p 1) = p := by
   rw [snocPt_eq_mk]
   exact mk_eta p
 
-theorem mem_normalHeightSet_iff {A : Set (Space 2)} {p : Space 2} :
-    p ∈ normalHeightSet A ↔ NormalHeight A (sm (p 0)) (p 1) := by
-  rw [NormalHeight, snocPt_mk_self]
-
-/-- The vertical line `t ↦ (x,t)` is continuous. -/
 theorem continuous_snocPt_right (x : Space 1) : Continuous (fun t : ℝ => snocPt x t) := by
   rw [continuous_pi_iff]
   intro i
@@ -887,122 +869,6 @@ theorem snocPt_init_last_two (p : Space 2) : snocPt (init p) (p 1) = p := by
   rw [init_eq_sm]
   exact snocPt_mk_self p
 
-/-- **lean-OMIN's `definableNonnormalHeight`.**  There is a definable function `β : ℝ → ℝ`
-whose graph is definable and whose value at a base point `x` with a non-normal height in
-`[-1,1]` is the least such height. -/
-theorem exists_definable_nonnormal_height {A : Set (Space 2)} (hA : S.Definable 2 A) :
-    ∃ β : ℝ → ℝ, S.Definable 2 (graphF β) ∧
-      ∀ x : ℝ, (∃ t : ℝ, snocPt (sm x) t ∈ nonnormalHeightSet A) →
-        β x ∈ Set.Icc (-1 : ℝ) 1 ∧ ¬ NormalHeight A (sm x) (β x) := by
-  classical
-  set Sx : ℝ → Set ℝ := fun x => {t : ℝ | snocPt (sm x) t ∈ nonnormalHeightSet A} with hSxdef
-  set β : ℝ → ℝ := fun x => if (Sx x).Nonempty then sInf (Sx x) else 0 with hβdef
-  -- the two pieces of the graph
-  set G1 : Set (Space 2) := nonnormalHeightSet A ∩
-    {p : Space 2 | ¬ ∃ u : ℝ, snocPt (init p) u ∈ nonnormalHeightSet A ∧ u < p 1}
-    with hG1def
-  set G2 : Set (Space 2) := {p : Space 2 | p 1 = 0} ∩
-    {p : Space 2 | (fun _ : Fin 1 => p 0) ∈ nonnormalFree A} with hG2def
-  have hG1 : S.Definable 2 G1 :=
-    lemma_3_1_i_proof S (definable_nonnormalHeightSet S hA)
-      (S.definable_compl 2 (definable_nonnormal_below S hA))
-  have hzero : S.Definable 2 {p : Space 2 | p 1 = 0} := by
-    have h1 : S.Definable 2 {p : Space 2 | ¬ ((0 : ℝ) < p 1)} :=
-      S.definable_compl 2 (def_coord_const_lt S (0 : ℝ) (1 : Fin 2))
-    have h2 : S.Definable 2 {p : Space 2 | ¬ (p 1 < (0 : ℝ))} :=
-      S.definable_compl 2 (def_coord_lt_const S (1 : Fin 2) (0 : ℝ))
-    have h := lemma_3_1_i_proof S h1 h2
-    have hset : {p : Space 2 | ¬ ((0 : ℝ) < p 1)} ∩ {p : Space 2 | ¬ (p 1 < (0 : ℝ))}
-        = {p : Space 2 | p 1 = 0} := by
-      ext p
-      simp only [mem_inter_iff, mem_ofPred_eq, not_lt]
-      constructor
-      · rintro ⟨ha, hb⟩; linarith
-      · intro ha; exact ⟨by linarith, by linarith⟩
-    rwa [hset] at h
-  have hG2 : S.Definable 2 G2 :=
-    lemma_3_1_i_proof S hzero (definable_coordMem S (definable_nonnormalFree S hA) (0 : Fin 2))
-  refine ⟨β, ?_, ?_⟩
-  · -- the graph of `β` is `G1 ∪ G2`
-    have hset : graphF β = G1 ∪ G2 := by
-      ext p
-      have hself : snocPt (init p) (p 1) = p := snocPt_init_last_two p
-      have hinit : init p = sm (p 0) := init_eq_sm p
-      constructor
-      · intro hp
-        rw [graphF, mem_ofPred_eq] at hp
-        by_cases hne : (Sx (p 0)).Nonempty
-        · have hval : β (p 0) = sInf (Sx (p 0)) := by rw [hβdef]; exact dif_pos hne
-          have hleast := isLeast_sInf_level_nonnormal A (sm (p 0)) hne
-          have hpv : p 1 = sInf (Sx (p 0)) := by rw [hp, hval]
-          have hmem : p 1 ∈ Sx (p 0) := by
-            rw [hpv]
-            exact hleast.1
-          have hN : p ∈ nonnormalHeightSet A := by
-            have h2 : snocPt (sm (p 0)) (p 1) ∈ nonnormalHeightSet A := hmem
-            rwa [← hinit, hself] at h2
-          refine Or.inl ⟨hN, ?_⟩
-          rintro ⟨u, hu, hlt⟩
-          have hu' : u ∈ Sx (p 0) := by rwa [hinit] at hu
-          have hle := hleast.2 hu'
-          rw [hpv] at hlt
-          exact absurd hle (not_le.mpr hlt)
-        · have hval : β (p 0) = 0 := by rw [hβdef]; exact dif_neg hne
-          have hempty : Sx (p 0) = ∅ := Set.not_nonempty_iff_eq_empty.mp hne
-          have hfree : sm (p 0) ∈ nonnormalFree A := by
-            rw [nonnormalFree, mem_ofPred_eq]
-            intro t ht
-            have : t ∈ Sx (p 0) := ht
-            rw [hempty] at this
-            exact this
-          refine Or.inr ⟨?_, ?_⟩
-          · show p 1 = 0
-            rw [hp, hval]
-          · show (fun _ : Fin 1 => p 0) ∈ nonnormalFree A
-            exact hfree
-      · rintro (⟨hN, hmin⟩ | ⟨hz, hfree⟩)
-        · -- `p` is the least non-normal height over `p 0`
-          have hmem : p 1 ∈ Sx (p 0) := by
-            have h2 : snocPt (init p) (p 1) ∈ nonnormalHeightSet A := by
-              rw [hself]; exact hN
-            rwa [hinit] at h2
-          have hne : (Sx (p 0)).Nonempty := ⟨p 1, hmem⟩
-          have hval : β (p 0) = sInf (Sx (p 0)) := by rw [hβdef]; exact dif_pos hne
-          have hle : sInf (Sx (p 0)) = p 1 := by
-            refine le_antisymm ?_ ?_
-            · exact csInf_le (bddBelow_level_nonnormal A (sm (p 0))) hmem
-            · refine le_csInf hne fun u hu => ?_
-              exact le_of_not_gt fun hlt => hmin ⟨u, by rwa [hinit], hlt⟩
-          rw [graphF, mem_ofPred_eq, ← hle, ← hval]
-        · -- there is no non-normal height, so `β = 0`
-          have hfree' : ∀ t : ℝ, snocPt (sm (p 0)) t ∉ nonnormalHeightSet A := hfree
-          have hempty : Sx (p 0) = ∅ := by
-            rw [← Set.not_nonempty_iff_eq_empty]
-            rintro ⟨t, ht⟩
-            exact hfree' t ht
-          have hval : β (p 0) = 0 := by
-            rw [hβdef]
-            exact dif_neg (by rw [hempty]; exact Set.not_nonempty_empty)
-          rw [graphF, mem_ofPred_eq, hval, hz]
-    rw [hset]
-    exact S.definable_union 2 hG1 hG2
-  · -- the value at a base point with a non-normal height
-    intro x hne
-    have hval : β x = sInf (Sx x) := by rw [hβdef]; exact dif_pos hne
-    have hleast := isLeast_sInf_level_nonnormal A (sm x) hne
-    have hmem : snocPt (sm x) (β x) ∈ nonnormalHeightSet A := by
-      rw [hval]; exact hleast.1
-    exact ⟨hmem.1, hmem.2⟩
-
-/-! ## 13. Coste's open-subset continuity on `Space 1` (their `OpenSubsetContinuity`)
-
-The density crux of `GoodFiberDensity.lean` iterates lean-OMIN's `OpenSubsetContinuity` four times
-(once each for `β`, `lo`, `hi` and the fibre indicator `χ`).  Their proof derives it from piecewise
-continuity on a cylindrical cell decomposition.  In our tree that engine is
-`Section3/Theorem36Induction.exists_cut_continuousOn` / `piecewise_continuous_one`, and the
-derivation is the following three lemmas. -/
-
-/-- An open subset of `Space 1` containing `x` contains a nondegenerate interval around `x`. -/
 theorem exists_open_interval_subset {A : Set (Space 1)} (hA : IsOpen A) {x : Space 1}
     (hx : x ∈ A) : ∃ u v : ℝ, u < x 0 ∧ x 0 < v ∧ ∀ y : Space 1, u < y 0 → y 0 < v → y ∈ A := by
   obtain ⟨d, hd, hdU⟩ := exists_interval_subset_of_isOpen hA hx
@@ -1064,12 +930,6 @@ def NormalAt (A : Set (Space 2)) (x : Space 1) (t : ℝ) : Prop :=
 def normalHeights (A : Set (Space 2)) : Set (Space 2) :=
   {p | NormalAt A (init p) (lastCoord p)}
 
-theorem mem_normalHeights {A : Set (Space 2)} {p : Space 2} :
-    p ∈ normalHeights A ↔ NormalAt A (init p) (lastCoord p) := Iff.rfl
-
-/-- **An empty slab at a non-fibre normal height.**  If `t` is normal at `x` and `(x,t) ∉ A`,
-then below every height near `t` the family is empty over a neighbourhood of `x`.
-(The reference's private `exists_empty_slab_of_normal`.) -/
 theorem exists_empty_slab_of_normal {A : Set (Space 2)} {x : Space 1} {t : ℝ}
     (h : NormalAt A x t) (ht : t ∉ vfib A x) :
     ∃ (V : Set (Space 1)) (ρ : ℝ), IsOpen V ∧ x ∈ V ∧ 0 < ρ ∧
@@ -1341,32 +1201,7 @@ theorem unitMap_nonpos {t : ℝ} (ht : t ≤ 0) : unitMap t ≤ 0 := by
 theorem unitMap_eq_zero {t : ℝ} (ht : t = 0) : unitMap t = 0 := by
   simp [unitMap, ht]
 
-theorem unitMap_pos_iff {t : ℝ} : 0 < unitMap t ↔ 0 < t := by
-  constructor
-  · intro h
-    by_contra hc
-    push Not at hc
-    exact absurd h (not_lt.mpr (unitMap_nonpos hc))
-  · exact unitMap_pos
 
-theorem unitMap_nonneg_iff {t : ℝ} : 0 ≤ unitMap t ↔ 0 ≤ t := by
-  constructor
-  · intro h
-    by_contra hc
-    push Not at hc
-    exact absurd h (not_le.mpr (unitMap_neg hc))
-  · exact unitMap_nonneg
-
-theorem unitMap_eq_zero_iff {t : ℝ} : unitMap t = 0 ↔ t = 0 := by
-  constructor
-  · intro h
-    by_contra hc
-    rcases lt_or_gt_of_ne hc with hlt | hgt
-    · exact absurd h (ne_of_lt (unitMap_neg hlt))
-    · exact absurd h (ne_of_gt (unitMap_pos hgt))
-  · exact unitMap_eq_zero
-
-/-- The inverse formula `s ↦ s/(1-|s|)` on `(-1,1)`. -/
 def unitInv (s : ℝ) : ℝ := s / (1 - |s|)
 
 theorem unitInv_unitMap (t : ℝ) : unitInv (unitMap t) = t := by
@@ -1394,12 +1229,6 @@ theorem unitMap_injective : Injective unitMap := by
   have h1 : unitInv (unitMap t) = unitInv (unitMap u) := by rw [h]
   rwa [unitInv_unitMap, unitInv_unitMap] at h1
 
-theorem unitMap_inj_iff {t u : ℝ} : unitMap t = unitMap u ↔ t = u :=
-  ⟨fun h => unitMap_injective h, fun h => by rw [h]⟩
-
-/-! ## 2. The graph of `unitMap` is definable -/
-
-/-- The graph of `unitMap` as a subset of `Space 2`: `p = (t, s)` with `s = t/(1+|t|)`. -/
 def graphUnitMap : Set (Space 2) := {p | p 1 = unitMap (p 0)}
 
 theorem mem_graphUnitMap {p : Space 2} : p ∈ graphUnitMap ↔ p 1 = unitMap (p 0) := Iff.rfl
@@ -1630,20 +1459,6 @@ theorem u1_of_heightBounded
     (fun x => finite_vfib_unitFib hfin x)
   exact ⟨M, fun x => by rw [← ncard_vfib_unitFib]; exact hM x⟩
 
-/-- **Height normalisation**, in the `fiber`/`fibOne` form used by `Section3/GoodDense.lean`
-and by the target `u1`. -/
-theorem u1_of_heightBounded_fiber
-    (hbdd : ∀ (B : Set (Space 2)), S.Definable 2 B →
-      (∀ p ∈ B, lastCoord p ∈ Set.Icc (-1 : ℝ) 1) →
-      (∀ x : Space 1, (vfib B x).Finite) →
-      ∃ M : ℕ, ∀ x : Space 1, (vfib B x).ncard ≤ M)
-    {A : Set (Space 2)} (hA : S.Definable 2 A)
-    (hfin : ∀ x : Space 1, (fiber (m := 1) (n := 1) A x).Finite) :
-    ∃ M : ℕ, ∀ x : Space 1, (fiber (m := 1) (n := 1) A x).ncard ≤ M := by
-  have hfin' : ∀ x : Space 1, (vfib A x).Finite :=
-    fun x => (finite_vfib_iff A x).mpr (hfin x)
-  obtain ⟨M, hM⟩ := u1_of_heightBounded S hbdd hA hfin'
-  exact ⟨M, fun x => by rw [← ncard_vfib_eq]; exact hM x⟩
 end Part_m7_HeightUnit
 
 /-! ## Part 4: .ultramath/smxd4hr63/m5/Bridge.lean -/

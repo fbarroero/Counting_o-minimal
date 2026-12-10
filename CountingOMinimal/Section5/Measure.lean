@@ -221,30 +221,6 @@ theorem IsHJRctifiable.union {n j : ℕ} {A B : Set (Space n)}
     · exact Or.inr ⟨hxU, fun hxB => hx.2 (Or.inr hxB)⟩
   · exact measure_union_ne_top hAfin hBfin
 
-/-- Countable-union closure, with the necessary finiteness hypothesis on the total union. -/
-theorem isHJRctifiable_iUnion {n j : ℕ} {ι : Type*} [Countable ι]
-    (A : ι → Set (Space n)) (hA : ∀ i, IsHJRctifiable (A i) j)
-    (hfin : H n j (⋃ i, A i) ≠ ⊤) : IsHJRctifiable (⋃ i, A i) j := by
-  classical
-  choose T hTc hTrect hAT hTA _hAfin using hA
-  refine ⟨⋃ i, T i, countable_iUnion hTc, ?_, ?_, ?_, hfin⟩
-  · intro C hC
-    obtain ⟨i, hi⟩ := mem_iUnion.1 hC
-    exact hTrect i C hi
-  · rw [sUnion_iUnion]
-    apply measure_mono_null ?_ (measure_iUnion_null hAT)
-    intro x hx
-    obtain ⟨i, hxi⟩ := mem_iUnion.1 hx.1
-    refine mem_iUnion.2 ⟨i, ?_⟩
-    exact ⟨hxi, fun hxT => hx.2 (subset_iUnion (fun i => ⋃₀ T i) i hxT)⟩
-  · rw [sUnion_iUnion]
-    apply measure_mono_null ?_ (measure_iUnion_null hTA)
-    intro x hx
-    obtain ⟨i, hxi⟩ := mem_iUnion.1 hx.1
-    refine mem_iUnion.2 ⟨i, ?_⟩
-    exact ⟨hxi, fun hxA => hx.2 (subset_iUnion A i hxA)⟩
-
-/-- Finite `sUnion` version of `IsHJRctifiable.union`. -/
 theorem isHJRctifiable_sUnion_finset {n j : ℕ} (D : Finset (Set (Space n)))
     (hD : ∀ A ∈ D, IsHJRctifiable A j) : IsHJRctifiable (⋃₀ (D : Set (Set (Space n)))) j := by
   classical

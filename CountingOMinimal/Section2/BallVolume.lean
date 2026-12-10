@@ -234,12 +234,6 @@ def minkConst : ℕ → ℝ
   | 0 => 1
   | (n + 1) => (4 / 3) ^ n * minkConst n
 
-theorem minkConst_pos (N : ℕ) : 0 < minkConst N := by
-  induction N with
-  | zero => norm_num [minkConst]
-  | succ n ih => rw [minkConst]; positivity
-
-/-- `minkConst 2 = (4/3)^(2·1/2) = 4/3`. -/
 theorem minkConst_two : minkConst 2 = 4 / 3 := by
   norm_num [minkConst]
 

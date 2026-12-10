@@ -69,8 +69,6 @@ def dominantRegion {d : ℕ} (f : Space d → ℝ) (B : Set (Space d))
   (B ∩ {p | 1 < ‖coordPartial f p i‖}) ∩
     {p | ∀ j, ‖coordPartial f p j‖ < 2 * ‖coordPartial f p i‖}
 
-lemma mem_smallRegion {d : ℕ} {f : Space d → ℝ} {B : Set (Space d)} {p : Space d} :
-    p ∈ smallRegion f B ↔ p ∈ B ∧ ∀ i, ‖coordPartial f p i‖ < 2 := Iff.rfl
 
 lemma mem_dominantRegion {d : ℕ} {f : Space d → ℝ} {B : Set (Space d)}
     {p : Space d} {i : Fin d} :

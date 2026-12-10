@@ -197,13 +197,6 @@ lemma reducedSpeed_sub {n : ℕ} (σ : Fin n → ℝ) (γ : ℝ → Space n) (s 
       ∑ i, (σ i * γ t i - σ i * γ s i) := by
   simp only [reducedSpeed, Finset.sum_sub_distrib]
 
-lemma monotoneOn_reducedSpeed {n : ℕ} {σ : Fin n → ℝ} {γ : ℝ → Space n} {I : Set ℝ}
-    (hmono : ∀ i, MonotoneOn (fun t => σ i * γ t i) I) :
-    MonotoneOn (reducedSpeed σ γ) I := by
-  intro s hs t ht hst
-  apply Finset.sum_le_sum
-  intro i _
-  exact hmono i hs ht hst
 
 lemma strictMonoOn_reducedSpeed_of_strict {n : ℕ} {σ : Fin n → ℝ} {γ : ℝ → Space n}
     {I : Set ℝ} (hmono : ∀ i, MonotoneOn (fun t => σ i * γ t i) I)
@@ -453,24 +446,6 @@ theorem H_curve_le_sum_volume_coordOne_of_regular {n : ℕ}
         rw [coordOne_image_curve, volume_oneReal_image]
       _ = ∑ i, volume (coordOne i '' (γ '' I)) := rfl
 
-/-- Integral multiplicity form of the regular-curve estimate. -/
-theorem H_curve_le_lintegral_pointMultOne_of_regular {n : ℕ}
-    {γ : ℝ → Space n} {I : Set ℝ} {C : ℝ} (hI : I.OrdConnected)
-    (hcont : ∀ i, ContinuousOn (fun t => γ t i) I)
-    (hreg : ∀ i, (∀ s ∈ I, ∀ t ∈ I, γ s i = γ t i) ∨
-      StrictMonoOn (fun t => γ t i) I ∨ StrictAntiOn (fun t => γ t i) I)
-    (hbound : ∀ t ∈ I, ∀ i, |γ t i| ≤ C) :
-    H n 1 (γ '' I) ≤
-      (curveTransportConst n : ℝ≥0∞) * ∑ i, ∫⁻ y, pointMultOne (γ '' I) i y := by
-  apply (H_curve_le_sum_volume_coordOne_of_regular hI hcont hreg hbound).trans
-  gcongr
-  apply volume_coordOne_image_le_lintegral_pointMultOne
-  rw [coordOne_image_curve]
-  have hord : ((fun t => γ t i) '' I).OrdConnected :=
-    isPreconnected_iff_ordConnected.mp (hI.isPreconnected.image _ (hcont i))
-  exact measurableSet_oneReal_image hord.measurableSet
-
-/-- A finite disjoint cover with a quantitative one-dimensional Crofton bound. -/
 def OneDimCroftonData (n : ℕ) (C : ℝ≥0∞) (A : Set (Space n)) : Prop :=
   ∃ D : Finset (Set (Space n)),
     (∀ B ∈ D, ∀ i, MeasurableSet (coordOne i '' B)) ∧
@@ -697,17 +672,6 @@ theorem oneDimCroftonData_curve_of_definable
   · intro t ht i
     exact hbound t ⟨hax.trans_lt ht.1, ht.2.trans_le hyb⟩ i
 
-/-- Point-multiplicity inequality for an injective definable curve. -/
-theorem H_curve_le_lintegral_pointMultOne_of_definable
-    (S : OMinStructure) {n : ℕ} {γ : ℝ → Space n}
-    (hγdef : ∀ i, S.Definable 2 (graphF (fun t => γ t i)))
-    {a b : ℝ} (hab : a < b) (hinj : InjOn γ (Ioo a b))
-    (hbdd : Bornology.IsBounded (γ '' Ioo a b)) :
-    H n 1 (γ '' Ioo a b) ≤
-      (curveTransportConst n : ℝ≥0∞) * ∑ i, ∫⁻ y, pointMultOne (γ '' Ioo a b) i y :=
-  oneDimCrofton_of_data (oneDimCroftonData_curve_of_definable S hγdef hab hinj hbdd)
-
-/-- Every bounded index-zero cell has Crofton data. -/
 theorem oneDimCroftonData_cell_index_zero (S : OMinStructure) {n : ℕ}
     {C : Set (Space n)} (hC : IsCell S n C 0) :
     OneDimCroftonData n (curveTransportConst n : ℝ≥0∞) C := by
@@ -787,14 +751,6 @@ theorem oneDimCroftonData_cell_of_index_le_one
   · exact oneDimCroftonData_cell_index_zero S hC
   · exact oneDimCroftonData_cell_index_one S hC hbdd
 
-/-- Point-multiplicity inequality for a bounded cell of index at most one. -/
-theorem H_cell_le_lintegral_pointMultOne_of_index_le_one
-    (S : OMinStructure) {n d : ℕ} {C : Set (Space n)} (hC : IsCell S n C d)
-    (hd : d ≤ 1) (hbdd : Bornology.IsBounded C) :
-    H n 1 C ≤ (curveTransportConst n : ℝ≥0∞) * ∑ i, ∫⁻ y, pointMultOne C i y := by
-  exact oneDimCrofton_of_data (oneDimCroftonData_cell_of_index_le_one S hC hd hbdd)
-
-/-- Crofton data assembles over a finite disjoint family of cells of index at most one. -/
 theorem oneDimCroftonData_sUnion_cells (S : OMinStructure) {n : ℕ}
     (E : Finset (Set (Space n)))
     (hcell : ∀ C ∈ E, ∃ d : ℕ, IsCell S n C d ∧ d ≤ 1)
@@ -870,40 +826,6 @@ theorem H_le_lintegral_pointMultOne_of_definable_dim_le_one
   · rw [← hAE]
     exact hbdd
 
-/-- Data-level form of the bounded definable theorem. -/
-theorem oneDimCroftonData_definable_dim_le_one
-    (S : OMinStructure) {n : ℕ} (hn : 0 < n) {A : Set (Space n)}
-    (hdef : S.Definable n A) (hbdd : Bornology.IsBounded A)
-    (hdim : dim S n A ≤ (1 : WithBot ℕ)) :
-    OneDimCroftonData n (curveTransportConst n : ℝ≥0∞) A := by
-  classical
-  obtain ⟨D, hDcell, hDdisj, hDcover, hDadapted⟩ :=
-    theorem36Hypothesis_unconditional (S := S) n hn A hdef
-  let E : Finset (Set (Space n)) := D.filter (fun C => C ⊆ A)
-  have hAE : A = ⋃₀ (E : Set (Set (Space n))) := by
-    apply Subset.antisymm
-    · intro x hxA
-      obtain ⟨C, hCD, hxC⟩ := hDcover x
-      have hCA : C ⊆ A := by
-        rcases hDadapted C hCD with hCA | hdisj
-        · exact hCA
-        · exact False.elim (Set.disjoint_left.1 hdisj hxC hxA)
-      exact ⟨C, by simp [E, hCD, hCA], hxC⟩
-    · intro x hx
-      obtain ⟨C, hCE, hxC⟩ := hx
-      exact ((Finset.mem_filter.1 hCE).2) hxC
-  rw [hAE]
-  apply oneDimCroftonData_sUnion_cells S E
-  · intro C hCE
-    obtain ⟨d, hC⟩ := hDcell C (Finset.mem_filter.1 hCE).1
-    exact ⟨d, hC, (dim_le_iff (S := S)).1 hdim C d hC (Finset.mem_filter.1 hCE).2⟩
-  · intro C hCE C' hCE' hne
-    exact hDdisj C (Finset.mem_filter.1 hCE).1 C' (Finset.mem_filter.1 hCE').1 hne
-  · rw [← hAE]
-    exact hbdd
-
-/-- Infinite fibres of a Lipschitz self-map of `Space 1` occur only on a null
-set of output points. -/
 lemma volume_infinite_fiber_eq_zero_of_lipschitzOnWith_spaceOne
     {K : NNReal} {B : Set (Space 1)} {f : Space 1 → Space 1}
     (hB : IsBounded B) (hf : LipschitzOnWith K f B) :

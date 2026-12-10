@@ -242,13 +242,6 @@ theorem int_cast_separated {k m : ℤ} (h : k ≠ m) : (1 : ℝ) ≤ |(k : ℝ) 
   have h2 : (1 : ℝ) ≤ ((|k - m| : ℤ) : ℝ) := by exact_mod_cast h1
   rwa [Int.cast_abs, Int.cast_sub] at h2
 
-/-- Distinct naturals differ by at least `1` as real numbers. -/
-theorem nat_cast_separated {k m : ℕ} (h : k ≠ m) : (1 : ℝ) ≤ |(k : ℝ) - (m : ℝ)| := by
-  have h' : (k : ℤ) ≠ (m : ℤ) := by exact_mod_cast h
-  simpa using int_cast_separated h'
-
-/-- **A definable integer-valued function is piecewise constant**: on `(a,b)` it has a finite
-breakpoint set, and it is constant on every open subinterval avoiding it. -/
 theorem exists_const_breakpoints_of_intValued {f : ℝ → ℝ} (hf : S.Definable 2 (graphF f))
     {a b : ℝ} (hab : a < b) (hint : ∀ x ∈ Set.Ioo a b, ∃ k : ℤ, f x = (k : ℝ)) :
     ∃ F : Finset ℝ, (∀ z ∈ F, a < z ∧ z < b) ∧
@@ -349,42 +342,6 @@ theorem ncard_fiber_bounded_of_definable_count {Z : Set (Space 2)} (_hZ : S.Defi
     exact le_trans (le_abs_self _) (hM t ht)
   exact_mod_cast h1
 
-/-- **The obstruction in the currency of Barroero--Widmer's Corollary 3.13.**  If the number of
-connected components of the fibres of a definable family `W ⊆ Space 2 = ℝ × ℝ` is realised on an
-interval by a *definable* function `φ`, then the component counts are uniformly bounded there.
-
-Contrapositive: a definable family of subsets of `ℝ` with **unbounded** numbers of components
-admits no definable component count.  Together with
-`Section3/Obstructions.lean` (`uniform_component_bound_k0`, `uf_of_uniform_component_bound`) and
-`Section3/FibreCard.lean` (`ncard_bounded_or_peak`) this pins the missing input of the `n = 1`
-case of Corollary 3.13: it is not a counting problem. -/
-theorem components_bounded_of_definable_count {W : Set (Space 2)} (hW : S.Definable 2 W)
-    {φ : ℝ → ℝ} (hφ : S.Definable 2 (graphF φ)) {a b : ℝ} (hab : a < b)
-    (hcount : ∀ t ∈ Set.Ioo a b,
-      ((ENat.card (ConnectedComponents ↥(fibAt W t))).toNat : ℝ) = φ t) :
-    ∃ M : ℕ, ∀ t ∈ Set.Ioo a b,
-      ENat.card (ConnectedComponents ↥(fibAt W t)) ≤ (M : ENat) := by
-  obtain ⟨M, hM⟩ := exists_abs_bound_of_intValued S hφ hab fun t ht =>
-    ⟨((ENat.card (ConnectedComponents ↥(fibAt W t))).toNat : ℤ), by
-      push_cast
-      rw [hcount t ht]⟩
-  refine ⟨M, fun t ht => ?_⟩
-  have hfin : ENat.card (ConnectedComponents ↥(fibAt W t)) ≠ ⊤ :=
-    (finite_components_fiber S hW (fun _ : Fin 1 => t)).ne
-  have h1 : ((ENat.card (ConnectedComponents ↥(fibAt W t))).toNat : ℝ) ≤ (M : ℝ) := by
-    rw [hcount t ht]
-    exact le_trans (le_abs_self _) (hM t ht)
-  have h2 : (ENat.card (ConnectedComponents ↥(fibAt W t))).toNat ≤ M := by exact_mod_cast h1
-  calc ENat.card (ConnectedComponents ↥(fibAt W t))
-      = ((ENat.card (ConnectedComponents ↥(fibAt W t))).toNat : ENat) :=
-        (ENat.natCast_toNat hfin).symm
-    _ ≤ (M : ENat) := by exact_mod_cast h2
-
-/-! ## 6. The general form: an empty-interior range forces piecewise constancy -/
-
-/-- **A continuous injective function on a nonempty open interval has a nondegenerate open
-interval in its image** (intermediate value theorem).  This is the "open mapping" half of the
-discreteness dichotomy. -/
 theorem exists_Ioo_subset_image_of_continuousOn_injOn {f : ℝ → ℝ} {x y : ℝ} (hxy : x < y)
     (hcont : ContinuousOn f (Set.Ioo x y)) (hinj : Set.InjOn f (Set.Ioo x y)) :
     ∃ p q : ℝ, p < q ∧ Set.Ioo p q ⊆ f '' Set.Ioo x y := by
@@ -405,60 +362,6 @@ theorem exists_Ioo_subset_image_of_continuousOn_injOn {f : ℝ → ℝ} {x y : �
     obtain ⟨w, hw, hw'⟩ := intermediate_value_Ioo' (le_of_lt huv) hcont' hz
     exact ⟨w, ⟨lt_trans hu.1 hw.1, lt_trans hw.2 hv.2⟩, hw'⟩
 
-/-- **A definable function whose range on `(a,b)` has empty interior is piecewise constant** on
-the breakpoints of `exists_breakpoints`.  This is the most reusable form of the discreteness
-statement: it covers `ℤ`-valued, `ℕ`-valued, lattice-valued and `c`-separated-valued functions,
-but also e.g. any range contained in a set of empty interior.  (A continuous non-constant
-function on an interval has a nondegenerate interval in its image, so an empty-interior range is
-only possible for step functions.) -/
-theorem exists_const_breakpoints_of_empty_interior_range {f : ℝ → ℝ}
-    (hf : S.Definable 2 (graphF f)) {a b : ℝ} (hab : a < b)
-    (hint : interior (f '' Set.Ioo a b) = ∅) :
-    ∃ F : Finset ℝ, (∀ z ∈ F, a < z ∧ z < b) ∧
-      ∀ x y : ℝ, a ≤ x → x < y → y ≤ b → (∀ z ∈ F, ¬ (x < z ∧ z < y)) →
-        ∀ u ∈ Set.Ioo x y, ∀ v ∈ Set.Ioo x y, f u = f v := by
-  obtain ⟨F, hF, hprop⟩ := exists_breakpoints S hf hab
-  refine ⟨F, hF, fun x y hax hxy hyb havoid => ?_⟩
-  obtain ⟨hcont, hcases⟩ := hprop x y hax hxy hyb havoid
-  have hsub : Set.Ioo x y ⊆ Set.Ioo a b :=
-    fun z hz => ⟨lt_of_le_of_lt hax hz.1, lt_of_lt_of_le hz.2 hyb⟩
-  rcases hcases with hconst | hmono | hanti
-  · exact hconst
-  · exfalso
-    obtain ⟨p, q, hpq, hsubimg⟩ :=
-      exists_Ioo_subset_image_of_continuousOn_injOn hxy hcont hmono.injOn
-    have hopen : Set.Ioo p q ⊆ interior (f '' Set.Ioo a b) :=
-      interior_maximal (fun z hz => by
-        obtain ⟨w, hw, hw'⟩ := hsubimg hz
-        exact ⟨w, hsub hw, hw'⟩) isOpen_Ioo
-    rw [hint] at hopen
-    obtain ⟨z, hz⟩ := (Set.nonempty_Ioo.mpr hpq : (Set.Ioo p q).Nonempty)
-    exact hopen hz
-  · exfalso
-    obtain ⟨p, q, hpq, hsubimg⟩ :=
-      exists_Ioo_subset_image_of_continuousOn_injOn hxy hcont hanti.injOn
-    have hopen : Set.Ioo p q ⊆ interior (f '' Set.Ioo a b) :=
-      interior_maximal (fun z hz => by
-        obtain ⟨w, hw, hw'⟩ := hsubimg hz
-        exact ⟨w, hsub hw, hw'⟩) isOpen_Ioo
-    rw [hint] at hopen
-    obtain ⟨z, hz⟩ := (Set.nonempty_Ioo.mpr hpq : (Set.Ioo p q).Nonempty)
-    exact hopen hz
-
-/-- **The obstruction as a negative statement.**  If the fibre cardinalities of a definable
-family `Z ⊆ Space 2` are unbounded on `(a,b)` and the fibres are finite, then no definable
-function realises the count there: a definable count is automatically bounded.  This is the
-exact contrapositive of `ncard_fiber_bounded_of_definable_count`, and it is the precise form of
-the remark in `Section3/Obstructions.lean` that "there is no definable count function". -/
-theorem no_definable_count_of_unbounded {Z : Set (Space 2)} (hZ : S.Definable 2 Z) {a b : ℝ}
-    (hab : a < b) (hfin : ∀ t ∈ Set.Ioo a b, (fibAt Z t).Finite)
-    (hunb : ∀ N : ℕ, ∃ t ∈ Set.Ioo a b, N < (fibAt Z t).ncard) {φ : ℝ → ℝ}
-    (hφ : S.Definable 2 (graphF φ)) :
-    ¬ ∀ t ∈ Set.Ioo a b, ((fibAt Z t).ncard : ℝ) = φ t := by
-  intro hcount
-  obtain ⟨M, hM⟩ := ncard_fiber_bounded_of_definable_count S hZ hφ hab hfin hcount
-  obtain ⟨t, ht, hlt⟩ := hunb M
-  exact absurd (hM t ht) (not_le.mpr hlt)
 
 end
 

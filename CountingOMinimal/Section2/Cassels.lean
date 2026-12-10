@@ -375,40 +375,8 @@ theorem sMinSetA_mono {k l : ℕ} (hkl : l ≤ k) : sMinSetA L k ⊆ sMinSetA L 
   exact ⟨fun j => v ⟨j.val, lt_of_lt_of_le j.isLt hkl⟩, fun j => hv _, hli.comp _ (fun a b hab => Fin.ext (by simpa using congrArg Fin.val hab)), fun j => hb _⟩
 
 omit [FiniteDimensional ℝ E] [DiscreteTopology ↥L] in
-theorem sMinA_nonneg {k : ℕ} (hk : 0 < k) : 0 ≤ sMinA L k := by
-  refine Real.sInf_nonneg ?_
-  rintro lam ⟨v, hv, hli, hb⟩
-  exact (norm_nonneg _).trans (hb ⟨0, hk⟩)
 
 omit [FiniteDimensional ℝ E] in
-/-- The covering lemma: a point of the span of the prefix is within half the sum of the lengths
-of the prefix vectors from the `ℤ`-span. -/
-theorem exists_close (b : ℕ → E) (i : ℕ) {p : E} (hp : p ∈ Vp b i) :
-    ∃ z ∈ Zp b i, ‖p - (z : E)‖ ≤ (1 / 2) * ∑ j : Fin i, ‖pref b i j‖ := by
-  classical
-  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).mp hp
-  choose m hm using fun j : Fin i => exists_int_abs_sub_le_half (c j)
-  have hmem : ∀ j : Fin i, pref b i j ∈ Zp b i := fun j => Submodule.subset_span ⟨j, rfl⟩
-  set z : Zp b i := ∑ j : Fin i, (m j) • (⟨pref b i j, hmem j⟩ : Zp b i) with hz
-  refine ⟨z, z.2, ?_⟩
-  · have hcoe : (z : E) = ∑ j : Fin i, ((m j : ℤ) : ℝ) • pref b i j := by
-      rw [hz, Submodule.coe_sum]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [Submodule.coe_smul, Int.cast_smul_eq_zsmul]
-    rw [hcoe, ← hc, ← Finset.sum_sub_distrib]
-    have hstep : ∀ j : Fin i, c j • pref b i j - ((m j : ℤ) : ℝ) • pref b i j
-        = (c j - ((m j : ℤ) : ℝ)) • pref b i j := fun j => by rw [sub_smul]
-    simp only [hstep]
-    calc ‖∑ j : Fin i, (c j - ((m j : ℤ) : ℝ)) • pref b i j‖
-        ≤ ∑ j : Fin i, ‖(c j - ((m j : ℤ) : ℝ)) • pref b i j‖ := norm_sum_le _ _
-      _ ≤ ∑ j : Fin i, (1 / 2) * ‖pref b i j‖ := by
-          refine Finset.sum_le_sum fun j _ => ?_
-          rw [norm_smul, Real.norm_eq_abs]
-          exact mul_le_mul_of_nonneg_right (hm j) (norm_nonneg _)
-      _ = (1 / 2) * ∑ j : Fin i, ‖pref b i j‖ := (Finset.mul_sum _ _ _).symm
-
-
-/-- The defining property of the `i`-th vector of the greedy construction. -/
 def NextProp (b : ℕ → E) (i : ℕ) (v : E) : Prop :=
   v ∈ (L : Set E) ∧ v ∉ Vp b i ∧ dst (Vp b i) v = dInf L (Vp b i) ∧
     ‖v‖ ≤ dInf L (Vp b i) + (1 / 2) * ∑ j : Fin i, ds b j.val ∧
@@ -492,13 +460,6 @@ theorem ds_update_of_lt {b : ℕ → E} {N : ℕ} (v : E) {j : ℕ} (hj : j < N)
   rw [Vp_update_le v (by omega), Function.update_of_ne (by omega) v b]
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
-theorem pref_last_mem_Zp {b : ℕ → E} (k : ℕ) : (b k : E) ∈ Zp b (k + 1) := by
-  have h := smul_mem_Zp_succ (b := b) k 1
-  simpa using h
-
-/-! ### The relaxed constant -/
-
-/-- The partial sums of the coefficient sequence. -/
 def Asum : ℕ → ℝ
   | 0 => 0
   | (i + 1) => 1 + (3 / 2) * Asum i

@@ -583,8 +583,6 @@ theorem ordConnected_realView_eivl (l u : EReal) : (realView (eivl l u)).OrdConn
 def gapSetBC {k : ℕ} (a : Fin k → ℝ) (i : Fin (k + 1)) : Set ℝ :=
   {t : ℝ | decompEndLeft a i < (t : EReal) ∧ (t : EReal) < decompEndRight a i}
 
-theorem cutIvl_eq_gapSet {k : ℕ} {a : Fin k → ℝ} (i : Fin (k + 1)) :
-    cutIvl a i = {x : Space 1 | x 0 ∈ gapSetBC a i} := rfl
 
 theorem mem_gapSet_iff {k : ℕ} {a : Fin k → ℝ} (ha : StrictMono a) {i : Fin (k + 1)} {t : ℝ} :
     t ∈ gapSetBC a i ↔ t ∉ range a ∧ ∀ j : Fin k, (a j < t ↔ (j : ℕ) < (i : ℕ)) := by

@@ -510,30 +510,6 @@ theorem coordMap_dGvs'_mnest4 {m : ℕ} (p : Space (CL1 m)) (u v s s' : ℝ) :
     · simp [coordMap, snocPt]
     · simp [coordMap, snocPt]
 
-theorem mem_monoBody_mnest4 {m : ℕ} {G : Set (Space (m + 2))} {a : ℝ} {p : Space (CL1 m)}
-    {u v s s' : ℝ} :
-    mnest4 p u v s s' ∈ monoBody m G a ↔
-      ((a < u ∧ u < lastCoord p ∧ a < v ∧ v < lastCoord p ∧ u ≤ v ∧
-        snocPt (snocPt (init p) u) s ∈ G ∧ snocPt (snocPt (init p) v) s' ∈ G) →
-        s ≤ s') := by
-  simp only [monoBody, mem_union, mem_compl_iff, mem_inter_iff, mem_ofPred_eq, pHyp, pU, pV, pUV,
-    pGus, pGvs', pConclM, coordMap_dGus_mnest4, coordMap_dGvs'_mnest4,
-    mnest4_dU, mnest4_dV, mnest4_dS, mnest4_dS', mnest4_dR, lastCoord_eq_apply, and_assoc, not_lt]
-  tauto
-
-theorem mem_antiBody_mnest4 {m : ℕ} {G : Set (Space (m + 2))} {a : ℝ} {p : Space (CL1 m)}
-    {u v s s' : ℝ} :
-    mnest4 p u v s s' ∈ antiBody m G a ↔
-      ((a < u ∧ u < lastCoord p ∧ a < v ∧ v < lastCoord p ∧ u ≤ v ∧
-        snocPt (snocPt (init p) u) s ∈ G ∧ snocPt (snocPt (init p) v) s' ∈ G) →
-        s' ≤ s) := by
-  simp only [antiBody, mem_union, mem_compl_iff, mem_inter_iff, mem_ofPred_eq, pHyp, pU, pV, pUV,
-    pGus, pGvs', pConclA, coordMap_dGus_mnest4, coordMap_dGvs'_mnest4,
-    mnest4_dU, mnest4_dV, mnest4_dS, mnest4_dS', mnest4_dR, lastCoord_eq_apply, and_assoc, not_lt]
-  tauto
-
-
-/-! ## 7. Definability and the quantifier tower for monotonicity -/
 
 theorem definable_pU {m : ℕ} {a : ℝ} : S.Definable (ML m) (pU m a) :=
   lemma_3_1_i_proof S (definable_lt_coord_const (S := S) a _) (definable_coordLt S _ _)
@@ -564,15 +540,6 @@ theorem definable_pHyp {m : ℕ} {G : Set (Space (m + 2))} (hG : S.Definable (m 
       (definable_pGus (S := S) hG))
     (definable_pGvs' (S := S) hG)
 
-theorem definable_monoBody {m : ℕ} {G : Set (Space (m + 2))} (hG : S.Definable (m + 2) G)
-    (a : ℝ) : S.Definable (ML m) (monoBody m G a) :=
-  S.definable_union (ML m) (S.definable_compl (ML m) (definable_pHyp (S := S) hG a))
-    (definable_pConclM (S := S))
-
-theorem definable_antiBody {m : ℕ} {G : Set (Space (m + 2))} (hG : S.Definable (m + 2) G)
-    (a : ℝ) : S.Definable (ML m) (antiBody m G a) :=
-  S.definable_union (ML m) (S.definable_compl (ML m) (definable_pHyp (S := S) hG a))
-    (definable_pConclA (S := S))
 
 section TowerM
 variable (m : ℕ) (G : Set (Space (m + 2))) (a : ℝ) (X : Set (Space (ML m)))
@@ -692,28 +659,7 @@ theorem mem_graphOver_snocPt {m : ℕ} {U : Set (Space m)} {a b : ℝ}
   rw [mem_graphOver, init_snocPt, lastCoord_snocPt, slab]
   simp [slab, and_assoc]
 
-/-- `ContinuousOn` of `realFun f` gives `ContinuousOn f` on the corresponding set of `Space 1`. -/
-theorem continuousOn_of_continuousOn_realFun {f : Space 1 → ℝ} {s : Set ℝ}
-    (hs : IsOpen s) (h : ContinuousOn (realFun f) s) :
-    ContinuousOn f {u : Space 1 | u 0 ∈ s} := by
-  intro x hx
-  exact (continuousAt_of_continuousAt_realFun
-    ((h (x 0) hx).continuousAt (hs.mem_nhds hx))).continuousWithinAt
 
-/-- `MonotoneOn (realFun f) s` gives `MonotoneOn f` on the corresponding set. -/
-theorem monotoneOn_of_monotoneOn_realFun {f : Space 1 → ℝ} {s : Set ℝ}
-    (h : MonotoneOn (realFun f) s) : MonotoneOn f {u : Space 1 | u 0 ∈ s} := by
-  intro x hx y hy hxy
-  have := h hx hy (hxy 0)
-  simpa [realFun, spaceOne_const] using this
-
-theorem antitoneOn_of_antitoneOn_realFun {f : Space 1 → ℝ} {s : Set ℝ}
-    (h : AntitoneOn (realFun f) s) : AntitoneOn f {u : Space 1 | u 0 ∈ s} := by
-  intro x hx y hy hxy
-  have := h hx hy (hxy 0)
-  simpa [realFun, spaceOne_const] using this
-
-/-- **Continuity gives membership in `contSet`.** -/
 theorem mem_contSet_of_continuousOn {m : ℕ} {U : Set (Space m)} {a b : ℝ}
     {f : Space (m + 1) → ℝ} {p : Space (m + 1)} (hpU : init p ∈ U)
     (hpr : lastCoord p ∈ Ioc a b)

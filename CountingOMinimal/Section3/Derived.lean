@@ -568,16 +568,6 @@ theorem mem_accS {S : Set ℝ} {t : ℝ} : t ∈ AccS S ↔ t ∈ S ∧ ¬ IsolP
 def compVal (S : Set ℝ) (C : ConnectedComponents ↥S) : Set ℝ :=
   (fun q : ↥S => (q : ℝ)) '' ((↑) ⁻¹' ({C} : Set (ConnectedComponents ↥S)))
 
-theorem mem_compVal {S : Set ℝ} {C : ConnectedComponents ↥S} {t : ℝ} :
-    t ∈ compVal S C ↔ ∃ q : ↥S, (q : ℝ) = t ∧ (↑q : ConnectedComponents ↥S) = C := by
-  simp only [compVal, mem_image, mem_preimage, mem_singleton_iff]
-  constructor
-  · rintro ⟨q, hq, rfl⟩; exact ⟨q, rfl, hq⟩
-  · rintro ⟨q, rfl, hq⟩; exact ⟨q, hq, rfl⟩
-
-theorem compVal_nonempty (S : Set ℝ) (C : ConnectedComponents ↥S) : (compVal S C).Nonempty := by
-  obtain ⟨q, hq⟩ := ConnectedComponents.surjective_coe C
-  exact ⟨(q : ℝ), q, by simpa using hq, rfl⟩
 
 theorem compVal_subset (S : Set ℝ) (C : ConnectedComponents ↥S) : compVal S C ⊆ S := by
   rintro t ⟨q, -, rfl⟩
@@ -596,60 +586,6 @@ theorem compVal_ordConnected (S : Set ℝ) (C : ConnectedComponents ↥S) :
     (compVal S C).OrdConnected :=
   (compVal_preconnected S C).ordConnected
 
-/-- A component whose points are all isolated in `S` is a single isolated point. -/
-theorem compVal_iso_of_mem_iso {S : Set ℝ} {C : ConnectedComponents ↥S} {t : ℝ}
-    (htC : t ∈ compVal S C) (ht : t ∈ IsoS S) : compVal S C = {t} := by
-  obtain ⟨-, u, v, hut, htv, hgap⟩ := ht
-  have hval := compVal_ordConnected S C
-  ext y
-  constructor
-  · intro hy
-    rw [mem_singleton_iff]
-    by_contra hne
-    rcases lt_or_gt_of_ne hne with hlt | hlt
-    · -- `y < t`
-      have hmax : max u y < t := max_lt hut hlt
-      set z : ℝ := (max u y + t) / 2 with hzdef
-      have hyz : y < z := by
-        have h1 : y ≤ max u y := le_max_right u y
-        simp only [hzdef]; linarith
-      have hzt : z < t := by simp only [hzdef]; linarith
-      have hzI : z ∈ compVal S C := hval.out hy htC ⟨le_of_lt hyz, le_of_lt hzt⟩
-      have hzu : u < z := by
-        have h1 : u ≤ max u y := le_max_left u y
-        simp only [hzdef]; linarith
-      have hzS : z ∈ S := compVal_subset S C hzI
-      have hzeq : z = t := hgap z hzS hzu (by linarith)
-      linarith
-    · -- `t < y`
-      have hmin : t < min v y := lt_min htv hlt
-      set z : ℝ := (t + min v y) / 2 with hzdef
-      have htz : t < z := by simp only [hzdef]; linarith
-      have hzy : z < y := by
-        have h1 : min v y ≤ y := min_le_right v y
-        simp only [hzdef]; linarith
-      have hzI : z ∈ compVal S C := hval.out htC hy ⟨le_of_lt htz, le_of_lt hzy⟩
-      have hzv : z < v := by
-        have h1 : min v y ≤ v := min_le_left v y
-        simp only [hzdef]; linarith
-      have hzu : u < z := by linarith
-      have hzS : z ∈ S := compVal_subset S C hzI
-      have hzeq : z = t := hgap z hzS hzu hzv
-      linarith
-  · intro hy
-    rw [mem_singleton_iff] at hy
-    subst hy
-    exact htC
-
-/-- If a component contains no isolated point of `S`, then its points are all non-isolated. -/
-theorem compVal_subset_accS {S : Set ℝ} {C : ConnectedComponents ↥S}
-    (h : ∀ t : ℝ, t ∈ compVal S C → t ∉ IsoS S) : compVal S C ⊆ AccS S := by
-  intro t ht
-  rw [mem_accS]
-  exact ⟨compVal_subset S C ht, fun hiso => h t ht hiso⟩
-
-
-/-! ## The clopen partition of `↥S` by isolated and non-isolated points -/
 
 theorem isoS_union_accS (S : Set ℝ) : IsoS S ∪ AccS S = S := by
   ext t
@@ -675,12 +611,6 @@ def UIso (S : Set ℝ) : Set ↥S := {q | (q : ℝ) ∈ IsoS S}
 /-- The non-isolated points of `S`, viewed inside the space `↥S`. -/
 def UAcc (S : Set ℝ) : Set ↥S := {q | (q : ℝ) ∈ AccS S}
 
-theorem uiso_union_uacc (S : Set ℝ) : UIso S ∪ UAcc S = univ := by
-  ext q
-  simp only [UIso, UAcc, mem_union, mem_setOf_eq, mem_univ, iff_true]
-  have h : (q : ℝ) ∈ IsoS S ∪ AccS S := by
-    rw [isoS_union_accS]; exact q.2
-  simpa only [mem_union] using h
 
 theorem disjoint_uiso_uacc (S : Set ℝ) : Disjoint (UIso S) (UAcc S) := by
   rw [Set.disjoint_iff_inter_eq_empty]

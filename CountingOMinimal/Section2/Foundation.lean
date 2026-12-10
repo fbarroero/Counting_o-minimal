@@ -141,16 +141,6 @@ theorem latticeBasis_mem {n : ℕ} (Λ : Lattice n) (i : Fin n) :
   rw [latticeBasis, Module.Basis.ofZLatticeBasis_apply]
   exact (IsZLattice.basis Λ.toSubmodule i).2
 
-theorem latticeBasis_linearIndependent {n : ℕ} (Λ : Lattice n) :
-    LinearIndependent ℝ (latticeBasis Λ) :=
-  (latticeBasis Λ).linearIndependent
-
-/-! ## The successive minima and their products
-
-`λ_{i+1} = Lattice.successiveMin Λ i` is the infimum of the `lam` for which `lam • B₀` contains
-`i + 1` linearly independent lattice vectors (paper §1). -/
-
-/-- The set whose infimum is the successive minimum `λ_{i+1}` (paper §1). -/
 def successiveMinSet {n : ℕ} (Λ : Lattice n) (i : Fin n) : Set ℝ :=
   {lam : ℝ | ∃ v : Fin (i.val + 1) → Space n,
     (∀ k, v k ∈ Λ.toSubmodule) ∧ LinearIndependent ℝ v ∧ ∀ k, eucNorm (v k) ≤ lam}
@@ -348,27 +338,6 @@ theorem sum_coe_add_sum_coe_compl (I : Finset (Fin n)) (c : Fin n → Space n) :
   rw [Finset.sum_coe_sort, Finset.sum_coe_sort]
   exact Finset.sum_add_sum_compl I c
 
-/-- The coordinates of a vector of the coordinate subspace `Σ_I`. -/
-theorem equivFun_sum_apply (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n)) (t : I → ℝ)
-    (k : Fin n) :
-    b.equivFun (∑ i : I, t i • b (i : Fin n)) k = if h : k ∈ I then t ⟨k, h⟩ else 0 := by
-  rw [map_sum]
-  simp only [map_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Basis.equivFun_self,
-    mul_ite, mul_one, mul_zero]
-  split_ifs with h
-  · rw [Finset.sum_eq_single ⟨k, h⟩]
-    · simp
-    · intro c _ hc
-      have hck : (c : Fin n) ≠ k := fun hck => hc (Subtype.ext hck)
-      simp [hck]
-    · intro hc
-      exact absurd (Finset.mem_univ _) hc
-  · refine Finset.sum_eq_zero fun c _ => ?_
-    have hck : (c : Fin n) ≠ k := fun hck => h (hck ▸ c.2)
-    simp [hck]
-
-/-- The point `∑_{i ∈ I} t i • vᵢ + ∑_{j ∈ Iᶜ} s j • vⱼ`, written as a single sum over the
-coordinates of `ℝⁿ`. -/
 noncomputable def combine (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n)) (t : I → ℝ)
     (s : (Iᶜ : Finset (Fin n)) → ℝ) : Space n :=
   ∑ k : Fin n, (if h : k ∈ I then t ⟨k, h⟩ else s ⟨k, Finset.mem_compl.mpr h⟩) • b k

@@ -354,10 +354,6 @@ theorem definable_countLt_gen {m : ℕ} {A : Set (Space (m + 1))} (hA : S.Defina
 def countEq_gen {m : ℕ} (A : Set (Space (m + 1))) (N : ℕ) : Set (Space m) :=
   countLt_gen A (N + 1) ∩ (countLt_gen A N)ᶜ
 
-theorem definable_countEq_gen {m : ℕ} {A : Set (Space (m + 1))} (hA : S.Definable (m + 1) A)
-    (N : ℕ) : S.Definable m (countEq_gen A N) :=
-  lemma_3_1_i_proof S (definable_countLt_gen hA (N + 1))
-    (S.definable_compl m (definable_countLt_gen hA N))
 
 theorem countLt_iff_gen {m : ℕ} {A : Set (Space (m + 1))} {x : Space m}
     (hfin : (rfib A x).Finite) (N : ℕ) :
@@ -505,15 +501,6 @@ theorem levelAny_of_lt {m : ℕ} {A : Set (Space (m + 1))} (hA : S.Definable (m 
   rw [levelAny, dite_eq_left h]
   rfl
 
-theorem levelAny_eq_levelFun {m : ℕ} {A : Set (Space (m + 1))} (hA : S.Definable (m + 1) A)
-    {K M : ℕ} (hKM : K ≤ M) (j : Fin K) (x : Space m) :
-    levelAny (S := S) hA K M ⟨(j : ℕ), lt_of_lt_of_le j.isLt hKM⟩ x
-      = levelFun_gen (S := S) hA K j x := by
-  rw [levelAny_of_lt]
-
-/-- The index map `Fin (m+M) → Fin ((m+1)+M)` that reads off, from a point
-`(x : ℝ^{m+1}, z : ℝ^M)`, the coordinates `(init x, z)` — i.e. it drops the last coordinate
-`lastCoord x` (which is inserted back by the membership condition of `definable_scalarGraph`). -/
 def insLast (m M : ℕ) : Fin (m + M) → Fin ((m + 1) + M) :=
   fun i => if h : (i : ℕ) < m then ⟨(i : ℕ), by omega⟩ else ⟨(i : ℕ) + 1, by omega⟩
 
@@ -1171,11 +1158,6 @@ theorem finite_rfib_bdFam {m : ℕ} {A : Set (Space (m + 1))} (hA : S.Definable 
   rw [rfib_bdFam]
   exact Set.finite_of_encard_le_coe hle
 
-/-- The boundary family is definable (`Section3/Boundary.lean`, `definable_bdFam`). -/
-theorem definable_bdFam' {m : ℕ} {A : Set (Space (m + 1))} (hA : S.Definable (m + 1) A) :
-    S.Definable (m + 1) (bdFam A) := definable_bdFam S hA
-
-/-- A gap between consecutive levels avoids the boundary of the fibre. -/
 theorem ordConnected_gapSetBC {k : ℕ} (a : Fin k → ℝ) (i : Fin (k + 1)) :
     (gapSetBC a i).OrdConnected := by
   have h : gapSetBC a i =
@@ -1239,22 +1221,6 @@ def bdFunFamily {m : ℕ} (F : Set (Space (m + 1))) (hF : S.Definable (m + 1) F)
   exact (Finset.univ : Finset (Fin (M + 1) × Fin M)).image
     (fun p => levelAny (S := S) hF ((p.1 : ℕ)) M p.2)
 
-theorem countLt_mem_bdSetFamily {m : ℕ} {A F : Set (Space (m + 1))}
-    {hA : S.Definable (m + 1) A} {hF : S.Definable (m + 1) F} {M : ℕ} {k : ℕ} (hk : k ≤ M) :
-    countLt_gen F (k + 1) ∈ bdSetFamily (S := S) A hA M F hF := by
-  classical
-  rw [bdSetFamily]
-  exact Finset.mem_image.mpr
-    ⟨Sum.inl (⟨k, Nat.lt_succ_of_le hk⟩ : Fin (M + 1)), Finset.mem_univ _, rfl⟩
-
-theorem membSetOf_mem_bdSetFamily {m : ℕ} {A F : Set (Space (m + 1))}
-    {hA : S.Definable (m + 1) A} {hF : S.Definable (m + 1) F} {M : ℕ} {K : ℕ} (hK : K ≤ M)
-    (j : Fin M) :
-    membSetOf (S := S) hF A K M j ∈ bdSetFamily (S := S) A hA M F hF := by
-  classical
-  rw [bdSetFamily]
-  exact Finset.mem_image.mpr
-    ⟨Sum.inr ((⟨K, Nat.lt_succ_of_le hK⟩ : Fin (M + 1)), j), Finset.mem_univ _, rfl⟩
 
 theorem definable_bdSetFamily {m : ℕ} {A F : Set (Space (m + 1))}
     {hA : S.Definable (m + 1) A} {hF : S.Definable (m + 1) F} {M : ℕ} :

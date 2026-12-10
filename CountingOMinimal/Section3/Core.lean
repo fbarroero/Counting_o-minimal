@@ -56,12 +56,6 @@ theorem coordMap21 (r : Space 3) :
 def basePull (R A : Set (Space 2)) : Set (Space 2) :=
   {p | ∃ x : ℝ, snocPt (init p) x ∈ R ∧ snocPt (fun _ : Fin 1 => x) (lastCoord p) ∈ A}
 
-theorem mem_basePull {R A : Set (Space 2)} {p : Space 2} :
-    p ∈ basePull R A ↔
-      ∃ x : ℝ, snocPt (init p) x ∈ R ∧ snocPt (fun _ : Fin 1 => x) (lastCoord p) ∈ A :=
-  Iff.rfl
-
-/-- The fibre of a relational pullback is the union of the fibres it relates. -/
 theorem vfib_basePull {R A : Set (Space 2)} (u : Space 1) :
     vfib (basePull R A) u
       = {t : ℝ | ∃ x : ℝ, snocPt u x ∈ R ∧ t ∈ vfib A (fun _ : Fin 1 => x)} := by

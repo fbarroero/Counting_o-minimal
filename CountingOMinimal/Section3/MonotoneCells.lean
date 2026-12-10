@@ -175,12 +175,6 @@ lemma IsSubcellPartition.biUnion {n : ℕ} {C : Set (Space n)}
     obtain ⟨A, hAE, hpA⟩ := (hE B hBD).2.2 p hpB
     exact ⟨A, Finset.mem_biUnion.mpr ⟨B, hBD, hAE⟩, hpA⟩
 
-lemma differentiableAt_snocPt {n : ℕ} (x : Space n) (t : ℝ) :
-    DifferentiableAt ℝ (fun s : ℝ => snocPt x s) t := by
-  have hc : ContDiff ℝ 1 (fun s : ℝ => snocPt x s) := by
-    rw [← contDiffOn_univ]
-    exact BandStep.contDiffOn_snocPt_one contDiffOn_const contDiffOn_id
-  exact (hc.differentiable (by norm_num)).differentiableAt
 
 lemma contDiffOn_verticalSlice {n : ℕ} {f : Space (n + 1) → ℝ}
     {C : Set (Space (n + 1))} (hf : ContDiffOn ℝ 1 f C) (x : Space n) :

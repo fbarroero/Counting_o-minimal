@@ -60,13 +60,6 @@ variable (S : OMinStructure)
 abbrev DMapOn (S : OMinStructure) {d n : ℕ} (D : Set (Space d)) (φ : Space d → Space n) : Prop :=
   S.Definable (d + n) {q : Space (d + n) | fst q ∈ D ∧ snd q = φ (fst q)}
 
-theorem mem_DMapOn {d n : ℕ} {D : Set (Space d)} {φ : Space d → Space n} {x : Space d}
-    {y : Space n} (hx : x ∈ D) : pair x y ∈ {q : Space (d + n) | fst q ∈ D ∧ snd q = φ (fst q)}
-      ↔ y = φ x := by
-  simp only [mem_ofPred_eq, fst_pair, snd_pair]
-  exact ⟨fun h => h.2, fun h => ⟨hx, h⟩⟩
-
-/-- **The domain of a definable map is definable.** -/
 theorem definable_of_DMapOn {d n : ℕ} {D : Set (Space d)} {φ : Space d → Space n}
     (hφ : DMapOn S D φ) : S.Definable d D := by
   have hp := definable_projLast S n hφ

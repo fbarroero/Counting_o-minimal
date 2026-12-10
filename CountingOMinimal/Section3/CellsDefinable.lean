@@ -365,16 +365,7 @@ theorem snd_snocPt {n : ℕ} (p : Space (n + 1)) (t : ℝ) :
   have h : (snd (m := n + 1) (n := 1) (snocPt p t)) 0 = lastCoord (snocPt p t) := rfl
   rw [h, lastCoord_snocPt]
 
-/-- The last two coordinates of `Space (n+1+1)` are `lastCoord` of the first block and
-`lastCoord` of the point. -/
-theorem lastTwo_zero {n : ℕ} (q : Space (n + 1 + 1)) :
-    (snd (m := n) (n := 2) q) 0 = lastCoord (fst (m := n + 1) (n := 1) q) := rfl
 
-theorem lastTwo_one {n : ℕ} (q : Space (n + 1 + 1)) :
-    (snd (m := n) (n := 2) q) 1 = lastCoord q := rfl
-
-/-- `{q : ℝ^{n+2} | s < t}` where `t` is the last coordinate of the first block and `s` the
-last coordinate of `q`. -/
 theorem definable_lastTwo_lt_swap {n : ℕ} :
     S.Definable (n + 1 + 1)
       {q : Space (n + 1 + 1) | lastCoord q < lastCoord (fst (m := n + 1) (n := 1) q)} := by

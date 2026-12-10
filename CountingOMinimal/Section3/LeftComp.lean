@@ -70,12 +70,6 @@ def cIdxAW (m : ℕ) : Fin (m + 1) → Fin ((m + 1) + 2) :=
 theorem cIdxA_val (m : ℕ) (i : Fin m) : (cIdxA m i : ℕ) = i.val := rfl
 theorem cIdxY_val (m : ℕ) : (cIdxY m : ℕ) = m := rfl
 theorem cIdxZ_val (m : ℕ) : (cIdxZ m : ℕ) = m + 1 := rfl
-theorem cIdxW_val (m : ℕ) : (cIdxW m : ℕ) = m + 2 := rfl
-
-/-- Coordinates of `(a, y, z, w)`. -/
-theorem cpt_A {m : ℕ} (a : Space m) (y : ℝ) (v : Space 2) (i : Fin m) :
-    pair (pair a (fun _ : Fin 1 => y)) v (cIdxA m i) = a i := by
-  simp [cIdxA, pair]
 
 theorem cpt_Y {m : ℕ} (a : Space m) (y : ℝ) (v : Space 2) :
     pair (pair a (fun _ : Fin 1 => y)) v (cIdxY m) = y := by
@@ -89,14 +83,6 @@ theorem cpt_W {m : ℕ} (a : Space m) (y : ℝ) (v : Space 2) :
     pair (pair a (fun _ : Fin 1 => y)) v (cIdxW m) = v 1 := by
   simp [cIdxW, pair]
 
-/-- Reading the `a`-block of `ℝ^{(m+1)+2}`. -/
-theorem cpt_coordA {m : ℕ} (q : Space ((m + 1) + 2)) :
-    coordMap (cIdxA m) q = fun i => q (cIdxA m i) := rfl
-
-/-! ## 2. The bad set: `z ∈ Z_a`, `z < w < y`, `w ∉ Z_a` -/
-
-/-- `{(a,y,z,w) : (a,z) ∈ Z ∧ z < y ∧ z < w ∧ w < y ∧ (a,w) ∉ Z}`: the witnesses showing
-that `y` is *not* in the leftmost component of `Z_a`. -/
 def badSet {m : ℕ} (Z : Set (Space (m + 1))) : Set (Space ((m + 1) + 2)) :=
   {q | coordMap (cIdxAZ m) q ∈ Z ∧ q (cIdxZ m) < q (cIdxY m) ∧
        q (cIdxZ m) < q (cIdxW m) ∧ q (cIdxW m) < q (cIdxY m) ∧

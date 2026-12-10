@@ -29,16 +29,6 @@ theorem mem_unitCube_succ {d : ℕ} {p : Space (d + 1)} :
     · exact ⟨h2, h3⟩
     · exact h1 j
 
-/-- The cube of dimension zero is the one-point space. -/
-theorem unitCube_zero : unitCube 0 = univ := by
-  ext x
-  simp [mem_unitCube]
-
-/-! ## 2. An `EReal`-valued interpolation -/
-
-/-- A definable (semialgebraic) surjection `(0,1) → (a,b)` for `a < b` in `EReal`, written so that
-each of the four cases `a = ⊥` / `a ∈ ℝ`, `b = ⊤` / `b ∈ ℝ` is an explicit rational function.
-Used to parametrize the region between two `EReal`-valued functions. -/
 def ereInterp (a b : EReal) (t : ℝ) : ℝ :=
   if b = ⊤ then
     (if a = ⊥ then (1 - t) / t - t / (1 - t) else a.toReal + t / (1 - t))
@@ -177,10 +167,6 @@ theorem ereInterpOn_eq {a b : EReal} {t : ℝ} (h0 : 0 < t) (h1 : t < 1) :
   show (if 0 < t ∧ t < 1 then ereInterp a b t else 0) = _
   rw [if_pos ⟨h0, h1⟩]
 
-theorem ereInterpOn_eq_zero {a b : EReal} {t : ℝ} (h : ¬ (0 < t ∧ t < 1)) :
-    ereInterpOn a b t = 0 := by
-  show (if 0 < t ∧ t < 1 then ereInterp a b t else 0) = 0
-  rw [if_neg h]
 
 theorem ereInterpOn_mem {a b : EReal} (hab : a < b) {t : ℝ} (h0 : 0 < t) (h1 : t < 1) :
     a < ((ereInterpOn a b t : ℝ) : EReal) ∧ ((ereInterpOn a b t : ℝ) : EReal) < b := by
@@ -214,16 +200,6 @@ theorem param_definable_poly_lt {n : ℕ} (p : MvPolynomial (Fin n) ℝ) :
     S.Definable n {x : Space n | MvPolynomial.eval x p < 0} :=
   S.semialgebraic n (IsSemialgebraic.lt p)
 
-/-- Coordinates `i < j`. -/
-theorem param_definable_coordLt {N : ℕ} (i j : Fin N) :
-    S.Definable N {x : Space N | x i < x j} := by
-  have h := definable_coordMap_preimage S (N := 2) (N' := N)
-    (fun r : Fin 2 => if r = 0 then i else j) (S.definable_lt)
-  convert h using 2
-  ext x
-  simp [coordMap]
-
-/-- **The graph of `x ↦ (f x).toReal` is definable** when `f` never takes the value `⊥`. -/
 theorem param_definable_ereal_toReal_bot {n : ℕ} {X : Set (Space n)} {f : Space n → EReal}
     (hX : S.Definable n X)
     (hf : S.Definable (n + 1) {p : Space (n + 1) | init p ∈ X ∧ (lastCoord p : EReal) = f (init p)})
@@ -349,36 +325,9 @@ theorem param_pair_coord2 {A B C : ℝ} :
   have h2 := Fin.append_right (fun _ : Fin 1 => B) (fun _ : Fin 1 => C) (0 : Fin 1)
   simpa [pair] using h.trans h2
 
-theorem param_phi_coord0 {A B C y : ℝ} :
-    (snocPt (pair (fun _ : Fin 1 => A) (pair (fun _ : Fin 1 => B) (fun _ : Fin 1 => C)) : Space 3)
-      y : Space 4) (0 : Fin 4) = A := by
-  simp only [snocPt]
-  split_ifs with h
-  · simpa using param_pair_coord0 (A := A) (B := B) (C := C)
-  · exfalso; norm_num at h
 
-theorem param_phi_coord1 {A B C y : ℝ} :
-    (snocPt (pair (fun _ : Fin 1 => A) (pair (fun _ : Fin 1 => B) (fun _ : Fin 1 => C)) : Space 3)
-      y : Space 4) (1 : Fin 4) = B := by
-  simp only [snocPt]
-  split_ifs with h
-  · simpa using param_pair_coord1 (A := A) (B := B) (C := C)
-  · exfalso; norm_num at h
 
-theorem param_phi_coord2 {A B C y : ℝ} :
-    (snocPt (pair (fun _ : Fin 1 => A) (pair (fun _ : Fin 1 => B) (fun _ : Fin 1 => C)) : Space 3)
-      y : Space 4) (2 : Fin 4) = C := by
-  simp only [snocPt]
-  split_ifs with h
-  · simpa using param_pair_coord2 (A := A) (B := B) (C := C)
-  · exfalso; norm_num at h
 
-theorem param_phi_coord3 {A B C y : ℝ} :
-    (snocPt (pair (fun _ : Fin 1 => A) (pair (fun _ : Fin 1 => B) (fun _ : Fin 1 => C)) : Space 3)
-      y : Space 4) (3 : Fin 4) = y := by
-  simp [snocPt]
-
-/-! ## 6. The four real interpolation identities -/
 
 theorem param_interp_ff_eq {s r t y : ℝ} :
     (y = s + t * (r - s)) ↔ (y - s - t * (r - s) = 0) := by

@@ -61,10 +61,6 @@ theorem eucNorm_eq_zero' {n : ℕ} {x : Space n} (h : eucNorm x = 0) : x = 0 := 
     (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => sq_nonneg (x j))).mp h2 i (Finset.mem_univ i)
   simpa using hi
 
-theorem eucNorm_pos_of_ne_zero {n : ℕ} {x : Space n} (h : x ≠ 0) : 0 < eucNorm x := by
-  rcases eq_or_lt_of_le (eucNorm_nonneg' x) with h' | h'
-  · exact absurd (eucNorm_eq_zero' h'.symm) h
-  · exact h'
 
 theorem eucNorm_smul {n : ℕ} (c : ℝ) (x : Space n) : eucNorm (c • x) = |c| * eucNorm x := by
   simp only [eucNorm, Pi.smul_apply, smul_eq_mul, mul_pow, ← Finset.mul_sum,
@@ -99,11 +95,6 @@ theorem eucNorm_sum_le {n : ℕ} {ι : Type*} (s : Finset ι) (f : ι → Space 
       rw [Finset.sum_insert ha, Finset.sum_insert ha]
       exact (eucNorm_add_le _ _).trans (add_le_add le_rfl ih)
 
-theorem eucNorm_sub_le {n : ℕ} (x y : Space n) :
-    eucNorm (x - y) ≤ eucNorm x + eucNorm y := by
-  have h : x - y = x + (-y) := by abel
-  rw [h]
-  exact (eucNorm_add_le _ _).trans (le_of_eq (by rw [eucNorm_neg]))
 
 theorem continuous_eucNorm {n : ℕ} : Continuous (eucNorm : Space n → ℝ) := by
   unfold eucNorm

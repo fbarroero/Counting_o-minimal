@@ -126,13 +126,6 @@ section WitnessCoords
 
 variable {d n : ℕ}
 
-/-- In `Space (((d+1)+(n+1))+2)`, the first witness is coordinate `(d+1)+(n+1)`. -/
-theorem witness0_coord (Q : Space (((d + 1) + (n + 1)) + 2)) :
-    (snd (m := (d + 1) + (n + 1)) (n := 2) Q) 0 = Q ⟨(d + 1) + (n + 1), by omega⟩ := by
-  simp only [snd, Fin.val_zero, Fin.val_natAdd]
-  exact congrArg Q (fin_ext_eq (by simp))
-
-/-- In `Space (((d+1)+(n+1))+2)`, the second witness is coordinate `(d+1)+(n+1)+1`. -/
 theorem witness1_coord (Q : Space (((d + 1) + (n + 1)) + 2)) :
     (snd (m := (d + 1) + (n + 1)) (n := 2) Q) 1 = Q ⟨(d + 1) + (n + 1) + 1, by omega⟩ := by
   simp only [snd, Fin.val_one, Fin.val_natAdd]

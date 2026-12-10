@@ -170,40 +170,6 @@ theorem isPreconnected_region {α : Type*} [TopologicalSpace α]
       exact (hBcl ⟨hxX, h hxX⟩).2 t h1 h2
   exact hgoal
 
-/-- **The real-valued region**: the "first target" of the paper's proof, the set
-`{(x,t) : f x < t < g x}` for real-valued continuous `f < g` over a preconnected set, is
-preconnected.  It is the image of the preconnected set `X × (0,1)` under
-`(x,s) ↦ (x, f x + s (g x - f x))`, but the argument below is the general `EReal` one. -/
-theorem isPreconnected_region_real {α : Type*} [TopologicalSpace α]
-    {X : Set α} {f g : α → ℝ} (hX : IsPreconnected X)
-    (hf : ContinuousOn f X) (hg : ContinuousOn g X) (hfg : ∀ x ∈ X, f x < g x) :
-    IsPreconnected {p : α × ℝ | p.1 ∈ X ∧ f p.1 < p.2 ∧ p.2 < g p.1} := by
-  have hset : {p : α × ℝ | p.1 ∈ X ∧ f p.1 < p.2 ∧ p.2 < g p.1}
-      = {p : α × ℝ | p.1 ∈ X ∧ (f p.1 : EReal) < (p.2 : EReal) ∧
-          (p.2 : EReal) < (g p.1 : EReal)} := by
-    ext p
-    exact ⟨fun ⟨h1, h2, h3⟩ => ⟨h1, EReal.coe_lt_coe_iff.2 h2, EReal.coe_lt_coe_iff.2 h3⟩,
-      fun ⟨h1, h2, h3⟩ => ⟨h1, EReal.coe_lt_coe_iff.1 h2, EReal.coe_lt_coe_iff.1 h3⟩⟩
-  rw [hset]
-  exact isPreconnected_region hX
-    (Continuous.comp_continuousOn continuous_coe_real_ereal hf)
-    (Continuous.comp_continuousOn continuous_coe_real_ereal hg)
-    (fun x hx => EReal.coe_lt_coe_iff.2 (hfg x hx))
-
-/-- **The region between two `EReal`-valued continuous functions over a connected set is
-connected** (nonempty and preconnected): the `ivl` case of Lemma 3.4 in `IsConnected` form. -/
-theorem isConnected_region {α : Type*} [TopologicalSpace α]
-    {X : Set α} {f g : α → EReal} (hX : IsConnected X)
-    (hf : ContinuousOn f X) (hg : ContinuousOn g X) (hfg : ∀ x ∈ X, f x < g x) :
-    IsConnected {p : α × ℝ | p.1 ∈ X ∧ f p.1 < (p.2 : EReal) ∧ (p.2 : EReal) < g p.1} := by
-  refine ⟨?_, isPreconnected_region hX.2 hf hg hfg⟩
-  obtain ⟨x, hx⟩ := hX.1
-  obtain ⟨t, h1, h2⟩ := nonempty_fiber_EReal (hfg x hx)
-  exact ⟨(x, t), hx, h1, h2⟩
-
-/-! ## Bookkeeping for `Space n = ℝⁿ` -/
-
-/-- Every point of `ℝⁿ⁺¹` is its first `n` coordinates together with its last one. -/
 theorem snocPt_init_lastCoord {n : ℕ} (p : Space (n + 1)) :
     snocPt (init p) (lastCoord p) = p := by
   funext i

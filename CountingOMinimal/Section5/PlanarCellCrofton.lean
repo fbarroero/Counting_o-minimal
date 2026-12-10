@@ -45,12 +45,6 @@ def pairEmbedding {n : ℕ} {a b : Fin n} (hab : a ≠ b) : Fin 2 ↪ Fin n :=
 @[simp] lemma pairEmbedding_one {n : ℕ} {a b : Fin n} (hab : a ≠ b) :
     pairEmbedding hab 1 = b := rfl
 
-lemma coordinateProjection_pairEmbedding {n : ℕ} {a b : Fin n} (hab : a ≠ b)
-    {G : Plane → Space n} (p : Plane) :
-    CroftonFiniteness.coordinateProjection (pairEmbedding hab) (G p) =
-      coordinatePair G a b p := by
-    funext i
-    fin_cases i <;> rfl
 
 lemma ne_of_scalarMinor {n : ℕ} {G : Plane → Space n} {B : Set Plane}
     {a b : Fin n} {p : Plane} (hp : p ∈ nonsingularRegion G B a b) : a ≠ b := by

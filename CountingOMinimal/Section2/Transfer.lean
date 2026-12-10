@@ -54,9 +54,6 @@ theorem smSet_mono (L : Submodule ℤ E) {k k' : ℕ} (h : k ≤ k') : smSet L k
 theorem smSet_bddBelow (L : Submodule ℤ E) {k : ℕ} (hk : 0 < k) : BddBelow (smSet L k) :=
   ⟨0, by rintro lam ⟨v, -, -, hb⟩; exact (norm_nonneg _).trans (hb ⟨0, hk⟩)⟩
 
-theorem succMin_mono (L : Submodule ℤ E) {k k' : ℕ} (hk : 0 < k) (h : k ≤ k')
-    (hne : (smSet L k').Nonempty) : succMin L k ≤ succMin L k' :=
-  csInf_le_csInf (smSet_bddBelow L hk) hne (smSet_mono L h)
 
 theorem succMin_le (L : Submodule ℤ E) {k : ℕ} (hk : 0 < k) {c : ℝ} (h : c ∈ smSet L k) :
     succMin L k ≤ c := csInf_le (smSet_bddBelow L hk) h
@@ -66,19 +63,6 @@ theorem smSet_nonneg (L : Submodule ℤ E) {k : ℕ} (hk : 0 < k) {lam : ℝ}
   obtain ⟨v, -, -, hb⟩ := h
   exact (norm_nonneg _).trans (hb ⟨0, hk⟩)
 
-theorem succMin_nonneg (L : Submodule ℤ E) {k : ℕ} (hk : 0 < k) : 0 ≤ succMin L k :=
-  Real.sInf_nonneg fun _ hx => smSet_nonneg L hk hx
-
-/-- For every `ε > 0` some `λ ∈ smSet L k` is below `succMin L k + ε`. -/
-theorem exists_lt_succMin_add (L : Submodule ℤ E) {k : ℕ} (hne : (smSet L k).Nonempty)
-    {ε : ℝ} (hε : 0 < ε) : ∃ lam ∈ smSet L k, lam < succMin L k + ε :=
-  exists_lt_of_csInf_lt hne (lt_add_of_pos_right _ hε)
-
-/-- A non-zero lattice vector has norm at least the first successive minimum. -/
-theorem succMin_one_le_norm (L : Submodule ℤ E) {y : E} (hy : y ∈ L) (hy0 : y ≠ 0) :
-    succMin L 1 ≤ ‖y‖ := by
-  refine succMin_le L one_pos ?_
-  exact ⟨fun _ => y, fun _ => hy, linearIndependent_unique_iff.mpr hy0, fun _ => le_rfl⟩
 
 omit [InnerProductSpace ℝ E] in
 /-- A lattice has no non-zero vector of arbitrarily small length. -/
@@ -149,8 +133,6 @@ def euclidEquiv (n : ℕ) : EuclideanSpace ℝ (Fin n) ≃L[ℝ] Space n where
   continuous_invFun :=
     (WithLp.linearEquiv 2 ℝ (Fin n → ℝ)).symm.toLinearMap.continuous_of_finiteDimensional
 
-theorem euclidEquiv_apply {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) :
-    euclidEquiv n x = WithLp.ofLp x := rfl
 
 theorem measurePreserving_euclidEquiv (n : ℕ) : MeasurePreserving (euclidEquiv n) volume volume :=
   PiLp.volume_preserving_ofLp (Fin n)

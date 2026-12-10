@@ -107,14 +107,6 @@ theorem continuousAt_of_continuousAt_realFun {f : Space 1 → ℝ} {x : Space 1}
     exact congrArg f (space1_eq y).symm
   rwa [heq] at hcomp
 
-/-- `{x : Space 1 | x 0 ∈ T}` has the same boundary points as `T`. -/
-theorem bdSet_realView (T : Set ℝ) : bdSet (realView {x : Space 1 | x 0 ∈ T}) = bdSet T := by
-  have h : realView {x : Space 1 | x 0 ∈ T} = T := rfl
-  rw [h]
-
-/-! ## 2. `(II₁)`: piecewise continuity in dimension one -/
-
-/-- An open cut interval is open in `Space 1`. -/
 theorem isOpen_cutIvl {k : ℕ} (a : Fin k → ℝ) (i : Fin (k + 1)) : IsOpen (cutIvl a i) := by
   have hset : cutIvl a i =
       (fun x : Space 1 => ((x 0 : ℝ) : EReal)) ⁻¹'

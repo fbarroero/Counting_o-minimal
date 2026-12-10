@@ -78,23 +78,6 @@ theorem exists_inj_tuple_iff {s : Set ℝ} (hfin : s.Finite) {k : ℕ} :
       have h2 := t'.equivFin.symm.injective h1
       exact hij (Fin.cast_injective ht'card.symm h2)
 
-/-- A definable subset of `Space 1`, read as a set of reals. -/
-theorem definable_realView {E : Set (Space 1)} (hE : S.Definable 1 E) :
-    S.Definable 1 {x : Space 1 | x 0 ∈ {t : ℝ | (fun _ : Fin 1 => t) ∈ E}} := by
-  have hset : {x : Space 1 | x 0 ∈ {t : ℝ | (fun _ : Fin 1 => t) ∈ E}} = E := by
-    ext x
-    have hx : x = (fun _ : Fin 1 => x 0) := by
-      funext i
-      rw [Subsingleton.elim i 0]
-    rw [hx]
-    simp only [Set.mem_ofPred_eq]
-  rw [hset]
-  exact hE
-
-/-! ## 2. An order-convex piece accumulating on one side contains a one-sided neighbourhood -/
-
-/-- An order-convex set containing a point `t > x` and a point in `(x, y)` for `x < y < t`
-contains `y`. -/
 theorem mem_of_ordConnected_accum {I : Set ℝ} (hI : I.OrdConnected) {x y t : ℝ}
     (ht : t ∈ I) (hxy : x < y) (hyt : y < t) (hacc : ∃ s ∈ I, x < s ∧ s < y) : y ∈ I := by
   obtain ⟨s, hs, hxs, hsy⟩ := hacc

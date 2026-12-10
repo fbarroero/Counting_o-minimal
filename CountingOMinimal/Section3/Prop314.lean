@@ -742,16 +742,6 @@ theorem init3_pair_two {k : ℕ} (b : Space k) (y c d : ℝ) :
   rw [show (Fin.castSucc i : Fin (k+1)) = Fin.castAdd 1 i from Fin.ext rfl]
   rw [Fin.append_left]
 
-theorem init2_pair_two {k : ℕ} (b : Space k) (y c d : ℝ) :
-    init (init (pair (m := k + 1) (n := 2)
-      (pair (m := k) (n := 1) b (fun _ : Fin 1 => y)) (![c, d] : Space 2)))
-      = pair b (fun _ : Fin 1 => y) := by
-  funext i
-  show Fin.append (Fin.append b (fun _ : Fin 1 => y)) (![c, d] : Space 2)
-      (Fin.castSucc (Fin.castSucc i)) = Fin.append b (fun _ : Fin 1 => y) i
-  rw [show (Fin.castSucc (Fin.castSucc i) : Fin ((k+1)+2))
-      = Fin.castAdd 2 i from Fin.ext rfl]
-  rw [Fin.append_left]
 
 theorem pair_two_zero {k : ℕ} (b : Space k) (y c d : ℝ) :
     pair (m := k + 1) (n := 2) (pair (m := k) (n := 1) b (fun _ : Fin 1 => y))
@@ -1169,15 +1159,6 @@ theorem snocPt_eq_iff {n : ℕ} {y : Space n} {t : ℝ} {w : Space (n + 1)} :
   · rintro ⟨h1, h2⟩
     rw [← snocPt_init_last w, h1, h2]
 
-/-- The last coordinate of `p : Space (m+(n+1))` is the last coordinate of `snd p`. -/
-theorem lastCoord_eq_lastCoord_snd {m n : ℕ} (p : Space (m + (n + 1))) :
-    lastCoord p = lastCoord (snd (m := m + n) (n := 1) p) := by
-  have h : snd (m := m + n) (n := 1) p = fun _ : Fin 1 => lastCoord p := snd_eq_lastCoord p
-  rw [h]
-  show lastCoord p = (fun _ : Fin 1 => lastCoord p) (Fin.last 0)
-  rfl
-
-/-- The last coordinate of `snd p` (`p : Space (m+(n+1))`) is the last coordinate of `p`. -/
 theorem lastCoord_snd_eq {m n : ℕ} (p : Space (m + (n + 1))) :
     lastCoord (snd (m := m) (n := n + 1) p) = lastCoord p := by
   show snd (m := m) (n := n + 1) p (Fin.last n) = p (Fin.last (m + n))
