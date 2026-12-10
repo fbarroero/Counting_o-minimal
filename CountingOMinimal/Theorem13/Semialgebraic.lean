@@ -8,12 +8,14 @@ import CountingOMinimal.Basic
 /-!
 # Theorem 1.3 in its semialgebraic form: the exact reduction, and where Tarski--Seidenberg enters
 
-`CountingOMinimal/Theorem13.lean` states the paper's Theorem 1.3 twice: `theorem_1_3_ominimal`
+`CountingOMinimal/Theorem13.lean` states the paper's Theorem 1.3 twice: `theorem_1_3_unconditional`
 for a definable family in an arbitrary o-minimal structure `S`, and `theorem_1_3` for a
 **semialgebraic** family `Z`, with no `S` in sight.
 
-The second form cannot be derived from the first by pure logic, because the interface
-`CountingOMinimal.OMinStructure` is a structure and the repository contains no instance of it:
+The second form is not deduced from the first by pure logic, because the interface
+`CountingOMinimal.OMinStructure` is a structure: an instance has to be exhibited, and
+`CountingOMinimal.semialgebraicStructure` (`Theorem13/SemialgebraicStructure.lean`) supplies it.
+Before that file existed the argument below applied —
 `IsSemialgebraic` is an inductive predicate (polynomial zero sets and negativity sets, closed under
 the boolean operations), it is *not* shown to be an o-minimal structure, and no `OMinStructure`
 whose `Definable` contains the semialgebraic sets is constructed anywhere.  Supplying one is
@@ -73,7 +75,7 @@ theorem allStructures_definable_semialgebraic (h : Nonempty OMinStructure) {n : 
 arbitrary o-minimal structure (with no reparameterization hypothesis), then it holds for
 semialgebraic `Z`, provided at least one o-minimal structure exists.
 
-The hypothesis `hgen` is `theorem_1_3_ominimal`'s conclusion without `ReparameterizationHypothesis`;
+The hypothesis `hgen` is `theorem_1_3_unconditional`'s conclusion;
 `h : Nonempty OMinStructure` is the only other input, and supplying it is Tarski--Seidenberg. -/
 theorem theorem_1_3_of_general_semialgebraic
     (hgen : ∀ {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (S : OMinStructure) (Z : Set (Space (m + n))),

@@ -53,11 +53,10 @@ see `m1/Counterexample.lean`, `m2/CellDefect.lean`, and the patch in `m2/Interfa
 
 ## What this file does not contain
 
-`ReparameterizationHypothesis` is **not** declared here: `CountingOMinimal/Theorem13.lean`
-declares it, and a second declaration of the same name anywhere in the build is a hard error.  If
-the coordinator moves it to `Basic.lean` (as its own MERGE note asks), then this file can prove it
-from `corollary_3_11` in one line — the proof is `merged_reparameterizationHypothesis` in
-`.ultramath/smx9inx6d/m5/MergeCheck.lean`.
+`ReparameterizationHypothesis` -- Corollary 3.11 packaged as a hypothesis -- is not declared
+anywhere in the tree.  Its one use was `theorem_1_3_ominimal`, whose proof never needed it, so both
+were dropped; `corollary_3_11` below is now stated for completeness and, as in the paper, never
+applied.
 
 Nothing here cites Theorem 3.10 (Pila--Wilkie): it is stated, never used, as required.
 -/
@@ -180,8 +179,8 @@ module there.  The main groups:
 
 Lemma 3.8 (iv) is false as the paper's phrasing suggests: the corrected form (`0 < n`, `0 < k`)
 is stated in this file, and `DimCell.lean` carries the refutation `lemma_3_8_iv_false`.  Theorem
-3.10 and Corollary 3.11 (Pila–Wilkie reparameterization) are not formalized; they are carried as
-`ReparameterizationHypothesis` in `Theorem13.lean`.
+3.10 and Corollary 3.11 (Pila–Wilkie reparameterization) are not formalized: they are stated below
+with `sorry`, and nothing in §§5--7 cites them.
 -/
 
 open Set Function

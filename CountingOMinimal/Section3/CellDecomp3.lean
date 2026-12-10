@@ -80,7 +80,6 @@ import CountingOMinimal.Section3.Step36
 import CountingOMinimal.Section3.Planar
 import CountingOMinimal.Section3.Corollary313
 
-set_option linter.unusedVariables false
 
 open Set Function
 open scoped Topology
@@ -1226,7 +1225,7 @@ theorem definable_membSetOf {m : ℕ} {F : Set (Space (m + 1))} (hF : S.Definabl
 
 /-! ## 2. The base family of the boundary extraction -/
 
-def bdSetFamily {m : ℕ} (A : Set (Space (m + 1))) (hA : S.Definable (m + 1) A) (M : ℕ)
+def bdSetFamily {m : ℕ} (A : Set (Space (m + 1))) (_hA : S.Definable (m + 1) A) (M : ℕ)
     (F : Set (Space (m + 1))) (hF : S.Definable (m + 1) F) : Finset (Set (Space m)) := by
   classical
   exact (Finset.univ : Finset (Fin (M + 1) ⊕ (Fin (M + 1) × Fin M))).image
@@ -1577,7 +1576,7 @@ theorem definable_gapInSet {m : ℕ} {F : Set (Space (m + 1))} {hF : S.Definable
 
 /-- The finite family of base loci of the boundary extraction: the sublevel sets of the boundary
 fibre cardinality, the membership loci of the graphs of the levels (in `A'`), and the gap loci. -/
-def bdSetFamilyG {m : ℕ} (A A' F : Set (Space (m + 1))) (hA : S.Definable (m + 1) A)
+def bdSetFamilyG {m : ℕ} (A A' F : Set (Space (m + 1))) (_hA : S.Definable (m + 1) A)
     (hF : S.Definable (m + 1) F) (M : ℕ) : Finset (Set (Space m)) := by
   classical
   exact (Finset.univ : Finset (Fin (M + 1) ⊕ (Fin (M + 1) × Fin M) ⊕
@@ -1643,7 +1642,7 @@ refined base decomposition produces a refinement of `C` into finitely many cells
 layer description of `A'`, whose levels enumerate the **boundary** of each fibre of `A`. -/
 theorem exists_layerDescr_refinement_bd (hbase : RefinedBase S m)
     {A A' : Set (Space (m + 1))} (hA : S.Definable (m + 1) A) (hA' : S.Definable (m + 1) A')
-    (hA'sub : A' ⊆ A) {M : ℕ} (hM : ∀ x : Space m, (rfib (bdFam A) x).ncard ≤ M)
+    (_hA'sub : A' ⊆ A) {M : ℕ} (hM : ∀ x : Space m, (rfib (bdFam A) x).ncard ≤ M)
     {C : Set (Space m)} (hC : S.Definable m C)
     (hfib : ∀ x ∈ C, rfib A' x = rfib A x) :
     ∃ Dc : Finset (Set (Space m)),
@@ -1806,7 +1805,7 @@ extraction: the levels enumerate `bd (A_x)`, and for `A` itself the gap dichotom
 theorem exists_isCellPartitionAdapted_succ_refine_all
     (hbase : ∀ (A' : Set (Space m)), S.Definable m A' →
       ∃ D : Finset (Set (Space m)), IsCellPartitionAdapted S m D A')
-    {A : Set (Space (m + 1))} (hA : S.Definable (m + 1) A)
+    {A : Set (Space (m + 1))} (_hA : S.Definable (m + 1) A)
     (hlayer : ∀ (C : Set (Space m)) (d : ℕ), IsCell S m C d →
       ∃ Dc : Finset (Set (Space m)),
         (∀ C' ∈ Dc, ∃ d', IsCell S m C' d') ∧
@@ -1919,7 +1918,7 @@ theorem cellDecomposition_three_all (hUF : HasUniformFiniteness S 2) (hbase : Re
 theorem theorem36Hypothesis_three (hUF : HasUniformFiniteness S 2) (hbase : RefinedBase S 2) :
     ∀ A : Set (Space 3), S.Definable 3 A →
       ∃ D : Finset (Set (Space 3)), IsCellPartitionAdapted S 3 D A :=
-  fun A hA => cellDecomposition_three_all (S := S) hUF hbase hA
+  fun _A hA => cellDecomposition_three_all (S := S) hUF hbase hA
 
 end
 end CountingOMinimal

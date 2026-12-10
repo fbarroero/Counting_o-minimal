@@ -40,7 +40,6 @@ import CountingOMinimal.Section3.CellsDefinable
 import CountingOMinimal.Section3.Theorem36Induction
 import CountingOMinimal.Section3.BaseCase36
 
-set_option linter.unusedVariables false
 
 open Set Function
 open scoped Topology
@@ -399,7 +398,7 @@ partition* of the base (`FibreDecompositionGap` in `Section3/Theorem36Induction.
 (`exists_fibCard_le_of_hasLayerDescr`).  Kept as stated because the reduction below is the correct
 implication from a finite partition; only this single-cell specialisation is empty. -/
 def IntervalLayer (S : OMinStructure) : Prop :=
-  ∀ (l u : EReal) (hlu : l < u) (A : Set (Space (1 + 1))), S.Definable (1 + 1) A →
+  ∀ (l u : EReal) (_hlu : l < u) (A : Set (Space (1 + 1))), S.Definable (1 + 1) A →
     (∀ p ∈ A, init p ∈ eivl l u) → HasLayerDescr S (eivl l u) A
 
 /-- The layer description over every cell of `Space 1`: point cells are discharged by
@@ -418,8 +417,8 @@ theorem theorem36_two_of_intervalLayer (hint : IntervalLayer S) :
       ∃ D : Finset (Set (Space 2)), IsCellPartitionAdapted S 2 D A :=
   fun A hA =>
     exists_isCellPartitionAdapted_succ (S := S) (n := 1) (A := A) (hA := hA)
-      (hbase := fun A' hA' => theorem36_one S hA')
-      (hlayer := fun C d hd _ A hA hsub _ => hasLayerDescr_of_isCell_one hint hd A hA hsub)
+      (hbase := fun _A' hA' => theorem36_one S hA')
+      (hlayer := fun _C _d hd _ A hA hsub _ => hasLayerDescr_of_isCell_one hint hd A hA hsub)
 
 /-- **Theorem 3.6 in every dimension**, from the layer description in every dimension.  The
 induction runs over the dimension: `n = 1` is `theorem36_one`, and `n+1` is
@@ -727,7 +726,7 @@ theorem theorem36_two_of_extraction (hext : IntervalExtraction S) :
       ∃ D : Finset (Set (Space 2)), IsCellPartitionAdapted S 2 D A :=
   fun A hA =>
     exists_isCellPartitionAdapted_succ_refine (S := S) (n := 1) (A := A) (hA := hA)
-      (hbase := fun A' hA' => theorem36_one S hA')
+      (hbase := fun _A' hA' => theorem36_one S hA')
       (hlayer := fun C d hd _ A hA hsub _ => hext C d hd A hA hsub)
 
 /-! ## 13. An unconditional instance: `n = 2` with finite projection

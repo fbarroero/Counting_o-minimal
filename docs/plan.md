@@ -12,16 +12,16 @@ records what TauCeti offered and why §4 changed; it is history now, since D1 we
 
 - **Theorem 1.3 is proved.** `theorem_1_3_unconditional` (`CountingOMinimal/Theorem13.lean`) is the
   paper's theorem for a definable family in an arbitrary o-minimal structure, with no hypothesis
-  beyond the paper's own; `theorem_1_3_ominimal` is the same statement carrying the paper's
-  `ReparameterizationHypothesis`, which it does not use. §5s–§5at below are the campaign that got
-  there, and §5an is the entry that records it.
-- **Three declarations in the whole tree are `sorry`ed, and none is used by Theorem 1.3**:
+  beyond the paper's own, and `theorem_1_3` is the purely semialgebraic form, from the concrete
+  structure `semialgebraicStructure` (Tarski–Seidenberg, `TarskiSeidenberg/` together with
+  `Theorem13/SemialgebraicStructure.lean`, commit `47feed7`). §5s–§5at below are the campaign that
+  got there, and §5an is the entry that records it; §5aw withdraws the one statement that carried
+  reparameterization as a hypothesis.
+- **Two declarations in the whole tree are `sorry`ed, and none is used by Theorem 1.3**:
   `theorem_3_10` and `corollary_3_11` (Pila–Wilkie, deliberately not formalized and cited by
-  nothing), and the purely semialgebraic `theorem_1_3`, which is reduced to `Nonempty OMinStructure`
-  (Tarski–Seidenberg) by the proved `theorem_1_3_of_nonempty_structure`. Counted from the source at
-  `2207831` (every `sorry` term outside comments), and cross-checked against the build's `sorry`
-  warnings.
-- **Every section of the paper is closed except the three items above.** §2 in full, with the
+  nothing). Counted from the source (every `sorry` term outside comments), and cross-checked
+  against the build's `sorry` warnings.
+- **Every section of the paper is closed except the two items above.** §2 in full, with the
   paper's constant `2^j/B_j` in Lemma 2.2 (it is *equivalent* to Minkowski's second theorem in
   sharp form, `Section2/Lemma22Reduction.lean`), with Cassels' Lemma 8 proved three times over and
   Minkowski II two-sided for an arbitrary convex body; §3 complete except the two Pila–Wilkie
@@ -3444,3 +3444,42 @@ and the semialgebraic `theorem_1_3`.  `lake build` green at `2207831`, 18 907 jo
 The §5ag addendum 3 note on the 49-file `IsHJRctifiable` → `IsHJRctifiableMeas` refactor still
 stands: it was not done, and Theorem 5.7 did not need it, because the lower half is available with
 `MeasurableSet A` and `IsHJRctifiable A j` as they are.
+
+## 5aw. Theorem 1.3 in the semialgebraic form landed, and a cleanup pass (2026-12-10)
+
+**Tarski–Seidenberg is in** (commit `47feed7`, another session): a self-contained port under
+`CountingOMinimal/TarskiSeidenberg/` (11 modules, no `sorry`) supplies `semialgebraicStructure` —
+Definition 1.2 with `Definable n A := IsSemialgebraic n A` — so the purely semialgebraic
+`theorem_1_3` is now proved outright. The tree's `sorry` count is **2**: `theorem_3_10` and
+`corollary_3_11`, neither cited by anything. The port carries no `LICENSE` upstream; that is still
+open (README, "What is still missing").
+
+**Cleanup pass.**  Dead weight removed, no statement changed:
+
+* `ReparameterizationHypothesis` and `theorem_1_3_ominimal` deleted.  The predicate packaged
+  Corollary 3.11 as a hypothesis; its only use was the conditional form of Theorem 1.3, whose proof
+  never touched it (it is `theorem_1_3_unconditional` applied).  With the unconditional and the
+  semialgebraic forms both proved, the conditional form said nothing the tree does not already
+  prove, so it went — together with the `set_option linter.unusedVariables false` that hid the
+  unused hypothesis.  `IsLipschitzParameterization` stays: `corollary_3_11` uses it.
+  `.scratch/cleanup/drop_ominimal.py` redoes the removal idempotently.
+* Three file-wide `set_option linter.unusedVariables false` suppressions replaced by the renames
+  the linter asks for (`_hf`, `_hA`, `_hlu`, …), so those files lint clean and cannot hide a *new*
+  unused hypothesis: `Section3/CR/GraphCase.lean`, `Section3/CellDecomp3.lean`,
+  `Section3/Step36.lean`.  `Section3/FamAdapt.lean`'s suppression hid nothing and was deleted.
+  `Section2/Chain.lean`'s stays: `section2_mainSum_bound_unconditional`'s `0 < n` is the paper's
+  own hypothesis, not dead weight (true without it, which is why the linter fires).
+* Documentation reconciled: README, this file's §1, `docs/ingredients.md`, and the docstrings of
+  `Section3.lean`, `Theorem13/Semialgebraic.lean`, `Theorem13.lean` no longer describe a
+  conditional Theorem 1.3.
+
+**Two sessions, one file.**  `Theorem13.lean` was edited by two sessions at once, and `47feed7` was
+made from a version of it that predated this pass, so the deletion had to be reapplied on top.  In
+the same window the older `lake` failure record for `TarskiSeidenberg.Param` was superseded by the
+commit's own green build.  Anyone touching that file should read `git log` first;
+`drop_ominimal.py` is idempotent for exactly this reason.
+
+**Open, and delegated.**  A five-member Ultramath swarm (`smxgsgvo7`) is auditing the tree file by
+file for three things: unused hypotheses, declarations nothing outside their own file cites, and
+proofs that shorten materially without changing their statement.  Every claim it makes has to come
+with a copy that `lake env lean` accepts, so landing is mechanical; nothing below §5aw depends on it.

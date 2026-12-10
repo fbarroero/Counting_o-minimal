@@ -11,13 +11,12 @@ about this repository (§5) come from an actual build at the pin.
 > (18 889 jobs, 266 files, ~129 000 lines) and `#print axioms` on every declaration this file marks
 > as proved reports only `propext, Classical.choice, Quot.sound`. **Theorem 1.3 is proved**:
 > `theorem_1_3_unconditional` (`Theorem13.lean`) is the paper's theorem for a definable family in
-> an arbitrary o-minimal structure, with no hypothesis beyond the paper's own, and
-> `theorem_1_3_ominimal` is the same statement carrying the paper's `ReparameterizationHypothesis`,
-> which it does not use. **Pila–Wilkie is used nowhere**: §3's cell decomposition, §5's
-> rectifiability and Crofton material and §6 are proved without it. Three declarations remain
-> `sorry`ed — `theorem_3_10` and `corollary_3_11` (Pila–Wilkie, deliberately unformalized) and
-> the purely semialgebraic `theorem_1_3` (reduced to
-> `Nonempty OMinStructure`, i.e. Tarski–Seidenberg) — and none is used by `theorem_1_3_unconditional`.
+> an arbitrary o-minimal structure, with no hypothesis beyond the paper's own, and `theorem_1_3`
+> is the purely semialgebraic form, from the concrete structure `semialgebraicStructure`
+> (Tarski–Seidenberg). **Pila–Wilkie is used nowhere**: §3's cell decomposition, §5's
+> rectifiability and Crofton material and §6 are proved without it. Two declarations remain
+> `sorry`ed — `theorem_3_10` and `corollary_3_11` (Pila–Wilkie, deliberately unformalized) — and
+> neither is used by `theorem_1_3_unconditional`.
 > The items of §2 below that this file once listed as gaps are all closed in house: Lemma 2.2 with
 > the paper's constant, Cassels' Lemma 8, Minkowski's second theorem two-sided for a general convex
 > body. Evidence: §5. Mistakes found in the paper, and in our own statement layer, are collected in
@@ -218,7 +217,7 @@ Line numbers are the paper's; `§` are its sections. "here" means proved in this
 | Thm 3.6 | cell decomposition | ✅ | here, in **both** forms and every dimension: the adapted `IsCellPartitionAdapted` form (`Section3/CR/Main.lean`, `theorem36Hypothesis_unconditional`) and the paper-literal `IsDecomposition` form (`Section3/LiteralDecomposition.lean`) |
 | Def 3.7, Lemma 3.8 | cells, dimension, invariance of dimension | ✅ | here: `Section3/Cells.lean`, `Section3/DimCell.lean`. Lemma 3.8 (iv) needed `0 < n`, `0 < k`; a refutation of the literal form is kept beside the proof |
 | **Thm 3.10** | **Pila–Wilkie `p`-parameterization** | ❌ | nothing anywhere, and nothing needs it: `theorem_3_10` is one of the three `sorry`s |
-| **Cor 3.11** | Lipschitz parameterization of a bounded definable set | ❌ | not formalized (`corollary_3_11` is a `sorry`). The tree's `ReparameterizationHypothesis` states it; §5's central finding is that Proposition 5.6, and with it Theorem 1.3, does not need it |
+| **Cor 3.11** | Lipschitz parameterization of a bounded definable set | ❌ | not formalized (`corollary_3_11` is a `sorry`). It was once carried as the hypothesis `ReparameterizationHypothesis`; §5's central finding is that Proposition 5.6, and with it Theorem 1.3, does not need it, so the hypothesis was withdrawn |
 | Prop 3.12, **Cor 3.13** | fibers of a decomposition are cells; uniform bound `M_S` on cells/components in fibers | ✅ | here: `Section3/Prop312.lean`, `Section3/Corollary313.lean`, both clauses, with Theorem 3.6 as the only input |
 | Prop 3.14 | definable Skolem functions ("definable choice") | ✅ | here: `Section3/Prop314.lean`, both clauses, from the axioms |
 | Lemma 3.15 | `{(T,x) : x ∈ int/cl/bd(Z_T)}` definable | ✅ | here: `Section3/Lemma315.lean` |
@@ -280,8 +279,7 @@ Fourteen items, as first drawn up. Most of them are now closed; each entry says 
    decomposition, `C¹`-locus density and Sard nullity (`Section5/CompleteFinitenessGeneral.lean`,
    `proposition_5_6_unconditional`). Both items stay `sorry` in the statement layer
    (`theorem_3_10`, `corollary_3_11`) as honest gaps on the paper's text, and nothing cites them:
-   `theorem_1_3`'s `ReparameterizationHypothesis` is a statement of Corollary 3.11 that the proof
-   of Theorem 1.3 does not use. **XL** if anyone takes them head-on.
+   the proof of Theorem 1.3 does not use them. **XL** if anyone takes them head-on.
 
 5. ~~**`dim = dim_H` for definable sets (Prop 5.2).**~~ **Done.** `Section5/DimH.lean`
    (`proposition_5_2_unconditional`), with an independent audit in `Section5/DimHAudit.lean`.
@@ -370,9 +368,9 @@ Fourteen items, as first drawn up. Most of them are now closed; each entry says 
 14. ~~**Scope of the theorem.**~~ **Settled, and both halves are shipped.** D3 (semialgebraic
     first) turned out to be unnecessary: `theorem_1_3_unconditional` is the general o-minimal form
     with no reparameterization hypothesis, because §5's Proposition 5.6 is proved without
-    Pila–Wilkie. `theorem_1_3_ominimal` keeps `ReparameterizationHypothesis` in its statement and
-    does not use it. The only form still open is the *purely semialgebraic* `theorem_1_3`, which
-    needs `Nonempty OMinStructure` — Tarski–Seidenberg — and is reduced to exactly that.
+    Pila–Wilkie, and the *purely semialgebraic* `theorem_1_3` follows through the concrete
+    structure `semialgebraicStructure` (Tarski–Seidenberg). The conditional form
+    `theorem_1_3_ominimal` was withdrawn: its reparameterization hypothesis was unused.
 
 ---
 
@@ -439,8 +437,8 @@ Status as of 2026-12-09, commit `3af032e`; the finer-grained S-labels are in [pl
   Lemmas 5.3/5.4/5.8, Prop 6.1, §7. Theorem 5.7 is closed too (`Section5/Theorem57.lean`),
   though nothing in this chain needs it.
 - **P4 — abstract o-minimal structure. DONE without the port.** The general theorem is proved, so
-  there is nothing left to state conditionally; `theorem_1_3_ominimal` keeps the paper's
-  `ReparameterizationHypothesis` in its statement for fidelity and does not use it.
+  there is nothing left to state conditionally: the conditional `theorem_1_3_ominimal` was
+  withdrawn, its reparameterization hypothesis unused.
 - **P5 — the purely semialgebraic form.** Reduced to `Nonempty OMinStructure` and to nothing else:
   `theorem_1_3_of_nonempty_structure`. Tarski–Seidenberg is the remaining input.
 - **P6 — applications.** The paper's own example (algebraic integers of bounded Weil height) is
@@ -483,7 +481,7 @@ What has actually been run, as opposed to read off a README.
   | `lemma_5_1`, `proposition_5_2`, `lemma_5_3`, `lemma_5_4`, `lemma_5_8` | `[propext, Classical.choice, Quot.sound]` |
   | `lemma_6_2`, `proposition_6_1` | `[propext, Classical.choice, Quot.sound]` |
   | `theorem_1_3_closed_fibres`, `theorem_1_3_of_closed_fibres` | `[propext, Classical.choice, Quot.sound]` |
-  | `theorem_1_3_unconditional`, `theorem_1_3_ominimal`, `theorem_1_3_of_nonempty_structure` | `[propext, Classical.choice, Quot.sound]` |
+  | `theorem_1_3`, `theorem_1_3_unconditional`, `theorem_1_3_of_nonempty_structure` | `[propext, Classical.choice, Quot.sound]` |
 
   The three statements that are still `sorry`ed report `sorryAx` instead, as they should; nothing
   else in the tree does. §2's honest frontier is one named hypothesis kept on purpose — Prop 6.1's

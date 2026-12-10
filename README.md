@@ -22,8 +22,7 @@ almost all of the jobs Mathlib. The documentation commits after it change no cod
 
 **Theorem 1.3 is proved.** `theorem_1_3_unconditional` (`CountingOMinimal/Theorem13.lean`) is the
 paper's theorem for a definable family in an arbitrary o-minimal structure, with no hypothesis
-beyond the paper's own; `theorem_1_3_ominimal` is the same statement carrying the paper's
-`ReparameterizationHypothesis`, which it does not use. The **purely semialgebraic** form
+beyond the paper's own. The **purely semialgebraic** form
 `theorem_1_3`, with no o-minimal structure in sight, is proved as well: the structure it needs is
 `CountingOMinimal.semialgebraicStructure` (`CountingOMinimal/Theorem13/SemialgebraicStructure.lean`),
 Definition 1.2 for `Definable n A := IsSemialgebraic n A`, which is Tarski–Seidenberg
@@ -62,7 +61,7 @@ item is proved, including Theorem 5.7 and the semialgebraic `theorem_1_3`.
 
 Every declaration marked proved above prints exactly `[propext, Classical.choice, Quot.sound]`.
 They were re-checked with `#print axioms` at this commit, together with
-`theorem_1_3`, `theorem_1_3_unconditional`, `theorem_1_3_ominimal`, `theorem_3_6`, `corollary_3_13`,
+`theorem_1_3`, `theorem_1_3_unconditional`, `theorem_3_6`, `corollary_3_13`,
 `lemma_4_1`, `lemma_5_1`, `proposition_5_2`, `lemma_5_3`, `lemma_5_4`, `lemma_5_8`, `theorem_5_7`,
 `lemma_6_2`, `proposition_6_1`, `lemma_2_1`, `lemma_2_2`, `lemma_2_4`, `exists_cassels_basis`,
 `section2_mainSum_bound_unconditional` and Davenport's theorem.
