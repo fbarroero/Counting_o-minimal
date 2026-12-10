@@ -1,5 +1,6 @@
 import CountingOMinimal.Basic
 import CountingOMinimal.Theorem13.Semialgebraic
+import CountingOMinimal.Theorem13.SemialgebraicStructure
 import CountingOMinimal.Section7
 
 /-!
@@ -98,36 +99,6 @@ def ReparameterizationHypothesis (S : OMinStructure) : Prop :=
 
 /-! ## END MERGE: interface -/
 
-/-- **Theorem 1.3**, semialgebraic form (unconditional): let `m` and `n` be positive integers and
-let `Z ⊆ ℝ^{m+n}` be a **semialgebraic** family (`IsSemialgebraic`, the paper's example (1) of an
-o-minimal structure) whose fibres `Z_T = {x : (T, x) ∈ Z}` are bounded. Then there is a constant
-`c_Z ∈ ℝ`, depending only on the family `Z`, such that for every lattice `Λ ⊆ ℝⁿ` and every
-`T ∈ ℝ^m`
-
-`| |Z_T ∩ Λ| − Vol(Z_T)/det Λ | ≤ c_Z ∑_{j=0}^{n-1} V_j(Z_T)/(λ_1 ⋯ λ_j)`,
-
-where `V_j` is the sum of the `j`-dimensional volumes of the orthogonal projections of `Z_T` onto
-the `j`-dimensional coordinate subspaces of `ℝⁿ`, `V_0 = 1`, `λ_i` are the successive minima of
-`Λ` with respect to the zero-centred unit ball and the term for `j = 0` of the sum is `1`.
-
-The quantifier order is part of the statement: `∃ c, ∀ Λ, ∀ T`, with `c` independent of the
-lattice — the paper's constant depends only on `Z`. No o-minimality, reparameterization or
-Pila--Wilkie hypothesis occurs: for a semialgebraic family these are theorems (§3, §5, §6), not
-assumptions.
-
-**Status.**  This form is not yet proved, and it is not implied by `theorem_1_3_ominimal` alone:
-`OMinStructure` has no instance in this development, so there is no `S` in which a semialgebraic
-`Z` could be seen to be definable.  What *is* proved is the exact reduction
-`theorem_1_3_of_general_semialgebraic` (`CountingOMinimal/Theorem13/Semialgebraic.lean`): this
-statement follows from the general form (without `ReparameterizationHypothesis`) together with
-`Nonempty OMinStructure`, the latter being Tarski--Seidenberg ("the semialgebraic sets form an
-o-minimal structure").  The passage is the intersection of all o-minimal structures. -/
-theorem theorem_1_3 {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
-    (Z : Set (Space (m + n))) (hZ : IsSemialgebraic (m + n) Z) (hbdd : BoundedFibers Z) :
-    ∃ c : ℝ, ∀ (Λ : Lattice n) (T : Space m),
-      |(Λ.count (fiber Z T) : ℝ) - volume.real (fiber Z T) / Λ.covol| ≤
-        c * mainSum Λ (fiber Z T) := by
-  sorry
 
 /-- **Theorem 1.3**, general o-minimal form, unconditionally: let `S` be an o-minimal structure
 containing the semialgebraic sets (Definition 1.2, `OMinStructure`), let `m` and `n` be positive
@@ -189,6 +160,39 @@ theorem theorem_1_3_of_nonempty_structure (h : Nonempty OMinStructure)
   theorem_1_3_of_general_semialgebraic
     (fun hm hn S Z hZ hbdd => theorem_1_3_unconditional hm hn S Z hZ hbdd) h hm hn Z hZ hbdd
 
+/-- **Theorem 1.3**, semialgebraic form (unconditional): let `m` and `n` be positive integers and
+let `Z ⊆ ℝ^{m+n}` be a **semialgebraic** family (`IsSemialgebraic`, the paper's example (1) of an
+o-minimal structure) whose fibres `Z_T = {x : (T, x) ∈ Z}` are bounded. Then there is a constant
+`c_Z ∈ ℝ`, depending only on the family `Z`, such that for every lattice `Λ ⊆ ℝⁿ` and every
+`T ∈ ℝ^m`
+
+`| |Z_T ∩ Λ| − Vol(Z_T)/det Λ | ≤ c_Z ∑_{j=0}^{n-1} V_j(Z_T)/(λ_1 ⋯ λ_j)`,
+
+where `V_j` is the sum of the `j`-dimensional volumes of the orthogonal projections of `Z_T` onto
+the `j`-dimensional coordinate subspaces of `ℝⁿ`, `V_0 = 1`, `λ_i` are the successive minima of
+`Λ` with respect to the zero-centred unit ball and the term for `j = 0` of the sum is `1`.
+
+The quantifier order is part of the statement: `∃ c, ∀ Λ, ∀ T`, with `c` independent of the
+lattice — the paper's constant depends only on `Z`. No o-minimality, reparameterization or
+Pila--Wilkie hypothesis occurs: for a semialgebraic family these are theorems (§3, §5, §6), not
+assumptions.
+
+**Proof.**  The one input the reduction below needs is an `OMinStructure` containing the
+semialgebraic sets.  It is supplied by `CountingOMinimal.semialgebraicStructure`
+(`CountingOMinimal/Theorem13/SemialgebraicStructure.lean`), i.e. Definition 1.2 for
+`Definable n A := IsSemialgebraic n A` — Tarski--Seidenberg (`isSemialgebraic_proj`) together with
+o-minimality in dimension one (`exists_isUnionOfIntervals_of_isSemialgebraic`).  The passage from
+that structure to this statement is `theorem_1_3_of_general_semialgebraic` (the intersection of all
+o-minimal structures, `CountingOMinimal/Theorem13/Semialgebraic.lean`), as packaged by
+`theorem_1_3_of_nonempty_structure` below. -/
+theorem theorem_1_3 {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (Z : Set (Space (m + n))) (hZ : IsSemialgebraic (m + n) Z) (hbdd : BoundedFibers Z) :
+    ∃ c : ℝ, ∀ (Λ : Lattice n) (T : Space m),
+      |(Λ.count (fiber Z T) : ℝ) - volume.real (fiber Z T) / Λ.covol| ≤
+        c * mainSum Λ (fiber Z T) :=
+  -- `inferInstance` is `CountingOMinimal.semialgebraicStructure`
+  theorem_1_3_of_nonempty_structure inferInstance hm hn Z hZ hbdd
+
 end CountingOMinimal
 
 /-! ## Axiom audit -/
@@ -196,3 +200,4 @@ end CountingOMinimal
 #print axioms CountingOMinimal.theorem_1_3_unconditional
 #print axioms CountingOMinimal.theorem_1_3_ominimal
 #print axioms CountingOMinimal.theorem_1_3_of_nonempty_structure
+#print axioms CountingOMinimal.theorem_1_3
