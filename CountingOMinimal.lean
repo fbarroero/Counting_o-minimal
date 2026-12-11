@@ -6,6 +6,15 @@ import CountingOMinimal.Davenport.Defs
 import CountingOMinimal.Davenport.Main
 import CountingOMinimal.Davenport.Mixed
 import CountingOMinimal.Davenport.OneDim
+import CountingOMinimal.Basic
+import CountingOMinimal.Section2
+import CountingOMinimal.Section3
+import CountingOMinimal.Section4
+import CountingOMinimal.Section5Sets
+import CountingOMinimal.Section5Area
+import CountingOMinimal.Section6
+import CountingOMinimal.Section7
+import CountingOMinimal.Theorem13
 
 /-!
 # Counting lattice points in definable families
@@ -13,29 +22,27 @@ import CountingOMinimal.Davenport.OneDim
 Lean 4 formalization of F. Barroero and M. Widmer, *Counting Lattice Points and O-Minimal
 Structures*, International Mathematics Research Notices 2014 (18), 4932–4957.
 
+`import CountingOMinimal` gives every proved paper item, Theorem 1.3 included, and nothing
+`sorry`-ed: every module imported here, and everything they import, prints only
+`[propext, Classical.choice, Quot.sound]`.
+
 ## Contents
 
-* `CountingOMinimal.Davenport.Defs` — `IsUnionOfIntervals`, the cylinder `cyl`, `lineSection`,
-  `Conditions` (Davenport's two conditions merged into one), `latticeCount`, `projVolume`.
-* `CountingOMinimal.Davenport.OneDim` — the counting measure `intCount` of `ℤ` inside `ℝ`
-  and its comparison with Lebesgue measure on unions of at most `h` intervals.
-* `CountingOMinimal.Davenport.Mixed` — the mixed measures `mixed A L` (counting in the
-  coordinates of `A`, Lebesgue in those of `L`) and the one-coordinate estimates.
-* `CountingOMinimal.Davenport.Main` — Davenport's counting theorem (paper, Theorem 1.1).
-* `CountingOMinimal.Davenport.Convex` — the convex case as a sanity check.
+* `CountingOMinimal.Theorem13` — **Theorem 1.3**: `theorem_1_3_unconditional` (a family definable
+  in an arbitrary o-minimal structure) and `theorem_1_3` (the purely semialgebraic form).
+* `CountingOMinimal.Basic` — the definition layer: Definition 1.2 (`OMinStructure`) and every
+  object §§1–7 share (`Space`, `fiber`, `Lattice`, `V`, `V'`, `mainSum`, `IsCell`, `dim`, …).
+* `CountingOMinimal.Section2` … `CountingOMinimal.Section7` — the paper's numbered items of
+  §§2–7, with the paper's numbering opening each docstring and the proofs imported from
+  `SectionN/`.  §5 is split in two: `Section5Sets` (Lemmas 5.1, 5.3, 5.4, Propositions 5.2, 5.6)
+  and `Section5Area` (Definition 5.5, Theorem 5.7, (5.2), Lemma 5.8).
+* `CountingOMinimal.Davenport.Main` — Davenport's counting theorem (paper, Theorem 1.1), with
+  `Davenport.Defs`, `OneDim`, `Mixed` and `Convex` (the convex case as a sanity check).
 
-## Layout
+## What is not imported here
 
-The directory mirrors the paper: `SectionN.lean` carries §N's paper-literal statements and
-`SectionN/` their proofs, with `Basic.lean` as the single definition layer (Definition 1.2 and
-everything else §§1–7 need).  `Section2.lean` and `Section4.lean` are proved end to end and
-therefore import their own proofs. `Section3.lean` is proved except for the paper-literal
-`theorem_3_6` (the tree proves the adapted `IsCellPartitionAdapted` form, which is what Corollary
-3.13 consumes), Proposition 3.12's second claim, Lemma 3.8 (iv) and the un-formalized
-Pila–Wilkie items.
-
-Only `Davenport/` is imported here.  The statement layer imports Mathlib and still carries
-`sorry`s, so importing it from the root module would put `sorryAx` into the import cone of
-`import CountingOMinimal`; the library's glob covers the whole directory, so `lake build`
-compiles every module regardless.
+`CountingOMinimal.PilaWilkie` states Theorem 3.10 and Corollary 3.11 (Pila–Wilkie) with `sorry`.
+They are deliberately not formalized and nothing cites them; that module must stay outside this
+one's import cone.  The library's glob covers the whole directory, so `lake build` compiles it, and
+every proof file under `SectionN/`, regardless.
 -/

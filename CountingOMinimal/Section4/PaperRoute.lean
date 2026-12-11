@@ -28,10 +28,9 @@ open scoped BigOperators
 
 namespace CountingOMinimal
 
-/-- `lemma_4_1_proof` with the remaining §3 hypothesis discharged from the assumed §3 statement
-layer: this is the paper's Lemma 4.1 itself, conditional only on `corollary_3_13` (still
-`sorry`-ed in `Section3.lean`), hence with `sorryAx` in its axiom print.  Lemma 3.1 (iv)
-is no longer cited: it is proved. -/
+/-- `lemma_4_1_proof` with the remaining §3 hypothesis discharged from the §3 statement layer's
+`corollary_3_13`: this is the paper's Lemma 4.1 by the paper's own route.  `corollary_3_13` is
+proved, so the axiom print is clean. -/
 theorem lemma_4_1_of_section3 {m n : ℕ} (S : OMinStructure) (Z : Set (Space (m + n)))
     (hZ : S.IsDefinableFamily Z) :
     ∃ M : ℕ, ∀ (T : Space m) (Ψ : Space n →ₗ[ℝ] Space n),

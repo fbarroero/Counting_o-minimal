@@ -9,7 +9,7 @@ S.Definable (d + n) (graphOf c.φ)`, and `IsCell.exists_dmapOn_chart` in the `DM
 chart (`Ω` with `κ` on both the height and the value), the endpoint patterns being split into
 `_of_ne_top` / `_of_ne_bot` rather than case-analysed inside the proof.
 
-Member `m4` of swarm `smxdglr5e`; see `docs/plan.md` §5o-undecies, §5o-duodecies.
+Member `m4` of swarm `smxdglr5e`.
 -/
 import CountingOMinimal.Section3.CellChart
 import CountingOMinimal.Section3.BlockCalc

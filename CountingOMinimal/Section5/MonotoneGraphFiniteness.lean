@@ -3,7 +3,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # §5: the graph of a bounded product-monotone function has finite `H^d` — the analytic heart
 
-Paper context: §5, Proposition 5.6, route (a) of `docs/plan.md`: finiteness of `H^d` for a graph via a
+Paper context: §5, Proposition 5.6, the grid/slab route: finiteness of `H^d` for a graph via a
 grid/slab covering, with no derivatives and no area formula.
 
 **Main theorem.**  `H_productMonotoneOn_graph_subset_ne_top`: for `d > 0`, a function

@@ -16,8 +16,7 @@ endomorphism, `H^j (φ(A)) ≤ ‖φ‖_op^j · H^j(A)`; for an orthogonal proje
 for `φ ∈ Oₙ(ℝ)`, `H^j (φ(A)) = H^j(A)`.
 
 **The statement was false until the definition of `eucOpNorm` was repaired** (2026-12-09): it was
-the `sSup` of an upward-closed set of Lipschitz bounds, hence identically `0` (see
-`docs/plan.md` §5ap and `.ultramath/smxg9uxjw/m3/Lemma51.lean`).  With `eucOpNorm` as the `sInf` —
+the `sSup` of an upward-closed set of Lipschitz bounds, hence identically `0`.  With `eucOpNorm` as the `sInf` —
 the operator norm, `eucOpNorm_eq_opNorm` in `Section5/LinearImageBound.lean` — the lemma is true and
 this file proves it.
 

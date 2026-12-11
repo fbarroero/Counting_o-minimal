@@ -116,8 +116,8 @@ target set, on whose cells a finite family of definable functions is continuous.
 indexed by `Type`-families and carries the continuity region `P` of the reference's
 `HasRecursivePiecewiseContinuity`; the second is indexed by `Finset`s and folds the target set into
 `IsCellPartitionAdapted`.  They are interderivable, so the two halves of the port (my capstone,
-which consumes `RefinedBase`, and the consumer assembly `.ultramath/smxd8mulu/m4`, which consumes
-`RefinedCD`) share one named gap rather than two. -/
+which consumes `RefinedBase`, and an earlier consumer assembly, not kept in the repository, which
+consumes `RefinedCD`) share one named gap rather than two. -/
 
 /-- `RefinedCD K → RefinedBase K`. -/
 theorem refinedBase_of_refinedCD {m : ℕ} (h : RefinedCD S m) : RefinedBase S m := by
@@ -173,8 +173,8 @@ theorem refinedCD_of_refinedBase {K : ℕ} (h : RefinedBase S K) : RefinedCD S K
   · intro i C hC _
     exact hcont C hC (g i) (Finset.mem_image_of_mem g (Finset.mem_univ i))
 
-/-- **The capstone in the `RefinedCD` spelling** (the shape the consumer assembly at
-`.ultramath/smxd8mulu/m4` uses): `UF` at every base dimension plus `RefinedCD` at every dimension
+/-- **The capstone in the `RefinedCD` spelling** (the shape an earlier consumer assembly
+used): `UF` at every base dimension plus `RefinedCD` at every dimension
 gives Theorem 3.6. -/
 theorem theorem36Hypothesis_of_uniformFiniteness_refinedCD
     (hUF : ∀ m : ℕ, HasUniformFiniteness S m) (hR : ∀ m : ℕ, RefinedCD S (m + 1)) :

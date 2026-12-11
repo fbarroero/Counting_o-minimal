@@ -36,7 +36,7 @@ Lemma 5.8 — is *not* here (it is `Section5Area.lean`).
 `lemma_5_1` needed a repair first: the statement was **false** until 2026-12-09, because
 `eucOpNorm` was defined as the `sSup` of an upward-closed set of Lipschitz bounds and was therefore
 identically `0`.  It is now the `sInf` (the operator norm, `Section5/LinearImageBound.lean`); with
-that, `Section5/Lemma51.lean` proves all three conjuncts.  See `docs/plan.md` §5ap and §5at.
+that, `Section5/Lemma51.lean` proves all three conjuncts.
 
 ## The Hausdorff normalisation: `hconst`
 
@@ -67,8 +67,8 @@ this file divides by, or otherwise identifies, `H n n` and `volume`.
    `End n = ℝ^{n²}` (§3: an endomorphism is identified with the vector of images of the standard
    basis), acting by `endApply p`. The operator norm is the paper's Euclidean operator norm
    `eucOpNorm p` (`inf {c | |p x| ≤ c |x|}` for the Euclidean norm `eucNorm` — the *least*
-   admissible constant, which is the operator norm; see `Section5/LinearImageBound.lean` and
-   `docs/plan.md` §5ap for the repaired definition), *not* the operator
+   admissible constant, which is the operator norm; see `Section5/LinearImageBound.lean`
+   for the repaired definition), *not* the operator
    norm for the sup metric of `Space n`, and `p` is an orthogonal projection exactly when its
    matrix is symmetric and idempotent (`IsOrthogonalProjection`), `p ∈ Oₙ(ℝ)` exactly when its
    matrix is orthogonal (`orthogonalGroup`). With these readings all three claims of the paper

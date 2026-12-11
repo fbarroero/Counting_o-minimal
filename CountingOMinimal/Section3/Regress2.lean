@@ -3,8 +3,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # Level-2 regression for the §3 steps, and the normality-to-local-constancy bridge
 
-Member of swarm `smxdajm59`, ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1;
-see `docs/plan.md` §5o-bis, §5o-ter.
+Member of swarm `smxdajm59`, ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
 -/
 import CountingOMinimal.Section3.Capstone
 import CountingOMinimal.Section3.BaseCase36
@@ -28,8 +27,8 @@ variable {m : ℕ}
 
 /-! ## 6. Height normalisation at base dimension `m`
 
-Ported from `.ultramath/smxd8mulu/m4/HeightNormM.lean` (member m4's general-`m` form of the
-reference's `uniformFiniteness_of_unitFibers`), with `M5`-suffixed names.  It removes the height
+Ported from an earlier draft (the general-`m` form of the reference's
+`uniformFiniteness_of_unitFibers`; not kept in the repository), with `M5`-suffixed names.  It removes the height
 bound `[-1,1]` that the density theorem needs, by squashing every height through
 `t ↦ t/(1+|t|)`, an injective map, so the fibre cardinalities are unchanged.
 -/
@@ -592,8 +591,8 @@ The regression of §3–§7 stops at `m = 2` for one reason only: uniform finite
   (dense set of locally-constant fibre count) + (cell cover of `Space m` adapted to it) ⇒ `UF_m`,
 
 and the tree has that consumer only at `m = 1` and `m = 2`.  The material below is that consumer at
-every `m`, ported from `.ultramath/smxd8mulu/m4/UFm.lean` (member m4 of swarm `smxd8mulu`) into
-this tree's vocabulary; the only change is the hypothesis on the geometric side, which is a
+every `m`, ported from an earlier draft (not kept in the repository) into this tree's
+vocabulary; the only change is the hypothesis on the geometric side, which is a
 *single-set* adapted cell cover (`AdaptedCellCover`) rather than m4's `RefinedCD`, and the
 normality-to-local-constancy bridge, which is §8 above.  Lower-dimensional cells are parametrised
 by the tree's own `isCell_isCubeImage` (`Section3/CubeImage.lean`), so m4's region step is not

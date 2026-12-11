@@ -3,7 +3,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # `Space 0` has no cells: the level-0 instances of the §3 interface are false
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1; see `docs/plan.md` §5o.
+Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
 -/
 import CountingOMinimal.Section3.Capstone
 import CountingOMinimal.Section3.OCHpc
@@ -77,8 +77,8 @@ theorem not_piecewiseContinuity_zero (S : OMinStructure) : ¬ PiecewiseContinuit
 theorem not_forall_refinedBase (S : OMinStructure) : ¬ (∀ m : ℕ, RefinedBase S m) :=
   fun h => not_refinedBase_zero S (h 0)
 
-/-- **`∀ m, RefinedCD S m` is uninhabited** — the hypothesis `hCD` of `.ultramath/smxd8mulu/m4`'s
-`hasUniformFiniteness_all_of_dense_normal`. -/
+/-- **`∀ m, RefinedCD S m` is uninhabited** — the hypothesis `hCD` of an earlier draft's
+`hasUniformFiniteness_all_of_dense_normal` (not kept in the repository). -/
 theorem not_forall_refinedCD (S : OMinStructure) : ¬ (∀ m : ℕ, RefinedCD S m) :=
   fun h => not_refinedCD_zero S (h 0)
 

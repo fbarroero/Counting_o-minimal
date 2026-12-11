@@ -8,7 +8,7 @@ import CountingOMinimal.Section5.GeneralCrofton
 
 The load-bearing theorem of §6 is `Section5/GeneralCrofton.lean`'s `lemma_5_8_unconditional`.  This
 module audited it the way `Section2/Minkowski.audit.md` audited Minkowski II: restate the verbatim
-statement, recompile from a module that imports only the proof (not the `sorry`-ed statement files
+statement, recompile from a module that imports only the proof (not the statement files
 `Section5Area.lean`/`Section5Sets.lean`), and print the axioms.
 
 * `lemma_5_8_all_j_audited` — Lemma 5.8, verbatim, for every `j`, constants independent of `T`;

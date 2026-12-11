@@ -3,26 +3,17 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # `u1` (uniform finiteness of the vertical fibres of a definable `A ⊆ ℝ²`): complete proof
 
-GENERATED FILE — member m5 of swarm `smxd4hr63`, direction `d9`.
+This module is the concatenation of four earlier drafts (not kept in the repository), in four
+parts:
 
-This is the concatenation, in one module, of
+  * Part 1, `HeightNormal`: the normal-height notion `NormalHeight`, its definability, and the
+    good height locus;
+  * Part 2, `NormalBridge`: `NormalAt` and the hard bridge `locConstCount_of_normal`;
+  * Part 3, `HeightUnit`: height normalisation;
+  * Part 4, `Bridge`: the identification of the two normal-height notations and the assembly
+    `u1_target`.
 
-  * `.ultramath/smxd4hr63/m2/HeightNormal.lean`   (member m2, direction d1):
-    the normal-height notion `NormalHeight`, its definability, and the good height locus;
-  * `.ultramath/smxd4hr63/m7/NormalBridge.lean`   (member m7, direction d8):
-    `NormalAt` and the hard bridge `locConstCount_of_normal`;
-  * `.ultramath/smxd4hr63/m7/HeightUnit.lean`     (member m7): height normalisation;
-  * `.ultramath/smxd4hr63/m5/Bridge.lean`         (member m5): the identification of the two
-    normal-height notations and the assembly `u1_target`.
-
-Nothing is changed in the concatenated bodies; only the module headers are merged.  It compiles
-with a single `lake env lean` and `#print axioms CountingOMinimal.u1_target` reports
-`[propext, Classical.choice, Quot.sound]`.
-
-Check (from the repo root):
-
-    export PATH=$PWD/.scratch/verify/toolchain/bin:$PATH
-    lake env lean .ultramath/smxd4hr63/m5/U1Complete.lean
+`#print axioms CountingOMinimal.u1_target` reports `[propext, Classical.choice, Quot.sound]`.
 -/
 import CountingOMinimal.Section3.GoodDense
 import CountingOMinimal.Section3.Normal
@@ -35,7 +26,7 @@ open scoped Topology
 namespace CountingOMinimal
 noncomputable section
 
-/-! ## Part 1: .ultramath/smxd4hr63/m2/HeightNormal.lean -/
+/-! ## Part 1: `HeightNormal` -/
 
 section Part_m2_HeightNormal
 
@@ -907,7 +898,7 @@ theorem exists_open_subset_continuousOn (S : OMinStructure) {f : Space 1 → ℝ
 
 end Part_m2_HeightNormal
 
-/-! ## Part 2: .ultramath/smxd4hr63/m7/NormalBridge.lean -/
+/-! ## Part 2: `NormalBridge` -/
 
 section Part_m7_NormalBridge
 
@@ -1145,7 +1136,7 @@ theorem locConstCount_of_normal {A : Set (Space 2)} (hA : S.Definable 2 A) {x : 
   rw [h1, hy]
 end Part_m7_NormalBridge
 
-/-! ## Part 3: .ultramath/smxd4hr63/m7/HeightUnit.lean -/
+/-! ## Part 3: `HeightUnit` -/
 
 section Part_m7_HeightUnit
 
@@ -1461,7 +1452,7 @@ theorem u1_of_heightBounded
 
 end Part_m7_HeightUnit
 
-/-! ## Part 4: .ultramath/smxd4hr63/m5/Bridge.lean -/
+/-! ## Part 4: `Bridge` -/
 
 section Part_m5_Bridge
 

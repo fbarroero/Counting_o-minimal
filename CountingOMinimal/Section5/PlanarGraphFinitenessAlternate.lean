@@ -3,7 +3,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # §5: an independent proof of planar `H²`-finiteness for definable graph cells
 
-Paper context: §5, Proposition 5.6, and `docs/plan.md` §5w.  The primary proof is
+Paper context: §5, Proposition 5.6.  The primary proof is
 `Section5/PlanarGraphFiniteness.lean` (`PlanarBoundedGraphCellTwoExactMeasureFinite`, sign-adapted
 refinement plus the coordinate swap).  This file is a **second, independent** proof of the same
 theorem, with a different engine, kept the way the two Minkowski proofs and the two C¹-density proofs

@@ -1,11 +1,12 @@
 # Errors found in Barroero–Widmer, *Counting Lattice Points and O-Minimal Structures*
 
-Consolidated list, at commit `2207831`. Every paper item except the three `sorry`s
-(`theorem_3_10`, `corollary_3_11`, the semialgebraic `theorem_1_3`) is formalized;
-`theorem_1_3_unconditional` is proved. This file separates what is wrong **in the
+Consolidated list, first written at commit `2207831`; the findings below are unchanged since.
+Every paper item except the two Pila–Wilkie `sorry`s (`theorem_3_10`, `corollary_3_11`, in
+`PilaWilkie.lean`) is formalized, and both forms of Theorem 1.3 — `theorem_1_3_unconditional` and
+the semialgebraic `theorem_1_3` — are proved. This file separates what is wrong **in the
 paper** from what was wrong **in our own statement layer**, because the two have been confused
-in status reports before. Sources: `docs/plan.md` §5ag, §5as, §5av, §5t, §5ap, §5e, §5p and the
-docstrings of `Section3.lean`, `Section5Sets.lean`, `Section5Area.lean`, `Section6.lean`.
+in status reports before. Sources: the development log (removed from the tree; in the git history
+as `docs/plan.md`) and the docstrings of `Section3.lean`, `Section5Sets.lean`, `Section5Area.lean`, `Section6.lean`.
 
 ## A. Statements that are false as printed
 
@@ -23,7 +24,7 @@ uses, with Federer's sharp constant `1` (`Section5/FedererSharp.lean`, independe
 constant `9` in `Section5/FedererMain.lean`); the lower half `(∑ a_I²)^{1/2} ≤ H^j(A)`
 (`Section5/FedererLowerHalf.lean`, independent proof in `Section5/FedererLowerHalfAlternate.lean`);
 and the real-valued assembly, including the finiteness `∑_I a_I(A) < ⊤` that `toReal` needs, in
-`Section5/Theorem57.lean` (plan §5av). The same defect, machine
+`Section5/Theorem57.lean`. The same defect, machine
 checked: `Section5/CroftonCounterexample.lean` refutes the unrestricted coordinate Crofton bound
 with a Vitali square. The diagonal witness for Theorem 5.7 itself is a paper argument recorded in
 `Section5/FedererCrofton.lean`'s docstring, not a Lean theorem.
@@ -49,7 +50,7 @@ first applied.
 
 **B1. Theorem 5.7's lower bound is cited, not proved.** `(Σ_{|I|=j} a_I(A)²)^{1/2} ≤ H^j(A)` is
 part of the quoted Federer theorem and the paper never uses it; the paper cites it rather than
-deriving it. It is now formalized here (`Section5/FedererLowerHalf.lean`, plan §5av), so this is a
+deriving it. It is now formalized here (`Section5/FedererLowerHalf.lean`), so this is a
 gap in the paper's exposition only, not in what it proves.
 
 **B2. Federer's affine reduction cannot be run by "pick the dominant minor and invert".** A nonzero
@@ -63,7 +64,7 @@ the paper's citation hides, not an error in a printed statement.
 **B3. Counting components on a cell is not locally constant.** The step "normal heights ⇒ the fibre
 count is locally constant" is false: `A = {xy = 1}` has an empty fibre at `x = 0` and one point in
 nearby fibres, and every box around `(0,t)`, `t ≠ 0`, misses `A`. Recorded as
-`IntervalLayer` false (`docs/plan.md` §5g-bis). A route obstruction, machine-checked where it
+`IntervalLayer` false. A route obstruction, machine-checked where it
 matters, not a paper statement.
 
 **B4. Refining a decomposition by intersecting cells is not available.** The intersection of two
@@ -103,7 +104,7 @@ repaired statement carries `BoundedFibers Z`, which is the paper's own hypothesi
 
 For the record, since these have been reported as "paper errors" by mistake:
 `eucOpNorm` was the `sSup` of an upward-closed set, hence identically `0`, making Lemma 5.1 false as
-formalized (repaired to the `sInf`, the operator norm, `docs/plan.md` §5ap); the sup-norm vs
+formalized (repaired to the `sInf`, the operator norm); the sup-norm vs
 Euclidean operator-norm confusion in Lemma 5.1's statement; `Nat.card` instead of
 `ENat.card (ConnectedComponents …)` in Corollary 3.13; `definable_snoc` duplicating
 `definable_cons`; `IsCell`'s base case restricted to finite endpoints instead of `EReal`;

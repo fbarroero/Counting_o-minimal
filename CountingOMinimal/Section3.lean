@@ -15,7 +15,7 @@ Every paper item's docstring opens with the paper's numbering.
 
 ## Status
 
-Of the 22 numbered items below, **20 are proved**, each importing its proof from
+Every numbered item below is **proved**, each importing its proof from
 `CountingOMinimal/Section3/` and each printing exactly `[propext, Classical.choice, Quot.sound]`:
 Proposition 3.12 (both clauses), Corollary 3.13, Proposition 3.14 (both forms), Lemma 3.15, Lemmas
 3.1 (i)--(vi), display (3.1), Lemma 3.4, Lemmas 3.8 (i)--(iv) (with Lemma 3.8 (iv) in its corrected
@@ -23,42 +23,28 @@ form `0 < n`, `0 < k`), and Corollary 3.13's fibre-uniform `M`.  The definitions
 `Section3Defs.lean` — the same split as `Section2Defs.lean`, needed because §3's proofs need the
 definitions and this file needs the proofs.
 
-Two items are still `sorry`, and they are Pila--Wilkie: `theorem_3_10` and `corollary_3_11`
-(reparameterization), deliberately not formalized.  Nothing in §§5--7 cites them: Proposition 5.6
-and Theorem 1.3 are proved without them.
+The two §3 items that are not proved, Pila--Wilkie's `theorem_3_10` and `corollary_3_11`
+(reparameterization, deliberately not formalized), are stated in `CountingOMinimal/PilaWilkie.lean`,
+not here, so that this file is `sorry`-free and the root module can import it.  Nothing in §§5--7
+cites them: Proposition 5.6 and Theorem 1.3 are proved without them.
 
 The paper-literal Theorem 3.6 — with Definition 3.5's *inductive* `IsDecomposition`, which is
 strictly stronger than the adapted cell partition (`Section3/Bridge.lean` machine-checks that the
 adapted form does not imply it) — is proved in `Section3/LiteralDecomposition.lean`, together with
 Corollary 3.13's decomposition form.
 
-## Provenance (assembled by member m5, board direction d7)
+## Provenance
 
-* Definitions 3.5, Theorem 3.6, Proposition 3.12, Corollary 3.13, Proposition 3.14, Lemma 3.15 —
-  from `.ultramath/smx9inx6d/m3/Section3Decomp.lean` (member m3), verbatim except for the
-  normalisation of the namespace (`CountingOMinimal.Statement` → `CountingOMinimal`), so that every
-  item of the layer is `CountingOMinimal.*` like the landed `Section2/4/5/6/7` and `Theorem13`.
-* Lemma 3.1 (i)--(vi), Lemma 3.4, Lemma 3.8 (i)--(iv) — from
-  `.ultramath/smx9inx6d/m1/Section3Elementary.lean` (member m1), verbatim except that the duplicate
-  definition of `graphOnSet` was deleted (m3 declares the same set above, with the equation
-  reversed) and the `simp` set of `graphOnSet_univ` therefore gained `eq_comm`, so that the two
-  members' vocabulary does not collide.
-* Theorem 3.10, Corollary 3.11 — from `.ultramath/smx9inx6d/m5/Section3Parameterization.lean`
-  (member m5), verbatim.
-
-The assembly was checked to elaborate: 0 errors, `sorry` warnings only.  `MERGE.md` beside this
-file records the assembly, the two edits above, and the remaining interface issue (the missing
-continuity hypothesis on `IsCell.ivl`, which makes Lemma 3.4 false for the interface as stated;
-see `m1/Counterexample.lean`, `m2/CellDefect.lean`, and the patch in `m2/InterfaceFix.lean`).
+The file was assembled from three independently written statement drafts (Definitions 3.5 to
+Lemma 3.15; Lemmas 3.1, 3.4, 3.8; Theorem 3.10 and Corollary 3.11), with the namespace normalised
+to `CountingOMinimal` and one duplicate definition of `graphOnSet` removed (hence `eq_comm` in the
+`simp` set of `graphOnSet_univ`).  The drafts themselves are not part of the repository.
 
 ## What this file does not contain
 
 `ReparameterizationHypothesis` -- Corollary 3.11 packaged as a hypothesis -- is not declared
 anywhere in the tree.  Its one use was `theorem_1_3_ominimal`, whose proof never needed it, so both
-were dropped; `corollary_3_11` below is now stated for completeness and, as in the paper, never
-applied.
-
-Nothing here cites Theorem 3.10 (Pila--Wilkie): it is stated, never used, as required.
+were dropped.  Theorem 3.10 and Corollary 3.11 are not here either: see `PilaWilkie.lean`.
 -/
 import CountingOMinimal.Basic
 import CountingOMinimal.Section3Defs
@@ -72,31 +58,29 @@ import CountingOMinimal.Section3.Prop314
 import CountingOMinimal.Section3.CR.Main
 import CountingOMinimal.Section6.DimImageFull
 
-/-! ## BEGIN m3/Section3Decomp.lean (Definitions 3.5, 3.6, 3.12, 3.13, 3.14, 3.15) -/
-
 /-!
 # Section 3 of Barroero–Widmer (pp. 4941–4945): decompositions, fibres, uniformity, choice
 
-Merge-ready statement layer for the §3 items of
+Statement layer for the §3 items of
 
 > F. Barroero, M. Widmer, *Counting Lattice Points and O-Minimal Structures*,
 > Int. Math. Res. Notices 2014 (18), 4932–4957,
 
-against the interface `CountingOMinimal/Basic.lean`.  That file already has
-Definition 3.3 (`IsCell`), Definition 3.7 (`dim`), Definition 3.9, Theorem 3.10 and
-Corollary 3.11; the set-theoretic content of Definition 3.5 is added here and marked
-`-- MERGE: interface`.
+against the interface `CountingOMinimal/Basic.lean`.  That file has Definition 3.3 (`IsCell`),
+Definition 3.7 (`dim`) and Definition 3.9; the set-theoretic content of Definition 3.5 and the
+other objects the statements below need are in `Section3Defs.lean`.
 
-Every paper item is `theorem … := by sorry`, with the paper's numbering opening the docstring.
-The only two proofs in the file are soundness checks of Definition 3.5 (`decompEndLeft_lt_decompEndRight`,
-`IsDecomposition.exists_isCell`): they are not paper items.
+Every paper item is a `theorem` whose docstring opens with the paper's numbering, and whose proof
+is imported from `CountingOMinimal/Section3/`.
 
 ## Contents
 
-* `decompEndLeft`, `decompEndRight`, `cellsOfCut`: the collection displayed in Definition 3.5 (1).
-* `IsDecomposition`, `Partitions`: Definition 3.5.  (MERGE: interface.)
-* `decompEndLeft_lt_decompEndRight`, `IsDecomposition.exists_isCell`: Definition 3.5's base case
-  is a collection of cells of Definition 3.3 (proved; not a paper item).
+The objects named below without a paper number — `decompEndLeft`, `decompEndRight`, `cellsOfCut`,
+`IsDecomposition` and `Partitions` (Definition 3.5), the soundness checks
+`decompEndLeft_lt_decompEndRight` and `IsDecomposition.exists_isCell`, `fibreDecomp`,
+`IsPartitionOf`, `projSpace`, `graphOnSet`, `intFamily`, `clFamily`, `bdFamily` — are defined in
+`Section3Defs.lean`; this file holds the numbered items.
+
 * `theorem_3_6`: Theorem 3.6 (cell decomposition).
 * `fibreDecomp`: the collection `D_a := {C_a : C ∈ D, a ∈ π(C)}` of Proposition 3.12.
   `proposition_3_12_cell`, `proposition_3_12_decomposition`: Proposition 3.12.
@@ -179,8 +163,8 @@ module there.  The main groups:
 
 Lemma 3.8 (iv) is false as the paper's phrasing suggests: the corrected form (`0 < n`, `0 < k`)
 is stated in this file, and `DimCell.lean` carries the refutation `lemma_3_8_iv_false`.  Theorem
-3.10 and Corollary 3.11 (Pila–Wilkie reparameterization) are not formalized: they are stated below
-with `sorry`, and nothing in §§5--7 cites them.
+3.10 and Corollary 3.11 (Pila–Wilkie reparameterization) are not formalized: they are stated with
+`sorry` in `PilaWilkie.lean`, and nothing in §§5--7 cites them.
 -/
 
 open Set Function
@@ -189,9 +173,6 @@ namespace CountingOMinimal
 
 noncomputable section
 
-/-! ## Definition 3.5: decompositions of `ℝⁿ` -/
-
--- MERGE: interface (Definition 3.5, clause (1), needs the endpoints of the displayed intervals).
 /-! ## Theorem 3.6: cell decomposition -/
 
 /-- **Theorem 3.6** (cell decomposition; [9, Chapter 3, (2.11)] or [11, 4.2]).  Given a definable
@@ -206,7 +187,6 @@ theorem theorem_3_6 (S : OMinStructure) {n : ℕ} (hn : 0 < n) {A : Set (Space n
 
 /-! ## Proposition 3.12: fibres of cells and of decompositions -/
 
--- MERGE: interface (the collection `D_a` of Proposition 3.12).
 /-- **Proposition 3.12** (Barroero–Widmer), first claim ([9, Chapter 3, (3.5) Proposition]).
 Let `π : ℝ^{m+n} → ℝ^m` be the projection on the first `m` coordinates.  If `C` is a cell in
 `ℝ^{m+n}` and `a ∈ π(C)`, then `C_a` is a cell in `ℝⁿ`.
@@ -280,7 +260,6 @@ theorem corollary_3_13_decomposition (S : OMinStructure) {m n : ℕ} (hn : 0 < n
 
 /-! ## Proposition 3.14: definable Skolem functions -/
 
--- MERGE: interface (the projection `π(S)` of Propositions 3.12 and 3.14).
 /-- **Proposition 3.14** (definable Skolem functions; [9, Chapter 6, (1.2) Proposition]).  If
 `S ⊆ ℝ^{m+n}` is definable and `π : ℝ^{m+n} → ℝ^m` is the projection on the first `m`
 coordinates, then there is a definable map `f : π(S) → ℝⁿ` such that `Γ(f) ⊆ S`.
@@ -309,7 +288,6 @@ theorem proposition_3_14_graph (S : OMinStructure) {m n : ℕ} {Z : Set (Space (
 
 /-! ## Lemma 3.15: the fibre-wise interior, closure and boundary are definable -/
 
--- MERGE: interface (the family `{(T, x) : x ∈ int(Z_T)}` of Lemma 3.15).
 /-- **Lemma 3.15** (Barroero–Widmer).  Suppose that `Z ⊆ ℝ^{m+n}` is definable.  Then
 `{(T, x) : x ∈ int(Z_T)}`, `{(T, x) : x ∈ cl(Z_T)}` and `{(T, x) : x ∈ bd(Z_T)}` are definable.
 
@@ -341,19 +319,11 @@ end
 
 end CountingOMinimal
 
-/-! ## END m3/Section3Decomp.lean (Definitions 3.5, 3.6, 3.12, 3.13, 3.14, 3.15) -/
-
-/-! ## BEGIN m1/Section3Elementary.lean (Lemmas 3.1, 3.4, 3.8) -/
-
 namespace CountingOMinimal
 
 open MeasureTheory Set Function
 
 noncomputable section
-
-/-! ## Definitions added for Lemma 3.1 (iv) and Lemma 3.8 -/
-
--- MERGE: interface
 
 /-! ## Lemma 3.1: closure properties of definable sets (p. 4941) -/
 
@@ -539,57 +509,3 @@ theorem lemma_3_8_iv {n k : ℕ} (hn : 0 < n) (hk : 0 < k) {A : Set (Space n)}
 end
 
 end CountingOMinimal
-
-/-! ## END m1/Section3Elementary.lean (Lemmas 3.1, 3.4, 3.8) -/
-
-/-! ## BEGIN m5/Section3Parameterization.lean (Theorem 3.10, Corollary 3.11) -/
-
-namespace CountingOMinimal
-
-open MeasureTheory Set Function
-
-noncomputable section
-
-/-! ## Theorem 3.10 (Pila and Wilkie) -/
-
-/-- **Theorem 3.10 (Pila and Wilkie).** For any `p ∈ ℕ`, and any bounded definable set `S` of
-positive dimension, there exists a `p`-parameterization of `S`.
-
-Paper (p. 4944): "For any `p ∈ N`, and any bounded definable set `S` of positive dimension,
-there exists a `p`-parameterization of `S`."
-
-The parameterizing maps have domain `(0,1)^d` where `d = dim S`, as in Definition 3.9
-("Let `S ⊆ ℝⁿ` be a definable set of dimension `d > 0`"), so the dimension enters the
-statement twice: as the exponent `d` of the cube and through `hdim : dim S = d`.  The
-hypothesis `hd : 0 < d` is the paper's "of positive dimension"; with `dim ∅ = ⊥` in
-`WithBot ℕ` it also excludes `S = ∅`. -/
-theorem theorem_3_10 (𝓢 : OMinStructure) {n : ℕ} (p : ℕ) (S : Set (Space n)) (d : ℕ)
-    (hS : 𝓢.IsDefinable n S) (hbdd : Bornology.IsBounded S)
-    (hdim : dim 𝓢 n S = (d : WithBot ℕ)) (hd : 0 < d) :
-    ∃ P : Finset (Space d → Space n), IsPParameterization 𝓢 p S P := by
-  sorry
-
-/-! ## Corollary 3.11 -/
-
-/-- **Corollary 3.11.** Let `S ⊆ ℝⁿ` be bounded and definable, and suppose `dim S = d > 0`.
-Then `S` can be parameterized by a finite number of Lipschitz maps `φ : (0,1)^d → S`.
-
-Paper (p. 4944): the preceding unnumbered definition is "Let `D ⊆ ℝⁿ` be nonempty. We say
-`f : D → ℝᵐ` is a Lipschitz map if there exists a real constant `L` such that
-`|f(x) − f(y)| ≤ L|x − y|` for all `x, y ∈ D`"; the corollary is the statement above, with
-that notion applied to `D = (0,1)^d`.
-
-The conclusion is the interface's `IsLipschitzParameterization 𝓢 S P`: a finite set of
-definable maps `(0,1)^d → S` covering `S`, all Lipschitz on `(0,1)^d` with one common
-constant.  This is the form later sections (§5, §6) use; Theorem 3.10 is not cited by them. -/
-theorem corollary_3_11 (𝓢 : OMinStructure) {n : ℕ} (S : Set (Space n)) (d : ℕ)
-    (hS : 𝓢.IsDefinable n S) (hbdd : Bornology.IsBounded S)
-    (hdim : dim 𝓢 n S = (d : WithBot ℕ)) (hd : 0 < d) :
-    ∃ P : Finset (Space d → Space n), IsLipschitzParameterization 𝓢 S P := by
-  sorry
-
-end
-
-end CountingOMinimal
-
-/-! ## END m5/Section3Parameterization.lean (Theorem 3.10, Corollary 3.11) -/

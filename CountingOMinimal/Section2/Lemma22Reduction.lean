@@ -153,9 +153,8 @@ def MinkowskiSharp : Prop :=
   ∀ (j : ℕ), 0 < j → ∀ L : Lattice j,
     (∏ i : Fin j, L.successiveMin i) ≤ ((2 : ℝ) ^ j / unitBallVolume j) * L.covol
 
-/-- **`lemma_2_2` from `MinkowskiSharp`.**  This is the one line that would fill the statement
-layer's last `sorry`: with `MinkowskiSharp` proved, `Statement.lemma_2_2` becomes a direct
-application. -/
+/-- **`lemma_2_2` from `MinkowskiSharp`.**  With `MinkowskiSharp` proved
+(`Section2/MinkowskiSharp.lean`), `lemma_2_2` of the statement layer is a direct application. -/
 theorem lemma_2_2_of_minkowskiSharp (hMinSharp : MinkowskiSharp) {n : ℕ} (Λ : Lattice n)
     (b : Basis (Fin n) ℝ (Space n))
     (hΛ : Λ.toSubmodule = Submodule.span ℤ (Set.range b))

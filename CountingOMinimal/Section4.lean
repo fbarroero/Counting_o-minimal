@@ -25,16 +25,17 @@ beyond the definable family.
 
 The §4 proofs themselves are in `CountingOMinimal/Section4/`, and `lake build` compiles both:
 
-* `Section4/Reduction.lean` — the paper's own route: `lemma_4_1_proof` from the component clause
-  `h313` of Corollary 3.13, and `lemma_4_1_of_section3` from the `sorry`-ed `corollary_3_13`;
+* `Section4/Reduction.lean` and `Section4/PaperRoute.lean` — the paper's own route:
+  `lemma_4_1_proof` from the component clause `h313` of Corollary 3.13, and
+  `lemma_4_1_of_section3`, which discharges `h313` from the (proved) `corollary_3_13`;
 * `Section4/Uniform.lean` — a second, independent proof from uniform finiteness of finite fibres
   alone (`lemma_4_1_of_uniformFiniteness_alone`), with no cell decomposition anywhere, and the
   equivalence `uniformFiniteness_iff_componentBound` showing that no weaker §3 input can give
   Lemma 4.1.
 
 A third route, from `Theorem36Hypothesis`, is `lemma_4_1_of_theorem36` in
-`Section3/Corollary313.lean`.  All four have the same statement and the same clean axiom print —
-except `lemma_4_1_of_section3`, which is the paper-literal fallback and carries `sorryAx`.
+`Section3/Corollary313.lean`.  All four have the same statement and the same clean axiom print,
+`[propext, Classical.choice, Quot.sound]`.
 -/
 
 

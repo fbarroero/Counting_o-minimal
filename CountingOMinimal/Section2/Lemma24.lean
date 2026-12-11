@@ -23,7 +23,7 @@ Proved here, sorry-free:
   (`∀ i, ‖x i‖ ≤ R → eucNorm x ≤ √n · R`, used for the projection volumes);
 * `abs_det_le_sqrt_factorial_mul_prod_eucNorm_col/row` — **Hadamard's inequality** with the
   harmless extra factor `√(n!)`, deduced from Mathlib's `Matrix.det_le` applied to the
-  column-normalised matrix (this replaces `Matrix.det_le`-versus-Hadamard of `docs/plan.md`);
+  column-normalised matrix (this sidesteps the gap between `Matrix.det_le` and Hadamard proper);
 * `det_gramFun_le` — **Hadamard's inequality for Gram matrices**,
   `det (⟨v_i, v_j⟩) ≤ k! ∏ ‖v_i‖²`, by the same trick applied to the correlation matrix;
 * `covol_eq_abs_det` — `det Λ = |det M|` for the matrix `M` of a `ℤ`-basis, via

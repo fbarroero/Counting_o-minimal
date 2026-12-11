@@ -1,7 +1,7 @@
 # S0 — TauCeti pin probe
 
-Measurement, no decision. Companion to [plan.md](plan.md) §4 S0 and
-[ingredients.md](ingredients.md) §1.4. Raw logs: `.scratch/s0/{probe.log,build-rc1.log,
+Measurement, no decision (a historical record: the development log it accompanied, `docs/plan.md`,
+is in the git history). Raw logs: `.scratch/s0/{probe.log,build-rc1.log,
 build-rc2.log,cache-rc1.log,numbers.txt}`; the runner is `.scratch/s0/probe.sh`.
 
 Run 2026-12-04 21:25–21:40 UTC on this VM (4 CPUs, 15 GB RAM, 199 GB free at the start).
@@ -118,7 +118,7 @@ The measurement was superseded by the decision, in three steps:
 2. Then the author declined the TauCeti dependency altogether, so the reason for that move
    disappeared, and the pin is to return to `v4.37.0-rc2` / `0c200c9b` — where Davenport was
    written and which is the newer release candidate. That repin is queued behind two in-house
-   runs; the tree is still at rc1 (plan.md §5a).
+   runs; the tree is still at rc1.
 3. So nothing here is a live recommendation. It is the record of a road measured and not taken,
    and it stays useful for two things: the per-module cost of a Lean toolchain swap on this VM
    (10 s download, 3.4 GB, 51 s for Mathlib's cache, ~0.5 s per module of a foreign cone), and
@@ -128,5 +128,5 @@ The measurement was superseded by the decision, in three steps:
 Consequence worth keeping in view: with no dependency, **Minkowski's second theorem and
 Cassels' Lemma 8 were ours to prove**. Both now are — Minkowski's second theorem with the sharp
 constant, in `Section2/MinkowskiSharp.lean`, by the *folding* argument read off TauCeti's
-`MinkowskiSecond.lean` and re-formalised here (plan.md §5p) — and §2 states them as explicit
+`MinkowskiSecond.lean` and re-formalised here — and §2 states them as explicit
 hypotheses (`hMin`, `hCassels`) rather than silently importing them.

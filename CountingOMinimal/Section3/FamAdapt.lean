@@ -3,7 +3,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # Family-adapted cell decomposition from piecewise continuity, chart-free
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1; see `docs/plan.md` §5o.
+Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
 -/
 import CountingOMinimal.Section3.Capstone
 import CountingOMinimal.Section3.OCHpc

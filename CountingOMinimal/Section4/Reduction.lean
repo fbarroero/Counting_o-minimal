@@ -17,8 +17,8 @@ Who discharges `h313`:
 
 * `lemma_4_1_of_theorem_3_6` (`Section3/Corollary313.lean`) from Theorem 3.6;
 * `lemma_4_1_unconditional` (`Section3/CR/Main.lean`) from the §3 closure;
-* `lemma_4_1_of_section3` below, from the `sorry`-ed `corollary_3_13` of the statement layer —
-  the paper-literal branch, and the only one whose axiom print is not clean.
+* `lemma_4_1_of_section3` (`Section4/PaperRoute.lean`), from the statement layer's
+  `corollary_3_13` — the paper-literal branch.
 
 `Section4/Uniform.lean` proves the same lemma by an independent route that uses no cell
 decomposition at all; `Section4.lean` holds the paper-literal statement
@@ -35,7 +35,7 @@ decomposition at all; `Section4.lean` holds the paper-literal statement
   `Ψ` to line sections;
 * `lineFam` and the algebraic sets `bigSet`, `castSet`, `projSet`, `swapSet` that express a line
   section as a fibre of a definable family;
-* `lemma_4_1_proof` and `lemma_4_1_of_section3` at the end.
+* `lemma_4_1_proof` at the end.
 -/
 
 import CountingOMinimal.Section3Defs

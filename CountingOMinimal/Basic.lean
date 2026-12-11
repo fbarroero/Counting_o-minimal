@@ -7,17 +7,17 @@ Structures*, IMRN 2014.
 This file is the single definition layer of the formalization.  Every definition below is the
 paper's, with the paper's numbering in the docstring.  Nothing here is proved: the paper's
 numbered theorems live in the sibling files `Section2.lean`, ..., `Section7.lean` and
-`Theorem13.lean`, as `theorem ... := by sorry` unless the file's own docstring says otherwise
-(the proved ones are `Section2.lean` and `Section4.lean`; the status table is in `README.md`).
+`Theorem13.lean`, each of which imports its proofs; Theorem 3.10 and Corollary 3.11
+(Pila--Wilkie), the two items left `sorry`, are in `PilaWilkie.lean`.  The status table is in
+`README.md`.
 
 ## Layout
 
 The directory mirrors the paper.  `SectionN.lean` holds §N's paper-literal statements and
 `SectionN/` holds their proofs; `Davenport/` is Theorem 1.1, which the rest only uses and which
-depends on nothing here.  `Section2.lean` is the one statement file that imports its own proofs
-(§2's statements are proved in place, and their objects had to be split off into
-`Section2Defs.lean` to keep the imports acyclic); `Section4.lean` imports `Section3/CR/Main.lean`
-for the same reason.  Everything is compiled by `lake build`.
+depends on nothing here.  The statement files import their own proofs; the objects those proofs
+need were split off into `Section2Defs.lean` and `Section3Defs.lean` to keep the imports acyclic.
+Everything is compiled by `lake build`.
 
 
 ## Contents
@@ -49,8 +49,9 @@ for the same reason.  Everything is compiled by `lake build`.
   `x` the last `n`; `fst`/`snd` recover them.  This matches the paper's `(T, x)` and the
   convention of Definition 3.3, where a cell in `ℝⁿ⁺¹` projects onto a cell in `ℝⁿ` along the
   *first* `n` coordinates, the last coordinate being the value of the defining function.
-* Constants are never normalised away silently.  `hconst` records the (unknown) ratio
-  between Mathlib's `μHE[n]` and Lebesgue measure; see `hconst` below.
+* Constants are never normalised away silently.  `hconst` records the ratio between the
+  Euclidean `μHE[n]` and Lebesgue measure; it is defined here without assuming its value, and
+  `hconst_eq_one` (`Section5/MeasureNormalization.lean`) proves it is `1`.
 -/
 import Mathlib
 import CountingOMinimal.Davenport.Defs
@@ -438,7 +439,7 @@ def endGraph (n : ℕ) : Set (Space (n * n + (n + n))) :=
 -- DEFECT REPAIRED: this was defined with `sSup`, but the defining set `{c | ∀ x, |φ x| ≤ c |x|}`
 -- is upward closed (`c` in it implies `c + 1` in it), hence unbounded above, and `Real.sSup` of
 -- an unbounded set is `0`.  So the old definition was identically zero and made Lemma 5.1 false
--- (machine-checked refutation: `.ultramath/smxg9uxjw/m3/Lemma51.lean`, swarm `smxg9uxjw` m3).
+-- (the refutation was machine-checked during development).
 -- The operator norm is the *infimum* of that set, which is what the `sInf` below computes; the
 -- set is nonempty and bounded below because `φ` is a continuous linear map on a finite-dimensional
 -- space (`eucOpNorm_eq_opNorm` in `Section5/LinearImageBound.lean`).
@@ -475,13 +476,13 @@ def H (n j : ℕ) : Measure (Space n) :=
     WithLp.ofLp
 
 -- MERGE: interface (`hconst` is invented: the paper identifies `Hⁿ` with `Vol` on `ℝⁿ` and
--- `H^j` with `Vol^j` on a `j`-plane; Mathlib does not prove that its `μHE[n]` is normalised
--- that way, so the ratio is carried here explicitly, measured on the Euclidean unit ball.)
+-- `H^j` with `Vol^j` on a `j`-plane; the ratio is defined here, measured on the Euclidean unit
+-- ball, without assuming its value.)
 /-- The normalisation constant between the paper's Euclidean `n`-dimensional Hausdorff measure
 and Lebesgue measure on `ℝⁿ`: `H n n = hconst n • volume`.  The paper writes `Hⁿ = Vol` on `ℝⁿ`
-(and `H^j = Vol^j` on a `j`-plane); Mathlib's `μHE[n]` is *some* additive Haar measure, whose
-normalisation is not a proved value, so the constant is carried explicitly here and no
-statement in this development identifies `H^j` with `Vol^j` without it. -/
+(and `H^j = Vol^j` on a `j`-plane).  The definition does not presuppose the value;
+`hconst_eq_one` (`Section5/MeasureNormalization.lean`) proves `hconst n = 1`, since Mathlib's
+`euclideanHausdorffMeasure` is normalised to agree with `volume`. -/
 def hconst (n : ℕ) : ℝ :=
   (H n n {x : Space n | eucNorm x ≤ 1}).toReal / (volume {x : Space n | eucNorm x ≤ 1}).toReal
 
@@ -514,7 +515,7 @@ redundant.  `IsHJRctifiable` above is the paper's paraphrase, which drops it; wi
 half of Theorem 5.7 is false: for a Vitali set `V ⊆ ℝ`, the diagonal `{(t,t) : t ∈ V}` is
 `1`-rectifiable, has `H^1 > 0`, and both coordinate multiplicity integrals vanish, because Lean's
 `∫⁻` of a non-measurable function is its *inner* integral.  This is the notion the paper's
-Theorem 5.7 has to use; see `docs/plan.md` §5ag. -/
+Theorem 5.7 has to use. -/
 def IsHJRctifiableMeas {n : ℕ} (A : Set (Space n)) (j : ℕ) : Prop :=
   HausdorffMeasurable j A ∧ IsHJRctifiable A j
 

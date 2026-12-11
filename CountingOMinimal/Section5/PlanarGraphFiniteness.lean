@@ -3,7 +3,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # §5: H²-finiteness of a definable graph over a planar 2-cell — surfaces in ℝ³
 
-Paper context: §5, Proposition 5.6, and the `d = 2` finiteness plan (`docs/plan.md` §5w).  This file
+Paper context: §5, Proposition 5.6, and the `d = 2` finiteness plan.  This file
 proves the planar case of `H²`-finiteness **unconditionally**:
 
 * `PlanarBoundedGraphCellTwoExactMeasureFinite S` — for a cell `B ⊆ Space 2` of index 2, a

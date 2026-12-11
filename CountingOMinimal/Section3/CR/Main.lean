@@ -3,7 +3,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # Lemma 4: the strong induction, and Lemma 4.1 with no hypotheses
 
-Part of the cell-preservation / `CellRefine` chain of `docs/plan.md` §5o-octies;
+Part of the cell-preservation / `CellRefine` chain;
 swarm `smxdhmcy3` member `m4` (lemmas 2 and 3).
 -/
 import CountingOMinimal.Section3.Regress2

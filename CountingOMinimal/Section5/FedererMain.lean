@@ -11,7 +11,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 with the explicit constant `9`, uniform in `j` and `n`.  This is the upper half of Theorem 5.7
 (Federer 3.2.27) in the form the paper uses, with Federer's measurability hypothesis restored
-(without it the statement is false — `Section5/FedererCrofton.lean`, `docs/plan.md` §5ag).  The
+(without it the statement is false — `Section5/FedererCrofton.lean`).  The
 sharper constant `1` is not proved.
 
 The chain: a globally Lipschitz Euclidean chart satisfies the constant-`9` bound on every measurable

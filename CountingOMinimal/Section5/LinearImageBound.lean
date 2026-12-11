@@ -12,8 +12,8 @@ import CountingOMinimal.Basic
 `Q p = {c : ℝ | ∀ x, eucNorm (endApply p x) ≤ c * eucNorm x}`, i.e. the paper's `‖φ‖_op` for the
 Euclidean norm.  It was defined with `sSup` until 2026-12-09; that set is upward closed, hence
 unbounded above, so `Real.sSup` of it was `0`, `eucOpNorm` was identically zero, and Lemma 5.1 was
-**false** — machine-checked refutation in `.ultramath/smxg9uxjw/m3/Lemma51.lean` (swarm
-`smxg9uxjw` m3), recorded in `docs/plan.md` §5ap.  The `sInf` is the operator norm, as this file
+**false** — the refutation was machine-checked during development (see also
+`docs/paper-errata.md`).  The `sInf` is the operator norm, as this file
 shows.
 
 Everything here assumes `0 < n`, which is exactly the case Lemma 5.1 uses (`1 ≤ j ≤ n`); in
