@@ -3,7 +3,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # `Space 0` has no cells: the level-0 instances of the §3 interface are false
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
+Ported from `tonysf/lean-OMIN` at v4.30.0-rc1, which carries no licence: see `NOTICE`.
 -/
 import CountingOMinimal.Section3.Capstone
 import CountingOMinimal.Section3.OCHpc

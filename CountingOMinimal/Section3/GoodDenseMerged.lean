@@ -24,7 +24,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # Geometry of boxes and slabs on `Space n`: the coordinate ball, openness, nesting
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
+Ported from `tonysf/lean-OMIN` at v4.30.0-rc1, which carries no licence: see `NOTICE`.
 -/
 /-
 # Geometry and the normal-point predicate at general base dimension
@@ -122,7 +122,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # Normal points of a definable set, first-order at general base dimension
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
+Ported from `tonysf/lean-OMIN` at v4.30.0-rc1, which carries no licence: see `NOTICE`.
 -/
 
 open Set Function
@@ -340,7 +340,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # Normal points from a continuous gap: the last step of the density argument
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
+Ported from `tonysf/lean-OMIN` at v4.30.0-rc1, which carries no licence: see `NOTICE`.
 -/
 
 open Set Function
@@ -478,7 +478,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # Definability of the normal-point predicate at general base dimension
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
+Ported from `tonysf/lean-OMIN` at v4.30.0-rc1, which carries no licence: see `NOTICE`.
 -/
 
 open Set Function
@@ -1436,7 +1436,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # The non-normal-height function and the bad locus at general base dimension
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
+Ported from `tonysf/lean-OMIN` at v4.30.0-rc1, which carries no licence: see `NOTICE`.
 -/
 
 open Set Function
@@ -1648,7 +1648,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # Interior of the bad locus and the least non-normal height
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
+Ported from `tonysf/lean-OMIN` at v4.30.0-rc1, which carries no licence: see `NOTICE`.
 -/
 
 open Set Function
@@ -1769,7 +1769,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # `beta` and the good-height set: the assembly of the density argument
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
+Ported from `tonysf/lean-OMIN` at v4.30.0-rc1, which carries no licence: see `NOTICE`.
 -/
 
 open Set Function
@@ -1852,7 +1852,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # The indicator of the bad locus, and its definability
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
+Ported from `tonysf/lean-OMIN` at v4.30.0-rc1, which carries no licence: see `NOTICE`.
 -/
 
 open Set Function
@@ -1992,7 +1992,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # The good-height density theorem at general base dimension, assembled
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
+Ported from `tonysf/lean-OMIN` at v4.30.0-rc1, which carries no licence: see `NOTICE`.
 -/
 
 open Set Function
@@ -2108,7 +2108,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # The good locus is dense at every base dimension: `dense_goodFiberLocus`
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
+Ported from `tonysf/lean-OMIN` at v4.30.0-rc1, which carries no licence: see `NOTICE`.
 -/
 
 open Set Function

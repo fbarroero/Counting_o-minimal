@@ -3,7 +3,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # Level-2 regression for the §3 steps, and the normality-to-local-constancy bridge
 
-Member of swarm `smxdajm59`, ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
+Member of swarm `smxdajm59`, ported from `tonysf/lean-OMIN` at v4.30.0-rc1, which carries no licence: see `NOTICE`.
 -/
 import CountingOMinimal.Section3.Capstone
 import CountingOMinimal.Section3.BaseCase36
