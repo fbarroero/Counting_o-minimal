@@ -75,13 +75,19 @@ They were re-checked with `#print axioms` at this commit, together with
 1. **Pila–Wilkie** (`theorem_3_10`, `corollary_3_11`) — not formalized and not assumed anywhere.
    These are the paper's only unformalized arguments: §3's reparameterization is replaced, not
    reproduced, everywhere it is used.
-2. **The licensing of `CountingOMinimal/TarskiSeidenberg/`** — the Tarski–Seidenberg port that the
-   semialgebraic `theorem_1_3` rests on. It comes from the public repository
-   `github.com/jbaelaw/tarski-seidenberg-lean-20261011`, which carries **no `LICENSE` file**. The
-   repository's own licence is now settled (Apache 2.0, © 2026 Fabrizio Barroero), but that licence
-   cannot cover this port; see `NOTICE`. Before publishing, either obtain the upstream author's
-   permission or replace the port by an independent proof (about 2800 lines of Lean — the
-   Cohen–Hörmander argument). Nothing else in the tree is third-party code.
+2. **The licensing of two ports** — see `NOTICE`. The repository's own licence is settled
+   (Apache 2.0, © 2026 Fabrizio Barroero), but it cannot cover code ported from repositories that
+   carry **no `LICENSE` file**, and there are two:
+   * `CountingOMinimal/TarskiSeidenberg/`, from `github.com/jbaelaw/tarski-seidenberg-lean-20261011`,
+     which the semialgebraic `theorem_1_3` rests on. Replacing it means an independent proof of
+     about 2800 lines of Lean (the Cohen–Hörmander argument).
+   * Parts of §3's cell decomposition (ten `Section3/` files declared as ports, nine more that follow
+     its arguments; the list is in `NOTICE`), from `github.com/tonysf/lean-OMIN`, which both forms
+     of Theorem 1.3 rest on. Their headers used to say "Apache 2.0"; lean-OMIN has never had a
+     licence file.
+
+   Before publishing, either obtain the upstream authors' permission or replace the ported code by
+   independent proofs. Nothing else in the tree is third-party code.
 
 One refactor is deliberately not done: §2's chain still takes Proposition 6.1's estimate
 `V'_j(D) ≤ B · V_j(D)` as an explicit hypothesis `L61` (`Section2/Chain.lean`), as the paper
@@ -192,9 +198,15 @@ the import cone of the root module `CountingOMinimal`.
 **Apache License 2.0, © 2026 Fabrizio Barroero** — the full text is in [LICENSE](LICENSE), and the
 source files carry `Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license`.
 
-One exception, recorded in [NOTICE](NOTICE): `CountingOMinimal/TarskiSeidenberg/` is a port of
-`github.com/jbaelaw/tarski-seidenberg-lean-20261011`, which carries **no licence file** and so
-grants no right to redistribute. Those files are present only because the semialgebraic
-`theorem_1_3` uses them (`CountingOMinimal/TarskiSeidenberg/Bridge.lean`), and they are **not**
-covered by the Apache 2.0 licence above: before publishing, that material needs either the
-upstream author's permission or an independent proof of the same lemma.
+Two exceptions, recorded in [NOTICE](NOTICE), both ports of repositories that carry **no licence
+file** and so grant no right to redistribute; the ported material is **not** covered by the Apache
+2.0 licence above:
+
+* `CountingOMinimal/TarskiSeidenberg/`, a port of
+  `github.com/jbaelaw/tarski-seidenberg-lean-20261011`, used by the semialgebraic `theorem_1_3`
+  (`CountingOMinimal/TarskiSeidenberg/Bridge.lean`);
+* parts of `CountingOMinimal/Section3/` (the files are listed in `NOTICE`), ported from
+  `github.com/tonysf/lean-OMIN` and used by both forms of Theorem 1.3.
+
+Before publishing, that material needs either the upstream authors' permission or independent
+proofs.
