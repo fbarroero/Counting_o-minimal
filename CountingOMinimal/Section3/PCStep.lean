@@ -5,7 +5,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 Member `m2` of swarm `smxdajm59`, direction `d7`.  `CellRefine` holds for every cell of
 index at most one at every dimension; the `ivl` constructor over a base of index `>= 1` is
-where the chart-free argument stops (see `docs/plan.md` §5o-quinquies).
+where the chart-free argument stops.
 -/
 import CountingOMinimal.Section3.CellDecomp3
 import CountingOMinimal.Section3.ChartFree

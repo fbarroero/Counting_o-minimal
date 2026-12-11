@@ -3,7 +3,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # §5: a large partial does *not* give injectivity of the corresponding projection
 
-Paper context: §5, Proposition 5.6, and the `d = 2` finiteness plan (`docs/plan.md` §5w).
+Paper context: §5, Proposition 5.6, and the `d = 2` finiteness plan.
 
 A machine-checked obstruction to the naive route: on the open bounded rectangle `(-2,2) × (-1,1)`,
 the polynomial `p ↦ p₀³ - 3p₀` is `C¹` with bounded image, its first partial equals `6` at

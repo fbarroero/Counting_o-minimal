@@ -1,6 +1,6 @@
 # Minkowski's second theorem in this repository
 
-Companion to [plan.md](plan.md) and to `CountingOMinimal/Section2/`. This file has been a target,
+Companion to `CountingOMinimal/Section2/`. This file has been a target,
 then a blueprint, then a record of a port; it is now the account of the theorem as it stands, with
 both bounds, after the 2026-12-07 consolidation.
 

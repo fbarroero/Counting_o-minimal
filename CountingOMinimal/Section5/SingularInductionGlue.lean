@@ -4,7 +4,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 # §5: the measure-theoretic glue for the singular-locus step of the general induction
 
 Paper: Barroero–Widmer, IMRN 2014, §5, Proposition 5.6.  The induction
-(`docs/plan.md`, run `smxg5ig3i`) is: a `C¹` definable image of a full-index `d`-cell splits into the
+(run `smxg5ig3i`) is: a `C¹` definable image of a full-index `d`-cell splits into the
 maximal-rank locus (finite-sheeted charts, no induction) and the rank-`< d` locus, whose image must be
 `H^d`-null given the statement at all lower dimensions.  This file proves the *glue* of the second
 half, so that only a rank parametrisation is left to supply.

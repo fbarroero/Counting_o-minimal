@@ -13,8 +13,8 @@ Equation (5.2) is the multiplicity step of the paper's proof of Lemma 5.8:
 * `eq_5_2_proved` — **(5.2) verbatim, every `m, n, j`**, with a natural-number constant: proves the
   parametrised uniform bound on the component multiplicity (`Corollary 3.13`,
   `hasUniformFiniteness`), derives the a.e. equality of the actual multiplicity with the component
-  multiplicity from the unconditional cell rectification, and integrates.  This is the statement
-  `Section5Area.lean`'s `eq_5_2` records as a `sorry`.
+  multiplicity from the unconditional cell rectification, and integrates.  This is the proof of
+  `Section5Area.lean`'s `eq_5_2`.
 * `lemma_5_8_of_pointCrofton` — **Lemma 5.8 from the point-Crofton inequality**
   `H^j(A) ≤ ∑_I fiberIntegral I A` on each fibre: (5.2) supplies both the projected volumes and the
   family-independent constants.
@@ -23,7 +23,7 @@ Equation (5.2) is the multiplicity step of the paper's proof of Lemma 5.8:
   literal form it is FALSE** — `IsHJRctifiable` does not require `A` to be measurable, and `∫⁻` of a
   non-measurable function is its inner integral; the Vitali-set diagonal refutes it.  The repaired
   forms (`PointCroftonUpperENNConst`, `MeasurableRectifiablePointCroftonUpperENNConst`) and the
-  refutation are in `Section5/FedererCrofton.lean` and plan §5ag.  The reductions below are valid as
+  refutation are in `Section5/FedererCrofton.lean`.  The reductions below are valid as
   reductions; only the hypothesis they name needs the measurability repair;
 * `lemma_5_8_of_rectifiablePointCroftonUpper` — Lemma 5.8 in proper codimension from that upper half
   plus rectifiability of the fibres (Proposition 5.6 at `d ≤ j`).

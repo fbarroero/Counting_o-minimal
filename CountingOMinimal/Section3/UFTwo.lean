@@ -3,7 +3,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # Uniform finiteness at base dimension 2, unconditionally
 
-Member of swarm `smxdajm59`; see `docs/plan.md` §5o-bis, §5o-ter.
+Member of swarm `smxdajm59`.
 -/
 import CountingOMinimal.Section3.Regress2
 import CountingOMinimal.Section3.OCStep

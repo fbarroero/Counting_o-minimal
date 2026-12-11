@@ -81,9 +81,7 @@ inductive IsDecomposition (S : OMinStructure) : (n : ℕ) → Finset (Set (Space
 def Partitions {n : ℕ} (D : Finset (Set (Space n))) (A : Set (Space n)) : Prop :=
   ∀ C ∈ D, C ⊆ A ∨ Disjoint C A
 
--- MERGE: interface (the paper's "partitioned into cells" of Corollary 3.13; the same definition,
--- under the same name, as the referee's proposal in `.ultramath/smx9inx6d/m4/SPEC.md`, so that
--- the two merge cleanly).
+-- MERGE: interface (the paper's "partitioned into cells" of Corollary 3.13).
 
 /-- `D` is a finite partition of `T`: pairwise disjoint members, all of them inside `T`, covering
 `T`.  This is the paper's "`T` can be partitioned into at most `|D|` cells" of Corollary 3.13,

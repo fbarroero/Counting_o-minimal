@@ -16,9 +16,10 @@ orthogonal projections onto the `j`-dimensional coordinate subspaces.
 
 ## Status
 
-`lake build` is green at commit `2207831`: 18 907 jobs, 275 `.lean` files, about 133 000 lines,
-almost all of the jobs Mathlib. The documentation commits after it change no code — this file and
-`docs/` — so that measurement still stands for the tree.
+`lake build` is green, measured 2026-12-11 on the tree after `fc42869`: 18 935 jobs, 289 `.lean`
+files under `CountingOMinimal/` plus the root module, about 135 600 lines, almost all of the jobs
+Mathlib. `lake build CountingOMinimal` (the root module's import cone, 209 of the 289 modules) is
+the same 18 935 jobs, since the statement files import all of Mathlib.
 
 **Theorem 1.3 is proved.** `theorem_1_3_unconditional` (`CountingOMinimal/Theorem13.lean`) is the
 paper's theorem for a definable family in an arbitrary o-minimal structure, with no hypothesis
@@ -31,8 +32,11 @@ o-minimality in dimension one. Pila–Wilkie is nowhere on the critical path: §
 §5 and §6 are proved without it, and §7's two steps are in `CountingOMinimal/Section7/`.
 
 **Two declarations in the tree are still `sorry`ed, and neither is used by Theorem 1.3**:
-Pila–Wilkie's `theorem_3_10` and `corollary_3_11` (deliberately not formalized). Every other paper
-item is proved, including Theorem 5.7 and the semialgebraic `theorem_1_3`.
+Pila–Wilkie's `theorem_3_10` and `corollary_3_11` (deliberately not formalized), which sit alone in
+`CountingOMinimal/PilaWilkie.lean`. Every other paper item is proved, including Theorem 5.7 and the
+semialgebraic `theorem_1_3`, and **`import CountingOMinimal` gives all of them**: the root module
+imports every statement file except `PilaWilkie.lean`, and nothing `sorry`-ed is in its import
+cone.
 
 | paper item | state |
 |---|---|
@@ -45,7 +49,7 @@ item is proved, including Theorem 5.7 and the semialgebraic `theorem_1_3`.
 | §2's error term, one constant uniform in `Λ` | **proved** (`section2_mainSum_bound_unconditional`, `Section2/Chain.lean`) |
 | Lemmas 3.1, 3.4, 3.8 (i)–(iv), 3.15; Proposition 3.12 (both clauses); Proposition 3.14 (both clauses) | **proved**, `Section3/`. Lemma 3.8 (iv) is proved in its corrected form (`0 < n`, `0 < k`) from `DimImageLowerBoundPos`; Proposition 3.12's decomposition clause from `cutIsPartition` and `cellPartitionIsCut` |
 | uniform finiteness of finite fibres over a 1-dimensional base | **proved**, three independent proofs (`Section3/UniformFiniteness.lean`, `Section3/WindowLocus.lean`) |
-| Theorem 3.6 (cell decomposition) | **proved in every dimension, in both forms**: the adapted `IsCellPartitionAdapted` form the rest of the tree consumes (`theorem36Hypothesis_unconditional`, `Section3/CR/Main.lean`) and the paper-literal inductive `IsDecomposition` form (`Section3/LiteralDecomposition.lean`), with a second, independent proof kept as evidence under `.ultramath/` |
+| Theorem 3.6 (cell decomposition) | **proved in every dimension, in both forms**: the adapted `IsCellPartitionAdapted` form the rest of the tree consumes (`theorem36Hypothesis_unconditional`, `Section3/CR/Main.lean`) and the paper-literal inductive `IsDecomposition` form (`Section3/LiteralDecomposition.lean`), |
 | Corollary 3.13 | **proved**, both clauses, with Theorem 3.6 as its only input |
 | Lemma 4.1 | **proved** unconditionally (`lemma_4_1_unconditional`, `Section3/CR/Main.lean`); the paper's own route is `Section4/PaperRoute.lean` |
 | Lemma 5.1 (Hausdorff measure under endomorphisms, projections, `O_n(ℝ)`) | **proved** (`Section5/Lemma51.lean`) — after repairing `eucOpNorm`, which was identically zero; see below |
@@ -57,7 +61,7 @@ item is proved, including Theorem 5.7 and the semialgebraic `theorem_1_3`.
 | §6: Lemma 6.2 and Proposition 6.1 | **proved** (`Section6/Unconditional.lean`), with no `sorry` left in `Section6.lean`. Lemma 6.2 carries `BoundedFibers Z`, the paper's own hypothesis in force at that point — without it the statement is false for the paper's construction (`Section6/Counterexample.lean`) |
 | §7: the closed-fibre case and the reduction | **proved** (`Section7/ClosedFibres.lean`, `Section7/Reduction.lean`), over an arbitrary `OMinStructure` |
 | **Theorem 1.3** | **proved** unconditionally as `theorem_1_3_unconditional`, and **proved in its purely semialgebraic form** as `theorem_1_3`, from the concrete o-minimal structure `semialgebraicStructure` (Tarski–Seidenberg) |
-| Theorem 3.10, Corollary 3.11 (Pila–Wilkie) | open, deliberately not formalized, and cited by nothing |
+| Theorem 3.10, Corollary 3.11 (Pila–Wilkie) | open, deliberately not formalized, and cited by nothing; stated in `PilaWilkie.lean` |
 
 Every declaration marked proved above prints exactly `[propext, Classical.choice, Quot.sound]`.
 They were re-checked with `#print axioms` at this commit, together with
@@ -92,10 +96,10 @@ definitions (`Space`, `OMinStructure`, `IsCell`, `dim`, `IsParameterization`, �
 `Section7.lean` and `Theorem13.lean` hold the paper's items, whose docstrings open with the paper's
 numbering.
 
-Most of the statement files now import their own proofs, so they are not `sorry`-ed shells:
-`Section2.lean`, `Section4.lean`, `Section5Sets.lean`, `Section5Area.lean`, `Section6.lean`,
-`Section7.lean` and `Theorem13.lean` are proved outright except for the three items listed above. Two
-splits made that possible: `Section2Defs.lean` and `Section3Defs.lean` hold the definitions the
+Every statement file imports its own proofs, so none is a `sorry`-ed shell: `Section2.lean` …
+`Section7.lean` (with §5 split into `Section5Sets.lean` and `Section5Area.lean`) and
+`Theorem13.lean` are proved outright. The two Pila–Wilkie items are the exception, and live in
+`PilaWilkie.lean` so that `Section3.lean` stays `sorry`-free. Two splits made that possible: `Section2Defs.lean` and `Section3Defs.lean` hold the definitions the
 proofs need, so a proof file no longer has to import the statement file that imports it.
 
 The statements were audited line by line against the paper. **Four of them were false as our
@@ -109,37 +113,41 @@ identically `0`, which made Lemma 5.1 false; it is now the `sInf`, i.e. the oper
 All of this, paper error versus our error, is written up in
 [docs/paper-errata.md](docs/paper-errata.md).
 
-The statement files are not imported by the root module, so `sorryAx` never enters the import cone
-of `CountingOMinimal`.
+The root module `CountingOMinimal` imports every statement file except `PilaWilkie.lean`, so
+`import CountingOMinimal` gives Theorem 1.3 and every proved paper item, and `sorryAx` never enters
+its import cone.
 
 ## Layout
 
-    CountingOMinimal.lean      the root module: Davenport's theorem only
+    CountingOMinimal.lean      the root module: every proved paper item, Theorem 1.3 included
     CountingOMinimal/
       Basic.lean               the definition layer (Definition 1.2 and every shared object)
       Section2Defs.lean  Section3Defs.lean   the objects the §2 and §3 statements need
       SectionN.lean            §N's statements, with their proofs imported
       Theorem13.lean           Theorem 1.3, every form
+      PilaWilkie.lean          Theorem 3.10, Corollary 3.11: stated, `sorry`, cited by nothing
       Davenport/                5 files,   ~1 000 lines   Theorem 1.1
-      Section2/                24 files,  ~10 300 lines   sublattices, Lemma 2.4, Cassels,
+      Section2/                22 files,   ~9 900 lines   sublattices, Lemma 2.4, Cassels,
                                                           Minkowski II (both bounds, arbitrary
                                                           convex body), the chain
-      Section3/                91 files,  ~56 900 lines   cells, monotonicity, cell
+      Section3/                91 files,  ~56 000 lines   cells, monotonicity, cell
                                                           decomposition, uniform finiteness
-      Section4/                 3 files,   ~1 300 lines   Lemma 4.1: the paper's route and a
+      Section4/                 3 files,   ~1 200 lines   Lemma 4.1: the paper's route and a
                                                           cell-free route
-      Section5/               113 files,  ~55 100 lines   Hausdorff measure and dimension,
+      Section5/               113 files,  ~54 900 lines   Hausdorff measure and dimension,
                                                           rectifiability, Crofton, Federer
       Section6/                27 files,   ~6 000 lines   Lemma 6.2, Proposition 6.1,
                                                           counterexamples
       Section7/                 2 files,     ~330 lines   the closed-fibre case, the reduction
-      Theorem13/                1 file,       ~94 lines   the semialgebraic reduction
-    docs/                      plan.md, paper-errata.md, ingredients.md, minkowski-blueprint.md,
-                               pin-probe.md
+      Theorem13/                2 files,     ~470 lines   the semialgebraic reduction and the
+                                                          semialgebraic o-minimal structure
+      TarskiSeidenberg/        11 files,   ~3 100 lines   Tarski–Seidenberg (third-party port,
+                                                          see NOTICE)
+    docs/                      paper-errata.md, minkowski-blueprint.md, pin-probe.md
 
 Many `Section3/` and all `Section5/` files are proofs of one named residual or obstructions to a
 route that did not work. A directory's size is therefore not a measure of what remains: the honest
-ledger is the three `sorry`s above.
+ledger is the two `sorry`s above.
 
 ## Toolchain
 
@@ -153,7 +161,7 @@ Lean and Mathlib `v4.37.0-rc2`, pinned in `lean-toolchain`, `lakefile.toml` and
 
 One library, with one glob (`CountingOMinimal.*` in `lakefile.toml`), so `lake build` compiles
 every module under `CountingOMinimal/` and no module can rot outside the build graph; of the
-18 889 jobs almost all are Mathlib. There is no CI — the workflow files were removed on purpose —
+18 935 jobs almost all are Mathlib. There is no CI — the workflow files were removed on purpose —
 so the axiom audits and the build are run locally.
 
 The pinned toolchain has to be the one on `PATH` (`lake --version` says `4.37.0-rc2`); with `elan`
@@ -164,13 +172,8 @@ artefacts. A single file can be checked without a full build, from the repositor
 
 ## Documentation
 
-* [docs/plan.md](docs/plan.md) — the running record: what is proved, what is open, why, the
-  formulations that turned out to be false on the way, and the swarms that produced the work. §1 is
-  kept current; §2 onwards is the dated log, newest last.
 * [docs/paper-errata.md](docs/paper-errata.md) — every mistake found, separated into errors in the
   paper, proof-level findings, typos, and defects of our own statement layer.
-* [docs/ingredients.md](docs/ingredients.md) — item-by-item status against the paper, with the
-  external Lean libraries that were read, what they offered, and why none is a dependency.
 * [docs/minkowski-blueprint.md](docs/minkowski-blueprint.md) — Minkowski's second theorem: both
   bounds, the two architectures tried, and why the crude one could never be sharpened.
 * [docs/pin-probe.md](docs/pin-probe.md) — the measurement behind the toolchain pin.

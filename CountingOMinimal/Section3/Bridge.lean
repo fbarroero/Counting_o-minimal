@@ -37,8 +37,8 @@ failure is peculiar to `n ≥ 2`.
 
 ## 3. The §3 statement layer, closed where the proof layer already has the result
 
-`CountingOMinimal/Section3.lean` is the paper's statement layer, every item `sorry`-ed;
-the proofs live in `CountingOMinimal/Section3/*` under `_proof` names.  The `stmt_*` items below
+`CountingOMinimal/Section3.lean` is the paper's statement layer (now proved, importing its
+proofs); the proofs live in `CountingOMinimal/Section3/*` under `_proof` names.  The `stmt_*` items below
 restate verbatim — same hypotheses, same conclusion — Lemma 3.1 (i)--(vi), the unnumbered display
 (3.1), Lemma 3.4, Lemma 3.8 (i)--(iii) and Lemma 3.15, and prove them from the proof layer, so the
 §3 items still open are exactly Theorem 3.6, Proposition 3.12, Corollary 3.13, Proposition 3.14,

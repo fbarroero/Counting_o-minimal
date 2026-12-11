@@ -24,7 +24,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # Geometry of boxes and slabs on `Space n`: the coordinate ball, openness, nesting
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1; see `docs/plan.md`.
+Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
 -/
 /-
 # Geometry and the normal-point predicate at general base dimension
@@ -122,7 +122,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # Normal points of a definable set, first-order at general base dimension
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1; see `docs/plan.md`.
+Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
 -/
 
 open Set Function
@@ -340,7 +340,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # Normal points from a continuous gap: the last step of the density argument
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1; see `docs/plan.md`.
+Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
 -/
 
 open Set Function
@@ -478,7 +478,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # Definability of the normal-point predicate at general base dimension
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1; see `docs/plan.md`.
+Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
 -/
 
 open Set Function
@@ -1436,7 +1436,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # The non-normal-height function and the bad locus at general base dimension
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1; see `docs/plan.md`.
+Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
 -/
 
 open Set Function
@@ -1648,7 +1648,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # Interior of the bad locus and the least non-normal height
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1; see `docs/plan.md`.
+Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
 -/
 
 open Set Function
@@ -1769,7 +1769,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # `beta` and the good-height set: the assembly of the density argument
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1; see `docs/plan.md`.
+Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
 -/
 
 open Set Function
@@ -1852,7 +1852,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # The indicator of the bad locus, and its definability
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1; see `docs/plan.md`.
+Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
 -/
 
 open Set Function
@@ -1992,7 +1992,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # The good-height density theorem at general base dimension, assembled
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1; see `docs/plan.md`.
+Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
 -/
 
 open Set Function
@@ -2108,7 +2108,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # The good locus is dense at every base dimension: `dense_goodFiberLocus`
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1; see `docs/plan.md`.
+Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
 -/
 
 open Set Function
@@ -2127,7 +2127,7 @@ variable {S : OMinStructure}
 
 Outside the bad locus the set of non-normal heights is empty, so `β = sInf ∅ = 0` there; hence
 the *unrestricted* graph of `β` is definable.  This is the hypothesis shape that
-`definableFiberNeighborsK` (member m5, `.ultramath/smxd8mulu/m5/FibreExtremaK.lean`) asks for. -/
+`definableFiberNeighborsK` (`Section3/FibreExtremaK.lean`) asks for. -/
 
 theorem beta_of_not_bad {A : Set (Space (m + 1))} {x : Space m} (hx : x ∉ badLocus A) :
     beta A x = 0 := by
@@ -2213,8 +2213,7 @@ theorem finite_vfibK {A : Set (Space (m + 1))} (hfin : ∀ y : Space m, (fiber A
 interface.
 
 The composite: `dense_normalHeight` (`Main.lean`, this directory) supplies the whole density
-argument with the fibre neighbours as hypotheses; `definableFiberNeighborsK` (member m5,
-`.ultramath/smxd8mulu/m5/FibreExtremaK.lean`, copied here as `FibreExtremaK.lean`) supplies the
+argument with the fibre neighbours as hypotheses; `definableFiberNeighborsK` (`Section3/FibreExtremaK.lean`) supplies the
 neighbours `lo`, `hi` and their gap property at general `m`. -/
 theorem dense_goodFiberLocus (S : OMinStructure) (m : ℕ)
     (hpc : OpenSubsetContinuityOC S m)

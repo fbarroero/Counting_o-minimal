@@ -5,7 +5,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 --
 -- `measurable_rectifiable_pointCroftonUpperENN_one`: for every measurable `(H^j,j)`-rectifiable
 -- `A ⊆ Space n`, `H n j A ≤ 1 * ∑_I ∫⁻ N(π_I | A)`, uniformly in `1 ≤ j ≤ n`.  The measurability
--- hypothesis is necessary (`Section5/FedererCrofton.lean`, `docs/plan.md` §5ag).
+-- hypothesis is necessary (`Section5/FedererCrofton.lean`).
 --
 -- Sharpness is possible because the argument never uses the `(1 ± δK)` factors of the antilipschitz
 -- area estimates: on a piece of the regular locus the derivative is injective everywhere, so the

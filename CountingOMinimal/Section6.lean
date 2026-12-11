@@ -21,11 +21,9 @@ the section states and uses: the orthogonal group `O_n(ℝ) ⊆ ℝ^{n²}` is se
 set `S = {(φ,T,y) : φ ∈ O_n(ℝ), y ∈ φ(Z_T)}` is definable. All four are stated below, with the
 paper's numbering opening each docstring. The two unnumbered facts are **proved**: they are
 `orthogonalGroup_isDefinable_proof` and `definableSet_6_2_proof` in
-`CountingOMinimal/Section3/Section6Definability.lean`, which this file imports (the statement file
-sits upstream of §6's own proofs, so it can only import the §3 proof module). The two numbered
-items below are still `by sorry`; their proofs are `Section6/Bounded.lean`'s
-`lemma_6_2_bounded` and `Section6/Proposition.lean`'s `proposition_6_1_of_dim_iso`, which are
-conditional on the two residuals of `Section6/Core.lean` and on §5's Lemmas 5.4 and 5.8.
+`CountingOMinimal/Section3/Section6Definability.lean`. The two numbered items are **proved**
+as well, from `Section6/Unconditional.lean`, which closes them from §5's Lemma 5.8
+(`GeneralCrofton.lemma_5_8_unconditional`).
 
 Everything here is stated against `CountingOMinimal/Basic.lean` (the single
 paper-literal interface): `Space n = Fin n → ℝ`, `pair T x = Fin.append T x`,
@@ -65,8 +63,9 @@ agree with Lebesgue measure on `ℝ^j`
 Lebesgue volume (`AffineSubspace.euclideanHausdorffMeasure_coe_image`). Hence `H n j` is the
 paper's `H^j`, and (6.3) is stated below with no factor at all.
 
-(Provable remark, on which nothing below depends: `hconst n = 1`, since `H n n` is `volume` on
-`Space n` by `EuclideanSpace.euclideanHausdorffMeasure_eq_volume`.)
+(Remark, on which nothing below depends: `hconst n = 1`, since `H n n` is `volume` on
+`Space n` by `EuclideanSpace.euclideanHausdorffMeasure_eq_volume`; this is `hconst_eq_one` in
+`Section5/MeasureNormalization.lean`.)
 
 ## What is proved, and where
 

@@ -20,21 +20,10 @@ Statement layer for §5 of
 
 namely Definition 5.5, the normalisation of the Hausdorff measure (p. 4948), Theorem 5.7
 ([14, 3.2.27 Theorem]), equation (5.2), and Lemma 5.8, with the notation (5.1) of the paper.
-There are no proofs: every paper statement is a `:= by sorry` declaration whose docstring starts
-with the paper's numbering.
+Every paper statement is a `theorem` whose docstring starts with the paper's numbering, and whose
+proof is imported from `CountingOMinimal/Section5/`.
 
-## The Hausdorff normalisation of §5
-
-The paper's `H^j` is Federer's `j`-dimensional Hausdorff measure, normalised so that it agrees
-with the `j`-dimensional Lebesgue measure on every `j`-dimensional plane (the paper quotes this
-at the top dimension, `Hⁿ = Vol` on `ℝⁿ`, on p. 4948, from [21, 2.8. Corollary]).  Mathlib's raw
-`MeasureTheory.Measure.hausdorffMeasure` is *unnormalised*; the normalisation is carried here by
-one explicit constant, `hconst`, defined at the head of the §5 part: the paper's `H^j` is
-`hconst j • μH[j]`.  Its value is never used, and every statement whose printed form uses
-`H^j = Vol^j` on a `j`-plane is marked as such and goes through `paperHausdorff`, so that no
-identification of `H^j` with a volume is made silently.
-
-## The Hausdorff normalisation, settled
+## The Hausdorff normalisation
 
 The paper's `H^j` is the `j`-dimensional Hausdorff measure for the **Euclidean** metric, normalised
 so that it agrees with `j`-dimensional Lebesgue measure on every `j`-plane. `Basic.lean`
@@ -42,7 +31,7 @@ defines `H n j` as `Measure.euclideanHausdorffMeasure j` on `EuclideanSpace ℝ 
 along `WithLp.ofLp`, which is exactly that: `euclideanHausdorffMeasure` is defined as
 `addHaarScalarFactor volume μH[j] • μH[j]`, the normalisation chosen for this purpose. So no
 correction constant is needed anywhere in this file, and the interface's `hconst` is the ratio to
-the *raw* `μH` — provably `1`.
+the *raw* `μH` — `1`, by `hconst_eq_one` (`Section5/MeasureNormalization.lean`).
 
 -/
 
@@ -69,8 +58,8 @@ paper's `H^j` *is* the `j`-dimensional Lebesgue measure, `H^j = Vol^j`.  Here
 measurable set is its volume.  (The same identity holds on every `j`-dimensional linear subspace;
 only the coordinate case is used in §§5–6.)
 
-This is the statement that calibrates `hconst`: it fails by the factor `hconst j` if
-`paperHausdorff` is replaced by `μH[j]`. -/
+This is the statement that calibrates the normalisation: it would fail by a dimensional
+constant if `H n j` were replaced by Mathlib's raw `μH[j]`. -/
 theorem H_coord_subspace {n : ℕ} (I : Finset (Fin n)) {s : Set (I → ℝ)}
     (hs : MeasurableSet s) :
     H n I.card {x : Space n | I.restrict x ∈ s ∧ ∀ i : Fin n, i ∉ I → x i = 0} =
@@ -93,7 +82,7 @@ where `a_I(A) = ∫ N(π_I|A, y) dL^j y` (`fiberIntegral`) and the sums run over
 `I ⊆ {1, …, n}` of cardinality `j`.
 
 Both sides are the paper's real-valued quantities: `H^j(A)` is finite under the hypothesis, so
-`Measure.real` of `paperHausdorff` is its value.  This is the statement in which the
+`Measure.real` of `H n j` is its value.  This is the statement in which the
 normalisation of the Hausdorff measure is load-bearing — it compares `H^j` with the `L^j`
 integrals `a_I(A)` — and the one in which the ambient metric must be the Euclidean one: see the
 counterexample in the module docstring.
@@ -114,7 +103,7 @@ constant `1` (`Federer.measurable_rectifiable_pointCroftonUpperENN_one`,
 `Section5/FedererSharp.lean`, with an independent proof with constant `9` in
 `Section5/FedererMain.lean`); the passage to the `ℝ`-valued form above needs `∑_I a_I(A) < ⊤`, which
 `Theorem57.lean` derives from the same chart-level bound that proves the lower half
-(`∑_I a_I(D_q) ≤ ∑_I H^j(D_q) = H^j(⋃_q D_q) < ⊤`).  See `docs/plan.md` §5av. -/
+(`∑_I a_I(D_q) ≤ ∑_I H^j(D_q) = H^j(⋃_q D_q) < ⊤`). -/
 theorem theorem_5_7 {n : ℕ} (j : ℕ) (hj : 1 ≤ j) (hjn : j ≤ n) {A : Set (Space n)}
     (hAmeas : MeasurableSet A) (hA : IsHJRctifiable A j) :
     Real.sqrt (∑ I ∈ Finset.powersetCard j (Finset.univ : Finset (Fin n)),

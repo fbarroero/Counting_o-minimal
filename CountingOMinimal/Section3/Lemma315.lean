@@ -9,8 +9,8 @@ Machine-checked proof of Lemma 3.15 of
   Int. Math. Res. Notices 2014 (18), 4932--4957,
 
 against the abstract interface `CountingOMinimal.OMinStructure` of
-`CountingOMinimal/Basic.lean`, in the exact shape of the `sorry`-ed item
-`CountingOMinimal.Statement.lemma_3_15` of `CountingOMinimal/Section3.lean`:
+`CountingOMinimal/Basic.lean`, in the exact shape of the statement-layer item
+`lemma_3_15` of `CountingOMinimal/Section3.lean`, which is proved from this file:
 
   if `Z ⊆ ℝ^{m+n}` is definable, then so are
   `intFamily Z = {(T,x) : x ∈ int(Z_T)}`,

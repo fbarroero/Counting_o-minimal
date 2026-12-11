@@ -3,8 +3,8 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # §3: a monotone cell decomposition — cells whose slices are order-connected, and separate monotonicity
 
-Paper context: §3 (Definition 3.3, Theorem 3.6), used in §5 for the finiteness of `H^d` (route (a) of
-`docs/plan.md`).
+Paper context: §3 (Definition 3.3, Theorem 3.6), used in §5 for the finiteness of `H^d` (the grid/slab
+route, `Section5/MonotoneGraphFiniteness.lean`).
 
 Two unconditional refinement theorems, in every dimension and with no hypotheses on the definable
 data:

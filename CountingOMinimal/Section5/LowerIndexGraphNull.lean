@@ -3,8 +3,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # §5: the graph over a cell of index ≤ 1 is H^j-null — the lower-index step of the d = 2 plan
 
-Paper context: §5, Proposition 5.6.  In the plan for `H²`-finiteness of a graph over a 2-cell
-(`docs/plan.md` §5w) the base is first `C¹`-refined into cells; the cells of index `≤ 1` contribute
+Paper context: §5, Proposition 5.6.  In the plan for `H²`-finiteness of a graph over a 2-cell, the base is first `C¹`-refined into cells; the cells of index `≤ 1` contribute
 nothing.  This file discharges that step in every dimension:
 
 * `measure_eq_zero_graph_cell_of_index_le_one` — if `C` is a cell of index `d ≤ 1` and `f` is

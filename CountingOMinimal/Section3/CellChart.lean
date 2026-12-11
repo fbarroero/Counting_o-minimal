@@ -7,7 +7,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 `IsCell.exists_cellChart` by induction on the constructors.  The chart is not yet known to be
 definable; the height-keeping variant and `BlockCalc.lean` are the route to that.
 
-Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1; see `docs/plan.md` §5o-octies.
+Ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
 -/
 import CountingOMinimal.Section3.ChartFree
 

@@ -3,7 +3,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # §5: Hausdorff-measure transport under coordinate permutations and reflections
 
-Paper context: §5, Proposition 5.6, and the `d = 2` finiteness plan (`docs/plan.md` §5w).  The
+Paper context: §5, Proposition 5.6, and the `d = 2` finiteness plan.  The
 inverse-chart argument for `H²`-finiteness works only where a *ratio* of the two partials is
 controlled (`|f_y| ≤ 2|f_x|` or symmetrically), so the argument must be able to move between a piece
 and the same piece with its coordinates swapped or reflected.  This file supplies that transport,

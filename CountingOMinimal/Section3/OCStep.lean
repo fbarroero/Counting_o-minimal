@@ -3,8 +3,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # The open-subset-continuity step `OC_m → CD_{m+1} → OC_{m+1}`, chart-free
 
-Member of swarm `smxdajm59`, ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1;
-see `docs/plan.md` §5o-bis, §5o-ter.
+Member of swarm `smxdajm59`, ported from `tonysf/lean-OMIN` (Apache 2.0) at v4.30.0-rc1.
 -/
 import CountingOMinimal.Section3.Capstone
 import CountingOMinimal.Section3.LevelZero

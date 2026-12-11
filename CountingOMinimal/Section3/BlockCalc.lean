@@ -6,7 +6,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 `DMapOn` for `init` and `lastCoord`, and the pairing lemma
 `DMapOn S D a → graphOn s definable → DMapOn S D (fun u => snocPt (a u) (s u))`, which is what
 the definability of a cell's height-keeping chart consumes at the `graph` and `ivl`
-constructors.  Member `m1` of swarm `smxdcm4f9`; see `docs/plan.md` §5o-octies, §5o-nonies.
+constructors.  Member `m1` of swarm `smxdcm4f9`.
 -/
 import CountingOMinimal.Section3.ChartFree
 

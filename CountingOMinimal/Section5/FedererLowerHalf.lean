@@ -175,8 +175,6 @@ theorem sqrt_sum_sq_fiberIntegral_iUnion_le
 end
 end CountingOMinimal.Federer
 
--- Source: ../m3/ChartIntegration.lean
-
 /-!
 # Vertical integration of the chart-level lower Federer inequality
 -/
