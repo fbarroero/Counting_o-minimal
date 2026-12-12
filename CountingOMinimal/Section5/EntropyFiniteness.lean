@@ -569,7 +569,7 @@ theorem hasCoveringExponent_Icc {a b : ℝ} (hab : a < b) :
       abs_mul, abs_of_pos (sub_pos.mpr hab), Real.coe_toNNReal _ (sub_nonneg.mpr hab.le)]
   have hK : Real.toNNReal (b - a) ≠ 0 := (Real.toNNReal_pos.mpr (sub_pos.mpr hab)).ne'
   have himage : g '' unitInterval = Set.Icc a b := by
-    simpa [g, unitInterval] using (Set.image_affine_Icc' (sub_pos.mpr hab) a 0 1)
+    simpa [g, unitInterval] using (Set.image_affine_Icc (sub_pos.mpr hab) a 0 1)
   have h := hasCoveringExponent_unitInterval.image_lipschitz hg hK (by norm_num : (0 : ℝ) ≤ 1)
   rw [himage] at h
   simpa [ENNReal.rpow_one] using h

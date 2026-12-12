@@ -152,7 +152,7 @@ lemma hasFDerivAt_heightFirst {f : Plane → ℝ} {p : Plane}
     have heq : ContinuousLinearMap.proj 0 ∘L
         mat ((fderiv ℝ f p) ![1, 0]) ((fderiv ℝ f p) ![0, 1]) 0 1 = fderiv ℝ f p := by
       ext v
-      simp only [ContinuousLinearMap.coe_comp', Function.comp_apply, mat_apply,
+      simp only [ContinuousLinearMap.coe_comp, Function.comp_apply, mat_apply,
         Matrix.cons_val_zero, ContinuousLinearMap.proj_apply]
       exact (congrArg (fun L : Plane →L[ℝ] ℝ => L v)
         (eq_row_partials (fderiv ℝ f p))).symm
@@ -500,7 +500,7 @@ lemma hasFDerivAt_sideFirst {f : Plane → ℝ} {p : Plane}
     have heq : ContinuousLinearMap.proj 1 ∘L
         mat 1 0 ((fderiv ℝ f p) ![1, 0]) ((fderiv ℝ f p) ![0, 1]) = fderiv ℝ f p := by
       ext v
-      simp only [ContinuousLinearMap.coe_comp', Function.comp_apply, mat_apply,
+      simp only [ContinuousLinearMap.coe_comp, Function.comp_apply, mat_apply,
         Matrix.cons_val_one, Matrix.head_cons, ContinuousLinearMap.proj_apply]
       exact (congrArg (fun L : Plane →L[ℝ] ℝ => L v)
         (eq_row_partials (fderiv ℝ f p))).symm

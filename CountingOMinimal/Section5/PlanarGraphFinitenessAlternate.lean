@@ -85,7 +85,7 @@ lemma injOn_heightFirst_large_of_horizontalAnti {f : Plane → ℝ} {B : Set Pla
   have hmono : HorizontalMonoOn (-f) B := by
     intro y
     exact (hanti y).neg
-  simpa only [fderiv_neg, ContinuousLinearMap.neg_apply, norm_neg] using
+  simpa only [fderiv_neg, _root_.neg_apply, norm_neg] using
     injOn_heightFirst_large_of_horizontalMono (f := -f) hB hf.neg hmono hconn
 
 /-- The decreasing analogue of `injOn_sideFirst_large_of_verticalMono`. -/
@@ -97,7 +97,7 @@ lemma injOn_sideFirst_large_of_verticalAnti {f : Plane → ℝ} {B : Set Plane}
   have hmono : VerticalMonoOn (-f) B := by
     intro x
     exact (hanti x).neg
-  simpa only [fderiv_neg, ContinuousLinearMap.neg_apply, norm_neg] using
+  simpa only [fderiv_neg, _root_.neg_apply, norm_neg] using
     injOn_sideFirst_large_of_verticalMono (f := -f) hB hf.neg hmono hconn
 
 /-- Finite area with each coordinate family either increasing or decreasing.

@@ -360,7 +360,7 @@ lemma injOn_sideFirst_large_of_verticalAnti {f : FinitenessTwo.Plane → ℝ}
   have hmono : FinitenessTwo.VerticalMonoOn (-f) B := by
     intro x
     exact (hanti x).neg
-  simpa only [fderiv_neg, ContinuousLinearMap.neg_apply, norm_neg] using
+  simpa only [fderiv_neg, _root_.neg_apply, norm_neg] using
     FinitenessTwo.injOn_sideFirst_large_of_verticalMono (f := -f) hB hf.neg hmono hconn
 
 /-- Finite area on the open large-second-partial region, from one sign on the

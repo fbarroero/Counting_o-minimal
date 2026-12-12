@@ -404,7 +404,7 @@ theorem H_two_eq_zero_of_zero_minors_heightFirst
     obtain ⟨p, hp, rfl⟩ := hq
     rw [(hHder p hp).fderiv]
     funext k
-    simp only [ContinuousLinearMap.pi_apply, ContinuousLinearMap.coe_comp',
+    simp only [ContinuousLinearMap.pi_apply, ContinuousLinearMap.coe_comp,
       Function.comp_apply]
     let E := ((floorEquiv ((fderiv ℝ (fun r => G r a) p) ![1, 0])
       ((fderiv ℝ (fun r => G r a) p) ![0, 1]) (hfx p hp)).symm :

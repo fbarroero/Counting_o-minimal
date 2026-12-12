@@ -923,7 +923,7 @@ lemma injOn_heightCoord_large_of_coordinateAntiOpen {d : ℕ} {f : Space d → �
     InjOn (heightCoord f i) (B ∩ {p | 1 < ‖coordPartial f p i‖}) := by
   apply injOn_heightCoord_neg
   have hmono : CoordinateMonoOn (-f) B i := fun p => (hanti p).neg
-  simpa only [coordPartial, fderiv_neg, ContinuousLinearMap.neg_apply, norm_neg] using
+  simpa only [coordPartial, fderiv_neg, _root_.neg_apply, norm_neg] using
     injOn_heightCoord_large_of_coordinateMonoOpen (f := -f) hB hf.neg i hmono
 
 /-- One non-strict derivative sign determines whichever of the two injectivity

@@ -12,7 +12,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.37.0-rc2"
+rev = "a7bad5ae42e320dcf36ebf887120108d5239c727"
 
 [[lean_lib]]
 name = "CountingOMinimal"
