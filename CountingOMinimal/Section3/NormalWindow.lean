@@ -7,13 +7,10 @@ vertical window normal
 Member m7 of swarm `smxd8mulu`, direction `d10` (extension: the crux step of the density
 argument, in the reference's own vocabulary).
 
-The reference (`lean-OMIN`, `Chapter2/GoodFiberDensity.lean`) uses
-
-```
-normalFiberPoint_of_continuous_gap : ContinuousOn β U → ContinuousOn lo U → ContinuousOn hi U →
-  (∀ y ∈ U, lo y < β y ∧ β y < hi y ∧ ∀ t ∈ fibre y, t ≠ β y → t ≤ lo y ∨ hi y ≤ t) →
-  (∀ y ∈ U, β y ∈ fibre y ↔ β x ∈ fibre x) → normalFiberPoint A x (β x)
-```
+The reference (`lean-OMIN`, `Chapter2/GoodFiberDensity.lean`) proves that, under the gap
+hypotheses below (`β`, `lo`, `hi` continuous on an open `U ∋ x`, `lo < β < hi` on `U`, no other
+fibre point strictly between `lo` and `hi`, and membership of `β y` in the fibre independent of
+`y`), the family is normal at the single height `β x`.
 
 This file proves the **window form**: the same hypotheses give `NFiber A x t` for **every**
 `t` in an interval around `β x`, not just at `β x`.  That is what a *least* bad height needs:
@@ -33,16 +30,17 @@ noncomputable section
 
 variable {m : ℕ}
 
-/-- The reference's `normalFiberPoint`: over an open set of the base and a radius `r`, the
-family is empty or the graph of one continuous section inside the vertical ball. -/
-def NFiber (A : Set (Space (m + 1))) (x : Space m) (t : ℝ) : Prop :=
-  ∃ (U : Set (Space m)) (r : ℝ), IsOpen U ∧ x ∈ U ∧ 0 < r ∧
-    ((∀ y ∈ U, ∀ s ∈ Metric.ball t r, snocPt y s ∉ A) ∨
-      ∃ f : Space m → ℝ, ContinuousOn f U ∧ MapsTo f U (Metric.ball t r) ∧
-        ∀ y ∈ U, ∀ s ∈ Metric.ball t r, (snocPt y s ∈ A ↔ s = f y))
-
 /-- The fibre of `A` over `x` as a set of heights. -/
 def fibH (A : Set (Space (m + 1))) (x : Space m) : Set ℝ := {t | snocPt x t ∈ A}
+
+/-- `A` is *normal* at the height `t` over `x` (Coste's notion; the reference calls it
+`normalFiberPoint`): over some open neighbourhood `U` of `x` and inside some vertical window
+`B(t, r)`, the fibre of `A` is either empty over every point of `U`, or a single height depending
+continuously on the base point. -/
+def NFiber (A : Set (Space (m + 1))) (x : Space m) (t : ℝ) : Prop :=
+  ∃ (U : Set (Space m)) (r : ℝ), IsOpen U ∧ x ∈ U ∧ 0 < r ∧
+    ((∀ y ∈ U, fibH A y ∩ Metric.ball t r = ∅) ∨
+      ∃ f : Space m → ℝ, ContinuousOn f U ∧ ∀ y ∈ U, fibH A y ∩ Metric.ball t r = {f y})
 
 theorem normalWindow_of_continuous_gap {A : Set (Space (m + 1))} {U : Set (Space m)}
     {β lo hi : Space m → ℝ} {x : Space m}
@@ -52,80 +50,53 @@ theorem normalWindow_of_continuous_gap {A : Set (Space (m + 1))} {U : Set (Space
       ∀ t ∈ fibH A y, t ≠ β y → t ≤ lo y ∨ hi y ≤ t)
     (htrace : ∀ y ∈ U, β y ∈ fibH A y ↔ β x ∈ fibH A x) :
     ∃ r : ℝ, 0 < r ∧ ∀ t ∈ Metric.ball (β x) r, NFiber A x t := by
-  classical
-  -- the radius separating `β x` from its neighbours
-  set r : ℝ := min (β x - lo x) (hi x - β x) / 4 with hr
-  have hminpos : 0 < min (β x - lo x) (hi x - β x) :=
-    lt_min (sub_pos.mpr (hgap x hx).1) (sub_pos.mpr (hgap x hx).2.1)
-  have hrpos : 0 < r := by rw [hr]; linarith
-  have hlo' : lo x < β x - 2 * r := by
-    have := min_le_left (β x - lo x) (hi x - β x); rw [hr]; linarith
-  have hhi' : β x + 2 * r < hi x := by
-    have := min_le_right (β x - lo x) (hi x - β x); rw [hr]; linarith
-  -- the open set on which `β` is trapped near `β x` and `lo`/`hi` stay outside
-  set W : Set (Space m) :=
-    (U ∩ β ⁻¹' Metric.ball (β x) (2 * r)) ∩ ((U ∩ lo ⁻¹' Iio (β x - 2 * r)) ∩
-      (U ∩ hi ⁻¹' Ioi (β x + 2 * r))) with hW
-  have hWopen : IsOpen W :=
-    (hβ.isOpen_inter_preimage hU Metric.isOpen_ball).inter
-      ((hlo.isOpen_inter_preimage hU isOpen_Iio).inter
-        (hhi.isOpen_inter_preimage hU isOpen_Ioi))
-  have hWU : W ⊆ U := fun y hy => hy.1.1
-  have hxW : x ∈ W :=
-    ⟨⟨hx, by rw [mem_preimage, Metric.mem_ball, Real.dist_eq, abs_lt]; constructor <;> linarith⟩,
-      ⟨hx, hlo'⟩, hx, hhi'⟩
-  -- on `W` the fibre inside the ball of radius `2r` is exactly `β`
-  have key : ∀ y ∈ W, ∀ s ∈ Metric.ball (β x) (2 * r), snocPt y s ∈ A → s = β y := by
-    intro y hy s hs hmem
-    rw [Real.ball_eq_Ioo] at hs
+  obtain ⟨hlox, hhix, -⟩ := hgap x hx
+  -- `g` is the smaller of the two gaps at `x`
+  set g := min (β x - lo x) (hi x - β x) with hg
+  have hg0 : 0 < g := lt_min (by linarith) (by linarith)
+  have hg1 : g ≤ β x - lo x := min_le_left _ _
+  have hg2 : g ≤ hi x - β x := min_le_right _ _
+  -- near `x`: `β` stays within `g/4` of `β x`, while `lo` and `hi` stay `3g/4` away from it
+  have hUn : U ∈ 𝓝 x := hU.mem_nhds hx
+  have hnear : ∀ᶠ y in 𝓝 x, y ∈ U ∧ β y ∈ Metric.ball (β x) (g / 4) ∧
+      lo y < β x - 3 * g / 4 ∧ β x + 3 * g / 4 < hi y := by
+    filter_upwards [hUn,
+      (hβ.continuousAt hUn).eventually (Metric.ball_mem_nhds (β x) (show (0 : ℝ) < g / 4 by positivity)),
+      (hlo.continuousAt hUn).eventually (gt_mem_nhds (show lo x < β x - 3 * g / 4 by linarith)),
+      (hhi.continuousAt hUn).eventually (lt_mem_nhds (show β x + 3 * g / 4 < hi x by linarith))]
+      with y h₁ h₂ h₃ h₄
+    exact ⟨h₁, h₂, h₃, h₄⟩
+  obtain ⟨V, hVsub, hVo, hxV⟩ := mem_nhds_iff.mp hnear
+  refine ⟨g / 4, by positivity, fun t ht => ⟨V, g / 2, hVo, hxV, by positivity, ?_⟩⟩
+  rw [Metric.mem_ball, Real.dist_eq] at ht
+  -- over `V`, the window `B(t, g/2)` lies strictly between `lo` and `hi`, so the only fibre
+  -- point it can contain is `β y`, and it does contain the height `β y`
+  have honly : ∀ y ∈ V, ∀ s ∈ fibH A y ∩ Metric.ball t (g / 2), s = β y := by
+    rintro y hy s ⟨hsA, hs⟩
+    obtain ⟨hyU, -, hloy, hhiy⟩ := hVsub hy
+    rw [Metric.mem_ball, Real.dist_eq] at hs
     by_contra hne
-    have hleft : lo y < β x - 2 * r := hy.2.1.2
-    have hright : β x + 2 * r < hi y := hy.2.2.2
-    rcases (hgap y (hWU hy)).2.2 s hmem hne with hle | hge
-    · exact absurd (hleft.trans hs.1) (not_lt.mpr hle)
-    · exact absurd (hs.2.trans hright) (not_lt.mpr hge)
-  refine ⟨r, hrpos, ?_⟩
-  intro t ht
-  have ht_lt : |t - β x| < r := by
-    rw [Metric.mem_ball, Real.dist_eq] at ht; exact ht
-  -- the base neighbourhood of `x` on which the section stays in the window of `t`
-  set W' : Set (Space m) := W ∩ β ⁻¹' Metric.ball t r with hW'
-  have hW'open : IsOpen W' :=
-    (hβ.mono hWU).isOpen_inter_preimage hWopen Metric.isOpen_ball
-  have hW'W : W' ⊆ W := inter_subset_left
-  have hW'U : W' ⊆ U := fun y hy => hWU (hW'W hy)
-  have hxW' : x ∈ W' := ⟨hxW, by
-    rw [mem_preimage, Metric.mem_ball, Real.dist_eq, abs_lt]
-    constructor <;> linarith [abs_lt.mp ht_lt]⟩
-  have hβclose : ∀ y ∈ W', |β y - t| < r := fun y hy => by
-    have h := hy.2
-    rwa [mem_preimage, Metric.mem_ball, Real.dist_eq] at h
-  by_cases hxmem : β x ∈ fibH A x
-  · -- the section case
-    refine ⟨W', r, hW'open, hxW', hrpos, Or.inr ⟨β, hβ.mono hW'U, ?_, ?_⟩⟩
-    · intro y hy
-      rw [Metric.mem_ball, Real.dist_eq]
-      exact hβclose y hy
-    · intro y hy s hs
-      constructor
-      · intro hmem
-        refine key y (hW'W hy) s ?_ hmem
-        rw [Metric.mem_ball, Real.dist_eq, abs_lt] at hs ⊢
-        have h2 := hβclose y hy
-        rw [abs_lt] at h2
-        constructor <;> linarith [hs.1, hs.2, h2.1, h2.2, abs_lt.mp ht_lt]
-      · rintro rfl
-        exact (htrace y (hW'U hy)).mpr hxmem
-  · -- the empty case
-    refine ⟨W', r, hW'open, hxW', hrpos, Or.inl ?_⟩
-    intro y hy s hs hmem
-    have hs2 : s ∈ Metric.ball (β x) (2 * r) := by
-      rw [Metric.mem_ball, Real.dist_eq, abs_lt] at hs ⊢
-      have h2 := hβclose y hy
-      rw [abs_lt] at h2
-      constructor <;> linarith [hs.1, hs.2, h2.1, h2.2, abs_lt.mp ht_lt]
-    have hEq : s = β y := key y (hW'W hy) s hs2 hmem
-    exact hxmem ((htrace y (hW'U hy)).mp (by rw [← hEq]; exact hmem))
+    rcases (hgap y hyU).2.2 s hsA hne with h | h <;> linarith [abs_lt.mp hs, abs_lt.mp ht]
+  have hβin : ∀ y ∈ V, β y ∈ Metric.ball t (g / 2) := by
+    intro y hy
+    obtain ⟨-, hβy, -, -⟩ := hVsub hy
+    rw [Metric.mem_ball, Real.dist_eq] at hβy ⊢
+    rw [abs_lt] at hβy ht ⊢
+    constructor <;> linarith [hβy.1, hβy.2, ht.1, ht.2]
+  by_cases hxA : β x ∈ fibH A x
+  · -- `β y` is a fibre point for every `y`: the fibre in the window is the graph of `β`
+    refine Or.inr ⟨β, hβ.mono fun y hy => (hVsub hy).1, fun y hy => ?_⟩
+    ext s
+    refine ⟨fun hs => honly y hy s hs, ?_⟩
+    rintro rfl
+    exact ⟨(htrace y (hVsub hy).1).mpr hxA, hβin y hy⟩
+  · -- `β y` is never a fibre point: the window meets no fibre over `V`
+    refine Or.inl fun y hy => ?_
+    ext s
+    simp only [mem_empty_iff_false, iff_false]
+    intro hs
+    have hsβ : s = β y := honly y hy s hs
+    exact hxA ((htrace y (hVsub hy).1).mp (hsβ ▸ hs.1))
 
 /-- **Contradiction form.**  A height that is a limit of heights at which `A` is not normal
 cannot also satisfy the gap hypotheses: the gap makes a whole window normal, so heights

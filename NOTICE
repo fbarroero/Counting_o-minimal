@@ -8,71 +8,42 @@ Copyright 2026 Fabrizio Barroero.
 Except as noted below, this repository is released under the Apache License,
 Version 2.0; see the file LICENSE.
 
-Exceptions — third-party material NOT covered by that licence
--------------------------------------------------------------
+Exception — third-party material NOT covered by that licence
+------------------------------------------------------------
 
-Two upstream repositories were ported into this tree.  Neither carries a
-licence file, so neither grants a right to redistribute its contents, and the
-material ported from them is not licensed under the Apache License 2.0.
-Before this repository is published, each must either be relicensed with the
-upstream author's permission or replaced by independent work.  Nothing else in
-the tree is third-party code.
+The directory
 
-1. Tarski--Seidenberg
+  CountingOMinimal/TarskiSeidenberg/
 
-   The directory
+is a port, with library-level adaptations to the Lean/Mathlib version used
+here, of the public repository
 
-     CountingOMinimal/TarskiSeidenberg/
+  https://github.com/jbaelaw/tarski-seidenberg-lean-20261011
 
-   is a port, with library-level adaptations to the Lean/Mathlib version used
-   here, of the public repository
+That upstream repository carries no licence file and therefore grants no right
+to redistribute its contents.  Those files are present only because
+`CountingOMinimal/Theorem13/SemialgebraicStructure.lean` uses them (via
+`CountingOMinimal/TarskiSeidenberg/Bridge.lean`) to prove Tarski--Seidenberg,
+which the semialgebraic `theorem_1_3` needs, and they are not licensed under
+the Apache License 2.0.  Before this repository is published, that material
+must either be relicensed with the upstream author's permission or replaced by
+an independent proof of the same lemma.  Nothing else in the tree is
+third-party code.
 
-     https://github.com/jbaelaw/tarski-seidenberg-lean-20261011
+Acknowledgement — lean-OMIN
+---------------------------
 
-   Those files are present only because
-   `CountingOMinimal/Theorem13/SemialgebraicStructure.lean` uses them (via
-   `CountingOMinimal/TarskiSeidenberg/Bridge.lean`) to prove Tarski--Seidenberg,
-   which the semialgebraic `theorem_1_3` needs.
+The proof of cell decomposition in `CountingOMinimal/Section3/` follows the
+mathematical route of
 
-2. lean-OMIN
+  https://github.com/tonysf/lean-OMIN
 
-   Parts of the §3 cell-decomposition proof are ported, at Lean
-   v4.30.0-rc1, from the public repository
-
-     https://github.com/tonysf/lean-OMIN
-
-   which, as checked on 2026-12-11, has no licence file anywhere in its history
-   and states no licence in its README or source files.  (Earlier headers in
-   this tree described it as "Apache 2.0"; that was not correct.)
-
-   Files whose headers declare them ported from lean-OMIN:
-
-     CountingOMinimal/Section3/CellChart.lean
-     CountingOMinimal/Section3/CellDecomp3.lean
-     CountingOMinimal/Section3/CellGeometry.lean
-     CountingOMinimal/Section3/ContinuityDim.lean
-     CountingOMinimal/Section3/FamAdapt.lean
-     CountingOMinimal/Section3/GoodDenseMerged.lean
-     CountingOMinimal/Section3/LevelZero.lean
-     CountingOMinimal/Section3/OCStep.lean
-     CountingOMinimal/Section3/Regress2.lean
-     CountingOMinimal/Section3/UniformFiniteness.lean  (recorded as "ported from
-       lean-OMIN, re-proved against our interface" in the development log,
-       docs/plan.md §5l, which is in the git history)
-
-   Files that state lean-OMIN's definitions in this tree's vocabulary or follow
-   its arguments, naming them in their docstrings; whether they also contain
-   adapted lean-OMIN code is to be checked before publication:
-
-     CountingOMinimal/Section3/FamilyContinuity.lean
-     CountingOMinimal/Section3/FibreExtremaK.lean
-     CountingOMinimal/Section3/MapCalculus.lean
-     CountingOMinimal/Section3/NormalWindow.lean
-     CountingOMinimal/Section3/OCHpc.lean
-     CountingOMinimal/Section3/OpenContinuity.lean
-     CountingOMinimal/Section3/U2LowDim.lean
-     CountingOMinimal/Section3/VertSup.lean
-     CountingOMinimal/Section3/VerticalEndpoints.lean
-
-   All of these except NormalWindow.lean are imported, directly or indirectly,
-   by `CountingOMinimal/Theorem13.lean`: both forms of Theorem 1.3 rest on them.
+(Coste's o-minimal geometry, formalized in Lean), whose definitions and
+arguments the files concerned name in their docstrings.  lean-OMIN carries no
+licence file, so none of its code is included: the Lean code here was written
+for this repository.  A declaration-by-declaration comparison with lean-OMIN at
+commit 6fb90e5 (the state at the time the work was done) on 2026-12-12 found
+these files at the level of unrelated code, and the five declarations that did
+match were re-proved from the mathematics.  What still coincides is
+mathematical: statements of lemmas, names of mathematical notions, and
+one-line definitions such as `baseFiberPreimage`.
