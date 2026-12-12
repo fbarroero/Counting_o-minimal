@@ -3,7 +3,8 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # The open-subset-continuity step `OC_m → CD_{m+1} → OC_{m+1}`, chart-free
 
-Member of swarm `smxdajm59`, ported from `tonysf/lean-OMIN` at v4.30.0-rc1, which carries no licence: see `NOTICE`.
+Member of swarm `smxdajm59`.  Follows the argument of `tonysf/lean-OMIN` (v4.30.0-rc1); the Lean code
+was written for this repository: see `NOTICE`.
 -/
 import CountingOMinimal.Section3.Capstone
 import CountingOMinimal.Section3.LevelZero
@@ -38,11 +39,11 @@ decomposition at `m+1` (`LeanOMIN/Chapter2/OpenBoxContinuity.lean`,
 1. `HasVerticalEndpoints m` — **already unconditional in the tree**:
    `Section3/VerticalEndpoints.lean`, `hasVerticalEndpoints (S) (m) : HasVerticalEndpointsOC S m`;
 2. `OMinStructure.exists_openBall_lowerBound` (`UniformRadius.lean`) — OC is applied to the
-   definable endpoint function to get a uniform lower bound for it on a ball: ported here as
+   definable endpoint function to get a uniform lower bound for it on a ball: proved here as
    `exists_ball_lowerBound`;
 3. `continuousOn_of_continuous_monotone_slices` (`MonotoneSliceContinuity.lean`) — a topological
    lemma, no o-minimality: continuity of all horizontal slices plus continuity and monotonicity of
-   each vertical slice gives joint continuity on the box.  Ported here verbatim (`monotone slices`)
+   each vertical slice gives joint continuity on the box.  Proved here (`monotone slices`)
    and in the `slab`/`snocPt` vocabulary (`continuousOn_slab_of_monotone_slices`);
 4. `OMinStructure.definableHorizontalContinuityLocus` (`ParametricContinuity.lean`) — the set of
    points at which the horizontal slice is continuous is definable.  **This is the one ingredient
@@ -52,7 +53,7 @@ decomposition at `m+1` (`LeanOMIN/Chapter2/OpenBoxContinuity.lean`,
    `OpenSubsetContinuity` is therefore blocked on it, not on the topology.
 
 5. `OpenSubsetContinuity 0` (the other base case next to `OpenSubsetContinuity 1`, which the tree
-   has twice: `openSubsetContinuity_one'` and `openSubsetContinuityOC_one_via_refinedCD`): ported
+   has twice: `openSubsetContinuity_one'` and `openSubsetContinuityOC_one_via_refinedCD`): proved
    here as `openSubsetContinuityOC_zero`.
 
 No `sorry`, no `axiom`, no `native_decide`.
@@ -76,12 +77,16 @@ theorem exists_ball_lowerBound {m : ℕ} (hpc : OpenSubsetContinuityOC S m)
     (hlt : ∀ x ∈ U, a < f x) :
     ∃ (x : Space m) (δ r : ℝ), x ∈ U ∧ 0 < δ ∧ a < r ∧ Metric.ball x δ ⊆ U ∧
       ∀ y ∈ Metric.ball x δ, r < f y := by
-  obtain ⟨V, hVU, -, hVo, ⟨x, hx⟩, hcont⟩ := hpc hU hf hUo hUne
-  obtain ⟨r, har, hrfx⟩ := exists_between (hlt x (hVU hx))
-  have hW : IsOpen (V ∩ f ⁻¹' Ioi r) := hcont.isOpen_inter_preimage hVo isOpen_Ioi
-  obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.mp hW x ⟨hx, hrfx⟩
-  exact ⟨x, δ, r, hVU hx, hδ, har, hball.trans (inter_subset_left.trans hVU),
-    fun y hy => (hball hy).2⟩
+  -- one application of open-subset continuity: `f` is continuous on a nonempty open `V ⊆ U`
+  obtain ⟨V, hVU, -, hVo, ⟨x, hxV⟩, hfV⟩ := hpc hU hf hUo hUne
+  have hax : a < f x := hlt x (hVU hxV)
+  -- halfway between `a` and `f x`, the strict bound survives on a neighbourhood of `x` inside `V`
+  have hnear : ∀ᶠ y in 𝓝 x, y ∈ V ∧ (a + f x) / 2 < f y :=
+    (show ∀ᶠ y in 𝓝 x, y ∈ V from hVo.mem_nhds hxV).and
+      ((hfV.continuousAt (hVo.mem_nhds hxV)).eventually (lt_mem_nhds (by linarith)))
+  obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff_ball.mp hnear
+  exact ⟨x, δ, (a + f x) / 2, hVU hxV, hδ, by linarith, fun y hy => hVU (hball y hy).1,
+    fun y hy => (hball y hy).2⟩
 
 /-! ## 3. Monotone slices give joint continuity (the reference's
 `continuousOn_of_continuous_monotone_slices`) -/
@@ -97,36 +102,47 @@ theorem continuousOn_of_continuous_monotone_slices
     (hOrder : ∀ x ∈ U, MonotoneOn (fun t => f (x, t)) (Ioo a b) ∨
       AntitoneOn (fun t => f (x, t)) (Ioo a b)) :
     ContinuousOn f (U ×ˢ Ioo a b) := by
-  rintro ⟨x, t⟩ ⟨hx, ht⟩
-  change Tendsto f (𝓝[U ×ˢ Ioo a b] (x, t)) (𝓝 (f (x, t)))
-  rw [(nhds_basis_Ioo (f (x, t))).tendsto_right_iff]
-  rintro ⟨l, r⟩ hlr
-  let J := Ioo l r
-  have hJ : J ∈ 𝓝 (f (x, t)) := Ioo_mem_nhds hlr.1 hlr.2
-  have hVertAt := (hVertical x hx t ht).continuousAt (isOpen_Ioo.mem_nhds ht)
-  have hNear : Ioo a b ∩ (fun s => f (x, s)) ⁻¹' J ∈ 𝓝 t :=
-    inter_mem (isOpen_Ioo.mem_nhds ht) (hVertAt.preimage_mem_nhds hJ)
-  obtain ⟨⟨u, v⟩, huv, hsmall⟩ := (nhds_basis_Ioo t).mem_iff.mp hNear
-  obtain ⟨s₁, hu₁, h₁t⟩ := exists_between huv.1
-  obtain ⟨s₂, ht₂, h₂v⟩ := exists_between huv.2
-  have hs₁ : s₁ ∈ Ioo a b ∧ f (x, s₁) ∈ J := hsmall ⟨hu₁, h₁t.trans huv.2⟩
-  have hs₂ : s₂ ∈ Ioo a b ∧ f (x, s₂) ∈ J := hsmall ⟨huv.1.trans ht₂, h₂v⟩
-  let W := (U ∩ (fun y => f (y, s₁)) ⁻¹' J) ∩ (fun y => f (y, s₂)) ⁻¹' J
-  have h₁ : (fun y => f (y, s₁)) ⁻¹' J ∈ 𝓝[U] x :=
-    hHorizontal s₁ hs₁.1 x hx (Ioo_mem_nhds hs₁.2.1 hs₁.2.2)
-  have h₂ : (fun y => f (y, s₂)) ⁻¹' J ∈ 𝓝[U] x :=
-    hHorizontal s₂ hs₂.1 x hx (Ioo_mem_nhds hs₂.2.1 hs₂.2.2)
-  have hW : W ∈ 𝓝[U] x := inter_mem (inter_mem self_mem_nhdsWithin h₁) h₂
-  change f ⁻¹' J ∈ 𝓝[U ×ˢ Ioo a b] (x, t)
-  refine mem_nhdsWithin_prod_iff.mpr
-    ⟨W, hW, Ioo s₁ s₂, mem_nhdsWithin_of_mem_nhds (Ioo_mem_nhds h₁t ht₂), ?_⟩
-  rintro ⟨y, s⟩ ⟨hy, hs⟩
-  have hs' : s ∈ Ioo a b := ⟨hs₁.1.1.trans hs.1, hs.2.trans hs₂.1.2⟩
-  have hy₁ : f (y, s₁) ∈ J := hy.1.2
-  have hy₂ : f (y, s₂) ∈ J := hy.2
-  rcases hOrder y hy.1.1 with hmono | hanti
-  · exact ⟨hy₁.1.trans_le (hmono hs₁.1 hs' hs.1.le), (hmono hs' hs₂.1 hs.2.le).trans_lt hy₂.2⟩
-  · exact ⟨hy₂.1.trans_le (hanti hs' hs₂.1 hs.2.le), (hanti hs₁.1 hs' hs.1.le).trans_lt hy₁.2⟩
+  rintro ⟨x₀, t₀⟩ ⟨hx₀, ha, hb⟩
+  rw [ContinuousWithinAt, Metric.tendsto_nhds]
+  intro ε hε
+  -- two heights `t₁ < t₀ < t₂` in `(a, b)` at which the vertical slice through `x₀` is
+  -- `ε/2`-close to its value at `t₀`
+  obtain ⟨δ, hδ, hclose⟩ := Metric.continuousAt_iff.mp
+    ((hVertical x₀ hx₀).continuousAt (Ioo_mem_nhds ha hb)) (ε / 2) (half_pos hε)
+  set t₁ := max (t₀ - δ / 2) ((a + t₀) / 2)
+  set t₂ := min (t₀ + δ / 2) ((t₀ + b) / 2)
+  have h₁a : a < t₁ := lt_max_of_lt_right (by linarith)
+  have h₁t : t₁ < t₀ := max_lt (by linarith) (by linarith)
+  have h₁δ : t₀ - δ / 2 ≤ t₁ := le_max_left _ _
+  have h₂b : t₂ < b := min_lt_of_right_lt (by linarith)
+  have h₂t : t₀ < t₂ := lt_min (by linarith) (by linarith)
+  have h₂δ : t₂ ≤ t₀ + δ / 2 := min_le_left _ _
+  have ht₁ : t₁ ∈ Ioo a b := ⟨h₁a, h₁t.trans hb⟩
+  have ht₂ : t₂ ∈ Ioo a b := ⟨ha.trans h₂t, h₂b⟩
+  have hv₁ : dist (f (x₀, t₁)) (f (x₀, t₀)) < ε / 2 :=
+    hclose (by rw [Real.dist_eq, abs_lt]; constructor <;> linarith)
+  have hv₂ : dist (f (x₀, t₂)) (f (x₀, t₀)) < ε / 2 :=
+    hclose (by rw [Real.dist_eq, abs_lt]; constructor <;> linarith)
+  -- the horizontal slices at `t₁` and `t₂` stay `ε/2`-close near `x₀`
+  have hh₁ := Metric.tendsto_nhds.mp (hHorizontal t₁ ht₁ x₀ hx₀) (ε / 2) (half_pos hε)
+  have hh₂ := Metric.tendsto_nhds.mp (hHorizontal t₂ ht₂ x₀ hx₀) (ε / 2) (half_pos hε)
+  rw [nhdsWithin_prod_eq]
+  have hwin : ∀ᶠ t in 𝓝[Ioo a b] t₀, t ∈ Ioo t₁ t₂ :=
+    mem_nhdsWithin_of_mem_nhds (Ioo_mem_nhds h₁t h₂t)
+  filter_upwards [((hh₁.and hh₂).and eventually_mem_nhdsWithin).prod_mk
+    (hwin.and eventually_mem_nhdsWithin)]
+  rintro ⟨x, t⟩ ⟨⟨⟨hx₁, hx₂⟩, hxU⟩, ⟨htl, htr⟩, ht⟩
+  simp only at hx₁ hx₂ htl htr ht hxU
+  rw [Real.dist_eq] at hx₁ hx₂ hv₁ hv₂ ⊢
+  rw [abs_lt] at hx₁ hx₂ hv₁ hv₂ ⊢
+  -- the vertical slice through `x` is monotone, so `f (x, t)` lies between its values at `t₁`, `t₂`
+  rcases hOrder x hxU with hmono | hanti
+  · have hlo : f (x, t₁) ≤ f (x, t) := hmono ht₁ ht htl.le
+    have hhi : f (x, t) ≤ f (x, t₂) := hmono ht ht₂ htr.le
+    constructor <;> linarith [hx₁.1, hx₁.2, hx₂.1, hx₂.2, hv₁.1, hv₁.2, hv₂.1, hv₂.2]
+  · have hhi : f (x, t) ≤ f (x, t₁) := hanti ht₁ ht htl.le
+    have hlo : f (x, t₂) ≤ f (x, t) := hanti ht ht₂ htr.le
+    constructor <;> linarith [hx₁.1, hx₁.2, hx₂.1, hx₂.2, hv₁.1, hv₁.2, hv₂.1, hv₂.2]
 
 /-- The `slab`/`snocPt` form of `continuousOn_of_continuous_monotone_slices`: the same statement
 for a function on `Space (m+1)`, whose box is `slab U (Ioo a b)`. -/

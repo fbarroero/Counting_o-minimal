@@ -6,7 +6,8 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 The o-minimal continuity theorem, with `dim (discLocus f) ≤ n - 1`, plus the comparison
 `RefinedBase S n → CellRefine S n` that makes the `PC → CDfam → PC` cycle explicit.
 
-Ported from `tonysf/lean-OMIN` at v4.30.0-rc1, which carries no licence: see `NOTICE`.
+Follows the argument of `tonysf/lean-OMIN` (v4.30.0-rc1); the Lean code was written for this
+repository: see `NOTICE`.
 -/
 import CountingOMinimal.Section3.PCStep
 import CountingOMinimal.Section3.LevelTwo

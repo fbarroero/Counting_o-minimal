@@ -8,7 +8,8 @@ calculus around them.  Four declarations are renamed because `Regress2.lean` alr
 them (`locConstG`, `locConstG_eq_of_isPreconnected`, `fullDim_cellBound_of_dense_locConstGG`,
 `preFibR_eq_rfibG`).
 
-Ported from `tonysf/lean-OMIN` at v4.30.0-rc1, which carries no licence: see `NOTICE`.
+Follows the argument of `tonysf/lean-OMIN` (v4.30.0-rc1); the Lean code was written for this
+repository: see `NOTICE`.
 -/
 import CountingOMinimal.Section3.ChartFree
 import CountingOMinimal.Section3.CellDecomp3

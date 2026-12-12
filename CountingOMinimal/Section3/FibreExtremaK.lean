@@ -740,12 +740,8 @@ theorem definable_graphOnB_piecewise {K : ℕ} {D B : Set (Space K)} {f g : Spac
 the indicator in the reference's `dense_goodFiberLocus` into constancy of the value. -/
 theorem zero_one_eq_of_mem_ball {a b : ℝ} (ha : a = 0 ∨ a = 1) (hb : b = 0 ∨ b = 1)
     (h : a ∈ Metric.ball b (1 / 2)) : a = b := by
-  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-  · rfl
-  · exact absurd h (by rw [Metric.mem_ball, Real.dist_eq]; norm_num)
-  · exact absurd h (by rw [Metric.mem_ball, Real.dist_eq]; norm_num)
-  · rfl
-
+  rw [Metric.mem_ball, Real.dist_eq] at h
+  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> first | rfl | norm_num at h
 
 /-! ## 8. The interior of a definable set, at any dimension -/
 

@@ -3,7 +3,8 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # The `m = 3` step of Theorem 3.6 (cell decomposition of `ℝ³`), chart-free
 
-Barroero--Widmer, §3, ported from lean-OMIN `Chapter2` to the repository's index-only `IsCell`.
+Barroero--Widmer, §3, following lean-OMIN's `Chapter2`, proved for the repository's index-only `IsCell`
+(see `NOTICE`).
 **No cylindrical cell structure and no cell chart is used anywhere**: the layer descriptions
 (`HasLayerDescr`) are real-valued functions on the base cell, so the reference's
 `homeomorph : carrier ≃ₜ Rn shape.dim`, `CdcdOf.dense_fullDimension` and
@@ -25,7 +26,7 @@ does not have to replace them.
   of `ℝ^m` adapted to a finite family of definable sets, to a target definable set, and on whose
   cells a finite family of definable functions is continuous.
 * `refinedBase_of_cdFam_pc : CellDecompositionFam m → PiecewiseContinuity m → RefinedBase m`
-  (our port of lean-OMIN `CellRefinement.lean:9`), and **`refinedBase_one : RefinedBase S 1`
+  (our counterpart of lean-OMIN `CellRefinement.lean:9`), and **`refinedBase_one : RefinedBase S 1`
   unconditionally**, from the tree's `theorem36_one_family` and `piecewise_continuous_one_family`.
 
 ### Part 2 — ordered fibre enumeration over an `m`-dimensional base
@@ -247,7 +248,7 @@ theorem cdFam_of_refinedBase (h : RefinedBase S m) : CellDecompositionFam S m :=
 
 /-- **`CD_m` (family form) `+` `PC_m` `⟹ RefinedBase m`.**
 
-This is our port of lean-OMIN's `cellDecomposition_refined_with_property`
+This is our counterpart of lean-OMIN's `cellDecomposition_refined_with_property`
 (`Chapter2/CellRefinement.lean:9`): for each function take a partition on whose cells it is
 continuous, add the carriers of all those cells (and the targets) to the family to which the base
 partition is adapted, and then every cell of the common partition is *contained* in a cell of the
