@@ -6,8 +6,9 @@ Apache 2.0 licence.  See the file NOTICE.
 -/
 -- Ported verbatim (up to the two adaptations below) from the public repository
 --   https://github.com/jbaelaw/tarski-seidenberg-lean-20261011   (file TS/Param.lean)
--- which carries **no licence file**: the licensing of this port has to be settled together
--- with the repository's own (undecided) licence before any release.  See
+-- which carries **no licence file**, so this port is not covered by the repository's Apache 2.0
+-- licence: before any release it needs the upstream author's permission or an independent
+-- replacement (see `NOTICE`).  See
 -- `CountingOMinimal/TarskiSeidenberg.lean` for what the port contains and how it is used.
 --
 -- Adaptations required by this repository's pin (Lean 4.37.0-rc2, Mathlib `0c200c9b54fe`):
