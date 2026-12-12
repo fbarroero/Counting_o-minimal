@@ -35,6 +35,7 @@ is the `OMinStructure.definable_proj` obligation for `Definable := IsSemialgebra
 Tarski--Seidenberg input to `CountingOMinimal.semialgebraicStructure`
 (`CountingOMinimal/Theorem13/SemialgebraicStructure.lean`).
 
-**Licensing.**  The upstream repository carries no `LICENSE` file.  Together with the repository's
-own undecided licence, this has to be settled before any release; see the note in `README.md`.
+**Licensing.**  The upstream repository carries no `LICENSE` file, so this port is not covered by
+the repository's Apache 2.0 licence: before any release it needs the upstream author's permission
+or an independent replacement.  See `NOTICE`.
 -/
