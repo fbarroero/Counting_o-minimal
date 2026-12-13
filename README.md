@@ -16,10 +16,12 @@ orthogonal projections onto the `j`-dimensional coordinate subspaces.
 
 ## Status
 
-`lake build` is green, measured 2026-12-11 on the tree after `fc42869`: 18 935 jobs, 289 `.lean`
-files under `CountingOMinimal/` plus the root module, about 135 600 lines, almost all of the jobs
-Mathlib. `lake build CountingOMinimal` (the root module's import cone, 209 of the 289 modules) is
-the same 18 935 jobs, since the statement files import all of Mathlib.
+`lake build` is green, measured 2026-12-13: 19 316 jobs, almost all of them Mathlib. The
+repository's own code is 278 `.lean` files under `CountingOMinimal/` plus the root module, about
+132 600 lines. Another 179 files (about 50 600 lines), copied unmodified from the Tau Ceti library,
+sit under `TauCeti/` and prove Tarski–Seidenberg. `lake build CountingOMinimal` builds the root
+module's import cone: 199 of the 278 modules plus all of `TauCeti/`. It is the same 19 316 jobs,
+since the statement files import all of Mathlib.
 
 **Theorem 1.3 is proved.** `theorem_1_3_unconditional` (`CountingOMinimal/Theorem13.lean`) is the
 paper's theorem for a definable family in an arbitrary o-minimal structure, with no hypothesis
@@ -27,7 +29,8 @@ beyond the paper's own. The **purely semialgebraic** form
 `theorem_1_3`, with no o-minimal structure in sight, is proved as well: the structure it needs is
 `CountingOMinimal.semialgebraicStructure` (`CountingOMinimal/Theorem13/SemialgebraicStructure.lean`),
 Definition 1.2 for `Definable n A := IsSemialgebraic n A`, which is Tarski–Seidenberg
-(`isSemialgebraic_proj`, `CountingOMinimal/TarskiSeidenberg/Bridge.lean`) together with
+(`isSemialgebraic_proj`, `CountingOMinimal/TarskiSeidenberg.lean`, from the Tau Ceti library's
+proof in `TauCeti/`) together with
 o-minimality in dimension one. Pila–Wilkie is nowhere on the critical path: §3's cell decomposition,
 §5 and §6 are proved without it, and §7's two steps are in `CountingOMinimal/Section7/`.
 
@@ -72,17 +75,15 @@ They were re-checked with `#print axioms` at this commit, together with
 
 ### What is still missing
 
-1. **Pila–Wilkie** (`theorem_3_10`, `corollary_3_11`) — not formalized and not assumed anywhere.
-   These are the paper's only unformalized arguments: §3's reparameterization is replaced, not
-   reproduced, everywhere it is used.
-2. **The licensing of `CountingOMinimal/TarskiSeidenberg/`** — the Tarski–Seidenberg port that the
-   semialgebraic `theorem_1_3` rests on. It comes from `github.com/jbaelaw/tarski-seidenberg-lean-20261011`,
-   which carries **no `LICENSE` file**, so the repository's Apache 2.0 licence cannot cover it; see
-   `NOTICE`. Before publishing, either obtain the upstream author's permission or replace the port
-   by an independent proof (about 2800 lines of Lean — the Cohen–Hörmander argument). Nothing else
-   in the tree is third-party code: §3's cell decomposition follows the route of
-   `github.com/tonysf/lean-OMIN` (also unlicensed), but its Lean code was written here — checked
-   declaration by declaration on 2026-12-12, with the five declarations that matched re-proved.
+**Pila–Wilkie** (`theorem_3_10`, `corollary_3_11`) — not formalized and not assumed anywhere.
+These are the paper's only unformalized arguments: §3's reparameterization is replaced, not
+reproduced, everywhere it is used.
+
+Nothing else is missing, and nothing in the tree is under a licence other than Apache 2.0. The
+Tarski–Seidenberg proof is the Tau Ceti library's (Apache 2.0), copied unmodified into `TauCeti/`;
+see `NOTICE`. §3's cell decomposition follows the route of `github.com/tonysf/lean-OMIN`, which is
+unlicensed, but its Lean code was written here. That was checked declaration by declaration on
+2026-12-12, and the five declarations that matched were re-proved.
 
 One refactor is deliberately not done: §2's chain still takes Proposition 6.1's estimate
 `V'_j(D) ≤ B · V_j(D)` as an explicit hypothesis `L61` (`Section2/Chain.lean`), as the paper
@@ -142,8 +143,10 @@ its import cone.
       Section7/                 2 files,     ~330 lines   the closed-fibre case, the reduction
       Theorem13/                2 files,     ~470 lines   the semialgebraic reduction and the
                                                           semialgebraic o-minimal structure
-      TarskiSeidenberg/        11 files,   ~3 100 lines   Tarski–Seidenberg (third-party port,
-                                                          see NOTICE)
+      TarskiSeidenberg.lean    Tarski–Seidenberg in the repository's coordinates, from Tau Ceti
+    TauCeti/                 179 files,  ~50 600 lines   Tau Ceti's proof of Tarski–Seidenberg by
+                                                          cylindrical algebraic decomposition,
+                                                          copied unmodified (Apache 2.0, NOTICE)
     docs/                      paper-errata.md, minkowski-blueprint.md, pin-probe.md
 
 Many `Section3/` and all `Section5/` files are proofs of one named residual or obstructions to a
@@ -152,17 +155,18 @@ ledger is the two `sorry`s above.
 
 ## Toolchain
 
-Lean and Mathlib `v4.37.0-rc2`, pinned in `lean-toolchain`, `lakefile.toml` and
-`lake-manifest.json`.
+Lean `v4.37.0-rc2` (`lean-toolchain`) and Mathlib `a7bad5ae` (2026-12-09), the commit the Tau Ceti
+library is built on, pinned in `lakefile.toml` and `lake-manifest.json`.
 
 ## Building
 
     lake exe cache get
     lake build
 
-One library, with one glob (`CountingOMinimal.*` in `lakefile.toml`), so `lake build` compiles
-every module under `CountingOMinimal/` and no module can rot outside the build graph; of the
-18 935 jobs almost all are Mathlib. There is no CI — the workflow files were removed on purpose —
+Two libraries, each with one glob in `lakefile.toml`. `CountingOMinimal.*` makes `lake build`
+compile every module under `CountingOMinimal/`, so no module can rot outside the build graph.
+`TauCeti.+` builds the copied Tau Ceti files, with the two options `TauCeti/README.md` describes.
+Of the 19 316 jobs almost all are Mathlib. There is no CI — the workflow files were removed on purpose —
 so the axiom audits and the build are run locally.
 
 The pinned toolchain has to be the one on `PATH` (`lake --version` says `4.37.0-rc2`); with `elan`
@@ -193,12 +197,10 @@ the import cone of the root module `CountingOMinimal`.
 **Apache License 2.0, © 2026 Fabrizio Barroero** — the full text is in [LICENSE](LICENSE), and the
 source files carry `Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license`.
 
-One exception, recorded in [NOTICE](NOTICE): `CountingOMinimal/TarskiSeidenberg/` is a port of
-`github.com/jbaelaw/tarski-seidenberg-lean-20261011`, which carries **no licence file** and so
-grants no right to redistribute. Those files are present only because the semialgebraic
-`theorem_1_3` uses them (`CountingOMinimal/TarskiSeidenberg/Bridge.lean`), and they are **not**
-covered by the Apache 2.0 licence above: before publishing, that material needs either the
-upstream author's permission or an independent proof of the same lemma.
+`TauCeti/` holds 179 files of the Tau Ceti library (`github.com/TauCetiProject/TauCeti`, commit
+`2e7315c3`). They are copied unmodified, are released under the same Apache 2.0 licence and keep
+their own copyright headers (The Tau Ceti contributors, Lean FRO, LLC, Chris Birkbeck); see
+[NOTICE](NOTICE) and [TauCeti/README.md](TauCeti/README.md).
 
 `NOTICE` also acknowledges `github.com/tonysf/lean-OMIN`, whose route §3's cell decomposition
 follows; none of its code is included.

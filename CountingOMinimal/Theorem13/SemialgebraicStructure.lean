@@ -3,7 +3,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 -/
 import CountingOMinimal.Basic
 import CountingOMinimal.Davenport.Convex
-import CountingOMinimal.TarskiSeidenberg.Bridge
+import CountingOMinimal.TarskiSeidenberg
 
 /-!
 # The semialgebraic sets form an o-minimal structure
@@ -16,16 +16,18 @@ Theorem 1.3 in its semialgebraic form.
 Of the six closure axioms, four are immediate (`empty`, `compl`, `union` are the constructors of
 `IsSemialgebraic`, `semialgebraic` is the identity), and the remaining ones are:
 
-* `definable_proj` — Tarski--Seidenberg, `CountingOMinimal.isSemialgebraic_proj`, proved in
-  `CountingOMinimal/TarskiSeidenberg/Bridge.lean` from the ported prior-art development;
+* `definable_proj` — Tarski--Seidenberg, `CountingOMinimal.isSemialgebraic_proj`, deduced in
+  `CountingOMinimal/TarskiSeidenberg.lean` from the Tau Ceti library's theorem
+  (`TauCeti.HasSemialgebraicProjections ℝ`, copied unmodified into `TauCeti/`);
 * `definable_cons`, `definable_snoc`, `definable_eq`, `definable_point`, `definable_lt` —
   preimages of semialgebraic sets under polynomial maps (`IsSemialgebraic.preimage_polyMap`),
   coordinate hyperplanes, points and the order relation;
 * `ominimal` — a semialgebraic subset of `ℝ` is a finite union of intervals
   (`exists_isUnionOfIntervals_of_isSemialgebraic`).  That is proved here from scratch: for a
   single polynomial the sign set is a finite union of intervals by induction on the degree (split
-  off one real root, `{sign (t - c) = σ}` is a point or a half line), and a semialgebraic set is a
-  finite union of sign cells of finitely many polynomials (`TS.Semialg.exists_cells`).
+  off one real root, `{sign (t - c) = σ}` is a point or a half line), and a semialgebraic set is
+  described by the signs of finitely many polynomials
+  (`TauCeti.IsSemialgebraic.exists_eq_setOf_sign_eval`).
 
 Axiom print: `[propext, Classical.choice, Quot.sound]`.
 -/
@@ -122,6 +124,18 @@ theorem fui_sign_sub (c : ℝ) (σ : SignType) : FUI {t : ℝ | SignType.sign (t
     rw [h1]
     exact fui_of_ordConnected ordConnected_Ioi
 
+/-- A real polynomial without real roots has constant sign (intermediate value theorem). -/
+theorem sign_eval_eq_of_forall_ne_zero {q : ℝ[X]} (hno : ∀ s : ℝ, q.eval s ≠ 0) (a b : ℝ) :
+    SignType.sign (q.eval a) = SignType.sign (q.eval b) := by
+  have hc : Continuous fun t => q.eval t := q.continuous
+  rcases (hno a).lt_or_gt with ha | ha <;> rcases (hno b).lt_or_gt with hb | hb
+  · rw [sign_neg ha, sign_neg hb]
+  · obtain ⟨s, hs⟩ := intermediate_value_univ a b hc ⟨ha.le, hb.le⟩
+    exact absurd hs (hno s)
+  · obtain ⟨s, hs⟩ := intermediate_value_univ b a hc ⟨hb.le, ha.le⟩
+    exact absurd hs (hno s)
+  · rw [sign_pos ha, sign_pos hb]
+
 /-- The sign set `{t | sign (q.eval t) = σ}` of a real polynomial is a finite union of
 intervals.  Induction on the degree, splitting off one real root when there is one. -/
 theorem exists_fui_sign_set (q : ℝ[X]) (σ : SignType) :
@@ -191,8 +205,7 @@ theorem exists_fui_sign_set (q : ℝ[X]) (σ : SignType) :
             refine FUI.iUnion_finset _ fun p _ => FUI.inter (fui_sign_sub c p.1) (ih q₂ hdeg p.2)
           · have hsign : ∀ t : ℝ, SignType.sign (q.eval t) = SignType.sign (q.eval 0) := by
               intro t
-              exact TS.sign_eq_of_no_root isPreconnected_univ
-                (fun s _ hs => hno ⟨s, hs⟩) (mem_univ 0) (mem_univ t)
+              exact sign_eval_eq_of_forall_ne_zero (fun s hs => hno ⟨s, hs⟩) t 0
             by_cases h : SignType.sign (q.eval 0) = σ
             · have : {t : ℝ | SignType.sign (q.eval t) = σ} = univ := by
                 ext t; simp [hsign t, h]
@@ -232,63 +245,42 @@ theorem eval_toPoly (p : MvPolynomial (Fin 1) ℝ) (t : ℝ) :
       rw [toPoly_mul_X, Polynomial.eval_mul, hp, Polynomial.eval_X, MvPolynomial.eval_mul,
         MvPolynomial.eval_X]
 
-/-- A set of points with prescribed signs on a finite family of one-variable polynomials is a
-finite union of intervals. -/
-theorem fui_cell : ∀ (L : Finset (MvPolynomial (Fin 1) ℝ)) (ε : L → SignType),
-    FUI {t : ℝ | ∀ p : L, SignType.sign ((toPoly p.1).eval t) = ε p} := by
-  intro L
-  induction L using Finset.induction_on with
-  | empty =>
-      intro ε
-      have h : {t : ℝ | ∀ p : ↥(∅ : Finset (MvPolynomial (Fin 1) ℝ)),
-          SignType.sign ((toPoly p.1).eval t) = ε p} = univ := by
+/-- A set of points with prescribed signs on finitely many real polynomials is a finite union of
+intervals. -/
+theorem fui_cell : ∀ (m : ℕ) (q : Fin m → ℝ[X]) (ε : Fin m → SignType),
+    FUI {t : ℝ | ∀ i, SignType.sign ((q i).eval t) = ε i}
+  | 0, q, ε => by
+      have h : {t : ℝ | ∀ i : Fin 0, SignType.sign ((q i).eval t) = ε i} = univ := by
         ext t; simp
       rw [h]; exact fui_univ
-  | insert a s ha ih =>
-      intro ε
-      have hset : {t : ℝ | ∀ p : ↥(insert a s),
-            SignType.sign ((toPoly p.1).eval t) = ε p}
-          = {t : ℝ | SignType.sign ((toPoly a).eval t)
-                = ε ⟨a, Finset.mem_insert_self a s⟩}
-            ∩ {t : ℝ | ∀ p : ↥s,
-                SignType.sign ((toPoly p.1).eval t) = ε ⟨p.1, Finset.mem_insert_of_mem p.2⟩} := by
-        ext t
-        simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, Subtype.forall, Finset.mem_insert]
-        constructor
-        · rintro h
-          exact ⟨h a (Or.inl rfl), fun p hp => h p (Or.inr hp)⟩
-        · rintro ⟨h1, h2⟩ p (rfl | hp)
-          · exact h1
-          · exact h2 p hp
-      rw [hset]
-      exact FUI.inter (exists_fui_sign_set (toPoly a) _) (ih _)
+  | m + 1, q, ε => by
+      have h : {t : ℝ | ∀ i : Fin (m + 1), SignType.sign ((q i).eval t) = ε i}
+          = {t : ℝ | SignType.sign ((q 0).eval t) = ε 0}
+            ∩ {t : ℝ | ∀ i : Fin m, SignType.sign ((q i.succ).eval t) = ε i.succ} := by
+        ext t; simp [Fin.forall_fin_succ]
+      rw [h]
+      exact (exists_fui_sign_set (q 0) (ε 0)).inter
+        (fui_cell m (fun i => q i.succ) (fun i => ε i.succ))
 
 /-- A semialgebraic subset of `ℝ` is a finite union of intervals. -/
 theorem fui_of_isSemialgebraic {A : Set (Space 1)} (hA : IsSemialgebraic 1 A) :
     FUI {t : ℝ | (fun _ : Fin 1 => t) ∈ A} := by
   classical
-  obtain ⟨L, E, hAeq⟩ := TS.Semialg.exists_cells (TS.mvEv (Fin 1)) (tsSemialgebraic_of_isSemialgebraic hA)
-  have hset : {t : ℝ | TS.cellOf (TS.mvEv (Fin 1)) L (fun _ : Fin 1 => t) ∈ E}
-      = ⋃ ε ∈ (Finset.univ.filter (fun ε : L → SignType => ε ∈ E)),
-          {t : ℝ | ∀ p : L, SignType.sign ((toPoly p.1).eval t) = ε p} := by
-    ext t
-    simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor
-    · intro h
-      exact ⟨TS.cellOf (TS.mvEv (Fin 1)) L (fun _ : Fin 1 => t), h, fun p => by
-        simp [TS.cellOf, TS.mvEv, eval_toPoly]⟩
-    · rintro ⟨ε, hε, hEq⟩
-      have hcell : TS.cellOf (TS.mvEv (Fin 1)) L (fun _ : Fin 1 => t) = ε := by
-        funext p
-        simpa [TS.cellOf, TS.mvEv, ← eval_toPoly] using hEq p
-      rw [hcell]
-      exact hε
-  have hgoal : {t : ℝ | (fun _ : Fin 1 => t) ∈ A}
-      = {t : ℝ | TS.cellOf (TS.mvEv (Fin 1)) L (fun _ : Fin 1 => t) ∈ E} := by
+  obtain ⟨m, p, Φ, hAeq⟩ := hA.toTauCeti.exists_eq_setOf_sign_eval
+  have hset : {t : ℝ | (fun _ : Fin 1 => t) ∈ A}
+      = ⋃ ε ∈ Finset.univ.filter Φ,
+          {t : ℝ | ∀ i, SignType.sign ((toPoly (p i)).eval t) = ε i} := by
     rw [hAeq]
-    rfl
-  rw [hgoal, hset]
-  exact FUI.iUnion_finset _ fun ε _ => fui_cell L ε
+    ext t
+    simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Finset.mem_filter, Finset.mem_univ, true_and,
+      eval_toPoly, exists_prop]
+    constructor
+    · exact fun h => ⟨_, h, fun _ => rfl⟩
+    · rintro ⟨ε, hε, hEq⟩
+      rwa [show (fun i => SignType.sign (MvPolynomial.eval (fun _ => t) (p i))) = ε from
+        funext hEq]
+  rw [hset]
+  exact FUI.iUnion_finset _ fun ε _ => fui_cell m _ ε
 
 /-- **The `ominimal` field**: a semialgebraic subset of `ℝ` is a finite union of intervals. -/
 theorem exists_isUnionOfIntervals_of_isSemialgebraic {A : Set (Space 1)}

@@ -5,30 +5,37 @@ Counting_o-minimal — a Lean 4 formalisation of
 
 Copyright 2026 Fabrizio Barroero.
 
-Except as noted below, this repository is released under the Apache License,
-Version 2.0; see the file LICENSE.
+This repository is released under the Apache License, Version 2.0; see the
+file LICENSE.
 
-Exception — third-party material NOT covered by that licence
-------------------------------------------------------------
+Third-party material — the Tau Ceti library (Apache License 2.0)
+-----------------------------------------------------------------
 
 The directory
 
-  CountingOMinimal/TarskiSeidenberg/
+  TauCeti/
 
-is a port, with library-level adaptations to the Lean/Mathlib version used
-here, of the public repository
+contains 179 files of the Tau Ceti library
 
-  https://github.com/jbaelaw/tarski-seidenberg-lean-20261011
+  https://github.com/TauCetiProject/TauCeti
+  commit 2e7315c30fbfdcf2dac1994f0380d13aa5ae9559 (2026-12-13)
 
-That upstream repository carries no licence file and therefore grants no right
-to redistribute its contents.  Those files are present only because
-`CountingOMinimal/Theorem13/SemialgebraicStructure.lean` uses them (via
-`CountingOMinimal/TarskiSeidenberg/Bridge.lean`) to prove Tarski--Seidenberg,
-which the semialgebraic `theorem_1_3` needs, and they are not licensed under
-the Apache License 2.0.  Before this repository is published, that material
-must either be relicensed with the upstream author's permission or replaced by
-an independent proof of the same lemma.  Nothing else in the tree is
-third-party code.
+copied without modification: the import cone of
+`TauCeti.Geometry.RealAlgebraic.CAD.Existence`, which proves the Tarski--Seidenberg
+theorem over the reals (`TauCeti.HasSemialgebraicProjections ℝ`).  The files are
+released under the Apache License, Version 2.0, the licence of this
+repository (see LICENSE), and keep their original headers.  Their copyright holders,
+as those headers state, are
+
+  The Tau Ceti contributors   (150 files)
+  Lean FRO, LLC               (28 files)
+  Chris Birkbeck              (1 file)
+
+Upstream ships no NOTICE file.  `CountingOMinimal/TarskiSeidenberg.lean`, which is
+this repository's own code, deduces from that theorem the projection axiom of
+the semialgebraic o-minimal structure used by the semialgebraic `theorem_1_3`
+(`CountingOMinimal/Theorem13/SemialgebraicStructure.lean`).  Nothing else in the
+tree is third-party code.
 
 Acknowledgement — lean-OMIN
 ---------------------------

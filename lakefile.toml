@@ -28,3 +28,16 @@ name = "CountingOMinimal"
 # job (tens of millions of lines per build, enough to exhaust memory).
 allowNonModules = true
 globs = ["CountingOMinimal.*"]
+
+[[lean_lib]]
+name = "TauCeti"
+# A verbatim copy of the 179 modules of the Tau Ceti library
+# (https://github.com/TauCetiProject/TauCeti, commit 2e7315c3, Apache 2.0) that make up the
+# import cone of `TauCeti.Geometry.RealAlgebraic.CAD.Existence`, which proves the
+# Tarski–Seidenberg theorem over `ℝ` (`TauCeti.HasSemialgebraicProjections ℝ`). The files are
+# unmodified; module names, paths and headers are upstream's. See `NOTICE` and
+# `TauCeti/README.md`. Only that cone was copied, so the glob builds exactly it.
+globs = ["TauCeti.+"]
+# Upstream builds these files with Lean's defaults for the two options the package section
+# above changes; restore them so the copied proofs elaborate as they do upstream.
+leanOptions = { relaxedAutoImplicit = true, maxSynthPendingDepth = 1 }
