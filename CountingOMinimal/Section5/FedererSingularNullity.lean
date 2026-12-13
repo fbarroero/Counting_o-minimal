@@ -1,6 +1,42 @@
 /-
 Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
+Portions of this file are adapted from the Tau Ceti library
+(https://github.com/TauCetiProject/TauCeti, commit fe8dc1699e1f6211a389ed63ec82ce109065427c,
+2026-12-06), released under the Apache License, Version 2.0. The upstream files carry the notice
+
+  Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: The Tau Ceti contributors
+
+From `TauCeti/MeasureTheory/Function/AreaFormula/Basic.lean`:
+`approximatesLinearOn_euclideanHausdorffMeasure_image_le_aux`
+(`ApproximatesLinearOn.euclideanHausdorffMeasure_image_le`), `exists_seq_ball_cover_upper_aux`
+(`exists_seq_ball_cover`), `exists_partition_upper_aux` (`exists_partition_le_and_le`),
+`euclideanHausdorffMeasure_image_le_lintegral_normDet_of_one_lt_aux`
+(`euclideanHausdorffMeasure_image_le_and_lintegral_le_of_one_lt`),
+`euclideanHausdorffMeasure_image_le_lintegral_normDet_fderiv_aux`
+(`lintegral_normDet_fderiv_eq_euclideanHausdorffMeasure_image`),
+`euclideanHausdorffMeasure_image_le_lintegral_normDet_aux` and
+`euclideanHausdorffMeasure_image_le_lintegral_normDet_factor_aux`
+(`euclideanHausdorffMeasure_image_le_lintegral_normDet`).
+From `TauCeti/MeasureTheory/Function/AreaFormula/Lipschitz.lean`:
+`euclideanHausdorffMeasure_image_eq_zero_of_bounded_aux`
+(`euclideanHausdorffMeasure_image_eq_zero_of_bounded`),
+`measurableSet_setOf_differentiableAt_normDet_ne_zero_aux`
+(`measurableSet_setOf_differentiableAt_normDet_ne_zero`),
+`euclideanHausdorffMeasure_image_eq_zero_of_normDet_fderiv_eq_zero`,
+`lipschitzWith_euclideanHausdorffMeasure_image_compl_regular_aux`
+(`LipschitzWith.euclideanHausdorffMeasure_image_compl_setOf_regular`) and
+`lipschitzWith_euclideanHausdorffMeasure_image_zero_jacobian_aux`
+(`LipschitzWith.euclideanHausdorffMeasure_image_setOf_normDet_fderiv_eq_zero`).
+From `TauCeti/Analysis/InnerProductSpace/NormDet.lean`: `continuous_normDet_aux`
+(`ContinuousLinearMap.continuous_normDet`) and `exists_ball_antilipschitzWith_normDet_le_aux`
+(`ContinuousLinearMap.exists_ball_antilipschitzWith_normDet_le`).
+These declarations were modified for this repository: they were placed in its namespaces, renamed
+where an upstream name is given in parentheses, and edited, to a degree that varies from one
+declaration to the next. See NOTICE.
+
 # §5: the singular locus of a Lipschitz map is null, and the upper area inequality
 
 Theorem 5.7 (Federer 3.2.27) needs two facts about a Lipschitz `f : U → V` between inner product

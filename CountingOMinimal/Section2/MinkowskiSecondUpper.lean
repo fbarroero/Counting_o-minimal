@@ -1,11 +1,28 @@
 /-
 Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
+Portions of this file are adapted from the Tau Ceti library
+(https://github.com/TauCetiProject/TauCeti, commit fe8dc1699e1f6211a389ed63ec82ce109065427c,
+2026-12-06), released under the Apache License, Version 2.0. The upstream files carry the notice
+
+  Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: The Tau Ceti contributors
+
+From `TauCeti/NumberTheory/GeometryOfNumbers/MinkowskiSecond.lean`: `eq_of_mem_smul_image`
+(`apply_eq_of_mem_smul_image`), `prod_mul_measure_le_two_pow_mul_covolume`
+(`ZLattice.prod_mul_measure_le_two_pow_mul_covolume`) and its real-valued forms
+`prod_mul_volumeReal_le_two_pow_mul_covolume` and
+`prod_mul_volumeReal_le_two_pow_mul_covolume_lattice`.
+These declarations were modified for this repository: they were placed in its namespaces, renamed
+where an upstream name is given in parentheses, and edited, to a degree that varies from one
+declaration to the next. See NOTICE.
+
 # Minkowski's second theorem, upper bound, in TauCeti's shape
 
 This file states and proves the upper bound of Minkowski's second theorem for an arbitrary convex
 symmetric body `K ⊆ Space n = Fin n → ℝ` and an arbitrary full lattice `L`, in the shape in which
-TauCeti (`TauCetiProject/TauCeti`, `.scratch/tau/MinkowskiSecond.lean`,
+TauCeti (`TauCetiProject/TauCeti`, `TauCeti/NumberTheory/GeometryOfNumbers/MinkowskiSecond.lean`,
 `ZLattice.prod_mul_measure_le_two_pow_mul_covolume`) states it:
 
 * the data are `ℝ`-linearly independent lattice vectors `a 0, …, a (n-1)` and numbers `g i ≥ 0`

@@ -1,6 +1,21 @@
 /-
 Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 
+Portions of this file are adapted from the Tau Ceti library
+(https://github.com/TauCetiProject/TauCeti, commit fe8dc1699e1f6211a389ed63ec82ce109065427c,
+2026-12-06), released under the Apache License, Version 2.0. The upstream files carry the notice
+
+  Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: The Tau Ceti contributors
+
+From `TauCeti/Algebra/Module/ZLattice/AdaptedBasis.lean`: `exists_repr_generator`,
+`le_span_of_triangular`, `exists_basis_triangular`, `exists_basis_span_image_eq_flag` and
+`equivFun_apply_eq_zero` (`equivFun_ofZLatticeBasis_apply_eq_zero`).
+These declarations were modified for this repository: they were placed in its namespaces, renamed
+where an upstream name is given in parentheses, and edited, to a degree that varies from one
+declaration to the next. See NOTICE.
+
 # A `ℤ`-basis of a lattice adapted to a real flag
 
 Let `L ≤ ℝⁿ` be a discrete `ℤ`-submodule (a lattice) and let `e` be an `ℝ`-basis of `ℝⁿ` all of

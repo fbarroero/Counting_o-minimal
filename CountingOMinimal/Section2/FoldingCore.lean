@@ -1,5 +1,27 @@
 /-
 Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
+
+Portions of this file are adapted from the Tau Ceti library
+(https://github.com/TauCetiProject/TauCeti, commit fe8dc1699e1f6211a389ed63ec82ce109065427c,
+2026-12-06), released under the Apache License, Version 2.0. The upstream files carry the notice
+
+  Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: The Tau Ceti contributors
+
+From `TauCeti/NumberTheory/GeometryOfNumbers/MinkowskiSecond.lean`: `foldPi`, `foldPi_mono`,
+`intSaturation`, `measurableSet_intSaturation`, `intSaturation_preimage_add`,
+`preimage_vadd_intSaturation`, `foldPi_eq_intSaturation_inter`, `volume_foldPi_preimage_add`,
+`volume_foldPi_le_smul`, `fold`, `fold_zero`, `volume_fold_le_one`, `measurableSet_fold`,
+`preimage_add_inter_subset_fold_succ`, `eq_of_add_smul_single_mem_fold`, `volume_fold_le_fold_succ`,
+`shrinkLast`, `shrinkLast_apply`, `det_shrinkLast`, `fold_preimage_shrinkLast`, `convex_fiber`,
+`ofReal_pow_mul_volume_fold_le_volume_fold_smul`, `prod_mul_pow_mul_volume_le_volume_fold` and
+`prod_mul_volume_le_one`, together with its variants `prod_mul_volume_le_one_fin` and
+`prod_mul_volumeReal_le_one`. From `TauCeti/MeasureTheory/Measure/IntegerSlabs.lean`:
+`measure_eq_tsum_inter_preimage_Ico`.
+These declarations were modified for this repository: they were placed in its namespaces, renamed
+where an upstream name is given in parentheses, and edited, to a degree that varies from one
+declaration to the next. See NOTICE.
 -/
 import Mathlib
 
@@ -23,8 +45,8 @@ separate the lattice points of `g i • C` from each other in the `i`-th coordin
 Minkowski's second theorem; the passage to a general lattice goes through an adapted `ℤ`-basis.
 
 Ported from TauCeti's `NumberTheory/GeometryOfNumbers/MinkowskiSecond.lean` (Apache 2.0, Lean
-`v4.37.0-rc1`): the argument is theirs, the code is ours, written against this repository's setting
-(`Space n = Fin n → ℝ` with Lebesgue measure).
+`v4.37.0-rc1`): the argument and much of the code are theirs, as the header above records, adapted
+to this repository's setting (`Space n = Fin n → ℝ` with Lebesgue measure).
 -/
 
 open MeasureTheory Module Set Submodule

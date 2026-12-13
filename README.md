@@ -80,8 +80,9 @@ These are the paper's only unformalized arguments: §3's reparameterization is r
 reproduced, everywhere it is used.
 
 Nothing else is missing, and nothing in the tree is under a licence other than Apache 2.0. The
-Tarski–Seidenberg proof is the Tau Ceti library's (Apache 2.0), copied unmodified into `TauCeti/`;
-see `NOTICE`. §3's cell decomposition follows the route of `github.com/tonysf/lean-OMIN`, which is
+Tarski–Seidenberg proof is the Tau Ceti library's (Apache 2.0), copied unmodified into `TauCeti/`,
+and eight files of §2 and §5 adapt declarations from Tau Ceti (Minkowski's second theorem, the
+adapted basis, the area formula), with its notice in their headers; see `NOTICE`. §3's cell decomposition follows the route of `github.com/tonysf/lean-OMIN`, which is
 unlicensed, but its Lean code was written here. That was checked declaration by declaration on
 2026-12-12, and the five declarations that matched were re-proved.
 
@@ -206,6 +207,12 @@ source files carry `Copyright (c) 2026 Fabrizio Barroero. Released under the Apa
 `2e7315c3`). They are copied unmodified, are released under the same Apache 2.0 licence and keep
 their own copyright headers (The Tau Ceti contributors, Lean FRO, LLC, Chris Birkbeck); see
 [NOTICE](NOTICE) and [TauCeti/README.md](TauCeti/README.md).
+
+Eight files under `CountingOMinimal/` (`Section2/FoldingCore`, `AdaptedBasis`,
+`MinkowskiSecondLower`, `MinkowskiSecondUpper`; `Section5/FedererSingularNullity`,
+`FedererLowerArea`, `FedererMain`, `FedererSharp`) contain declarations adapted from Tau Ceti (commit
+`fe8dc169`). Their headers keep Tau Ceti's copyright notice and list the adapted declarations and
+their sources, and `NOTICE` lists the files.
 
 `NOTICE` also acknowledges `github.com/tonysf/lean-OMIN`, whose route §3's cell decomposition
 follows; none of its code is included.

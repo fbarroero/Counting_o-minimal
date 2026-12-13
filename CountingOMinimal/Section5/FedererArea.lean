@@ -18,9 +18,12 @@ which the passage from linear maps to Lipschitz maps rests:
   up to the same normalisation.  Equivalently: a Lipschitz map is locally area-bounded by the
   Jacobian of its linearisation.
 
-Blueprint: `TauCeti/MeasureTheory/Function/AreaFormula/Basic.lean` at TauCeti's pin
-`leanprover/lean4:v4.37.0-rc1` (`ApproximatesLinearOn.euclideanHausdorffMeasure_image_le`), read
-only — that library is not a dependency of this repository and its toolchain is one RC behind.
+Blueprint: `TauCeti/MeasureTheory/Function/AreaFormula/Basic.lean`
+(`ApproximatesLinearOn.euclideanHausdorffMeasure_image_le`), read when TauCeti's toolchain was
+`leanprover/lean4:v4.37.0-rc1`. That file is not among the Tau Ceti files in `TauCeti/`, and a
+declaration-by-declaration comparison (2026-12-13) found no code copied from it in this file. The files that
+do adapt its code, `FedererSingularNullity`, `FedererLowerArea`, `FedererMain` and `FedererSharp`,
+say so in their headers.
 
 What is *not* here, and is the remaining content of the upper half: the countable sheet
 decomposition of a Lipschitz image into pieces carrying a fixed injective coordinate projection, and
