@@ -127,8 +127,8 @@ The measurement was superseded by the decision, in four steps:
 4. Addendum, 2026-12-13. The repin of step 2 was made on 2026-12-06 (`70643c1`). Later,
    Tarski–Seidenberg brought TauCeti back in a different form. It is still not a dependency, but
    179 of its files, the proof of Tarski–Seidenberg by cylindrical algebraic decomposition, are
-   copied unmodified into `TauCeti/` (Apache 2.0, `9ead37e`). For that, Mathlib moved to
-   TauCeti's pin `a7bad5ae` (`922fd41`), with Lean staying at `v4.37.0-rc2`. The move cost three
+   copied unmodified into `TauCeti/` (Apache 2.0, `517a013`). For that, Mathlib moved to
+   TauCeti's pin `a7bad5ae` (`e7bc6c9`), with Lean staying at `v4.37.0-rc2`. The move cost three
    renames of deprecated lemmas in this repository and nothing in the copied files. The current
    pin and how to change it are in the README's Toolchain section and in `TauCeti/README.md`.
 

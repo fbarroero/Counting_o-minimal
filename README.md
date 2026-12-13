@@ -160,7 +160,7 @@ Lean `v4.37.0-rc2` (`lean-toolchain`) and Mathlib `a7bad5ae42e320dcf36ebf8871201
 (2026-12-09), pinned in `lakefile.toml` and `lake-manifest.json`. It is the commit the Tau Ceti
 library is built on, so the files in `TauCeti/` compile unchanged. Moving here from the previous
 pin `0c200c9b` (2026-12-03, 144 Mathlib commits earlier) took three renames of deprecated lemmas
-and changed nothing else (`922fd41`). Bump Mathlib only together with `TauCeti/`, by re-copying it
+and changed nothing else (`e7bc6c9`). Bump Mathlib only together with `TauCeti/`, by re-copying it
 from an upstream commit on the new pin; `TauCeti/README.md` describes how.
 
 ## Building
