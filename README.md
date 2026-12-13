@@ -1,5 +1,7 @@
 # Counting_o-minimal
 
+[![CI](https://github.com/fbarroero/Counting_o-minimal/actions/workflows/ci.yml/badge.svg)](https://github.com/fbarroero/Counting_o-minimal/actions/workflows/ci.yml)
+
 Lean 4 formalization of
 
 > F. Barroero, M. Widmer, *Counting Lattice Points and O-Minimal Structures*,
@@ -16,12 +18,13 @@ orthogonal projections onto the `j`-dimensional coordinate subspaces.
 
 ## Status
 
-`lake build` is green, measured 2026-12-13: 19 316 jobs, almost all of them Mathlib. The
-repository's own code is 278 `.lean` files under `CountingOMinimal/` plus the root module, about
-132 600 lines. Another 179 files (about 50 600 lines), copied unmodified from the Tau Ceti library,
-sit under `TauCeti/` and prove Tarski–Seidenberg. `lake build CountingOMinimal` builds the root
-module's import cone: 199 of the 278 modules plus all of `TauCeti/`. It is the same 19 316 jobs,
-since the statement files import all of Mathlib.
+CI (`.github/workflows/ci.yml`) builds the whole tree on every push to `master` and every pull
+request, and checks the axioms of every declaration (see [Building](#building)); the badge above
+shows the result for the latest commit. The repository's own code is about 280 `.lean` files under
+`CountingOMinimal/` plus the root module, about 133 000 lines. Another 179 files (about 50 600
+lines), copied unmodified from the Tau Ceti library, sit under `TauCeti/` and prove
+Tarski–Seidenberg. The root module `CountingOMinimal` imports about 200 of the 280 modules, plus all
+of `TauCeti/`.
 
 **Theorem 1.3 is proved.** `theorem_1_3_unconditional` (`CountingOMinimal/Theorem13.lean`) is the
 paper's theorem for a definable family in an arbitrary o-minimal structure, with no hypothesis
@@ -149,6 +152,8 @@ its import cone.
                                                           cylindrical algebraic decomposition,
                                                           copied unmodified (Apache 2.0, NOTICE)
     docs/                      paper-errata.md, minkowski-blueprint.md, pin-probe.md
+    scripts/                   check_tauceti.sh, CheckAxioms.lean: the checks CI runs
+    .github/workflows/ci.yml   CI: build, Tau Ceti integrity, axioms
 
 Many `Section3/` and all `Section5/` files are proofs of one named residual or obstructions to a
 route that did not work. A directory's size is therefore not a measure of what remains: the honest
@@ -171,8 +176,23 @@ from an upstream commit on the new pin; `TauCeti/README.md` describes how.
 Two libraries, each with one glob in `lakefile.toml`. `CountingOMinimal.*` makes `lake build`
 compile every module under `CountingOMinimal/`, so no module can rot outside the build graph.
 `TauCeti.+` builds the copied Tau Ceti files, with the two options `TauCeti/README.md` describes.
-Of the 19 316 jobs almost all are Mathlib. There is no CI — the workflow files were removed on purpose —
-so the axiom audits and the build are run locally.
+Almost all of the build jobs are Mathlib's.
+
+CI (`.github/workflows/ci.yml`) runs three steps, which can also be run locally from the repository
+root:
+
+    scripts/check_tauceti.sh                      # TauCeti/ is byte-identical to upstream
+    lake build
+    lake env lean --run scripts/CheckAxioms.lean  # axioms, after the build
+
+`scripts/CheckAxioms.lean` fails if a headline theorem (`theorem_1_3`, `theorem_1_3_unconditional`,
+the paper's other numbered results, Davenport's theorem, Tarski–Seidenberg) depends on an axiom
+beyond `propext`, `Classical.choice` and `Quot.sound`, or if any declaration of any module, the ones
+no other module imports included, uses `sorry` or another axiom directly. The only exception is the
+two Pila–Wilkie statements in `PilaWilkie.lean`. When a headline theorem is renamed, update the list
+at the top of the script. The workflow only builds and checks: it publishes no documentation and
+creates no releases, the two things that made the earlier workflows, removed on 2026-12-04, fail or
+act unasked.
 
 The pinned toolchain has to be the one on `PATH` (`lake --version` says `4.37.0-rc2`); with `elan`
 installed `lean-toolchain` arranges that, and without it a different Lean corrupts the build

@@ -14,6 +14,12 @@ The only consumer in this repository is `CountingOMinimal/TarskiSeidenberg.lean`
 
 Lake builds them as the library `TauCeti` (glob `TauCeti.+` in `../lakefile.toml`), with Lean's
 default `relaxedAutoImplicit` and `maxSynthPendingDepth`, as upstream does. Do not edit these files.
-To update, re-copy the same cone from a newer upstream commit on the same Mathlib pin. Then compare
-the copies with upstream (`cmp`) and record the new commit here, in `../NOTICE` and in
-`../lakefile.toml`.
+
+`SHA256SUMS` holds the SHA-256 of each of the 179 files, computed from the upstream repository at
+the commit above, not from this copy. CI runs `../scripts/check_tauceti.sh`, which fails if a file
+differs from upstream, is missing, or if a `.lean` file not in the list appears here.
+
+To update, re-copy the same cone from a newer upstream commit on the same Mathlib pin. Regenerate
+`SHA256SUMS` from the upstream checkout (from its root, `shasum -a 256` on the copied paths, sorted
+with `LC_ALL=C sort`), run `../scripts/check_tauceti.sh`, and record the new commit here, in
+`../NOTICE` and in `../lakefile.toml`.

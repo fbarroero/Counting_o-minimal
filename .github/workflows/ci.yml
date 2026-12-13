@@ -1,0 +1,44 @@
+# Builds the whole tree and checks it, on every push to master and every pull request.
+#
+#   1. `TauCeti/` is byte-identical to the upstream copy recorded in `TauCeti/SHA256SUMS`.
+#   2. `lake build` succeeds: every module under `CountingOMinimal/` and the Tau Ceti files.
+#      Mathlib is downloaded prebuilt (`lake exe cache get`), and `.lake` is cached between runs.
+#   3. `scripts/CheckAxioms.lean`: the headline theorems depend only on `propext`,
+#      `Classical.choice` and `Quot.sound`, and no declaration anywhere uses `sorry` or another
+#      axiom, except the two Pila–Wilkie statements in `CountingOMinimal/PilaWilkie.lean`.
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and check
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Tau Ceti copy is unmodified
+        run: scripts/check_tauceti.sh
+
+      - name: Build
+        uses: leanprover/lean-action@v1
+        with:
+          build: true
+          test: false
+          lint: false
+          use-mathlib-cache: true
+
+      - name: Axioms and sorry
+        run: lake env lean --run scripts/CheckAxioms.lean
