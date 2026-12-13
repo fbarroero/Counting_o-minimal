@@ -16,7 +16,7 @@ constants `E_I`, **independent of the parameter `T`**, with
 
 This is the paper's Lemma 5.8 verbatim, with no hypothesis beyond the paper's own.
 
-The proof generalises the planar argument of `Section5/PlanarCellCrofton.lean` to arbitrary `j`:
+The proof generalises the planar argument of `Extras/Supplements/Section5/PlanarCellCrofton.lean` to arbitrary `j`:
 `ScaledFiberCrofton` is the scaled point-Crofton bound (multiplicative in a constant), built up over
 finite unions (`scaledFiberCrofton_union`, `scaledFiberCrofton_sUnion_finset`) and over the singular
 locus (`scaledFiberCrofton_of_null`, via the singular-locus nullity of

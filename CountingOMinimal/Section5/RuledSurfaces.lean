@@ -24,7 +24,7 @@ Positive results, all unconditional:
   `isHJRctifiable_verticalCylinder_cell_of_index_one` — cylinders over rectifiable curves;
 * `finiteJRectification_linearBand_cell_of_index_one` and the EReal band theorem
   `finiteJRectification_ereBand_of_base_index_one` — independent re-derivations of results also
-  landed in `Section5/TwoDim.lean` (different namespace and interface; kept as cross-check).
+  landed in `Extras/Supplements/Section5/TwoDim.lean` (different namespace and interface; kept as cross-check).
 
 The reduction:
 

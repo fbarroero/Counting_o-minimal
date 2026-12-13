@@ -4,7 +4,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 # §5: the Banach-indicatrix (change-of-variables with multiplicity) formula, and its use
 
 Paper context: §5, Proposition 5.6; Theorem 5.7 (Federer 3.2.27); the coordinate Crofton route of
-`Section5/DefinableCrofton.lean` and `Section5/CroftonCodimZero.lean`.
+`Section5/DefinableCrofton.lean` and `Extras/Supplements/Section5/CroftonCodimZero.lean`.
 
 **The analytic heart.**  `lintegral_abs_det_fderiv_eq_lintegral_card_fiber`: for any finite-dimensional
 real normed space `E` with an additive Haar measure `μ`, an open set `s` and a `C¹` self-map `f`,
@@ -25,7 +25,7 @@ Consequences proved here:
   ordinary point-multiplicity Crofton inequality for `F '' B`;
 * `pointMultiplicity_iUnion`, `H_le_pointMultiplicitySum_iUnion` — point multiplicity is *additive*
   over pairwise-disjoint unions (unlike the component multiplicity, which is not monotone — see
-  `Section5/CroftonCodimZero.lean`), so disjoint assembly is legitimate.
+  `Extras/Supplements/Section5/CroftonCodimZero.lean`), so disjoint assembly is legitimate.
 
 So the Crofton route is now reduced to the sum-of-minors majorant for `C¹` maps out of a planar
 domain — the standard form of the upper area inequality — plus disjointness in the assembly.

@@ -18,7 +18,7 @@ over the `d + 1` coordinate sets obtained by dropping one coordinate.
   `H_surfaceParam_le_of_large_injective` — the two regimes of the estimate: where the partial
   derivative is small the graph is a Lipschitz piece, and where it is large one uses the
   height-first coordinate map, whose **injectivity is an explicit hypothesis** (never inferred from
-  the size of a minor — see `Section5/MinorObstruction.lean`);
+  the size of a minor — see `Extras/Counterexamples/Section5/MinorObstruction.lean`);
 * `volume_base_projection`, `volume_height_projection`,
   `H_surfaceParam_le_base_height_projections`, `H_surfaceParam_le_sum_coordinate_projections` — the
   sum over the `d + 1` coordinate projections, with the explicit constant `graphAreaConst`;

@@ -8,12 +8,12 @@ second single-input reduction of the whole of `d = 2`, and it is worth more than
 the *upper half* of Federer's area inequality, which is what Lemma 5.8 needs anyway.
 
 **CORRECTION (swarm `smxfw6llt`).  `CoordinateComponentProjectionBound` as stated below is FALSE:**
-`Section5/CroftonCounterexample.lean` proves `¬ CoordinateComponentProjectionBound`, using a `ℚ²`-orbit
+`Extras/Counterexamples/Section5/CroftonCounterexample.lean` proves `¬ CoordinateComponentProjectionBound`, using a `ℚ²`-orbit
 selector in the unit square — it is `IsJRectifiableModuloNull` at 2 (every *bounded* set is
 `IsJRectifiable` in its own dimension, since `IsJRectifiable` asks for no measurability of the domain),
 has `H² ≠ 0`, and yet both coordinate-multiplicity integrals vanish.  So the chain below is a sound
 implication from a false hypothesis and is **not** a route to anything.  The repaired statements are in
-`Section5/MinimalCrofton.lean`: the inequality for bounded **definable** sets (or only for scalar graphs
+`Extras/Supplements/Section5/MinimalCrofton.lean`: the inequality for bounded **definable** sets (or only for scalar graphs
 over two-cells), which does imply Proposition 5.6 at `d = 2`; definability is essential, since it
 excludes the null sets that break the unrestricted form.
 

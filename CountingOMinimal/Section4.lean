@@ -25,7 +25,7 @@ beyond the definable family.
 
 The §4 proofs themselves are in `CountingOMinimal/Section4/`, and `lake build` compiles both:
 
-* `Section4/Reduction.lean` and `Section4/PaperRoute.lean` — the paper's own route:
+* `Section4/Reduction.lean` and `Extras/Alternatives/Section4/PaperRoute.lean` — the paper's own route:
   `lemma_4_1_proof` from the component clause `h313` of Corollary 3.13, and
   `lemma_4_1_of_section3`, which discharges `h313` from the (proved) `corollary_3_13`;
 * `Section4/Uniform.lean` — a second, independent proof from uniform finiteness of finite fibres

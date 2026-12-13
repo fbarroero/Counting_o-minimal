@@ -89,7 +89,7 @@ theorem orthogonalDimensionReflection_of_dimImageLowerBound
 /-- **The orthogonal residual from the corrected cell-image lower bound.**
 
 `DimImageLowerBound` (the literal all-`k` form) is false at `k = 0` — see
-`Section3/DimImageRefutation.lean` — so the honest reduction uses the positive-target form
+`Extras/Counterexamples/Section3/DimImageRefutation.lean` — so the honest reduction uses the positive-target form
 `DimImageLowerBoundPos`.  The case `n = 0` is trivial because `dim S 0 A = ⊥`. -/
 theorem orthogonalDimensionReflection_of_dimImageLowerBoundPos
     (S : OMinStructure) (h : DimImageLowerBoundPos S) (n j : ℕ) :

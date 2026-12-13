@@ -17,7 +17,7 @@ Who discharges `h313`:
 
 * `lemma_4_1_of_theorem_3_6` (`Section3/Corollary313.lean`) from Theorem 3.6;
 * `lemma_4_1_unconditional` (`Section3/CR/Main.lean`) from the §3 closure;
-* `lemma_4_1_of_section3` (`Section4/PaperRoute.lean`), from the statement layer's
+* `lemma_4_1_of_section3` (`Extras/Alternatives/Section4/PaperRoute.lean`), from the statement layer's
   `corollary_3_13` — the paper-literal branch.
 
 `Section4/Uniform.lean` proves the same lemma by an independent route that uses no cell

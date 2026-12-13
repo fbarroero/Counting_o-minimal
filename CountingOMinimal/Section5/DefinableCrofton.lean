@@ -3,7 +3,7 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # §5: the Crofton target, reduced to the *ordinary point* multiplicity
 
-Paper context: §5, Proposition 5.6; Theorem 5.7 (Federer 3.2.27); `Section5/MinimalCrofton.lean`.
+Paper context: §5, Proposition 5.6; Theorem 5.7 (Federer 3.2.27); `Extras/Supplements/Section5/MinimalCrofton.lean`.
 
 Two findings, both machine-checked here.
 

@@ -28,7 +28,7 @@ The argument, which is the one real geometric idea left for `d = 2`:
 * on the **singular locus** (rank `≤ 1`, i.e. both minors vanish) the image is `H²`-null
   (`H_singularMinorRegion_null`), by the rank theorem — first-height charts for the rank-one points
   plus rational horizontal-slice nullity, and `H_image_eq_zero_of_hasFDerivAt_zero`
-  (`Section5/ZeroDerivativeNull.lean`) for the zero-derivative points.
+  (`Extras/Supplements/Section5/ZeroDerivativeNull.lean`) for the zero-derivative points.
 
 Also included: `isJRectifiableModuloNull_definable_image_cell_noContinuity`, and the nullity machinery
 `H_image_eq_zero_of_coordPartial_one_eq_zero`, `H_image_firstHeight_singular_null`,

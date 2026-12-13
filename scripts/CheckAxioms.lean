@@ -13,8 +13,8 @@ It fails, with exit code 1, if
    other than `propext`, `Classical.choice` and `Quot.sound`. A `sorry` anywhere below it would
    appear here as `sorryAx`, and `native_decide` as `Lean.ofReduceBool`. This part loads the root
    module `CountingOMinimal`, which imports every headline declaration;
-2. a declaration of any module under `CountingOMinimal/` or `TauCeti/`, the modules no other module
-   imports included, uses such an axiom directly, or is itself an axiom. The one exception is
+2. a declaration of any module under `CountingOMinimal/`, `Extras/` or `TauCeti/`, the modules no
+   other module imports included, uses such an axiom directly, or is itself an axiom. The one exception is
    `sorryAx` in `CountingOMinimal.PilaWilkie`, the two Pila–Wilkie statements that are not
    formalized. A `sorry` in a proof makes the declaration that contains it (or an auxiliary
    declaration of the same module) refer to `sorryAx` directly, so this catches a new `sorry` in any
@@ -89,7 +89,7 @@ def main : IO UInt32 := do
   initSearchPath (← findSysroot)
   let env ← importModules #[{ module := `CountingOMinimal }] {} (trustLevel := 1024)
   let mut mods : Array Name := #[]
-  for dir in ["CountingOMinimal", "TauCeti"] do
+  for dir in ["CountingOMinimal", "Extras", "TauCeti"] do
     mods := mods ++ (← leanFiles dir).map moduleName
   let mut failures : Array String := #[]
   -- 2. Direct uses, module by module. An axiom is one the root module's environment knows

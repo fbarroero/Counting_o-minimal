@@ -387,7 +387,7 @@ is Theorem 3.6 at `n = 2` from that input alone; `theorem36Hypothesis_of_layer` 
 assembly, Theorem 3.6 in all dimensions from the layer description in all dimensions. -/
 
 /-- **WARNING: this statement is FALSE**, for every o-minimal structure — see
-`CountingOMinimal/Section3/LayerConst.lean`, `not_intervalLayer`.  A layer description over one
+`Extras/Supplements/Section3/LayerConst.lean`, `not_intervalLayer`.  A layer description over one
 whole cell forces the fibre cardinality to be *constant* there
 (`fibCard_eq_of_hasLayerDescr`), which fails for `{y = 0} ∪ {y = 1}` on one half of the base and
 `{y = 0} ∪ {y = -1}` on the other: the count stays `2` but the two levels cannot be ordered and

@@ -22,10 +22,10 @@ inner integral). Repair: `theorem_5_7` now carries `(hAmeas : MeasurableSet A)`.
 halves are proved, and Theorem 5.7 is closed.** The upper half, which is the only half the paper
 uses, with Federer's sharp constant `1` (`Section5/FedererSharp.lean`, independent proof with
 constant `9` in `Section5/FedererMain.lean`); the lower half `(∑ a_I²)^{1/2} ≤ H^j(A)`
-(`Section5/FedererLowerHalf.lean`, independent proof in `Section5/FedererLowerHalfAlternate.lean`);
+(`Section5/FedererLowerHalf.lean`, independent proof in `Extras/Alternatives/Section5/FedererLowerHalfAlternate.lean`);
 and the real-valued assembly, including the finiteness `∑_I a_I(A) < ⊤` that `toReal` needs, in
 `Section5/Theorem57.lean`. The same defect, machine
-checked: `Section5/CroftonCounterexample.lean` refutes the unrestricted coordinate Crofton bound
+checked: `Extras/Counterexamples/Section5/CroftonCounterexample.lean` refutes the unrestricted coordinate Crofton bound
 with a Vitali square. The diagonal witness for Theorem 5.7 itself is a paper argument recorded in
 `Section5/FedererCrofton.lean`'s docstring, not a Lean theorem.
 
@@ -41,7 +41,7 @@ unbounded line is the witness in the docstring.
 **A3. Definition 5.5's `j`-rectifiable is degenerate.** "There exists a Lipschitz function mapping
 some bounded subset of `ℝ^j` onto `A`" puts no measurability on the domain or on the map, so
 *every* bounded set is `j`-rectifiable in its own dimension. Machine-checked:
-`isJRectifiable_of_isBounded` (`Section5/CroftonCounterexample.lean`). This is what makes A1
+`isJRectifiable_of_isBounded` (`Extras/Counterexamples/Section5/CroftonCounterexample.lean`). This is what makes A1
 possible and is why `(H^j,j)`-rectifiability, not `j`-rectifiability, is the notion with content.
 No repair is needed for the paper's use of it, but the definition as printed is vacuous where it is
 first applied.
@@ -57,7 +57,7 @@ gap in the paper's exposition only, not in what it proves.
 Jacobian determinant, or a constant-sign nonzero minor, does **not** give injectivity of the
 coordinate projection: the rational Joukowski map on `(3/4,7/8) × (-2/3,2/3)` is definable in every
 o-minimal structure, `C¹`, of bounded image, has Jacobian `> 0` everywhere, and yet
-`G(4/5,3/5) = G(4/5,-3/5) = (8/5,0)` (`Section5/MinorObstruction.lean`, machine-checked). The
+`G(4/5,3/5) = G(4/5,-3/5) = (8/5,0)` (`Extras/Counterexamples/Section5/MinorObstruction.lean`, machine-checked). The
 dominant-minor route therefore needs finite-sheeted or local charts; this is the shape of the gap
 the paper's citation hides, not an error in a printed statement.
 
@@ -69,7 +69,7 @@ matters, not a paper statement.
 
 **B4. Refining a decomposition by intersecting cells is not available.** The intersection of two
 cells need not be a cell: `graphId` and `graphSq` meet in `{(0,0),(1,1)}`
-(`Section3/CellIntersect.lean`). Again a route obstruction.
+(`Extras/Counterexamples/Section3/CellIntersect.lean`). Again a route obstruction.
 
 **B5. Pila–Wilkie is not needed for Theorem 1.3.** The paper proves Proposition 5.6 by Corollary
 3.11 (reparameterization). The same proposition, and with it Theorem 1.3, is proved here from cell
@@ -82,7 +82,7 @@ boundedness of the fibres is assumed for the whole of §6, so the paper is consi
 statement on its own is false for the paper's construction. On `badCurve = {0 < x < 1, xy = 1}`
 one has `V'_1 = 1`, while every `Z'` satisfying the paper's two identities has `H¹ = ⊤` on every
 rotated fibre and `orthSupH` uses `.toReal`, so (6.3) demands `1 ≤ 0`
-(`Section6/Counterexample.lean`, machine-checked). Our layer had dropped the hypothesis; the
+(`Extras/Counterexamples/Section6/Counterexample.lean`, machine-checked). Our layer had dropped the hypothesis; the
 repaired statement carries `BoundedFibers Z`, which is the paper's own hypothesis in force there.
 
 ## C. Typos and wording

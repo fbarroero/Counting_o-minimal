@@ -160,7 +160,7 @@ Fidelity notes.
   has it.  It is not bookkeeping: `orthSupH` is `ℝ`-valued through `·.toReal`, so an infinite
   `H^j` contributes `0` to the supremum, and without boundedness (6.3) fails for the paper's
   construction.  On `badCurve = {0 < x < 1, xy = 1}` the two sides of (6.3) are `1` and `0`;
-  `Section6/Counterexample.lean` machine-checks that *every* `Z'` carrying the paper's graph and
+  `Extras/Counterexamples/Section6/Counterexample.lean` machine-checks that *every* `Z'` carrying the paper's graph and
   cover identities fails (6.3) there (which refutes that construction, not the existential
   `∃ Z'`).  The bounded form is proved in `Section6/Bounded.lean`
   (`lemma_6_2_bounded`), modulo the two residuals named in `Section6/Core.lean`, and consumed by

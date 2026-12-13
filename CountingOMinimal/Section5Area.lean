@@ -98,7 +98,7 @@ The lower half `(∑ a_I²)^{1/2} ≤ H^j(A)` is
 `Federer.measurable_rectifiable_sqrt_sum_sq_fiberIntegral_le` (`Section5/FedererLowerHalf.lean`),
 from the sharp chart-level area inequality, the per-piece multiplicity identity, Cauchy–Binet and the
 countable `ℓ²` Minkowski inequality; a second, independent proof is in
-`Section5/FedererLowerHalfAlternate.lean`.  The upper half is available in `ℝ≥0∞` form with the sharp
+`Extras/Alternatives/Section5/FedererLowerHalfAlternate.lean`.  The upper half is available in `ℝ≥0∞` form with the sharp
 constant `1` (`Federer.measurable_rectifiable_pointCroftonUpperENN_one`,
 `Section5/FedererSharp.lean`, with an independent proof with constant `9` in
 `Section5/FedererMain.lean`); the passage to the `ℝ`-valued form above needs `∑_I a_I(A) < ⊤`, which

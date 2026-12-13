@@ -39,7 +39,7 @@ the semialgebraic o-minimal structure used by the semialgebraic `theorem_1_3`
 Third-party material — code adapted from the Tau Ceti library (Apache License 2.0)
 -----------------------------------------------------------------------------------
 
-Eight files under `CountingOMinimal/` contain declarations adapted from the Tau
+Eight files of this repository contain declarations adapted from the Tau
 Ceti library at
 
   https://github.com/TauCetiProject/TauCeti
@@ -56,32 +56,34 @@ repository's namespaces and setting, and edited. Each file's header names the
 declarations, their upstream names and their source files, and keeps the notice
 above. The files, with the upstream sources (paths under `TauCeti/`), are
 
-  Section2/FoldingCore.lean
+  CountingOMinimal/Section2/FoldingCore.lean
       NumberTheory/GeometryOfNumbers/MinkowskiSecond.lean,
       MeasureTheory/Measure/IntegerSlabs.lean
-  Section2/AdaptedBasis.lean
+  CountingOMinimal/Section2/AdaptedBasis.lean
       Algebra/Module/ZLattice/AdaptedBasis.lean
-  Section2/MinkowskiSecondLower.lean
+  Extras/Supplements/Section2/MinkowskiSecondLower.lean
       Analysis/Convex/Combination.lean
-  Section2/MinkowskiSecondUpper.lean
+  CountingOMinimal/Section2/MinkowskiSecondUpper.lean
       NumberTheory/GeometryOfNumbers/MinkowskiSecond.lean
-  Section5/FedererSingularNullity.lean
+  CountingOMinimal/Section5/FedererSingularNullity.lean
       MeasureTheory/Function/AreaFormula/Basic.lean,
       MeasureTheory/Function/AreaFormula/Lipschitz.lean,
       Analysis/InnerProductSpace/NormDet.lean
-  Section5/FedererLowerArea.lean
+  CountingOMinimal/Section5/FedererLowerArea.lean
       MeasureTheory/Function/AreaFormula/Basic.lean
-  Section5/FedererMain.lean
+  CountingOMinimal/Section5/FedererMain.lean
       MeasureTheory/Function/AreaFormula/Basic.lean,
       MeasureTheory/Function/AreaFormula/Lipschitz.lean,
       Analysis/InnerProductSpace/NormDet.lean,
       MeasureTheory/Measure/Haar/Lipschitz.lean
-  Section5/FedererSharp.lean
+  CountingOMinimal/Section5/FedererSharp.lean
       MeasureTheory/Function/AreaFormula/Basic.lean
 
 They were found by a declaration-by-declaration comparison of every file under
-`CountingOMinimal/` with the whole Tau Ceti tree (2026-12-13). Other files that
-cite Tau Ceti, such as `Section2/SuccMinGen.lean` and `Section5/FedererArea.lean`,
+`CountingOMinimal/` with the whole Tau Ceti tree (2026-12-13), before the files the
+root module does not import moved to `Extras/`. Other files that
+cite Tau Ceti, such as `CountingOMinimal/Section2/SuccMinGen.lean` and
+`Extras/Supplements/Section5/FedererArea.lean`,
 follow its statements or arguments but showed no copied code. Nothing else in the
 tree is third-party code.
 

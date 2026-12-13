@@ -27,8 +27,8 @@ in general dimension reduces to a single finiteness statement per `d`**:
   5.6 at `d ≤ 1` in every ambient dimension, again.
 
 So in general dimension the remaining content is exactly `BoundedCellMeasureFiniteAt S d` for `d ≥ 2`
-(or its `C¹`-image form); the finiteness of `d = 2` for `n ≤ 3` is `Section5/SurfacesInR3.lean`.
-`Section5/FiniteCoverMeasure.lean` supplies the covering API a slab/grid argument needs.
+(or its `C¹`-image form); the finiteness of `d = 2` for `n ≤ 3` is `Extras/Supplements/Section5/SurfacesInR3.lean`.
+`Extras/Supplements/Section5/FiniteCoverMeasure.lean` supplies the covering API a slab/grid argument needs.
 
 Provenance: swarm `smxg1v05h`, member m3; every declaration prints only
 [propext, Classical.choice, Quot.sound].

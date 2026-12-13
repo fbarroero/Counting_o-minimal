@@ -20,11 +20,13 @@ orthogonal projections onto the `j`-dimensional coordinate subspaces.
 
 CI (`.github/workflows/ci.yml`) builds the whole tree on every push to `master` and every pull
 request, and checks the axioms of every declaration (see [Building](#building)); the badge above
-shows the result for the latest commit. The repository's own code is about 280 `.lean` files under
-`CountingOMinimal/` plus the root module, about 133 000 lines. Another 179 files (about 50 600
+shows the result for the latest commit. The proof of the paper is the library `CountingOMinimal`:
+200 `.lean` files, about 97 000 lines, all of them imported by the root module `CountingOMinimal`
+except `PilaWilkie.lean`; Theorem 1.3 itself uses 169 of them. Everything else the project produced
+— counterexamples, second proofs, audits, further and partial results, about 35 000 lines in 78
+files — is the separate library `Extras` (see [Layout](#layout)). Another 179 files (about 50 600
 lines), copied unmodified from the Tau Ceti library, sit under `TauCeti/` and prove
-Tarski–Seidenberg. The root module `CountingOMinimal` imports about 200 of the 280 modules, plus all
-of `TauCeti/`.
+Tarski–Seidenberg.
 
 **Theorem 1.3 is proved.** `theorem_1_3_unconditional` (`CountingOMinimal/Theorem13.lean`) is the
 paper's theorem for a definable family in an arbitrary o-minimal structure, with no hypothesis
@@ -51,20 +53,20 @@ cone.
 | Lemma 2.2, with the paper's constant `2^j/B_j` | **proved**, `Section2.lean`, from the sharp Minkowski bound |
 | Cassels' Lemma 8 | **proved**, three independent proofs (`Section2/Cassels*.lean`) |
 | Lemma 2.4 | **proved**, `Section2/Lemma24.lean` |
-| Minkowski's second theorem | **proved two-sided for an arbitrary convex body**: `2^n/n! · det Λ ≤ (λ₀⋯λₙ₋₁)·vol K ≤ 2^n · det Λ` (`Section2/MinkowskiSecondBoth.lean`), from `MinkowskiSecondUpper`/`Lower` — Davenport's folding argument and the weighted cross-polytope. The ball case is `Section2/MinkowskiSharp.lean` |
+| Minkowski's second theorem | **proved two-sided for an arbitrary convex body**: `2^n/n! · det Λ ≤ (λ₀⋯λₙ₋₁)·vol K ≤ 2^n · det Λ` (`Extras/Supplements/Section2/MinkowskiSecondBoth.lean`), from `MinkowskiSecondUpper`/`Lower` — Davenport's folding argument and the weighted cross-polytope. The ball case is `Section2/MinkowskiSharp.lean` |
 | §2's error term, one constant uniform in `Λ` | **proved** (`section2_mainSum_bound_unconditional`, `Section2/Chain.lean`) |
 | Lemmas 3.1, 3.4, 3.8 (i)–(iv), 3.15; Proposition 3.12 (both clauses); Proposition 3.14 (both clauses) | **proved**, `Section3/`. Lemma 3.8 (iv) is proved in its corrected form (`0 < n`, `0 < k`) from `DimImageLowerBoundPos`; Proposition 3.12's decomposition clause from `cutIsPartition` and `cellPartitionIsCut` |
 | uniform finiteness of finite fibres over a 1-dimensional base | **proved**, three independent proofs (`Section3/UniformFiniteness.lean`, `Section3/WindowLocus.lean`) |
 | Theorem 3.6 (cell decomposition) | **proved in every dimension, in both forms**: the adapted `IsCellPartitionAdapted` form the rest of the tree consumes (`theorem36Hypothesis_unconditional`, `Section3/CR/Main.lean`) and the paper-literal inductive `IsDecomposition` form (`Section3/LiteralDecomposition.lean`), |
 | Corollary 3.13 | **proved**, both clauses, with Theorem 3.6 as its only input |
-| Lemma 4.1 | **proved** unconditionally (`lemma_4_1_unconditional`, `Section3/CR/Main.lean`); the paper's own route is `Section4/PaperRoute.lean` |
+| Lemma 4.1 | **proved** unconditionally (`lemma_4_1_unconditional`, `Section3/CR/Main.lean`); the paper's own route is `Extras/Alternatives/Section4/PaperRoute.lean` |
 | Lemma 5.1 (Hausdorff measure under endomorphisms, projections, `O_n(ℝ)`) | **proved** (`Section5/Lemma51.lean`) — after repairing `eucOpNorm`, which was identically zero; see below |
-| Proposition 5.2 (o-minimal dimension = Hausdorff dimension) | **proved** (`Section5/DimH.lean`), with an independent audit in `Section5/DimHAudit.lean` |
+| Proposition 5.2 (o-minimal dimension = Hausdorff dimension) | **proved** (`Section5/DimH.lean`), with an independent audit in `Extras/Checks/Section5/DimHAudit.lean` |
 | Lemmas 5.3, 5.4 (`Vol(bd A) = 0` and its consequences) | **proved** (`Section5/FrontierNull.lean`) |
 | Proposition 5.6 (rectifiability of definable sets) | **proved unconditionally** (`Section5/CompleteFinitenessGeneral.lean`), from cell decomposition and Sard nullity — Pila–Wilkie is not used |
 | Lemma 5.8 and Federer 3.2.27's upper half | **proved**: Lemma 5.8 (`Section5/GeneralCrofton.lean`, four independent proofs in all), and Federer's upper half with the sharp constant `1` for measurable rectifiable sets (`Federer.measurable_rectifiable_pointCroftonUpperENN_one`, `Section5/FedererSharp.lean`; an independent proof with constant `9` in `Section5/FedererMain.lean`) |
-| Theorem 5.7 (Federer 3.2.27) | **repaired and proved, both halves**: the paper's statement is false without Federer's measurability hypothesis, which `theorem_5_7` carries. Lower half `(∑ a_I²)^{1/2} ≤ H^j(A)` (`Federer.measurable_rectifiable_sqrt_sum_sq_fiberIntegral_le`, with an independent proof in `Section5/FedererLowerHalfAlternate.lean`), upper half with the sharp constant `1` (`Section5/FedererSharp.lean`, independent proof with constant `9` in `Section5/FedererMain.lean`), and the real-valued assembly with the finiteness `∑_I a_I(A) < ⊤` in `Section5/Theorem57.lean` |
-| §6: Lemma 6.2 and Proposition 6.1 | **proved** (`Section6/Unconditional.lean`), with no `sorry` left in `Section6.lean`. Lemma 6.2 carries `BoundedFibers Z`, the paper's own hypothesis in force at that point — without it the statement is false for the paper's construction (`Section6/Counterexample.lean`) |
+| Theorem 5.7 (Federer 3.2.27) | **repaired and proved, both halves**: the paper's statement is false without Federer's measurability hypothesis, which `theorem_5_7` carries. Lower half `(∑ a_I²)^{1/2} ≤ H^j(A)` (`Federer.measurable_rectifiable_sqrt_sum_sq_fiberIntegral_le`, with an independent proof in `Extras/Alternatives/Section5/FedererLowerHalfAlternate.lean`), upper half with the sharp constant `1` (`Section5/FedererSharp.lean`, independent proof with constant `9` in `Section5/FedererMain.lean`), and the real-valued assembly with the finiteness `∑_I a_I(A) < ⊤` in `Section5/Theorem57.lean` |
+| §6: Lemma 6.2 and Proposition 6.1 | **proved** (`Section6/Unconditional.lean`), with no `sorry` left in `Section6.lean`. Lemma 6.2 carries `BoundedFibers Z`, the paper's own hypothesis in force at that point — without it the statement is false for the paper's construction (`Extras/Counterexamples/Section6/Counterexample.lean`) |
 | §7: the closed-fibre case and the reduction | **proved** (`Section7/ClosedFibres.lean`, `Section7/Reduction.lean`), over an arbitrary `OMinStructure` |
 | **Theorem 1.3** | **proved** unconditionally as `theorem_1_3_unconditional`, and **proved in its purely semialgebraic form** as `theorem_1_3`, from the concrete o-minimal structure `semialgebraicStructure` (Tarski–Seidenberg) |
 | Theorem 3.10, Corollary 3.11 (Pila–Wilkie) | open, deliberately not formalized, and cited by nothing; stated in `PilaWilkie.lean` |
@@ -126,38 +128,49 @@ its import cone.
 ## Layout
 
     CountingOMinimal.lean      the root module: every proved paper item, Theorem 1.3 included
-    CountingOMinimal/
+    CountingOMinimal/          the paper's proof: 200 files, ~97 000 lines
       Basic.lean               the definition layer (Definition 1.2 and every shared object)
       Section2Defs.lean  Section3Defs.lean   the objects the §2 and §3 statements need
       SectionN.lean            §N's statements, with their proofs imported
       Theorem13.lean           Theorem 1.3, every form
       PilaWilkie.lean          Theorem 3.10, Corollary 3.11: stated, `sorry`, cited by nothing
-      Davenport/                5 files,   ~1 000 lines   Theorem 1.1
-      Section2/                22 files,   ~9 900 lines   sublattices, Lemma 2.4, Cassels,
-                                                          Minkowski II (both bounds, arbitrary
+      Davenport/                5 files,   ~1 100 lines   Theorem 1.1
+      Section2/                14 files,   ~6 900 lines   sublattices, Lemma 2.4, Cassels,
+                                                          Minkowski II (upper bound, arbitrary
                                                           convex body), the chain
-      Section3/                91 files,  ~56 000 lines   cells, monotonicity, cell
+      Section3/                79 files,  ~51 400 lines   cells, monotonicity, cell
                                                           decomposition, uniform finiteness
-      Section4/                 3 files,   ~1 200 lines   Lemma 4.1: the paper's route and a
-                                                          cell-free route
-      Section5/               113 files,  ~54 900 lines   Hausdorff measure and dimension,
+      Section4/                 2 files,   ~1 200 lines   Lemma 4.1
+      Section5/                61 files,  ~29 200 lines   Hausdorff measure and dimension,
                                                           rectifiability, Crofton, Federer
-      Section6/                27 files,   ~6 000 lines   Lemma 6.2, Proposition 6.1,
-                                                          counterexamples
+                                                          (Theorem 5.7)
+      Section6/                22 files,   ~4 200 lines   Lemma 6.2, Proposition 6.1
       Section7/                 2 files,     ~330 lines   the closed-fibre case, the reduction
-      Theorem13/                2 files,     ~470 lines   the semialgebraic reduction and the
+      Theorem13/                2 files,     ~460 lines   the semialgebraic reduction and the
                                                           semialgebraic o-minimal structure
       TarskiSeidenberg.lean    Tarski–Seidenberg in the repository's coordinates, from Tau Ceti
+    Extras/                    everything else: 78 files, ~35 300 lines, in section subfolders
+      Counterexamples/          9 files,   ~3 000 lines   statements and routes shown false,
+                                                          several cited in docs/paper-errata.md
+      Alternatives/            11 files,   ~7 500 lines   second proofs of results proved in
+                                                          CountingOMinimal/ (Cassels, Lemma 5.8,
+                                                          the lower half of Theorem 5.7, …)
+      Checks/                   4 files,     ~510 lines   referee and audit restatements
+      Supplements/             54 files,  ~24 300 lines   further and partial results (Minkowski
+                                                          II's lower bound, Lemma 5.8 for j = 1, 2,
+                                                          surfaces in ℝ³, …) and superseded routes
     TauCeti/                 179 files,  ~50 600 lines   Tau Ceti's proof of Tarski–Seidenberg by
                                                           cylindrical algebraic decomposition,
                                                           copied unmodified (Apache 2.0, NOTICE)
-    docs/                      paper-errata.md, minkowski-blueprint.md, pin-probe.md
+    docs/                      paper-errata.md, minkowski-blueprint.md, pin-probe.md, audits/
     scripts/                   check_tauceti.sh, CheckAxioms.lean: the checks CI runs
     .github/workflows/ci.yml   CI: build, Tau Ceti integrity, axioms
 
-Many `Section3/` and all `Section5/` files are proofs of one named residual or obstructions to a
-route that did not work. A directory's size is therefore not a measure of what remains: the honest
-ledger is the two `sorry`s above.
+`CountingOMinimal/` holds only what the root module imports, plus `PilaWilkie.lean`; nothing in it
+imports `Extras/`. `lake build` builds both libraries, `lake build CountingOMinimal` only the paper.
+Several files in `CountingOMinimal/Section3/` and `Section5/` still prove a named residual on the
+way to a paper statement rather than a paper statement itself. A directory's size is therefore not
+a measure of what remains: the honest ledger is the two `sorry`s above.
 
 ## Toolchain
 
@@ -173,9 +186,10 @@ from an upstream commit on the new pin; `TauCeti/README.md` describes how.
     lake exe cache get
     lake build
 
-Two libraries, each with one glob in `lakefile.toml`. `CountingOMinimal.*` makes `lake build`
-compile every module under `CountingOMinimal/`, so no module can rot outside the build graph.
-`TauCeti.+` builds the copied Tau Ceti files, with the two options `TauCeti/README.md` describes.
+Three libraries, each with one glob in `lakefile.toml`. `CountingOMinimal.*` and `Extras.+` make
+`lake build` compile every module under `CountingOMinimal/` and `Extras/`, so no module can rot
+outside the build graph; `lake build CountingOMinimal` compiles only the paper's proof. `TauCeti.+`
+builds the copied Tau Ceti files, with the two options `TauCeti/README.md` describes.
 Almost all of the build jobs are Mathlib's.
 
 CI (`.github/workflows/ci.yml`) runs three steps, which can also be run locally from the repository
@@ -218,6 +232,11 @@ automatically. A proof may use the definitions of `Basic.lean`, `Section2Defs.le
 `Section3Defs.lean`, but not a `sorry`-ed theorem, and nothing `sorry`-ed or `axiom`-ed may enter
 the import cone of the root module `CountingOMinimal`.
 
+A file the root module does not import (a counterexample, a second proof, an audit, a result the
+paper does not need) goes into the matching folder of `Extras/` instead, under its section
+subfolder; `Extras/README.md` describes the four folders. Files in `CountingOMinimal/` must not
+import `Extras/`.
+
 ## Licence
 
 **Apache License 2.0, © 2026 Fabrizio Barroero** — the full text is in [LICENSE](LICENSE), and the
@@ -228,10 +247,10 @@ source files carry `Copyright (c) 2026 Fabrizio Barroero. Released under the Apa
 their own copyright headers (The Tau Ceti contributors, Lean FRO, LLC, Chris Birkbeck); see
 [NOTICE](NOTICE) and [TauCeti/README.md](TauCeti/README.md).
 
-Eight files under `CountingOMinimal/` (`Section2/FoldingCore`, `AdaptedBasis`,
-`MinkowskiSecondLower`, `MinkowskiSecondUpper`; `Section5/FedererSingularNullity`,
-`FedererLowerArea`, `FedererMain`, `FedererSharp`) contain declarations adapted from Tau Ceti (commit
-`fe8dc169`). Their headers keep Tau Ceti's copyright notice and list the adapted declarations and
+Eight files contain declarations adapted from Tau Ceti (commit `fe8dc169`): in `CountingOMinimal/`,
+`Section2/FoldingCore`, `AdaptedBasis`, `MinkowskiSecondUpper` and `Section5/FedererSingularNullity`,
+`FedererLowerArea`, `FedererMain`, `FedererSharp`; and
+`Extras/Supplements/Section2/MinkowskiSecondLower`. Their headers keep Tau Ceti's copyright notice and list the adapted declarations and
 their sources, and `NOTICE` lists the files.
 
 `NOTICE` also acknowledges `github.com/tonysf/lean-OMIN`, whose route §3's cell decomposition

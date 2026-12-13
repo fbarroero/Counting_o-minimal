@@ -521,7 +521,7 @@ not lower the dimension.  This is the "cells cannot be compressed" half of van d
 
 **Careful**: as stated (with no hypothesis on the target dimension `k`) this is **false** — there
 are no cells in `Space 0`, so a point of `Space 1` is a counterexample; see
-`Section3/DimImageRefutation.lean`'s `dimImageLowerBound_false`.  The usable form carries the
+`Extras/Counterexamples/Section3/DimImageRefutation.lean`'s `dimImageLowerBound_false`.  The usable form carries the
 paper's convention `0 < k`, which `lemma_3_8_iv_of_dimImageLowerBound` already assumes. -/
 def DimImageLowerBound (S : OMinStructure) : Prop :=
   ∀ {n k : ℕ} (C : Set (Space n)) (e : ℕ), IsCell S n C e → ∀ (g : Space n → Space k),

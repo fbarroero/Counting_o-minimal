@@ -1,7 +1,7 @@
 name = "Counting_o-minimal"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["CountingOMinimal"]
+defaultTargets = ["CountingOMinimal", "Extras"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -28,6 +28,18 @@ name = "CountingOMinimal"
 # job (tens of millions of lines per build, enough to exhaust memory).
 allowNonModules = true
 globs = ["CountingOMinimal.*"]
+
+[[lean_lib]]
+name = "Extras"
+# Everything outside the paper's proof: the modules that the root module `CountingOMinimal` does
+# not import, in four directories — `Counterexamples/` (statements and routes shown false),
+# `Alternatives/` (second proofs of results the main library proves), `Checks/` (referee and
+# audit restatements) and `Supplements/` (further and partial results, special cases, superseded
+# routes). Each keeps its section subfolder. They may import `CountingOMinimal`; nothing in
+# `CountingOMinimal` imports them. `lake build` builds both libraries;
+# `lake build CountingOMinimal` builds only the paper. See `Extras/README.md`.
+allowNonModules = true
+globs = ["Extras.+"]
 
 [[lean_lib]]
 name = "TauCeti"

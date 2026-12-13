@@ -11,7 +11,7 @@ successive minima measured by the gauge of `K`. Then
 
     2ⁿ/n! · det Λ  ≤  λ₀⋯λₙ₋₁(K) · vol K  ≤  2ⁿ · det Λ.
 
-`Section2/MinkowskiSecondBoth.lean` proves both inequalities at one statement
+`Extras/Supplements/Section2/MinkowskiSecondBoth.lean` proves both inequalities at one statement
 (`minkowski_second_both_bounds`), and its ball case (`minkowski_second_both_bounds_ball`) gives them
 for the paper's `Lattice.successiveMin`, which is `eucNorm`-defined. The forms §2 consumes:
 
@@ -19,7 +19,7 @@ for the paper's `Lattice.successiveMin`, which is `eucNorm`-defined. The forms �
 |---|---|
 | `MinkowskiSharp`: `∏ λᵢ ≤ (2ⁿ/Bₙ) · det Λ` | `Section2/MinkowskiSharp.lean` (42 lines — a corollary) |
 | `exists_minkowski_second_unconditional`: the `∃ N₀` form | `Section2/MinkowskiCorollaries.lean` |
-| Minkowski's first theorem `λ₁ⁿ · Bₙ ≤ 2ⁿ · det Λ` | `Section2/MinkowskiFirst.lean` |
+| Minkowski's first theorem `λ₁ⁿ · Bₙ ≤ 2ⁿ · det Λ` | `Extras/Supplements/Section2/MinkowskiFirst.lean` |
 | `2ⁿ ≤ vol K → ∏ λᵢ ≤ det Λ` | `Section2/MinkowskiGeneralCorollaries.lean` |
 
 ## The upper bound: folding
@@ -43,7 +43,7 @@ the gap lemma, a basis realising them, and the bridge `successiveMinGen_unitBall
 
 ## The lower bound: the weighted cross-polytope
 
-`Section2/MinkowskiSecondLower.lean`. For a lattice basis `b` with `b i ∈ a i • K` and `a i > 0`,
+`Extras/Supplements/Section2/MinkowskiSecondLower.lean`. For a lattice basis `b` with `b i ∈ a i • K` and `a i > 0`,
 `K` contains `conv {± b i / a i}`, whose volume is `2ⁿ/(n! ∏ a i)` times `|det b| ≥ covol`, giving
 `2ⁿ/n! · det Λ ≤ (∏ a i) · vol K`. Applied at the basis realising the minima it is the lower bound
 in the successive minima. The `sInf` definition of `Lattice.successiveMin` is handled by an
@@ -72,14 +72,14 @@ one third smaller:
   different conclusion, and there was none.
 
 The one thing in that cluster that was *not* about Minkowski's theorem is
-`Section2/Transfer.lean` — the `Lattice n` ↔ `Submodule ℤ E` dictionary — and it survives.
+`Extras/Supplements/Section2/Transfer.lean` — the `Lattice n` ↔ `Submodule ℤ E` dictionary — and it survives.
 
 ## Practical notes
 
 * `lake env lean <file>` must be run **from the repository root**; from a subdirectory it resolves
   the system Mathlib and fails with `incompatible header`.
 * `CountingOMinimal/Section2.lean` states §2's items and is *proved*; it imports the proofs it
-  needs. `Section2/StatementCheck.lean` re-verifies its seven exported statements on every build.
+  needs. `Extras/Checks/Section2/StatementCheck.lean` re-verifies its seven exported statements on every build.
 * The sharp proof is a port of TauCeti's argument
   (`NumberTheory/GeometryOfNumbers/MinkowskiSecond.lean` and `SuccessiveMinima.lean`, Apache 2.0,
   Lean `v4.37.0-rc1`). The argument is TauCeti's; the code is ours, written for

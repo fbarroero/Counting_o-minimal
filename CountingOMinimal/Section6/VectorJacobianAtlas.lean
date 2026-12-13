@@ -16,7 +16,7 @@ Take a C¹ vector map `G : Plane → Space m` on an open `U`.
   expresses every remaining output derivative as a quotient of those minors by `δ`, with norm at
   most `4`.  Hence `H m 2 (G '' U) ≠ ⊤` (`H_image_ne_top_of_coordinatePair_inverse`) — no global
   Lipschitz or area hypothesis, and injectivity is an explicit hypothesis, never inferred from a
-  nonzero minor (see `Section5/MinorObstruction.lean`).
+  nonzero minor (see `Extras/Counterexamples/Section5/MinorObstruction.lean`).
 * `BoundedDerivativePatch`, `CoordinatePairMinorPatch`, `PlanarJacobianAtlas` — a finite open cover
   of the parameter set by patches of either kind; `H_image_ne_top_of_planarJacobianAtlas` assembles
   the pieces.

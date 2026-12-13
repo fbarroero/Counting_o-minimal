@@ -27,7 +27,7 @@ injectivity is used — only finiteness of the sheets, as the Joukowski obstruct
 
 So Proposition 5.6 now rests on exactly one statement: the rank-drop nullity. Everything else —
 rectification, the assembly, the maximal-rank charts, the band/permutation reductions, `d ≤ 2` — is
-proved.  (`Section5/SingularInductionGlue.lean` and `Section5/LocalImageMeasure.lean` are the
+proved.  (`Extras/Supplements/Section5/SingularInductionGlue.lean` and `Extras/Supplements/Section5/LocalImageMeasure.lean` are the
 measure-theoretic passage for that last step.)
 
 Provenance: swarm `smxg5ig3i`, member m3; every declaration prints only

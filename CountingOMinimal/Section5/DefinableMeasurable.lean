@@ -13,8 +13,8 @@ The main structural fact, useful well beyond the Crofton work:
   dimension, is Borel measurable (adapted finite cell decomposition plus the cell case).
 
 This is exactly the property that excludes the Vitali witness which refutes the unrestricted Crofton
-bound (`Section5/CroftonCounterexample.lean`), so it is the structural reason the definability
-restriction in `Section5/MinimalCrofton.lean` is essential rather than cosmetic.
+bound (`Extras/Counterexamples/Section5/CroftonCounterexample.lean`), so it is the structural reason the definability
+restriction in `Extras/Supplements/Section5/MinimalCrofton.lean` is essential rather than cosmetic.
 
 Repaired Crofton interfaces, each proved sufficient for the `d = 2` capstone:
 

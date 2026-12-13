@@ -25,8 +25,8 @@ them everything else:
 
 So after this file, Proposition 5.6 in complete generality is exactly `BoundedGraphBandMeasureFinite S`:
 the graph case over higher-codimension bases, and the band case.  (Special cases already landed:
-`Section5/GeneralGraphFiniteness.lean` gives (G_d) when `m = d`; `Section5/BandGraphCover.lean` and
-`Section5/TwoDim.lean` give bands over one-cells in any ambient dimension.)
+`Section5/GeneralGraphFiniteness.lean` gives (G_d) when `m = d`; `Extras/Supplements/Section5/BandGraphCover.lean` and
+`Extras/Supplements/Section5/TwoDim.lean` give bands over one-cells in any ambient dimension.)
 
 Provenance: swarm `smxg3lrvs`, member m8; every declaration prints only
 [propext, Classical.choice, Quot.sound].

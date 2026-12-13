@@ -8,7 +8,7 @@ import CountingOMinimal.Section3.DimCell
 # §3: the positive-target cell-image lower bound
 
 `DimImageLowerBound` (`Section3/DimCell.lean`) omits the paper's convention that the target
-dimension be positive, and is false as declared (`Section3/DimImageRefutation.lean`).  This file
+dimension be positive, and is false as declared (`Extras/Counterexamples/Section3/DimImageRefutation.lean`).  This file
 states the corrected form and its zero-index case:
 
 * `DimImageLowerBoundPos S` — `0 < k` and then the image of an index-`e` cell under a definable

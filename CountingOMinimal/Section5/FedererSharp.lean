@@ -32,7 +32,7 @@ declaration to the next. See NOTICE.
 -- rectifiable assembly exhausts each chart by compact sets and discards the null residual.
 --
 -- `Section5/FedererMain.lean` keeps an independent proof of the same statement with constant 9;
--- `Section5/FedererLemma58.lean` uses this sharp form to reprove Lemma 5.8 of the paper.
+-- `Extras/Alternatives/Section5/FedererLemma58.lean` uses this sharp form to reprove Lemma 5.8 of the paper.
 --
 -- Provenance: swarm `smxg6gcoz`, member m5; recompiled and axiom-audited by the coordinator.  Every
 -- declaration prints only [propext, Classical.choice, Quot.sound].

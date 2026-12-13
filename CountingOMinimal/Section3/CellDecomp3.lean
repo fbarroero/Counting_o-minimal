@@ -183,7 +183,7 @@ partition of `ℝ^m`.
 
 This is *strictly stronger* than `CellDecomposition`: two adapted partitions cannot in general be
 combined, because the intersection of two cells need not be a cell
-(`CountingOMinimal/Section3/CellIntersect.lean`).  In lean-OMIN the family form is built into the
+(`Extras/Counterexamples/Section3/CellIntersect.lean`).  In lean-OMIN the family form is built into the
 inductive construction (`CdcdOf.AdaptedTo`), not derived from the single-set form. -/
 def CellDecompositionFam (S : OMinStructure) (m : ℕ) : Prop :=
   ∀ (As : Finset (Set (Space m))), (∀ A ∈ As, S.Definable m A) →
