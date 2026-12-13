@@ -111,7 +111,7 @@ source (1024 modules, 479 s ≈ 0.5 s/module), even though its lakefile sets
 
 ## Outcome — read this before acting on the numbers above
 
-The measurement was superseded by the decision, in three steps:
+The measurement was superseded by the decision, in four steps:
 
 1. On these numbers D1 went to option 2: the repository moved to `v4.37.0-rc1` + Mathlib
    `9a422c5b` (`02e8833`, 2026-12-05), and this file's 13/13-versus-6/13 was the reason.
@@ -124,6 +124,13 @@ The measurement was superseded by the decision, in three steps:
    (10 s download, 3.4 GB, 51 s for Mathlib's cache, ~0.5 s per module of a foreign cone), and
    the exact list of what breaks when a large third-party Lean project meets a different
    Mathlib release candidate.
+4. Addendum, 2026-12-13. The repin of step 2 was made on 2026-12-06 (`70643c1`). Later,
+   Tarski–Seidenberg brought TauCeti back in a different form. It is still not a dependency, but
+   179 of its files, the proof of Tarski–Seidenberg by cylindrical algebraic decomposition, are
+   copied unmodified into `TauCeti/` (Apache 2.0, `9ead37e`). For that, Mathlib moved to
+   TauCeti's pin `a7bad5ae` (`922fd41`), with Lean staying at `v4.37.0-rc2`. The move cost three
+   renames of deprecated lemmas in this repository and nothing in the copied files. The current
+   pin and how to change it are in the README's Toolchain section and in `TauCeti/README.md`.
 
 Consequence worth keeping in view: with no dependency, **Minkowski's second theorem and
 Cassels' Lemma 8 were ours to prove**. Both now are — Minkowski's second theorem with the sharp

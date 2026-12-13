@@ -82,5 +82,7 @@ The one thing in that cluster that was *not* about Minkowski's theorem is
   needs. `Section2/StatementCheck.lean` re-verifies its seven exported statements on every build.
 * The sharp proof is a port of TauCeti's argument
   (`NumberTheory/GeometryOfNumbers/MinkowskiSecond.lean` and `SuccessiveMinima.lean`, Apache 2.0,
-  Lean `v4.37.0-rc1`). TauCeti is not a dependency and its source does not compile at this pin; the
-  argument is TauCeti's, the code is ours, written for `Space n = Fin n → ℝ` with Lebesgue measure.
+  Lean `v4.37.0-rc1`). The argument is TauCeti's; the code is ours, written for
+  `Space n = Fin n → ℝ` with Lebesgue measure. TauCeti is not a dependency. Since 2026-12-13 the
+  repository shares TauCeti's Mathlib pin and carries an unmodified copy of its Tarski–Seidenberg
+  files in `TauCeti/`, but its geometry-of-numbers files are not among them.
