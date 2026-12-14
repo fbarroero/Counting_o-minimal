@@ -189,13 +189,14 @@ theorem prod_successiveMinGen_le_covol_of_two_pow_le_measure
     (prod_successiveMinGen_mul_volumeReal_le_two_pow_mul_covol Λ hK hK0 hKs hKb)
     (Finset.prod_nonneg fun i _ => Lattice.successiveMinGen_nonneg Λ K i) h2
 
-/-! ## Appendix: the ball bridge that `MinkowskiSharp.lean` currently supplies
+/-! ## Appendix: the ball bridge, from `successiveMinGen`
 
-`MinkowskiGeneralBody.lean` takes exactly two declarations from `MinkowskiSharp.lean`, through its
-`bridgeBasis_holds`.  Both are the ball case of the `successiveMinGen` API, so with `SuccMinGen.lean`
-in the tree `MinkowskiSharp.lean` (918 lines) has no remaining consumer once `minkowskiSharp` is
-replaced by `minkowskiSharp_of_generalBody` above: there are three call sites —
-`Section2.lean`'s `lemma_2_2`, `MinkowskiCorollaries.lean`, and `MinkowskiGeneralBody`'s bridge.
+When this file was written, `MinkowskiGeneralBody.lean` took exactly two declarations from the then
+918-line `MinkowskiSharp.lean`, through its `bridgeBasis_holds`. Both are the ball case of the
+`successiveMinGen` API, and the two declarations below prove them from it. The replacement this
+prepared has since been made: `MinkowskiGeneralBody.lean` was deleted in `d1dd7e9`, superseded by
+`Section2/MinkowskiSecondUpper.lean`, and `MinkowskiSharp.lean` is now the three lines that name
+`minkowskiSharp_of_generalBody` (`4c81f3a`).
 -/
 
 /-- `b.flag i.castSucc` has dimension `i`. -/
@@ -211,8 +212,8 @@ theorem finrank_flag_castSucc {n : ℕ} (b : Basis (Fin n) ℝ (Space n)) (i : F
   rw [← hrange, finrank_span_eq_card hli]
   simp
 
-/-- **The ball bridge for `MinkowskiGeneralBody`**: an `ℝ`-basis of lattice vectors realising the
-successive minima, with the gap property — `MinkowskiGeneralBody.bridgeBasis_holds`'s statement,
+/-- **The ball bridge**: an `ℝ`-basis of lattice vectors realising the successive minima, with the
+gap property — the statement of `bridgeBasis_holds` in the deleted `MinkowskiGeneralBody.lean`,
 proved from `successiveMinGen`. -/
 theorem bridgeBasis_of_successiveMinGen {n : ℕ} (Λ : Lattice n) :
     ∃ e : Basis (Fin n) ℝ (Space n), (∀ i, e i ∈ Λ.toSubmodule) ∧

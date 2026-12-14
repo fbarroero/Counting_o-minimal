@@ -14,7 +14,7 @@ the constant is not merely replaced by a better one, it is *unnecessary*, becaus
 the induction produced was an `∃ N₀` with `N₀` unspecified.
 
 `CountingOMinimal.exists_minkowski_second_unconditional` keeps its name and its exact statement,
-which is what `Statement/Section2.lean`'s `lemma_2_4` and `section2_mainSum_bound_unconditional`
+which is what `Section2.lean`'s `lemma_2_4` and `section2_mainSum_bound_unconditional`
 consume.
 -/
 

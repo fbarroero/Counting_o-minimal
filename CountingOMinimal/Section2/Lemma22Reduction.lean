@@ -144,10 +144,12 @@ theorem lemma_2_2_modulo_sharp_minkowski {n : ℕ} (Λ : Lattice n)
     (fun L => hMinSharp j (by omega) hjn L)
 
 /-- **Minkowski's second theorem with the sharp constant** `2^n/B_n`: the one statement that
-`Section2.lean`'s `lemma_2_2` still lacks, isolated.  The tree proves this with the crude
-constant `minkConst n = (4/3)^(n(n-1)/2)` (`Section2/MinkowskiTransport.lean`), which is strictly
-weaker already at `n = 2` (`4/3 > 4/π`), and the projection induction that yields it cannot be
-improved to the sharp constant (the constant it produces grows like `C^(n(n-1)/2)`, the sharp one
+`Section2.lean`'s `lemma_2_2` needs, isolated. It is proved as `minkowskiSharp`
+(`Section2/MinkowskiSharp.lean`), the ball case of the general convex-body theorem. Before that the
+tree had it only with the crude constant `minkConst n = (4/3)^(n(n-1)/2)`
+(`Section2/MinkowskiTransport.lean`, deleted in `aa6e02c`), which is strictly weaker already at
+`n = 2` (`4/3 > 4/π`), and the projection induction that yielded it cannot be improved to the sharp
+constant (the constant it produces grows like `C^(n(n-1)/2)`, the sharp one
 like `2^n/B_n = n^(n/2+o(n))`). -/
 def MinkowskiSharp : Prop :=
   ∀ (j : ℕ), 0 < j → ∀ L : Lattice j,

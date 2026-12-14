@@ -65,7 +65,7 @@ one third smaller:
 * the induction **cannot be sharpened**: its constant has `log = Θ(n² log C)` against
   `log(2ⁿ/Bₙ) = O(n log n)`, and even the optimal per-step factor `2/√3` reaches `j = 8` and fails
   at `j = 9` (`Section2/Lemma22LowDimension.lean` proved the cases it did reach before it was
-  retired as superseded);
+  retired as superseded, deleted in `aa6e02c`);
 * every statement the crude path exported was an `∃ N₀` with `N₀` unspecified, hence a three-line
   corollary of the sharp theorem with its hypotheses unused — which is why the whole path (11 files,
   4 192 lines) could go rather than be kept as an "independent proof". Redundancy requires a

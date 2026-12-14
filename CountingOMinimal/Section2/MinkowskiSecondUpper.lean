@@ -46,12 +46,12 @@ by `ENNReal.toReal_mono`; it is the form in which §2's targets (`Statement.Mink
 
 The intended consumer is the successive-minima corollary: if the `a i` realise the successive
 minima of `L` with respect to `K` and satisfy the gap property (the generic `successiveMinGen` of
-`Section2/SuccMin.lean`, or `Lattice.exists_basis_eucNorm_eq_successiveMin` +
+`Section2/SuccMinGen.lean`, or `Lattice.exists_basis_eucNorm_eq_successiveMin` +
 `Lattice.mem_span_image_Iio_of_eucNorm_lt_successiveMin` in the ball case), then
 `(∏ i, λ i) • volume K ≤ 2 ^ n • covolume L`.
 
-Compared with `Section2/MinkowskiGeneralBody.lean` (472 lines), which proves the same numerical
-statement from the same two inputs, this file drops the hypotheses `Absorbent ℝ K`,
+Compared with `Section2/MinkowskiGeneralBody.lean` (472 lines, deleted in `d1dd7e9` when this file
+replaced it), which proved the same numerical statement from the same two inputs, this file drops the hypotheses `Absorbent ℝ K`,
 `Bornology.IsBounded K`, `0 < g i`, `Monotone g` and an explicit `ℤ`-basis with its adapted-flag
 hypothesis, states the conclusion for `volume K` instead of `volume (interior K)`, and works in
 `ℝ≥0∞` so that the unbounded case needs no separate treatment.

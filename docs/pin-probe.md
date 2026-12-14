@@ -1,7 +1,7 @@
 # S0 — TauCeti pin probe
 
 Measurement, no decision (a historical record: the development log it accompanied, `docs/plan.md`,
-is in the git history). Raw logs: `.scratch/s0/{probe.log,build-rc1.log,
+was removed in `d76d43c` and is in the git history). Raw logs: `.scratch/s0/{probe.log,build-rc1.log,
 build-rc2.log,cache-rc1.log,numbers.txt}`; the runner is `.scratch/s0/probe.sh`.
 
 Run 2026-12-04 21:25–21:40 UTC on this VM (4 CPUs, 15 GB RAM, 199 GB free at the start).

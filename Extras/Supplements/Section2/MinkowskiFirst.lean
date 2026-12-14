@@ -13,7 +13,7 @@ import Extras.Supplements.Section2.MinkowskiSecondLower
 (`Extras/Supplements/Section2/MinkowskiSecondLower.lean`, `Section2/MinkowskiSecondUpper.lean`), since
 `λ₁ ≤ λ_i` for every `i` makes `λ₁ⁿ ≤ λ₀ ⋯ λ_{n-1}`.
 
-This replaces `Section2/Blichfeldt.lean` (336 lines), which proved the same inequality by the
+This replaces `Section2/Blichfeldt.lean` (336 lines, deleted in `62a57fd`), which proved the same inequality by the
 Blichfeldt pigeonhole. That pigeonhole is the counting prototype behind Davenport's folding
 argument, but §2 never uses it: with both halves of the second theorem in the tree, the first
 theorem is a corollary, and the pigeonhole argument belongs to the history of the subject rather

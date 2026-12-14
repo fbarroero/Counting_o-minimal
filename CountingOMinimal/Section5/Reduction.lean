@@ -25,8 +25,8 @@ instead from the parts of §3 that are already unconditional (the cell decomposi
 Neither input mentions Pila--Wilkie, `IsLipschitzParameterization` or any statement of §5.
 The intermediate form `proposition_5_6_of_positiveProperCellExactRectifiable` reduces instead
 to the cell statement `BoundedPositiveProperCellExactRectifiable` (every bounded cell of index
-`0 < d < n` is `(H^d,d)`-rectifiable), which is the form the §5 work of `Section5/Chart.lean`
-and `Section5/Monotone.lean` attacks.
+`0 < d < n` is `(H^d,d)`-rectifiable), the form to which `Section5/FiniteCharts.lean` and
+`Section5/GraphCharts.lean` reduce it further, by Lipschitz charts.
 
 The measure-theoretic toolbox used below (`H_apply`, `IsJRectifiable.measure_ne_top`,
 nullity in higher dimension, closure under unions) is in `Section5/Measure.lean`.

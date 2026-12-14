@@ -5,8 +5,8 @@ Every paper item except the two Pila–Wilkie `sorry`s (`theorem_3_10`, `corolla
 `PilaWilkie.lean`) is formalized, and both forms of Theorem 1.3 — `theorem_1_3_unconditional` and
 the semialgebraic `theorem_1_3` — are proved. This file separates what is wrong **in the
 paper** from what was wrong **in our own statement layer**, because the two have been confused
-in status reports before. Sources: the development log (removed from the tree; in the git history
-as `docs/plan.md`) and the docstrings of `Section3.lean`, `Section5Sets.lean`, `Section5Area.lean`, `Section6.lean`.
+in status reports before. Sources: the development log (removed from the tree in `d76d43c`; in the git
+history as `docs/plan.md`) and the docstrings of `Section3.lean`, `Section5Sets.lean`, `Section5Area.lean`, `Section6.lean`.
 
 ## A. Statements that are false as printed
 
@@ -98,7 +98,7 @@ repaired statement carries `BoundedFibers Z`, which is the paper's own hypothesi
   (`lemma_3_8_iv_false`, `Section3/DimCell.lean`, machine-checked). A printing slip at most; the
   repair is ours.
 - Not a typo, checked and retracted: `IsCell.ivl` does carry the paper's `C_∞(X)` continuity
-  (`Statement/Basic.lean`); the earlier claim that it did not was a stale plan entry.
+  (`Basic.lean`); the earlier claim that it did not was a stale plan entry.
 
 ## D. Our own defects, not the paper's
 

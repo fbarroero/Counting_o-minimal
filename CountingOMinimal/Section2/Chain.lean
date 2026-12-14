@@ -7,7 +7,8 @@ import CountingOMinimal.Section2
 # §2 of Barroero–Widmer: the numerical chain, in minimal form
 
 Replaces `Section2/Chain.lean` (543 lines) + `Section2/ChainNoCassels.lean` (446) +
-`Section2/Unconditional.lean` (57) — 1046 lines — by their minimal common core.
+`Section2/Unconditional.lean` (57) — 1046 lines — by their minimal common core (commit `9ce25ca`,
+which deleted the other two files).
 
 The paper's Lemmas 2.1, 2.2, 2.4 (pp. 4938–4940), Proposition 6.1's `V'_j(D) ≤ B V_j(D)` and a
 Davenport constant `h` give
@@ -161,7 +162,7 @@ def section2ConstantCrude (n h : ℕ) (N c : ℕ → ℝ) (B : ℝ) : ℝ :=
     else (h : ℝ) ^ (n - j) * N j * c j * (n.choose j : ℝ) * B
 
 /-- **The crude constant is the sharp one at `N j = 2^j/B_j`** — i.e. the crude path of the
-deleted `ChainNoCassels.lean` was not a more general statement, only a weaker Lemma 2.2. -/
+deleted `ChainNoCassels.lean` (`9ce25ca`) was not a more general statement, only a weaker Lemma 2.2. -/
 theorem section2Constant_eq_crude (n h : ℕ) (c : ℕ → ℝ) (B : ℝ) :
     section2Constant n h c B
       = section2ConstantCrude n h (fun j => (2 : ℝ) ^ j / unitBallVolume j) c B := by

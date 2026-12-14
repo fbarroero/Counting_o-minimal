@@ -3,6 +3,9 @@
 > Historical record. The machine-check file and paths cited below (`.ultramath/…`, the
 > `/workspace/…` checkout) belong to the environment the audit was run in and are not part of this
 > repository; the audited results are now checked by `lake build` and the files' `#print axioms`.
+> The audited files themselves (`Primitive.lean`, `ProjDisc.lean`, `PrimitiveOrbit.lean`, and
+> `ProjLat.lean`, `Shortest.lean` named below) were deleted in `aa6e02c`, when the crude rounding
+> path of §2 was retired; they remain in the git history.
 
 **State audited:** `HEAD = ff2d009fb770e5a1984a515bc9a51b8e551ea7c4` ("Shortest vectors exist…"),
 working tree clean. The three files audited are unchanged since their own commits

@@ -5,8 +5,8 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 # The `Lattice n` ↔ Mathlib `Submodule ℤ E` transfer, extracted from the crude path
 
 Every declaration in this file is copied verbatim from
-`CountingOMinimal/Section2/MinkowskiTransport.lean` (lines 50–142 and 344–432), with no change
-other than this header.  It is the part of the "crude rounding path" that is *not* about
+`CountingOMinimal/Section2/MinkowskiTransport.lean` (lines 50–142 and 344–432; the file was deleted
+in `aa6e02c` with the rest of the crude path), with no change other than this header.  It is the part of the "crude rounding path" that is *not* about
 Minkowski's second theorem and therefore is not retirable by any general theorem: it is the
 dictionary between
 
@@ -21,11 +21,13 @@ file to discharge the bundled statement: `succMin_subE` and `covol_subE`.
 Nothing here depends on `minkowski_step`, `minkowski_abs`, `exists_minkowski_second`,
 `succMin_projLat_le` or any other part of the crude induction; the import is `Foundation` only.
 
-**This module is a replacement for those two sections, not an addition to them:** it declares the
-same names, so it cannot be imported together with `MinkowskiTransport.lean`.  It is what §2 needs
-once that file is deleted.  In particular `eucNorm_eq_norm` below is the one declaration that the
-*sharp* theorem's cone still uses (`MinkowskiSharp.lean`'s `eucNorm_add_le`/`eucNorm_smul'`), and
-in the current tree it reaches it through `BallVolume → MinkowskiTransport`.
+**This module was written as a replacement for those two sections, not an addition to them:** it
+declares the same names, so it could not be imported together with `MinkowskiTransport.lean`.
+When it was written, `eucNorm_eq_norm` below was the one declaration that the *sharp* theorem's cone
+still used (`MinkowskiSharp.lean`'s `eucNorm_add_le`/`eucNorm_smul'`), reached through
+`BallVolume → MinkowskiTransport`. Both are gone: `MinkowskiTransport.lean` was deleted in
+`aa6e02c`, and `MinkowskiSharp.lean` became a three-line corollary of the general theorem in
+`4c81f3a`. Nothing in `CountingOMinimal/` imports this file.
 -/
 import Mathlib
 import CountingOMinimal.Section2.Foundation
