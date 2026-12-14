@@ -5,12 +5,10 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 This is an ordinary module: it imports `Section2.SuccMinGen` (which declares
 `Lattice.successiveMinGen`, the successive minima measured by the gauge of a convex body),
-`Section2.MinkowskiGeneralBody` (Davenport's folding for an arbitrary convex symmetric body) and
-`Section2.BallVolume`.  It does **not** import `Section2.MinkowskiSharp`: the ball case of the
-general theorem is derived here, and the two lemmas `MinkowskiSharp.lean` supplies to
-`MinkowskiGeneralBody` (`exists_basis_eucNorm_eq_successiveMin_flag`,
-`mem_span_image_Iio_of_eucNorm_lt_successiveMin`) are reproved from `successiveMinGen` at the end of
-this file (`bridgeBasis_of_successiveMinGen`).
+`Section2.MinkowskiSecondUpper` (Minkowski's second theorem, upper bound, for an arbitrary convex
+symmetric body) and `Section2.BallVolume`.  It does **not** import `Section2.MinkowskiSharp`: the
+ball case of the general theorem is derived here, and `MinkowskiSharp.lean` is the three lines that
+name it.
 
 ## Main results
 
@@ -189,49 +187,6 @@ theorem prod_successiveMinGen_le_covol_of_two_pow_le_measure
     (prod_successiveMinGen_mul_volumeReal_le_two_pow_mul_covol Λ hK hK0 hKs hKb)
     (Finset.prod_nonneg fun i _ => Lattice.successiveMinGen_nonneg Λ K i) h2
 
-/-! ## Appendix: the ball bridge, from `successiveMinGen`
-
-When this file was written, `MinkowskiGeneralBody.lean` took exactly two declarations from the then
-918-line `MinkowskiSharp.lean`, through its `bridgeBasis_holds`. Both are the ball case of the
-`successiveMinGen` API, and the two declarations below prove them from it. The replacement this
-prepared has since been made: `MinkowskiGeneralBody.lean` was deleted in `d1dd7e9`, superseded by
-`Section2/MinkowskiSecondUpper.lean`, and `MinkowskiSharp.lean` is now the three lines that name
-`minkowskiSharp_of_generalBody` (`4c81f3a`).
--/
-
-/-- `b.flag i.castSucc` has dimension `i`. -/
-theorem finrank_flag_castSucc {n : ℕ} (b : Basis (Fin n) ℝ (Space n)) (i : Fin n) :
-    finrank ℝ (b.flag i.castSucc) = i.val := by
-  have hflag : b.flag i.castSucc = Submodule.span ℝ (b '' Set.Iio i) := by
-    simp only [Basis.flag, Fin.castSucc_lt_castSucc_iff, Set.Iio_def]
-  rw [hflag]
-  have hli : LinearIndependent ℝ (fun k : Set.Iio i => b (k : Fin n)) :=
-    b.linearIndependent.comp (fun k : Set.Iio i => (k : Fin n)) (fun _ _ h => Subtype.ext h)
-  have hrange : Set.range (fun k : Set.Iio i => b (k : Fin n)) = b '' Set.Iio i := by
-    rw [← Set.image_eq_range]
-  rw [← hrange, finrank_span_eq_card hli]
-  simp
-
-/-- **The ball bridge**: an `ℝ`-basis of lattice vectors realising the successive minima, with the
-gap property — the statement of `bridgeBasis_holds` in the deleted `MinkowskiGeneralBody.lean`,
-proved from `successiveMinGen`. -/
-theorem bridgeBasis_of_successiveMinGen {n : ℕ} (Λ : Lattice n) :
-    ∃ e : Basis (Fin n) ℝ (Space n), (∀ i, e i ∈ Λ.toSubmodule) ∧
-      (∀ i, eucNorm (e i) = Λ.successiveMin i) ∧
-      ∀ (j : Fin n) (v : Space n), v ∈ Λ.toSubmodule → eucNorm v < Λ.successiveMin j →
-        v ∈ Submodule.span ℝ (e '' Set.Iio j) := by
-  obtain ⟨e, heL, heg, heflag⟩ := Lattice.exists_basis_gauge_eq_successiveMinGen Λ
-    (convex_unitBall n) (zero_mem_interior_unitBall n) (isBounded_unitBall n)
-  refine ⟨e, heL, fun i => ?_, fun j v hvL hv => ?_⟩
-  · rw [← Lattice.successiveMinGen_unitBall Λ i, ← heg i, gauge_unitBall]
-  · have hlt : gauge (unitBall n) v < Lattice.successiveMinGen Λ (unitBall n) j := by
-      simpa only [gauge_unitBall, Lattice.successiveMinGen_unitBall] using hv
-    have h := heflag j v hvL hlt
-    rw [Basis.flag] at h
-    convert h using 2
-    ext k
-    simp [Fin.castSucc_lt_castSucc_iff]
-
 end
 
 end CountingOMinimal.CorollaryGen
@@ -247,5 +202,3 @@ end CountingOMinimal.CorollaryGen
 #print axioms CountingOMinimal.CorollaryGen.lemma_2_2_of_generalBody
 #print axioms CountingOMinimal.CorollaryGen.successiveMinGen_pow_mul_volumeReal_le_two_pow_mul_covol
 #print axioms CountingOMinimal.CorollaryGen.prod_successiveMinGen_le_covol_of_two_pow_le_measure
-#print axioms CountingOMinimal.CorollaryGen.finrank_flag_castSucc
-#print axioms CountingOMinimal.CorollaryGen.bridgeBasis_of_successiveMinGen
