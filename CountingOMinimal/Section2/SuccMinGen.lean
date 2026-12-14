@@ -23,8 +23,6 @@ import CountingOMinimal.Section2.BallVolume
 
 noncomputable section
 
-set_option maxHeartbeats 800000
-
 open MeasureTheory Set Function Module
 open scoped Pointwise Topology ENNReal
 
@@ -234,7 +232,6 @@ private theorem gauge_eq_successiveMinGen_of_forall_le (Λ : Lattice n) {K : Set
     omega
   exact (hwmin _ (huL j) hj).trans (hut j)
 
-set_option maxHeartbeats 2000000 in
 /-- **The greedy construction of vectors attaining the successive minima.**  Each new vector has
 least gauge among the lattice vectors outside the span of the previous ones; its gauge is the next
 successive minimum, and it is no larger than the gauge of any vector outside the span. -/
@@ -305,7 +302,6 @@ theorem successiveMinGen_pos (Λ : Lattice n) {K : Set (Space n)}
 
 /-! ## The gap property -/
 
-set_option maxHeartbeats 2000000 in
 /-- **Lattice vectors below a minimum lie in the flag.**  Let `a` be independent lattice vectors
 with `gauge K (a i) ≤ successiveMinGen Λ K i`.  Then every vector of `Λ` of gauge below the `j`-th
 minimum lies in `span ℝ (a '' Iio j)`.
