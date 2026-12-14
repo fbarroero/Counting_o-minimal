@@ -109,7 +109,6 @@ theorem sqrt_sum_sq_tsum_le_tsum_sqrt_sum_sq_on
   rw [← hs]
   exact hm
 
-set_option maxHeartbeats 200000 in
 /-- **Countable disjoint assembly of the real-valued lower Federer inequality.**
 
 The local inequality is required in the same real-valued form as the conclusion.

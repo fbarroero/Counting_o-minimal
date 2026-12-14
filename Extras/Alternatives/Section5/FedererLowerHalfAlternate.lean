@@ -326,7 +326,6 @@ theorem aemeasurable_encard_ordered_fiber_of_lipschitz_injOn
 
 #print axioms aemeasurable_encard_ordered_fiber_of_lipschitz_injOn
 
-set_option maxHeartbeats 1000000 in
 /-- The same a.e.-measurability in the paper's subtype-indexed `fiberCount`
 notation. -/
 theorem aemeasurable_fiberCount_ofLp_image_of_lipschitz_injOn
@@ -521,7 +520,6 @@ theorem sqrt_sum_sq_tsum_le_tsum_sqrt_sum_sq_on
   rw [← hs]
   exact hm
 
-set_option maxHeartbeats 200000 in
 /-- **Countable disjoint assembly of the real-valued lower Federer inequality.**
 
 The local inequality is required in the same real-valued form as the conclusion.

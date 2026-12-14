@@ -31,8 +31,6 @@ Provenance: swarm `smxg8y5j6`, member m8; recompiled and axiom-checked by the co
 
 noncomputable section
 
-set_option maxHeartbeats 800000
-
 open MeasureTheory Set
 open scoped Topology
 

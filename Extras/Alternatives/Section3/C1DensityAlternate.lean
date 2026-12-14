@@ -357,7 +357,6 @@ theorem exists_open_subset_partialDeriv_regular
     exact hWcont _ hi
 
 
-set_option maxHeartbeats 800000 in
 /-- **Continuous coordinate partials imply ordinary differentiability in
 dimension two.** -/
 theorem differentiableAt_two_of_partialDeriv_regular
