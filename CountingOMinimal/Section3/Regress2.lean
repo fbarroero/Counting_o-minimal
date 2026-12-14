@@ -10,7 +10,7 @@ import CountingOMinimal.Section3.Capstone
 import CountingOMinimal.Section3.BaseCase36
 import CountingOMinimal.Section3.OCHpc
 import CountingOMinimal.Section3.GoodLocus2
-import CountingOMinimal.Section3.GoodDenseMerged
+import CountingOMinimal.Section3.GoodLocusDensity
 import CountingOMinimal.Section3.FibreExtremaK
 import CountingOMinimal.Section3.ChartFree
 import CountingOMinimal.Section3.CubeImage

@@ -21,8 +21,8 @@ orthogonal projections onto the `j`-dimensional coordinate subspaces.
 CI (`.github/workflows/ci.yml`) builds the whole tree on every push to `master` and every pull
 request, and checks the axioms of every declaration (see [Building](#building)); the badge above
 shows the result for the latest commit. The proof of the paper is the library `CountingOMinimal`:
-200 `.lean` files, about 97 000 lines, all of them imported by the root module `CountingOMinimal`
-except `PilaWilkie.lean`; Theorem 1.3 itself uses 169 of them. Everything else the project produced
+210 `.lean` files, about 97 000 lines, all of them imported by the root module `CountingOMinimal`
+except `PilaWilkie.lean`; Theorem 1.3 itself uses 179 of them. Everything else the project produced
 — counterexamples, second proofs, audits, further and partial results, about 35 000 lines in 78
 files — is the separate library `Extras` (see [Layout](#layout)). Another 179 files (about 50 600
 lines), copied unmodified from the Tau Ceti library, sit under `TauCeti/` and prove
@@ -128,7 +128,7 @@ its import cone.
 ## Layout
 
     CountingOMinimal.lean      the root module: every proved paper item, Theorem 1.3 included
-    CountingOMinimal/          the paper's proof: 200 files, ~97 000 lines
+    CountingOMinimal/          the paper's proof: 210 files, ~97 000 lines
       Basic.lean               the definition layer (Definition 1.2 and every shared object)
       Section2Defs.lean  Section3Defs.lean   the objects the §2 and §3 statements need
       SectionN.lean            §N's statements, with their proofs imported
@@ -138,7 +138,7 @@ its import cone.
       Section2/                14 files,   ~6 900 lines   sublattices, Lemma 2.4, Cassels,
                                                           Minkowski II (upper bound, arbitrary
                                                           convex body), the chain
-      Section3/                79 files,  ~51 400 lines   cells, monotonicity, cell
+      Section3/                89 files,  ~51 400 lines   cells, monotonicity, cell
                                                           decomposition, uniform finiteness
       Section4/                 2 files,   ~1 200 lines   Lemma 4.1
       Section5/                61 files,  ~29 200 lines   Hausdorff measure and dimension,
