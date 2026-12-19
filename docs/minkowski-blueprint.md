@@ -24,7 +24,7 @@ for the paper's `Lattice.successiveMin`, which is `eucNorm`-defined. The forms �
 
 ## The upper bound: folding
 
-`Section2/FoldingCore.lean` — Davenport's argument for the integer lattice. For a measurable convex
+[MinkowskiFolding](../toMathlib/MinkowskiFolding/Folding.lean) — Davenport's argument for the integer lattice. For a measurable convex
 `C`, positive monotone `g`, and the separation hypothesis that two points of `g j • C` differing by
 an integer vector agree in coordinate `j`:
 
@@ -35,11 +35,13 @@ Three volume estimates chained: *folding* modulo `ℤⁿ` into the unit cube (vo
 that coordinate loses nothing), and *dilation* (a `ρ ≥ 1` dilate of a convex set has `ρ^(n-m)` times
 the `m`-folded volume, fibrewise). No Brunn–Minkowski, no convex-body section theory.
 
-`Section2/AdaptedBasis.lean` supplies a `ℤ`-basis of the lattice with the same real flag as given
+[AdaptedBasis](../toMathlib/AdaptedBasis/Flag.lean) supplies a `ℤ`-basis of the lattice with the same real flag as given
 lattice vectors, which is what moves the coordinate statement to an arbitrary lattice.
 `Section2/SuccMinGen.lean` supplies the minima themselves: `successiveMinGen Λ K i`, its attainment,
 the gap lemma, a basis realising them, and the bridge `successiveMinGen_unitBall` to the paper's
-`eucNorm`-defined minima. `Section2/MinkowskiSecondUpper.lean` assembles the three.
+`eucNorm`-defined minima. [MinkowskiSecond](../toMathlib/MinkowskiSecond/Upper.lean)
+combines folding and the adapted basis for a full lattice given by a submodule.
+`Section2/MinkowskiSecondUpper.lean` specializes the result to `Lattice n`.
 
 ## The lower bound: the weighted cross-polytope
 

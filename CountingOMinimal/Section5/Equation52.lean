@@ -1,9 +1,14 @@
 /-
 Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
 -/
-/-
-Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
+import toMathlib.FiniteFibers.Lipschitz
+import CountingOMinimal.Section5.DefinableCrofton
+import CountingOMinimal.Section5.GeneralDimAssembly
+import CountingOMinimal.Section5.Lemma54Projections
+import CountingOMinimal.Section5.FiberNotation
 
+
+/-!
 # §5: equation (5.2) in every dimension, and Lemma 5.8 from the upper half of Federer's theorem
 
 Equation (5.2) is the multiplicity step of the paper's proof of Lemma 5.8:
@@ -30,10 +35,7 @@ Equation (5.2) is the multiplicity step of the paper's proof of Lemma 5.8:
 
 So Lemma 5.8 is now exactly: the upper half of Federer's area formula, plus rectifiability of the
 fibres.  Both are §5 statements about a single bounded definable set.
--/import CountingOMinimal.Section5.DefinableCrofton
-import CountingOMinimal.Section5.GeneralDimAssembly
-import CountingOMinimal.Section5.Lemma54Projections
-import CountingOMinimal.Section5.FiberNotation
+-/
 
 namespace CountingOMinimal.CroftonFiniteness
 
@@ -47,85 +49,8 @@ whose restricted fibre is infinite form a volume-null set. -/
 lemma volume_infinite_fiber_eq_zero_of_lipschitzOnWith_general
     {d : ℕ} {K : NNReal} {B : Set (Space d)} {f : Space d → Space d}
     (hB : IsBounded B) (hf : LipschitzOnWith K f B) :
-    volume {y | (B ∩ f ⁻¹' {y}).Infinite} = 0 := by
-  obtain ⟨g, hg, hgf⟩ := hf.extend_finite_dimension
-  have hfiber (y : Space d) : B ∩ f ⁻¹' {y} = B ∩ g ⁻¹' {y} := by
-    ext x
-    by_cases hx : x ∈ B
-    · simp only [mem_inter_iff, mem_preimage, mem_singleton_iff]
-      rw [hgf hx]
-    · simp [hx]
-  simp_rw [hfiber]
-  let N : Set (Space d) := {x | ¬ DifferentiableAt ℝ g x}
-  let Z : Set (Space d) := {x | DifferentiableAt ℝ g x ∧ (fderiv ℝ g x).det = 0}
-  have hN : volume N = 0 := by
-    rw [show N = {x | ¬ DifferentiableAt ℝ g x} from rfl, ← ae_iff]
-    exact hg.ae_differentiableAt
-  have hNimg : volume (g '' N) = 0 := by
-    have hle := H_image_le_of_lipschitzOnWith (d := d) (n := d) (B := N)
-      hg.lipschitzOnWith
-    simp only [hN, mul_zero] at hle
-    rw [← H_card_eq_volume_proved]
-    exact nonpos_iff_eq_zero.1 hle
-  have hZimg : volume (g '' Z) = 0 := by
-    apply addHaar_image_eq_zero_of_det_fderivWithin_eq_zero volume
-      (f' := fun x => fderiv ℝ g x)
-    · intro x hx
-      exact hx.1.hasFDerivAt.hasFDerivWithinAt
-    · intro x hx
-      exact hx.2
-  have hsubset : {y | (B ∩ g ⁻¹' {y}).Infinite} ⊆ g '' Z ∪ g '' N := by
-    intro y hy
-    let F : Set (Space d) := B ∩ g ⁻¹' {y}
-    have hFsub : F ⊆ closure B := inter_subset_left.trans subset_closure
-    obtain ⟨x, -, hacc⟩ := hy.exists_accPt_of_subset_isCompact
-      hB.isCompact_closure hFsub
-    have hxcl : x ∈ closure B := closure_mono inter_subset_left
-      (by
-        rw [mem_closure_iff_frequently]
-        exact (accPt_iff_frequently_nhdsNE.1 hacc).filter_mono nhdsWithin_le_nhds)
-    have hxclF : x ∈ closure F := by
-      rw [mem_closure_iff_frequently]
-      exact (accPt_iff_frequently_nhdsNE.1 hacc).filter_mono nhdsWithin_le_nhds
-    have hfximage : g x ∈ closure (g '' F) :=
-      mem_closure_image hg.continuous.continuousAt hxclF
-    have hFimage : g '' F ⊆ {y} := by
-      rintro z ⟨w, hw, rfl⟩
-      exact hw.2
-    have hfx : g x = y := by
-      have : g x ∈ {y} := (closure_minimal hFimage isClosed_singleton) hfximage
-      exact this
-    by_cases hxg : DifferentiableAt ℝ g x
-    · have hxZ : x ∈ Z := by
-        refine ⟨hxg, ?_⟩
-        by_contra hdet
-        have hker : (fderiv ℝ g x).toLinearMap.ker = ⊥ := by
-          by_contra hk
-          exact hdet (LinearMap.det_eq_zero_iff_ker_ne_bot.2 hk)
-        obtain ⟨C, -, hC⟩ := LinearMap.exists_antilipschitzWith
-          (fderiv ℝ g x).toLinearMap hker
-        have hev : ∀ᶠ z in 𝓝[≠] x, g z ≠ y :=
-          hxg.hasFDerivAt.eventually_ne (c := y) ⟨C, hC⟩
-        have hfreq : ∃ᶠ z in 𝓝[≠] x, z ∈ F :=
-          accPt_iff_frequently_nhdsNE.1 hacc
-        have hfalse : ∃ᶠ z in 𝓝[≠] x, False :=
-          (hfreq.and_eventually hev).mono fun z hz => hz.2 hz.1.2
-        simp at hfalse
-      exact Or.inl ⟨x, hxZ, hfx⟩
-    · exact Or.inr ⟨x, hxg, hfx⟩
-  exact measure_mono_null hsubset (measure_union_null hZimg hNimg)
-
-#print axioms volume_infinite_fiber_eq_zero_of_lipschitzOnWith_general
-
-end
-end CountingOMinimal.CroftonFiniteness
-
-namespace CountingOMinimal.CroftonFiniteness
-
-open MeasureTheory Set Function Bornology Filter Topology
-open scoped ENNReal NNReal MeasureTheory BigOperators
-
-noncomputable section
+    volume {y | (B ∩ f ⁻¹' {y}).Infinite} = 0 :=
+  addHaar_infinite_fiber_eq_zero_of_lipschitzOnWith volume hB hf
 
 /-- A finite coordinate projection, normalized to have codomain `Space I.card`. -/
 def finsetCoordinateProjection {n : ℕ} (I : Finset (Fin n)) (x : Space n) : Space I.card :=

@@ -8,16 +8,15 @@ On an injective differentiable chart `F = WithLp.ofLp ∘ f ∘ WithLp.toLp`, th
 
 * `lintegral_orderedCoordProj_fiber_eq_lintegral_det_fderiv` — the Euclidean ordered-coordinate form,
   from the Banach-indicatrix identity `lintegral_encard_image_fiber_eq_lintegral_abs_det_fderivWithin`
-  (`Section5/FedererMultiplicity.lean`);
+  (`toMathlib.BanachIndicatrix.Measurable`);
 * `lintegral_fiberCount_image_eq_lintegral_linearCoordinateMinor` — the same in the repository's
   `fiberCount` notation with `linearCoordinateMinor`;
 * `fiberIntegral_image_eq_toReal_lintegral_linearCoordinateMinor` — the real-valued form used by
   the lower half: `a_I (F '' s) = (∫⁻ |det (linearCoordinateMinor (fderiv f x) I)|).toReal`.
 
-Provenance: swarm `smxget60y`, member m5; recompiled and axiom-audited by the coordinator.  Every
-declaration prints only [propext, Classical.choice, Quot.sound].
 -/
 import CountingOMinimal.Section5.FedererSharp
+import toMathlib.CoordinateCrofton.Injective
 
 namespace CountingOMinimal.Federer
 
@@ -25,53 +24,6 @@ open MeasureTheory Measure Set Function Filter Topology Module
 open scoped ENNReal NNReal MeasureTheory BigOperators RealInnerProductSpace
 
 noncomputable section
-
-/-- On an injective measurable Euclidean chart, the multiplicity integral for
-an ordered coordinate projection is exactly the corresponding Jacobian
-integral. -/
-theorem lintegral_orderedCoordProj_fiber_eq_lintegral_det_fderiv
-    {j n : ℕ} (hj : 1 ≤ j)
-    {f : EuclideanSpace ℝ (Fin j) → EuclideanSpace ℝ (Fin n)}
-    {s : Set (EuclideanSpace ℝ (Fin j))} (hs : MeasurableSet s)
-    (hd : ∀ x ∈ s, DifferentiableAt ℝ f x) (hfi : InjOn f s)
-    (I : Set.powersetCard (Fin n) j) :
-    (∫⁻ y : EuclideanSpace ℝ (Fin j),
-        ((f '' s ∩ {z | orderedCoordProj I z = y}).encard : ℝ≥0∞)) =
-      ∫⁻ x in s, ENNReal.ofReal
-        |((LinearMap.toContinuousLinearMap (orderedCoordProj I)).comp
-          (fderiv ℝ f x)).det| := by
-  letI : Nonempty (Fin j) := ⟨⟨0, hj⟩⟩
-  letI : Nontrivial (EuclideanSpace ℝ (Fin j)) := inferInstance
-  let p : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin j) :=
-    LinearMap.toContinuousLinearMap (orderedCoordProj I)
-  have hproj : ∀ x ∈ s,
-      HasFDerivWithinAt (p ∘ f) (p.comp (fderiv ℝ f x)) s x := by
-    intro x hx
-    exact (p.hasFDerivAt.comp x (hd x hx).hasFDerivAt).hasFDerivWithinAt
-  exact lintegral_encard_image_fiber_eq_lintegral_abs_det_fderivWithin
-    (μ := (volume : Measure (EuclideanSpace ℝ (Fin j))))
-    (p := p) (g' := fun x => p.comp (fderiv ℝ f x)) hs hfi hproj
-
-/-- The same identity with the minor written using `linearCoordinateMinor`. -/
-theorem lintegral_orderedCoordProj_fiber_eq_lintegral_linearCoordinateMinor
-    {j n : ℕ} (hj : 1 ≤ j)
-    {f : EuclideanSpace ℝ (Fin j) → EuclideanSpace ℝ (Fin n)}
-    {s : Set (EuclideanSpace ℝ (Fin j))} (hs : MeasurableSet s)
-    (hd : ∀ x ∈ s, DifferentiableAt ℝ f x) (hfi : InjOn f s)
-    (I : Set.powersetCard (Fin n) j) :
-    (∫⁻ y : EuclideanSpace ℝ (Fin j),
-        ((f '' s ∩ {z | orderedCoordProj I z = y}).encard : ℝ≥0∞)) =
-      ∫⁻ x in s, ENNReal.ofReal
-        |(linearCoordinateMinor (fderiv ℝ f x).toLinearMap I).det| := by
-  rw [lintegral_orderedCoordProj_fiber_eq_lintegral_det_fderiv hj hs hd hfi I]
-  apply lintegral_congr
-  intro x
-  congr 1
-  have h := (orderedCoordProj I ∘ₗ (fderiv ℝ f x).toLinearMap).normDet_eq_abs_det
-  rw [normDet_orderedCoordProj_comp] at h
-  change |(linearCoordinateMinor (fderiv ℝ f x).toLinearMap I).det| =
-    |(orderedCoordProj I ∘ₗ (fderiv ℝ f x).toLinearMap).det| at h
-  exact h.symm
 
 /-- Actual point multiplicity, indexed by the subtype `I`, on the
 `Space n`-image of an injective measurable Euclidean chart. -/

@@ -2,7 +2,7 @@
 #
 #   1. `TauCeti/` is the upstream copy recorded in `TauCeti/SHA256SUMS` plus exactly
 #      `TauCeti/local-changes.patch`.
-#   2. `lake build` succeeds: every module under `CountingOMinimal/` and the Tau Ceti files.
+#   2. `lake build` succeeds: the paper, toMathlib, Extras and the Tau Ceti files.
 #      Mathlib is downloaded prebuilt (`lake exe cache get`), and `.lake` is cached between runs.
 #   3. `scripts/CheckAxioms.lean`: the headline theorems depend only on `propext`,
 #      `Classical.choice` and `Quot.sound`, and no declaration anywhere uses `sorry` or another

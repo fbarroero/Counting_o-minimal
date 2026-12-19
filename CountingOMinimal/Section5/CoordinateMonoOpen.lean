@@ -1,24 +1,17 @@
 /-
 Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
-
-# §5: slice monotonicity without order-connectedness — openness suffices
-
-Paper context: §5, Proposition 5.6, and `Section5/FinitenessTwo.lean`.  The landed finiteness theorem
-for coordinate-monotone functions assumed the base's **horizontal and vertical slices to be
-order-connected**.  This file removes both assumptions:
-
-* `injOn_heightFirst_large_of_horizontalMono_open`, `injOn_sideFirst_large_of_verticalMono_open` —
-  injectivity of the corresponding projection on the large-partial locus follows from slice
-  monotonicity alone when the slices are *open* in the line (a one-sided neighbourhood suffices,
-  replacing the earlier `eq_zero_of_…` argument);
-* `H_graphOn_ne_top_of_coordinateMono_open` — the graph of a `C¹` function over an open bounded base
-  with bounded image and monotone/antitone behaviour on every horizontal and vertical slice has
-  finite `H²` — with no order-connectedness hypothesis.
-
-Provenance: swarm `smxena9sl`, member m6; every declaration prints only
-[propext, Classical.choice, Quot.sound].
 -/
 import CountingOMinimal.Section5.FinitenessTwo
+import toMathlib.MonotoneDeriv.Plateau
+
+/-!
+# Finite graph area for coordinatewise monotone functions on open domains
+
+For an open slice, equal values of a monotone function force a zero derivative
+at the smaller endpoint by `MonotoneOn.hasDerivAt_eq_zero_of_eq`. This yields
+injective coordinate projections wherever the corresponding partial derivative
+is large, even if a slice has several connected components.
+-/
 
 namespace CountingOMinimal.FinitenessTwo
 
@@ -34,20 +27,8 @@ lemma eq_zero_of_monotoneOn_eq_of_lt_of_isOpen {S : Set ℝ} (hS : IsOpen S)
     {g : ℝ → ℝ} (hg : MonotoneOn g S) {a b d : ℝ}
     (ha : a ∈ S) (hb : b ∈ S) (hab : a < b) (heq : g a = g b)
     (hd : HasDerivAt g d a) : d = 0 := by
-  apply FinitenessTwo.eq_zero_of_hasDerivAt_of_eventuallyEq_right hd
-  have hIio : ∀ᶠ t in nhdsWithin a (Ioi a), t < b := by
-    rw [eventually_nhdsWithin_iff]
-    filter_upwards [Iio_mem_nhds hab] with t ht _
-    exact ht
-  have hSa : ∀ᶠ t in nhdsWithin a (Ioi a), t ∈ S :=
-    mem_nhdsWithin_of_mem_nhds (hS.mem_nhds ha)
-  filter_upwards [self_mem_nhdsWithin, hIio, hSa] with t hat htb ht
-  have hlower := hg ha ht hat.le
-  have hupper := hg ht hb htb.le
-  apply le_antisymm
-  · rw [heq]
-    exact hupper
-  · exact hlower
+  exact hg.hasDerivAt_eq_zero_of_eq ha hb hab (mem_nhdsWithin_of_mem_nhds (hS.mem_nhds ha))
+    heq hd
 
 lemma isOpen_horizontalSlice {B : Set Plane} (hB : IsOpen B) (y : ℝ) :
     IsOpen {x | ![x, y] ∈ B} := by

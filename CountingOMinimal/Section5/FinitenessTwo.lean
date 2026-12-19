@@ -37,6 +37,7 @@ Provenance: swarm `smxelpo2m`, member m4; every declaration prints only
 [propext, Classical.choice, Quot.sound].
 -/
 import CountingOMinimal.Section5.AreaFiniteness
+import toMathlib.MonotoneDeriv.Plateau
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 
 namespace CountingOMinimal.FinitenessTwo
@@ -671,18 +672,10 @@ lemma hasDerivAt_horizontalSlice {f : Plane → ℝ} {p : Plane}
   have h := hfp.hasFDerivAt.comp_hasDerivAt (p 0) (hasDerivAt_horizontalLine (p 1) (p 0))
   simpa only [Function.comp_def, heta] using h
 
+/-- The real-valued case of the one-sided derivative criterion. -/
 lemma eq_zero_of_hasDerivAt_of_eventuallyEq_right {g : ℝ → ℝ} {a d : ℝ}
-    (hd : HasDerivAt g d a) (hconst : g =ᶠ[nhdsWithin a (Ioi a)] fun _ => g a) : d = 0 := by
-  have hzero : HasDerivWithinAt g 0 (Ioi a) a := by
-    apply (hasDerivWithinAt_const a (Ioi a) (g a)).congr_of_eventuallyEq
-      hconst
-    rfl
-  have heq := (uniqueDiffWithinAt_Ioi a).eq
-    (show HasFDerivWithinAt g (ContinuousLinearMap.toSpanSingleton ℝ (0 : ℝ)) (Ioi a) a from hzero)
-    (show HasFDerivWithinAt g (ContinuousLinearMap.toSpanSingleton ℝ d) (Ioi a) a from
-      hd.hasDerivWithinAt)
-  have h := congrArg (fun L : ℝ →L[ℝ] ℝ => L 1) heq
-  simpa using h.symm
+    (hd : HasDerivAt g d a) (hconst : g =ᶠ[nhdsWithin a (Ioi a)] fun _ => g a) : d = 0 :=
+  hd.eq_zero_of_eventuallyEq_right hconst
 
 /-- Equal endpoint values on a monotone order-connected slice force vanishing derivative
 at the lower endpoint. -/
@@ -690,19 +683,9 @@ lemma eq_zero_of_monotoneOn_eq_of_lt {S : Set ℝ} (hS : OrdConnected S)
     {g : ℝ → ℝ} (hg : MonotoneOn g S) {a b d : ℝ}
     (ha : a ∈ S) (hb : b ∈ S) (hab : a < b) (heq : g a = g b)
     (hd : HasDerivAt g d a) : d = 0 := by
-  apply eq_zero_of_hasDerivAt_of_eventuallyEq_right hd
-  have hIio : ∀ᶠ t in nhdsWithin a (Ioi a), t < b := by
-    rw [eventually_nhdsWithin_iff]
-    filter_upwards [Iio_mem_nhds hab] with t ht _
-    exact ht
-  filter_upwards [self_mem_nhdsWithin, hIio] with t hat htb
-  have ht : t ∈ S := hS.out ha hb ⟨hat.le, htb.le⟩
-  have hlower := hg ha ht hat.le
-  have hupper := hg ht hb htb.le
-  apply le_antisymm
-  · rw [heq]
-    exact hupper
-  · exact hlower
+  apply hg.hasDerivAt_eq_zero_of_eq ha hb hab _ heq hd
+  filter_upwards [Ioo_mem_nhdsGT hab] with t ht
+  exact hS.out ha hb ⟨ht.1.le, ht.2.le⟩
 
 /-- Ordinary horizontal monotonicity; slices are also required to be order connected. -/
 def HorizontalMonoOn (f : Plane → ℝ) (B : Set Plane) : Prop :=

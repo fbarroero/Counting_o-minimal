@@ -20,6 +20,7 @@ import Mathlib
 import CountingOMinimal.Basic
 import CountingOMinimal.Section2.AdaptedBasis
 import CountingOMinimal.Section2.BallVolume
+import toMathlib.Gauge.Dilates
 
 noncomputable section
 
@@ -31,49 +32,6 @@ open CountingOMinimal.BallVolume
 namespace CountingOMinimal
 
 variable {n : ℕ}
-
-/-! ## Gauge bookkeeping
-
-Mathlib's gauge API (`Mathlib/Analysis/Convex/Gauge.lean`) already contains everything TauCeti's
-`Analysis/Convex/Gauge/Basic.lean` adds except the translations between the gauge and the dilates
-`t • K` that TauCeti states for a `ConvexBody`.  We restate the ones we need for a convex set `K`
-containing `0` (and, for positivity, bounded): they follow from `setOfPred_gauge_lt_eq`,
-`setOfPred_gauge_le_eq` and `gauge_pos`.  The non-strict form `gauge K v ≤ t → v ∈ t • K` needs `K`
-closed, which TauCeti gets from its `ConvexBody` bundle; here it is never needed, because the gap
-lemma is applied with a strict inequality.
--/
-
-/-- The gauge of a set containing `0` in its interior is absorbent. -/
-theorem absorbent_of_zero_mem_interior {K : Set (Space n)} (hK : (0 : Space n) ∈ interior K) :
-    Absorbent ℝ K :=
-  absorbent_nhds_zero (mem_interior_iff_mem_nhds.1 hK)
-
-/-- **The strict gauge sublevel is the dilate.**  For a convex `K` containing `0` and any `t > 0`,
-`gauge K v < t` gives `v ∈ t • K`. -/
-theorem mem_smul_of_gauge_lt {K : Set (Space n)} (hK : Convex ℝ K) (h0K : (0 : Space n) ∈ K)
-    (habs : Absorbent ℝ K) {t : ℝ} (ht : 0 < t) {v : Space n} (hv : gauge K v < t) :
-    v ∈ t • K := by
-  have hv' : v ∈ {x : Space n | gauge K x < t} := hv
-  rw [setOfPred_gauge_lt_eq habs t] at hv'
-  obtain ⟨r, hv'⟩ := Set.mem_iUnion.1 hv'
-  obtain ⟨hr, hv'⟩ := Set.mem_iUnion.1 hv'
-  obtain ⟨hr0, hrt⟩ := hr
-  obtain ⟨y, hy, rfl⟩ := Set.mem_smul_set.1 hv'
-  refine Set.mem_smul_set.2 ⟨(r / t) • y, hK.smul_mem_of_zero_mem h0K hy ?_, ?_⟩
-  · exact ⟨by positivity, (div_le_one ht).2 hrt.le⟩
-  · rw [smul_smul, mul_div_cancel₀ r ht.ne']
-/-- **The gauge is positive off `0`** for a bounded convex set with `0` in its interior. -/
-theorem gauge_pos_of_ne {K : Set (Space n)} (hK0 : (0 : Space n) ∈ interior K)
-    (hKb : Bornology.IsBounded K) {v : Space n} (hv : v ≠ 0) : 0 < gauge K v := by
-  have hb : Bornology.IsVonNBounded ℝ K := NormedSpace.isVonNBounded_iff ℝ |>.2 hKb
-  exact (gauge_pos (absorbent_nhds_zero (mem_interior_iff_mem_nhds.1 hK0)) hb).2 hv
-
-/-- The gauge vanishes only at `0` for a bounded convex set with `0` in its interior. -/
-theorem gauge_eq_zero_iff {K : Set (Space n)} (hK0 : (0 : Space n) ∈ interior K)
-    (hKb : Bornology.IsBounded K) {v : Space n} : gauge K v = 0 ↔ v = 0 := by
-  have hb : Bornology.IsVonNBounded ℝ K := NormedSpace.isVonNBounded_iff ℝ |>.2 hKb
-  exact gauge_eq_zero (absorbent_nhds_zero (mem_interior_iff_mem_nhds.1 hK0)) hb
-
 
 /-! ## The successive minima with respect to a convex body
 
@@ -423,20 +381,6 @@ the ball (`convex_unitBall`, `zero_mem_interior_unitBall`, `isBounded_unitBall`)
 what the general Minkowski theorems need in order to be applied to it.
 -/
 
-/-- Gauges are carried along linear equivalences. -/
-theorem gauge_image_linearEquiv {E : Type*} [AddCommGroup E] [Module ℝ E]
-    {F : Type*} [AddCommGroup F] [Module ℝ F] (e : E ≃ₗ[ℝ] F) (s : Set E) (x : E) :
-    gauge (e '' s) (e x) = gauge s x := by
-  have hpre : e '' s = e.symm ⁻¹' s := by
-    ext y
-    constructor
-    · rintro ⟨w, hw, rfl⟩; simpa using hw
-    · intro hy; exact ⟨e.symm y, hy, by simp⟩
-  rw [gauge_def', gauge_def', hpre]
-  congr 1
-  ext r
-  simp only [Set.mem_sep_iff]
-  rw [Set.mem_preimage, map_smul, LinearEquiv.symm_apply_apply]
 
 /-- The `WithLp` identification `Space n ≃ᵐ EuclideanSpace ℝ (Fin n)` is a homeomorphism. -/
 theorem unitBall_eq_preimage (n : ℕ) :

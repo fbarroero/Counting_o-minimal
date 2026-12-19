@@ -1,20 +1,5 @@
 /-
 Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see the LICENSE file.
-
-Portions of this file are adapted from the Tau Ceti library
-(https://github.com/TauCetiProject/TauCeti, commit fe8dc1699e1f6211a389ed63ec82ce109065427c,
-2026-12-06), released under the Apache License, Version 2.0. The upstream files carry the notice
-
-  Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
-  Released under Apache 2.0 license as described in the file LICENSE.
-  Authors: The Tau Ceti contributors
-
-From `TauCeti/MeasureTheory/Function/AreaFormula/Basic.lean`:
-`ApproximatesLinearOn.injOn_of_antilipschitz`, adapted from part of the proof of
-`ApproximatesLinearOn.ofReal_normDet_mul_volume_le`.
-These declarations were modified for this repository: they were placed in its namespaces, renamed
-where an upstream name is given in parentheses, and edited, to a degree that varies from one
-declaration to the next. See NOTICE.
 -/
 -- §5: Federer 3.2.27, upper half, for measurable rectifiable sets — the sharp constant.
 --
@@ -26,21 +11,19 @@ declaration to the next. See NOTICE.
 -- area estimates: on a piece of the regular locus the derivative is injective everywhere, so the
 -- upper area inequality `H^j (f '' s) ≤ ∫⁻ normDet (Df)` holds with no factor, Cauchy–Binet bounds
 -- `normDet` by the sum of the coordinate minors, and the Banach-indicatrix formula
--- (`Section5/FedererMultiplicity.lean`) turns each minor integral into a fibre integral with
+-- (`toMathlib.BanachIndicatrix.Measurable`) turns each minor integral into a fibre integral with
 -- equality because `f` is injective there.  The images of the pieces are disjointified, the
--- singular locus is null by the lifting argument (`Section5/FedererSingularNullity.lean`), and the
+-- image of the singular locus is null (`toMathlib.UpperArea.RegularAndSingular`), and the
 -- rectifiable assembly exhausts each chart by compact sets and discards the null residual.
 --
--- `Section5/FedererMain.lean` keeps an independent proof of the same statement with constant 9;
--- `Extras/Alternatives/Section5/FedererLemma58.lean` uses this sharp form to reprove Lemma 5.8 of the paper.
---
--- Provenance: swarm `smxg6gcoz`, member m5; recompiled and axiom-audited by the coordinator.  Every
--- declaration prints only [propext, Classical.choice, Quot.sound].
+-- `Section5/FedererMain.lean` uses a different argument with constant 9.
 import CountingOMinimal.Section5.FedererSheetAssembly
 import CountingOMinimal.Section5.FedererSingularNullity
 import CountingOMinimal.Section5.FedererMultiplicity
 import CountingOMinimal.Section5.LinearCrofton
 import CountingOMinimal.Section5.Equation52
+import toMathlib.InjectiveCover.Regular
+import toMathlib.CoordinateCrofton.Injective
 
 namespace CountingOMinimal.Federer
 
@@ -48,148 +31,6 @@ open MeasureTheory Measure Set Function Filter Topology Module
 open scoped ENNReal NNReal MeasureTheory BigOperators RealInnerProductSpace
 
 noncomputable section
-
-/-- Small approximation to an antilipschitz linear map preserves injectivity. -/
-lemma ApproximatesLinearOn.injOn_of_antilipschitz
-    {U V : Type*} [NormedAddCommGroup U] [NormedSpace ℝ U]
-    [NormedAddCommGroup V] [NormedSpace ℝ V]
-    {f : U → V} {A : U →L[ℝ] V} {s : Set U} {δ K : ℝ≥0}
-    (hf : ApproximatesLinearOn f A s δ) (hA : AntilipschitzWith K A)
-    (hδ : δ * K < 1) : InjOn f s := by
-  have hδ' : (δ : ℝ) * K < 1 := by exact_mod_cast hδ
-  have hkey : ∀ x ∈ s, ∀ y ∈ s,
-      (1 - δ * K) * ‖A x - A y‖ ≤ ‖f x - f y‖ := by
-    intro x hx y hy
-    have hxy : ‖x - y‖ ≤ K * ‖A x - A y‖ := by
-      simpa [dist_eq_norm] using hA.le_mul_dist x y
-    have h1 : ‖A x - A y‖ ≤ ‖f x - f y‖ + ‖f x - f y - A (x - y)‖ := by
-      calc
-        ‖A x - A y‖ = ‖(f x - f y) - (f x - f y - A (x - y))‖ := by rw [map_sub]; abel
-        _ ≤ ‖f x - f y‖ + ‖f x - f y - A (x - y)‖ := norm_sub_le _ _
-    have h2 : ‖f x - f y - A (x - y)‖ ≤ δ * (K * ‖A x - A y‖) :=
-      (hf x hx y hy).trans (by gcongr)
-    nlinarith
-  intro x hx y hy hxy
-  have h := hkey x hx y hy
-  rw [hxy, sub_self, norm_zero] at h
-  exact hA.injective (sub_eq_zero.1 (norm_le_zero_iff.1
-    (nonpos_of_mul_nonpos_right h (sub_pos.2 hδ'))))
-
-/-- An accuracy which is positive for every linear map and ensures the preceding injectivity
-criterion whenever the map is antilipschitz. -/
-noncomputable def fullRankAccuracy {U V : Type*}
-    [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
-    (A : U →L[ℝ] V) : ℝ≥0 := by
-  classical
-  exact if hA : ∃ K : ℝ≥0, 0 < K ∧ AntilipschitzWith K A then
-    (2 * (Classical.choose hA + 1))⁻¹ else 1
-
-lemma fullRankAccuracy_ne_zero {U V : Type*}
-    [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
-    (A : U →L[ℝ] V) : fullRankAccuracy A ≠ 0 := by
-  classical
-  rw [fullRankAccuracy]
-  split_ifs with hA
-  · exact inv_ne_zero (by positivity)
-  · exact one_ne_zero
-
-lemma fullRankAccuracy_spec {U V : Type*}
-    [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
-    {A : U →L[ℝ] V} (hA : ∃ K : ℝ≥0, 0 < K ∧ AntilipschitzWith K A) :
-    let K := Classical.choose hA
-    0 < K ∧ AntilipschitzWith K A ∧ fullRankAccuracy A * K < 1 := by
-  classical
-  dsimp only
-  let K : ℝ≥0 := Classical.choose hA
-  have hKspec := Classical.choose_spec hA
-  rw [fullRankAccuracy, dif_pos hA]
-  change 0 < K ∧ AntilipschitzWith K A ∧ (2 * (K + 1))⁻¹ * K < 1
-  refine ⟨hKspec.1, hKspec.2, ?_⟩
-  have hreal : (((2 * (K + 1))⁻¹ * K : ℝ≥0) : ℝ) < 1 := by
-    push_cast
-    have hpos : 0 < (2 * ((K : ℝ) + 1)) := by positivity
-    rw [inv_mul_eq_div, div_lt_one hpos]
-    linarith [NNReal.coe_nonneg K]
-  exact_mod_cast hreal
-
-/-- A measurable domain on which the full derivative is injective is a countable union of
-measurable domains on which the parametrisation itself is injective. -/
-theorem exists_injective_linearization_cover
-    {j n : ℕ} {f : EuclideanSpace ℝ (Fin j) → EuclideanSpace ℝ (Fin n)}
-    {s : Set (EuclideanSpace ℝ (Fin j))} (hs : MeasurableSet s)
-    (hd : ∀ x ∈ s, DifferentiableAt ℝ f x)
-    (hdi : ∀ x ∈ s, Injective (fderiv ℝ f x)) :
-    ∃ Q : ℕ → Set (EuclideanSpace ℝ (Fin j)),
-      (∀ k, MeasurableSet (Q k)) ∧ (∀ k, InjOn f (Q k)) ∧
-      (∀ k, Q k ⊆ s) ∧ (⋃ k, Q k) = s := by
-  classical
-  rcases s.eq_empty_or_nonempty with rfl | hsne
-  · exact ⟨fun _ => ∅, fun _ => MeasurableSet.empty, fun _ => injOn_empty _,
-      fun _ => empty_subset _, by simp⟩
-  obtain ⟨t, A, htdisj, htmeas, htcover, htapprox, htA⟩ :=
-    exists_partition_approximatesLinearOn_of_hasFDerivWithinAt f s (fderiv ℝ f)
-      (fun x hx => (hd x hx).hasFDerivAt.hasFDerivWithinAt)
-      fullRankAccuracy fullRankAccuracy_ne_zero
-  refine ⟨fun k => s ∩ t k, fun k => hs.inter (htmeas k), ?_, fun _ => inter_subset_left, ?_⟩
-  · intro k
-    obtain ⟨x, hx, hAx⟩ := htA hsne k
-    have hAinj : Injective (A k) := by simpa only [hAx] using hdi x hx
-    have hex : ∃ K : ℝ≥0, 0 < K ∧ AntilipschitzWith K (A k) :=
-      (A k : EuclideanSpace ℝ (Fin j) →ₗ[ℝ] EuclideanSpace ℝ (Fin n)).exists_antilipschitzWith
-        (LinearMap.ker_eq_bot.2 hAinj)
-    obtain ⟨hKpos, hKanti, hδK⟩ := fullRankAccuracy_spec hex
-    exact CountingOMinimal.Federer.ApproximatesLinearOn.injOn_of_antilipschitz
-      (htapprox k) hKanti hδK
-  · rw [← inter_iUnion, inter_eq_left]
-    exact htcover
-
-/-- The sharp (constant one) Euclidean upper Crofton estimate on an injective chart on which
-the full derivative exists and is injective. -/
-theorem euclideanHausdorffMeasure_image_le_sum_encard_fibers
-    {j n : ℕ} (hj : 1 ≤ j) {f : EuclideanSpace ℝ (Fin j) → EuclideanSpace ℝ (Fin n)}
-    {s : Set (EuclideanSpace ℝ (Fin j))} (hs : MeasurableSet s)
-    (hd : ∀ x ∈ s, DifferentiableAt ℝ f x)
-    (hdi : ∀ x ∈ s, Injective (fderiv ℝ f x)) (hfi : InjOn f s) :
-    μHE[j] (f '' s) ≤ ∑ I : Set.powersetCard (Fin n) j,
-      ∫⁻ y : EuclideanSpace ℝ (Fin j),
-        ((f '' s ∩ {z | orderedCoordProj I z = y}).encard : ℝ≥0∞) := by
-  letI : Nonempty (Fin j) := ⟨⟨0, hj⟩⟩
-  letI : Nontrivial (EuclideanSpace ℝ (Fin j)) := inferInstance
-  let p : Set.powersetCard (Fin n) j →
-      EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin j) :=
-    fun I => LinearMap.toContinuousLinearMap (orderedCoordProj I)
-  have harea : μHE[finrank ℝ (EuclideanSpace ℝ (Fin j))] (f '' s) ≤
-      ∫⁻ x in s, ENNReal.ofReal (fderiv ℝ f x).normDet :=
-    euclideanHausdorffMeasure_image_le_lintegral_normDet_fderiv_aux
-      (f := f) (s := s) hs hd hdi
-  have hminor : ∀ x ∈ s, (fderiv ℝ f x).normDet ≤
-      ∑ I, |((p I).comp (fderiv ℝ f x)).det| := by
-    intro x hx
-    calc
-      (fderiv ℝ f x).normDet ≤ ∑ I : Set.powersetCard (Fin n) j,
-          |(linearCoordinateMinor (fderiv ℝ f x).toLinearMap I).det| :=
-        normDet_le_sum_abs_det_linearCoordinateMinor _
-      _ = ∑ I, |((p I).comp (fderiv ℝ f x)).det| := by
-        apply Finset.sum_congr rfl
-        intro I hI
-        have h := normDet_orderedCoordProj_comp (fderiv ℝ f x).toLinearMap I
-        have habs := (orderedCoordProj I ∘ₗ (fderiv ℝ f x).toLinearMap).normDet_eq_abs_det
-        rw [h] at habs
-        change |(linearCoordinateMinor (fderiv ℝ f x).toLinearMap I).det| =
-          |(orderedCoordProj I ∘ₗ (fderiv ℝ f x).toLinearMap).det|
-        exact habs
-  have hproj : ∀ I, ∀ x ∈ s,
-      HasFDerivWithinAt (p I ∘ f) ((p I).comp (fderiv ℝ f x)) s x := by
-    intro I x hx
-    exact ((p I).hasFDerivAt.comp x (hd x hx).hasFDerivAt).hasFDerivWithinAt
-  have hmain := euclideanHausdorffMeasure_image_le_sum_encard_fibers_of_injective
-    (f := f) (f' := fun x => fderiv ℝ f x)
-    (μ := (volume : Measure (EuclideanSpace ℝ (Fin j)))) p hs hfi harea hminor hproj
-  simp only [finrank_euclideanSpace, Fintype.card_fin] at hmain
-  change μHE[j] (f '' s) ≤ ∑ I : Set.powersetCard (Fin n) j,
-    ∫⁻ y : EuclideanSpace ℝ (Fin j),
-      ((f '' s ∩ {z | orderedCoordProj I z = y}).encard : ℝ≥0∞) at hmain
-  exact hmain
 
 /-- Reindex the actual point multiplicity into the ordered Euclidean coordinate projection. -/
 lemma lintegral_fiberCount_ofLp_image_eq_orderedCoordProj

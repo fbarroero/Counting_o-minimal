@@ -3,29 +3,26 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 
 # The unconditional base of the uniform component bound (Barroero--Widmer §3, Cor. 3.13, n = 1)
 
-Member m3 of swarm smxbt84c6, direction d4.
+The general estimates on components come from `toMathlib.ConnectedComponents.Card`.
+We specialize them to finite covers and finite subsets of T₁ spaces, then use
+o-minimality to bound the number of components on the real line.
 
-What is here (all machine checked, no `sorry`, no statement-layer theorem used):
-
-* `components_card_le_of_preconnected_cover` (any topological space):
-  a set covered by `h` preconnected pieces has at most `h` connected components.
-* `card_le_card_components_of_finite` (any T1 space):
-  a finite set has as many points as connected components.
 * `spaceOneHomeo`, `spaceOneHomeo_apply`, `fun_fin_one_ext`: `Space 1 = Fin 1 → ℝ` is `ℝ`.
 * `components_card_le_of_definable_one`: a *definable* subset of `Space 1` has at most `h`
   components, `h` the o-minimality bound.  This is the `k = 0` case of the headline with the
   explicit bound.
 * `finite_components_fiber`: **every fibre of a definable family has finitely many components**.
-  This is the hypothesis d1's reduction (`uniform bound on the boundary fibres`) needs.
+  This supplies the finiteness hypothesis for the reduction to boundary fibres.
 * `uniform_component_bound_k0`: the headline at `k = 0`, unconditionally.
 * `definable_subset_nat_finite`, `not_definable_nat`: the obstruction — a definable subset of
   `ℕ ⊆ ℝ` is finite, so no definable "count/cardinality" function can take infinitely many
   values.  The tempting shortcut "the image of `a ↦ #components(W_a)` is definable in `ℝ`,
   hence a finite union of intervals, hence finite" is therefore not available.
 * `uf_of_uniform_component_bound`: the headline implies uniform finiteness of finite fibres
-  (the converse is d1's reduction), so the two are *equivalent* and neither is the easier one.
+  (the converse uses boundary fibres), so the two are *equivalent* and neither is the easier one.
 -/
 import CountingOMinimal.Section3.Elementary
+import toMathlib.ConnectedComponents.Card
 
 open Set Function
 namespace CountingOMinimal
@@ -33,77 +30,28 @@ noncomputable section
 
 variable (S : OMinStructure)
 
-/-! ## 1. Finitely many components from finitely many preconnected pieces -/
+/-! ## 1. Finite forms of the component bounds -/
 
-/-- **General.**  If `s` is covered by `h` preconnected pieces then `s` has at most `h`
-connected components.  (A preconnected set lies in a single component, so each component
-meets at least one piece and the assignment piece ↦ component is onto.) -/
+/-- A cover by `h` preconnected sets gives at most `h` components. -/
 theorem components_card_le_of_preconnected_cover {X : Type*} [TopologicalSpace X] {s : Set X}
     {h : ℕ} (J : Fin h → Set X) (hpre : ∀ k, IsPreconnected (J k)) (hs : s = ⋃ k, J k) :
     ENat.card (ConnectedComponents ↥s) ≤ (h : ENat) := by
-  classical
-  have hsub : ∀ k, J k ⊆ s := fun k x hx => hs.symm ▸ mem_iUnion.mpr ⟨k, hx⟩
-  have hkey : ∀ (k : Fin h) (x y : ↥s), (x : X) ∈ J k → (y : X) ∈ J k →
-      (x : ConnectedComponents ↥s) = (y : ConnectedComponents ↥s) := by
-    intro k x y hx hy
-    have hmem : (y : X) ∈ connectedComponentIn s (x : X) :=
-      (hpre k).subset_connectedComponentIn hx (hsub k) hy
-    rw [connectedComponentIn_eq_image (F := s) x.2] at hmem
-    obtain ⟨z, hz, hzy⟩ := hmem
-    have hzy' : z = y := Subtype.ext hzy
-    subst hzy'
-    exact (ConnectedComponents.coe_eq_coe'.mpr hz).symm
-  by_cases hsne : s.Nonempty
-  · haveI : Nonempty ↥s := ⟨⟨hsne.some, hsne.some_mem⟩⟩
-    set g : Fin h → ConnectedComponents ↥s := fun k =>
-      if hk : (J k).Nonempty then
-        ConnectedComponents.mk ⟨Classical.choose hk, hsub k (Classical.choose_spec hk)⟩
-      else Classical.arbitrary _ with hg
-    have hsurj : Surjective g := by
-      intro c
-      obtain ⟨x, rfl⟩ := ConnectedComponents.surjective_coe c
-      have hx : (x : X) ∈ ⋃ k, J k := hs ▸ x.2
-      obtain ⟨k, hk⟩ := mem_iUnion.mp hx
-      refine ⟨k, ?_⟩
-      have hne : (J k).Nonempty := ⟨x.1, hk⟩
-      have hgk : g k = ConnectedComponents.mk
-          ⟨Classical.choose hne, hsub k (Classical.choose_spec hne)⟩ := by
-        rw [hg]
-        exact dif_pos hne
-      rw [hgk]
-      exact hkey k _ x (Classical.choose_spec hne) hk
-    have hinj : Function.Injective (fun c => Classical.choose (hsurj c)) := by
-      intro b1 b2 h
-      have h1 : g (Classical.choose (hsurj b1)) = b1 := Classical.choose_spec (hsurj b1)
-      have h2 : g (Classical.choose (hsurj b2)) = b2 := Classical.choose_spec (hsurj b2)
-      rw [← h1, ← h2]
-      exact congrArg g h
-    calc ENat.card (ConnectedComponents ↥s) ≤ ENat.card (Fin h) :=
-          ENat.card_le_card_of_injective hinj
-      _ = (h : ENat) := by simp
-  · have hE : s = ∅ := Set.not_nonempty_iff_eq_empty.mp hsne
-    haveI : IsEmpty ↥s := by rw [hE]; infer_instance
-    haveI : IsEmpty (ConnectedComponents ↥s) :=
-      ConnectedComponents.isEmpty_iff_isEmpty.mpr ‹IsEmpty ↥s›
-    have h0 : ENat.card (ConnectedComponents ↥s) = 0 :=
-      (ENat.card_eq_zero_iff_empty (ConnectedComponents ↥s)).mpr inferInstance
-    rw [h0]
-    exact bot_le
+  subst s
+  simpa using ENat.card_connectedComponents_iUnion_le J hpre
 
-/-- **General.**  A finite subset of a `T1` space has as many points as connected components:
-the subspace is finite, hence discrete, hence its components are the singletons, so `x ↦ [x]`
-is injective. -/
+/-- A finite subset of a T₁ space is discrete. -/
 theorem card_le_card_components_of_finite {X : Type*} [TopologicalSpace X] [T1Space X] {s : Set X}
     (hs : s.Finite) : ENat.card ↥s ≤ ENat.card (ConnectedComponents ↥s) := by
-  haveI : Finite ↥s := hs.to_subtype
-  haveI : DiscreteTopology ↥s := Finite.instDiscreteTopology
-  haveI : TotallyDisconnectedSpace ↥s := inferInstance
-  refine ENat.card_le_card_of_injective
-    (f := fun x : ↥s => (x : ConnectedComponents ↥s)) ?_
-  intro x y hxy
-  have hx : x ∈ connectedComponent y := ConnectedComponents.coe_eq_coe'.mp hxy
-  rw [connectedComponent_eq_singleton] at hx
-  simpa using hx
+  have : Finite ↥s := hs.to_subtype
+  exact ENat.card_connectedComponents_eq.ge
+
+/-- The natural-number bound used in uniform finiteness. -/
+theorem ncard_le_toNat_card_components_of_finite {X : Type*} [TopologicalSpace X] [T1Space X]
+    {s : Set X} (hs : s.Finite) :
+    s.ncard ≤ (ENat.card (ConnectedComponents ↥s)).toNat := by
+  have : Finite ↥s := hs.to_subtype
+  rw [ENat.card_connectedComponents_eq]
+  exact le_rfl
 
 /-! ## 2. `Space 1 = Fin 1 → ℝ` is `ℝ` -/
 
@@ -184,19 +132,6 @@ theorem uniform_component_bound_k0 {W : Set (Space (0 + 1))} (hW : S.Definable (
   exact hh
 
 /-! ## 3. Uniform finiteness of finite fibres is *equivalent* to the headline -/
-
-/-- The canonical map from a finite set to its set of components is injective. -/
-theorem ncard_le_toNat_card_components_of_finite {X : Type*} [TopologicalSpace X] [T1Space X]
-    {s : Set X} (hs : s.Finite) :
-    s.ncard ≤ (ENat.card (ConnectedComponents ↥s)).toNat := by
-  haveI : Finite ↥s := hs.to_subtype
-  haveI : Finite (ConnectedComponents ↥s) :=
-    Finite.of_surjective _ ConnectedComponents.surjective_coe
-  have h := card_le_card_components_of_finite hs
-  have htop : ENat.card (ConnectedComponents ↥s) ≠ ⊤ :=
-    (ENat.card_lt_top.mpr inferInstance).ne
-  calc s.ncard = (ENat.card ↥s).toNat := rfl
-    _ ≤ (ENat.card (ConnectedComponents ↥s)).toNat := ENat.toNat_le_toNat h htop
 
 /-- **The headline implies uniform finiteness of finite fibres.**  A finite set has exactly as
 many components as points, so a uniform bound on the number of components of the fibres is in

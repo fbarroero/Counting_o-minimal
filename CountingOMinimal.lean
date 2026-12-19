@@ -26,8 +26,10 @@ O-Minimal Structures*, International Mathematics Research Notices 2014 (18), 493
 * `CountingOMinimal.Basic` collects definitions from `Basic/`.
 * `CountingOMinimal.Section2` through `CountingOMinimal.Section7` follow the paper.
   `Section5` collects `Section5Sets` and `Section5Area`.
-* `CountingOMinimal.Davenport.Main` proves Theorem 1.1. `Davenport.Convex` adds
-  the convex case.
+* `toMathlib.Davenport.Main` proves Theorem 1.1. `toMathlib.Davenport.Convex` adds
+  the convex case. The modules under `CountingOMinimal.Davenport` re-export them.
+* `toMathlib/` also collects reusable results in topology, geometry of numbers and
+  geometric measure theory. Its README lists the proposed contributions to Mathlib.
 
 The unproved Pila–Wilkie statements in `CountingOMinimal.PilaWilkie` are outside
 the import graph of this module and of Theorem 1.3.

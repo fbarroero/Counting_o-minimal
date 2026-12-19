@@ -70,10 +70,10 @@ cone.
 
 | paper item | state |
 |---|---|
-| Theorem 1.1 (Davenport) | **proved**, `Davenport/` |
+| Theorem 1.1 (Davenport) | **proved** in [toMathlib/Davenport](toMathlib/Davenport/Main.lean) |
 | Lemma 2.1 | **proved**, `Section2.lean` |
 | Lemma 2.2, with the paper's constant `2^j/B_j` | **proved**, `Section2.lean`, from the sharp Minkowski bound |
-| Cassels' Lemma 8 | **proved** in `Section2/Cassels.lean` |
+| Cassels' Lemma 8 | **proved** in [toMathlib/Cassels](toMathlib/Cassels/Basis.lean) and specialized in `Section2/Cassels.lean` |
 | Lemma 2.4 | **proved**, `Section2/Lemma24.lean` |
 | Minkowski's second theorem | **proved two-sided for an arbitrary convex body**: `2^n/n! · det Λ ≤ (λ₀⋯λₙ₋₁)·vol K ≤ 2^n · det Λ` (`Extras/Supplements/Section2/MinkowskiSecondBoth.lean`), from `MinkowskiSecondUpper`/`Lower` — Davenport's folding argument and the weighted cross-polytope. The ball case is `Section2/MinkowskiSharp.lean` |
 | §2's error term, one constant uniform in `Λ` | **proved** (`section2_mainSum_bound_unconditional`, `Section2/Chain.lean`) |
@@ -105,7 +105,7 @@ reproduced, everywhere it is used.
 
 Nothing else is missing, and nothing in the tree is under a licence other than Apache 2.0. The
 Tarski–Seidenberg proof is the Tau Ceti library's (Apache 2.0), copied into `TauCeti/`,
-and eight files of §2 and §5 adapt declarations from Tau Ceti (Minkowski's second theorem, the
+and the proofs for §§2 and 5 adapt declarations from Tau Ceti (Minkowski's second theorem, the
 adapted basis, the area formula), with its notice in their headers; see `NOTICE`. §3's cell decomposition follows the route of `github.com/tonysf/lean-OMIN`, which is
 unlicensed, but its Lean code was written here. That was checked declaration by declaration on
 2026-12-12, and the five declarations that matched were re-proved.
@@ -136,10 +136,14 @@ its import cone.
 
 ## Layout
 
+[**toMathlib**](toMathlib/README.md) collects reusable results by proposed Mathlib pull
+request. The index links to the proofs and records dependencies between proposals.
+The original import paths remain available.
+
     CountingOMinimal.lean      the root module: every proved paper item, Theorem 1.3 included
     CountingOMinimal/
       Basic.lean, Basic/       Space, Definability, Lattice, Geometry
-      Davenport/               Theorem 1.1 and the convex case
+      Davenport/               re-exports of toMathlib.Davenport
       SectionN.lean            entries for §§2–7
       Section2/                lattice geometry, Minkowski, Cassels and the uniform estimate
       Section3/                definability, cell decomposition and uniform finiteness
@@ -151,7 +155,8 @@ its import cone.
       Theorem13.lean           both the general and the semialgebraic results
       TarskiSeidenberg.lean    semialgebraic projection theorem from Tau Ceti
       PilaWilkie.lean          two unproved statements outside the root module
-    Extras/                    everything else: 78 files, ~35 300 lines, in section subfolders
+    toMathlib/                 proposed Mathlib contributions, one directory per PR
+    Extras/                    supplementary material, 78 files, ~35 300 lines, in section subfolders
       Counterexamples/          9 files,   ~3 000 lines   statements and routes shown false,
                                                           several cited in docs/paper-errata.md
       Alternatives/            11 files,   ~7 500 lines   second proofs of results proved in
@@ -169,7 +174,7 @@ its import cone.
     .github/workflows/ci.yml   CI: build, Tau Ceti integrity, axioms
 
 `CountingOMinimal/` holds only what the root module imports, plus `PilaWilkie.lean`; nothing in it
-imports `Extras/`. `lake build` builds both libraries, `lake build CountingOMinimal` only the paper.
+imports `Extras/`. The `toMathlib` library depends only on Mathlib.
 Several files in `CountingOMinimal/Section3/` and `Section5/` still prove a named residual on the
 way to a paper statement rather than a paper statement itself. A directory's size is therefore not
 a measure of what remains: the honest ledger is the two `sorry`s above.
@@ -189,16 +194,16 @@ are `TauCeti/local-changes.patch`; `TauCeti/README.md` says how to bump again.
 To build and audit just the paper and its dependencies, run
 
     lake exe cache get
-    lake build CountingOMinimal
+    lake build CountingOMinimal toMathlib
     lake env lean --run scripts/CheckAxioms.lean --paper
 
 For only the general theorem, use `lake build CountingOMinimal.Theorem13.OMinimal`.
 
-Three libraries, each with one glob in `lakefile.toml`. `CountingOMinimal.*` and `Extras.+` make
-`lake build` compile every module under `CountingOMinimal/` and `Extras/`, so no module can rot
-outside the build graph; `lake build CountingOMinimal` compiles only the paper's proof. `TauCeti.+`
-builds the copied Tau Ceti files, with the two options `TauCeti/README.md` describes.
-Almost all of the build jobs are Mathlib's.
+The four libraries in `lakefile.toml` each have a glob covering every module in
+their directory. Run `lake build toMathlib` to check just the proposed contributions.
+The corresponding axiom check is `lake env lean --run scripts/CheckAxioms.lean --toMathlib`.
+The default `lake build` also builds the paper and `Extras/`. The vendored `TauCeti`
+library uses the options described in [its README](TauCeti/README.md).
 
 CI (`.github/workflows/ci.yml`) runs three steps, which can also be run locally from the repository
 root:
@@ -208,7 +213,7 @@ root:
     lake env lean --run scripts/CheckAxioms.lean  # axioms, after the build
 
 `scripts/CheckAxioms.lean` fails if a headline theorem (`theorem_1_3`, `theorem_1_3_unconditional`,
-the paper's other numbered results, Davenport's theorem, Tarski–Seidenberg) depends on an axiom
+the paper's other numbered results, selected Mathlib candidates, Tarski–Seidenberg) depends on an axiom
 beyond `propext`, `Classical.choice` and `Quot.sound`, or if any declaration of any module, the ones
 no other module imports included, uses `sorry` or another axiom directly. The only exception is the
 two Pila–Wilkie statements in `PilaWilkie.lean`. When a headline theorem is renamed, update the list
@@ -240,7 +245,11 @@ automatically. A proof may use the definitions of `Basic.lean`, `Section2Defs.le
 `Section3Defs.lean`, but not a `sorry`-ed theorem, and nothing `sorry`-ed or `axiom`-ed may enter
 the import cone of the root module `CountingOMinimal`.
 
-A file the root module does not import (a counterexample, a second proof, an audit, a result the
+Put reusable results that can be stated independently of the paper in `toMathlib/`.
+Group them by proposed PR and record dependencies in [the index](toMathlib/README.md).
+Keep applications to the paper's definitions in the corresponding section.
+
+A supplementary file the root module does not import (a counterexample, a second proof, an audit, a result the
 paper does not need) goes into the matching folder of `Extras/` instead, under its section
 subfolder; `Extras/README.md` describes the four folders. Files in `CountingOMinimal/` must not
 import `Extras/`.
@@ -257,11 +266,10 @@ under the same Apache 2.0 licence and keep
 their own copyright headers (The Tau Ceti contributors, Lean FRO, LLC, Chris Birkbeck); see
 [NOTICE](NOTICE) and [TauCeti/README.md](TauCeti/README.md).
 
-Eight files contain declarations adapted from Tau Ceti (commit `fe8dc169`): in `CountingOMinimal/`,
-`Section2/FoldingCore`, `AdaptedBasis`, `MinkowskiSecondUpper` and `Section5/FedererSingularNullity`,
-`FedererLowerArea`, `FedererMain`, `FedererSharp`; and
-`Extras/Supplements/Section2/MinkowskiSecondLower`. Their headers keep Tau Ceti's copyright notice and list the adapted declarations and
-their sources, and `NOTICE` lists the files.
+The geometry of numbers and area formula proofs include declarations adapted from
+Tau Ceti (commit `fe8dc169`). [NOTICE](NOTICE) maps the current files to their upstream
+sources. The corresponding headers preserve the copyright notices and name the
+adapted declarations.
 
 `NOTICE` also acknowledges `github.com/tonysf/lean-OMIN`, whose route §3's cell decomposition
 follows; none of its code is included.

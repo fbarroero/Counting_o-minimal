@@ -1,7 +1,7 @@
 name = "Counting_o-minimal"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["CountingOMinimal", "Extras"]
+defaultTargets = ["CountingOMinimal", "toMathlib", "Extras"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -15,13 +15,19 @@ scope = "leanprover-community"
 rev = "38b052b30f923f32ed8dc036e833f3ae0dc6a526"
 
 [[lean_lib]]
+name = "toMathlib"
+# One proposed PR per directory. Candidates may depend on one another, never on the paper.
+allowNonModules = true
+globs = ["toMathlib.+"]
+
+[[lean_lib]]
 name = "CountingOMinimal"
 # One library, one glob: every module under `CountingOMinimal/` is a build target, so
 # `lake build` compiles the whole tree and no module can rot outside the build graph.
 #
 # The paper's statements sit at the top level (`Basic`, `Section2` … `Section7`,
 # `Theorem13`) and their proofs in the matching directories (`Section2/`, `Section3/`,
-# `Section4/`), except Davenport's theorem, which is self-contained in `Davenport/`.
+# `Section4/`), with reusable results imported from `toMathlib/`.
 #
 # The statement layer imports Mathlib, which is built with the module system; this opt-out
 # silences the per-import `module` warning that lake otherwise re-emits for every replayed
@@ -36,7 +42,7 @@ name = "Extras"
 # `Alternatives/` (second proofs of results the main library proves), `Checks/` (referee and
 # audit restatements) and `Supplements/` (further and partial results, special cases, superseded
 # routes). Each keeps its section subfolder. They may import `CountingOMinimal`; nothing in
-# `CountingOMinimal` imports them. `lake build` builds both libraries;
+# `CountingOMinimal` imports them. `lake build` builds all libraries;
 # `lake build CountingOMinimal` builds only the paper. See `Extras/README.md`.
 allowNonModules = true
 globs = ["Extras.+"]

@@ -17,7 +17,7 @@ The boundary is written in *order* form, which avoids `+`, `-` and the Euclidean
 
   `t ∈ bdSet T ↔ ∀ l < t, ∀ u > t, (∃ s ∈ T, l < s < u) ∧ (∃ s ∉ T, l < s < u)`
 
-(`mem_frontier_iff_Ioo` in `Components.lean` identifies this with `frontier` for
+(`mem_frontier_iff_Ioo` in `toMathlib.FrontierComponents.Real` identifies this with `frontier` for
 `T ⊆ ℝ`).  Definability then follows the interface's clauses: two coordinate inequalities
 (`definable_lt`, transported along index maps via `definable_coordMap_preimage`), one
 preimage of `Z`, then three projections (`definable_proj`), two intersections and a
