@@ -127,11 +127,6 @@ theorem V_smul {n : ℕ} (c : ℝ) (D : Set (Space n)) (j : ℕ) :
 
 /-! ## A lattice is a `ℤ`-lattice, and it has an `ℝ`-basis of lattice vectors -/
 
-/-- A `Lattice` in the sense of §1 is a `ℤ`-lattice in the sense of Mathlib's `ZLattice`
-(discrete and of full rank, `Lattice.discrete` and `Lattice.span_top`). -/
-instance Lattice.instIsZLattice {n : ℕ} (Λ : Lattice n) : IsZLattice ℝ Λ.toSubmodule where
-  span_top := Λ.span_top
-
 /-- An `ℝ`-basis of `ℝⁿ` consisting of vectors of `Λ`, obtained from a `ℤ`-basis of `Λ`. -/
 noncomputable def latticeBasis {n : ℕ} (Λ : Lattice n) : Basis (Fin n) ℝ (Space n) :=
   (IsZLattice.basis Λ.toSubmodule).ofZLatticeBasis ℝ Λ.toSubmodule

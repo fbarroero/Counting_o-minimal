@@ -9,12 +9,11 @@ import CountingOMinimal.TarskiSeidenberg
 # The semialgebraic sets form an o-minimal structure
 
 `semialgebraicStructure : OMinStructure` is Definition 1.2's structure with
-`Definable n A := IsSemialgebraic n A`, so `Nonempty OMinStructure` holds.  Together with
-`theorem_1_3_of_nonempty_structure` (`CountingOMinimal/Theorem13.lean`) this closes the paper's
-Theorem 1.3 in its semialgebraic form.
+`Definable n A := IsSemialgebraic n A`, so `theorem_1_3_unconditional` applies
+directly to any semialgebraic family in `CountingOMinimal.Theorem13`.
 
-Of the six closure axioms, four are immediate (`empty`, `compl`, `union` are the constructors of
-`IsSemialgebraic`, `semialgebraic` is the identity), and the remaining ones are:
+The constructors of `IsSemialgebraic` give the Boolean operations. The
+remaining properties follow from three arguments.
 
 * `definable_proj` — Tarski--Seidenberg, `CountingOMinimal.isSemialgebraic_proj`, deduced in
   `CountingOMinimal/TarskiSeidenberg.lean` from the Tau Ceti library's theorem
@@ -150,7 +149,7 @@ theorem exists_fui_sign_set (q : ℝ[X]) (σ : SignType) :
             ext i
             rcases Nat.eq_zero_or_pos i with rfl | hi
             · simp
-            · rw [Polynomial.coeff_C, if_neg (by omega),
+            · rw [Polynomial.coeff_C, ite_eq_right (by omega),
                 Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)]
           intro t
           rw [hq']

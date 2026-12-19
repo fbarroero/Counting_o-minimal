@@ -24,40 +24,16 @@ statements so that this file can import the proofs instead of their having to im
 
 `lemma_2_1` is proved here directly from Davenport's theorem (paper Theorem 1.1).
 
-## The proofs
+## Where to follow the proof
 
-The modules of `CountingOMinimal/Section2/`, roughly in dependency order; `lake build`
-compiles all of them, and `StatementCheck` re-verifies this file's statements.
-
-* `Foundation` — the `V_j` bookkeeping: covolume, the successive minima, `V_eq_sum_coordProjection`;
-* `Transfer` — the `Lattice n` ↔ Mathlib `Submodule ℤ E` dictionary (`succMin`, `subE`,
-  `covol_subE`, `eucNorm_eq_norm`), which is not derivable from any theorem about lattices;
-* `BallVolume` — the volume of the Euclidean ball, `B_n = √π^n/Γ(n/2+1)`, `B_n ≤ 2B_{n-1}`;
-* `Lemma24` — Hadamard, Gram–Hadamard, Cramer, the `G1/G2/G3` determinant identities, and
-  `lemma_2_4_proof`;
-* `Cassels`, `CasselsOrbit`, `CasselsInduction` — three independent proofs of Cassels' Lemma 8
-  (`|v_i| ≤ i·λ_i`), with `CasselsStatement` as the referee record that the statement layer's form
-  agrees verbatim;
-* `SuccMinGen` — successive minima measured by the **gauge of an arbitrary convex body**, with
-  attainment, monotonicity, the gap lemma and a basis realising them, plus the bridge
-  `successiveMinGen_unitBall` to the paper's `Lattice.successiveMin`;
-* `FoldingCore`, `AdaptedBasis`, `MinkowskiSecondUpper` — Minkowski's second theorem, upper bound,
-  for an arbitrary convex symmetric body: Davenport's folding argument for `ℤⁿ`, the `ℤ`-basis
-  adapted to a real flag, and the assembly;
-* `MinkowskiSecondLower` — the lower bound `2^n/n! · det Λ ≤ (λ₀⋯λₙ₋₁)·vol K`, by the weighted
-  cross-polytope;
-* `MinkowskiSecondBoth` — the two bounds at one statement;
-* `MinkowskiSharp` — `Statement.MinkowskiSharp`, the ball case of the upper bound;
-* `MinkowskiFirst`, `MinkowskiGeneralCorollaries` — Minkowski's first theorem and TauCeti's tail
-  (`2^n ≤ vol K → ∏λ ≤ covol`), and `lemma_2_2` from the general theorem;
-* `MinkowskiCorollaries` — the `∃ N₀` form, `exists_minkowski_second_unconditional`;
-* `Glue` — the §2 glue that reduces Lemma 2.2 to a Minkowski bound on the sublattice `Λ_I`;
-* `Lemma22Reduction` — `Statement.MinkowskiSharp`, the equivalence between Lemma 2.2 and the sharp
-  product bound, and `lemma_2_2_of_minkowskiSharp`;
-* `Chain` — the numerical chain to the paper's error term, including the uniform-over-a-family
-  form `exists_uniform_mainSum_bound` (Theorem 1.3's quantifier order);
-* `StatementCheck` — the regression harness: this file's seven exported statements transcribed by
-  hand and re-derived, and the thirteen paper objects frozen by `rfl`.
+* `Foundation` provides compactness of the image in basis coordinates. Lemma 2.1
+  uses Mathlib’s volume formula via `Section2Defs` to transfer Davenport's theorem to a general lattice.
+* `Glue` and `Lemma22Reduction` apply the sharp Minkowski bound from `MinkowskiSharp`
+  to the sublattices associated with coordinate projections.
+* `Lemma24` compares these projections with orthogonal projections using the basis
+  bounds proved in `Cassels`.
+* `Section2.Chain` imports this module and combines the three estimates. Its
+  `exists_section2_bound` chooses a single constant before the set and lattice.
 -/
 
 open MeasureTheory Set Module
@@ -83,14 +59,9 @@ theorem lemma_2_1 {n : ℕ} (Λ : Lattice n) (b : Basis (Fin n) ℝ (Space n))
     (hc : IsDavenportConstant h (b.equivFun '' D)) :
     |(Λ.count D : ℝ) - volume.real D / Λ.covol| ≤
       ∑ j ∈ Finset.range n, (h : ℝ) ^ (n - j) * V n (b.equivFun '' D) j := by
-  have hΨ : Continuous b.equivFun :=
-    LinearMap.continuous_of_finiteDimensional (b.equivFun : Space n →ₗ[ℝ] Space n)
-  have hD' : IsCompact (b.equivFun '' D) := hD.image hΨ
-  have hvol := volume_real_image_equivFun Λ b hΛ D
-  have hcount := count_eq_latticeCount Λ b hΛ D
-  rw [hcount, ← hvol]
+  rw [count_eq_latticeCount Λ b hΛ D, ← volume_real_image_equivFun Λ b hΛ D]
   simpa [V, Fintype.card_fin] using
-    Davenport.abs_latticeCount_sub_volume_le' (ι := Fin n) hD' hc
+    Davenport.abs_latticeCount_sub_volume_le' (isCompact_equivFun_image b hD) hc
 
 /-! ## Lemma 2.2 -/
 

@@ -112,11 +112,8 @@ instance subLatIsZLattice (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n))
     IsZLattice ℝ (subLat b I) := ⟨subLat_span_top b I⟩
 
 /-- `Λ_I` as a `Lattice |I|`. -/
-def subLattice (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n)) : Lattice I.card where
-  toSubmodule := subLat b I
-  discrete := subLatDiscrete b I
-  span_top := subLat_span_top b I
-  covol_pos := ZLattice.covolume_pos (subLat b I)
+def subLattice (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n)) : Lattice I.card :=
+  Lattice.ofSubmodule (subLat b I)
 
 theorem toE_wbasis (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n)) (k : Fin I.card) :
     toE (wbasis b I k) = (onbE b I).repr (bE b I k) := by
@@ -243,6 +240,11 @@ theorem successiveMin_le_subLat (b : Basis (Fin n) ℝ (Space n)) (I : Finset (F
 
 /-! ## The glue -/
 
+/-- The sublattice covolume in the bundled notation of Theorem 1.3. -/
+theorem covol_subLattice (b : Basis (Fin n) ℝ (Space n)) (I : Finset (Fin n)) :
+    (subLattice b I).covol = √(Matrix.det (Statement.gram b I)) :=
+  covol_subLat b I
+
 /-- **The Lemma 2.2 input.** If `N` is a Minkowski constant in every dimension, then
 `∏_{i<j} λ_i(Λ) ≤ N_j √det (gram b I)` for the sublattice `Λ_I` of `Λ` spanned by the basis
 vectors indexed by `I` (`j = |I|`).  Applied to Minkowski's second theorem this is the paper's
@@ -260,7 +262,7 @@ theorem prod_successiveMin_le_sqrt_det_gram (N : ℕ → ℝ)
     exact Finset.prod_le_prod₀ (fun i _ => successiveMin_nonneg Λ _)
       (fun i _ => successiveMin_le_subLat b I Λ (fun k => hΛ _) i)
   refine le_trans h1 (le_trans (hMin I.card hj (subLattice b I)) ?_)
-  rw [Lattice.covol, subLattice, covol_subLat]
+  rw [covol_subLattice]
 
 /-- The same statement in the form in which Lemma 2.2 uses it: a *lower* bound for the covolume
 of `Λ_I`, i.e. a lower bound for `det Λ_I` in terms of `λ_1⋯λ_j(Λ)`. -/

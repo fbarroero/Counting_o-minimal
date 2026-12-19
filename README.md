@@ -7,37 +7,59 @@ Lean 4 formalization of
 > F. Barroero, M. Widmer, *Counting Lattice Points and O-Minimal Structures*,
 > International Mathematics Research Notices 2014 (18), 4932–4957. doi:10.1093/imrn/rnt102
 
-The main theorem (paper, Theorem 1.3): for a lattice `Λ ⊆ ℝ^n` and a definable family
-`Z ⊆ ℝ^{m+n}` with bounded fibers, there is `c_Z ≥ 0` depending only on `Z` such that for
-every `T`
+**Theorem 1.3.** Let `Z ⊆ ℝ^{m+n}` be a definable family with bounded fibres.
+There is a constant `c_Z ≥ 0` such that for every full-rank lattice `Λ ⊆ ℝ^n`
+and every parameter `T ∈ ℝ^m`,
 
-    | |Z_T ∩ Λ| − Vol(Z_T)/det Λ |  ≤  c_Z · Σ_{j=0}^{n-1} V_j(Z_T) / (λ_1···λ_j),
+    | |Z_T ∩ Λ| − Vol(Z_T)/det Λ |  ≤  c_Z · Σ_{j=0}^{n-1} V_j(Z_T) / (λ_1···λ_j).
 
-with `λ_i` the successive minima of `Λ` and `V_j` the sum of the `j`-volumes of the
-orthogonal projections onto the `j`-dimensional coordinate subspaces.
+Here `det Λ` is the covolume, `λ_i` are the Euclidean successive minima, and
+`V_j` sums the volumes of the projections onto the coordinate `j`-planes.
+For `n > 0` the zeroth summand is one. The bound on a fibre may depend on `T`, but `c_Z`
+is independent of both `T` and `Λ`.
+
+## Using the theorem
+
+| Import | Result in namespace `CountingOMinimal` |
+|---|---|
+| [`CountingOMinimal.Theorem13.OMinimal`](CountingOMinimal/Theorem13/OMinimal.lean) | `theorem_1_3_unconditional` for any o-minimal structure, and `exists_countingBound` with `0 ≤ c` in all dimensions |
+| [`CountingOMinimal.Theorem13`](CountingOMinimal/Theorem13.lean) | Also `theorem_1_3` for semialgebraic families, via `semialgebraicStructure` |
+| [`CountingOMinimal`](CountingOMinimal.lean) | All proved paper results |
+
+For a single bounded definable set, use `exists_countingBound_set`.
+The general theorem needs no Tarski–Seidenberg import. To use it with a Mathlib
+lattice, bundle a discrete full-rank submodule with `Lattice.ofSubmodule`.
+The following example specializes the uniform estimate to a lattice and a parameter.
+
+```lean
+import CountingOMinimal.Theorem13.OMinimal
+
+open CountingOMinimal MeasureTheory
+
+example {m n : ℕ} {Z : Set (Space (m + n))} {c : ℝ} (hc : HasCountingBound Z c)
+    (L : Submodule ℤ (Space n)) [DiscreteTopology L] [IsZLattice ℝ L] (T : Space m) :
+    |((fiber Z T ∩ (L : Set (Space n))).ncard : ℝ) - volume.real (fiber Z T) / ZLattice.covolume L| ≤
+      c * mainSum (Lattice.ofSubmodule L) (fiber Z T) :=
+  hc (Lattice.ofSubmodule L) T
+```
+
+## How the proof fits together
+
+1. [Section 2](CountingOMinimal/Section2/Chain.lean) proves `Statement.exists_section2_bound`.
+   Given a Davenport constant and a projection bound, it chooses a single constant
+   before the compact set, the lattice or the choice of basis.
+2. [The compact case](CountingOMinimal/Section7/ClosedFibres.lean) gets the Davenport
+   constant from Lemma 4.1 and takes a common nonnegative upper bound for the constants in Proposition 6.1
+   over `j : Fin n`. The resulting estimate holds for every fibre.
+3. [The reduction](CountingOMinimal/Section7/Reduction.lean) applies that result to the
+   families of closures and frontiers. Taking the closure preserves volume and
+   `mainSum`. The frontier has zero volume and controls the difference of the
+   counts. Adding the two constants gives the result for the original family.
 
 ## Status
 
-CI (`.github/workflows/ci.yml`) builds the whole tree on every push to `master` and every pull
-request, and checks the axioms of every declaration (see [Building](#building)); the badge above
-shows the result for the latest commit. The proof of the paper is the library `CountingOMinimal`:
-210 `.lean` files, about 97 000 lines, all of them imported by the root module `CountingOMinimal`
-except `PilaWilkie.lean`; Theorem 1.3 itself uses 179 of them. Everything else the project produced
-— counterexamples, second proofs, audits, further and partial results, about 35 000 lines in 78
-files — is the separate library `Extras` (see [Layout](#layout)). Another 179 files (about 50 600
-lines), copied from the Tau Ceti library (five of them patched for the current Mathlib), sit under
-`TauCeti/` and prove Tarski–Seidenberg.
-
-**Theorem 1.3 is proved.** `theorem_1_3_unconditional` (`CountingOMinimal/Theorem13.lean`) is the
-paper's theorem for a definable family in an arbitrary o-minimal structure, with no hypothesis
-beyond the paper's own. The **purely semialgebraic** form
-`theorem_1_3`, with no o-minimal structure in sight, is proved as well: the structure it needs is
-`CountingOMinimal.semialgebraicStructure` (`CountingOMinimal/Theorem13/SemialgebraicStructure.lean`),
-Definition 1.2 for `Definable n A := IsSemialgebraic n A`, which is Tarski–Seidenberg
-(`isSemialgebraic_proj`, `CountingOMinimal/TarskiSeidenberg.lean`, from the Tau Ceti library's
-proof in `TauCeti/`) together with
-o-minimality in dimension one. Pila–Wilkie is nowhere on the critical path: §3's cell decomposition,
-§5 and §6 are proved without it, and §7's two steps are in `CountingOMinimal/Section7/`.
+CI builds the whole tree and checks the axioms on every push to `master` and
+every pull request. See [Building](#building) for the corresponding local commands.
 
 **Two declarations in the tree are still `sorry`ed, and neither is used by Theorem 1.3**:
 Pila–Wilkie's `theorem_3_10` and `corollary_3_11` (deliberately not formalized), which sit alone in
@@ -51,7 +73,7 @@ cone.
 | Theorem 1.1 (Davenport) | **proved**, `Davenport/` |
 | Lemma 2.1 | **proved**, `Section2.lean` |
 | Lemma 2.2, with the paper's constant `2^j/B_j` | **proved**, `Section2.lean`, from the sharp Minkowski bound |
-| Cassels' Lemma 8 | **proved**, three independent proofs (`Section2/Cassels*.lean`) |
+| Cassels' Lemma 8 | **proved** in `Section2/Cassels.lean` |
 | Lemma 2.4 | **proved**, `Section2/Lemma24.lean` |
 | Minkowski's second theorem | **proved two-sided for an arbitrary convex body**: `2^n/n! · det Λ ≤ (λ₀⋯λₙ₋₁)·vol K ≤ 2^n · det Λ` (`Extras/Supplements/Section2/MinkowskiSecondBoth.lean`), from `MinkowskiSecondUpper`/`Lower` — Davenport's folding argument and the weighted cross-polytope. The ball case is `Section2/MinkowskiSharp.lean` |
 | §2's error term, one constant uniform in `Λ` | **proved** (`section2_mainSum_bound_unconditional`, `Section2/Chain.lean`) |
@@ -71,12 +93,9 @@ cone.
 | **Theorem 1.3** | **proved** unconditionally as `theorem_1_3_unconditional`, and **proved in its purely semialgebraic form** as `theorem_1_3`, from the concrete o-minimal structure `semialgebraicStructure` (Tarski–Seidenberg) |
 | Theorem 3.10, Corollary 3.11 (Pila–Wilkie) | open, deliberately not formalized, and cited by nothing; stated in `PilaWilkie.lean` |
 
-Every declaration marked proved above prints exactly `[propext, Classical.choice, Quot.sound]`.
-They were re-checked with `#print axioms` at this commit, together with
-`theorem_1_3`, `theorem_1_3_unconditional`, `theorem_3_6`, `corollary_3_13`,
-`lemma_4_1`, `lemma_5_1`, `proposition_5_2`, `lemma_5_3`, `lemma_5_4`, `lemma_5_8`, `theorem_5_7`,
-`lemma_6_2`, `proposition_6_1`, `lemma_2_1`, `lemma_2_2`, `lemma_2_4`, `exists_cassels_basis`,
-`section2_mainSum_bound_unconditional` and Davenport's theorem.
+The [axiom audit](scripts/CheckAxioms.lean) checks that headline theorems use only
+`propext`, `Classical.choice` and `Quot.sound`. It also checks direct axiom uses
+in each compiled module.
 
 ### What is still missing
 
@@ -91,24 +110,14 @@ adapted basis, the area formula), with its notice in their headers; see `NOTICE`
 unlicensed, but its Lean code was written here. That was checked declaration by declaration on
 2026-12-12, and the five declarations that matched were re-proved.
 
-One refactor is deliberately not done: §2's chain still takes Proposition 6.1's estimate
-`V'_j(D) ≤ B · V_j(D)` as an explicit hypothesis `L61` (`Section2/Chain.lean`), as the paper
-states it, although §6 proves it (`proposition_6_1`) and §7 uses the proof. Wiring it in is
-mechanical and changes no statement.
-
 ## The statement layer
 
-The paper's interface and its numbered items are the top-level files. `Basic.lean` holds the
-definitions (`Space`, `OMinStructure`, `IsCell`, `dim`, `IsParameterization`, …, including
-`HausdorffMeasurable`, which a proof of Proposition 5.2 must state); `Section2.lean` …
-`Section7.lean` and `Theorem13.lean` hold the paper's items, whose docstrings open with the paper's
-numbering.
-
-Every statement file imports its own proofs, so none is a `sorry`-ed shell: `Section2.lean` …
-`Section7.lean` (with §5 split into `Section5Sets.lean` and `Section5Area.lean`) and
-`Theorem13.lean` are proved outright. The two Pila–Wilkie items are the exception, and live in
-`PilaWilkie.lean` so that `Section3.lean` stays `sorry`-free. Two splits made that possible: `Section2Defs.lean` and `Section3Defs.lean` hold the definitions the
-proofs need, so a proof file no longer has to import the statement file that imports it.
+[`Basic.lean`](CountingOMinimal/Basic.lean) collects the shared definitions.
+The numbered statements in `Section2.lean` through `Section6.lean` import their proofs.
+`Section5.lean` collects `Section5Sets.lean` and `Section5Area.lean`.
+`Section7.lean` exposes the two steps used by Theorem 1.3.
+Section-specific definitions live in `Section2Defs`, `Section3Defs` and `Section6.Defs`
+so the proofs can import them independently.
 
 The statements were audited line by line against the paper. **Four of them were false as our
 layer first stated them** and now carry a repaired hypothesis: Lemma 3.8 (iv) needs `0 < n`,
@@ -128,27 +137,20 @@ its import cone.
 ## Layout
 
     CountingOMinimal.lean      the root module: every proved paper item, Theorem 1.3 included
-    CountingOMinimal/          the paper's proof: 210 files, ~97 000 lines
-      Basic.lean               the definition layer (Definition 1.2 and every shared object)
-      Section2Defs.lean  Section3Defs.lean   the objects the §2 and §3 statements need
-      SectionN.lean            §N's statements, with their proofs imported
-      Theorem13.lean           Theorem 1.3, every form
-      PilaWilkie.lean          Theorem 3.10, Corollary 3.11: stated, `sorry`, cited by nothing
-      Davenport/                5 files,   ~1 100 lines   Theorem 1.1
-      Section2/                14 files,   ~6 900 lines   sublattices, Lemma 2.4, Cassels,
-                                                          Minkowski II (upper bound, arbitrary
-                                                          convex body), the chain
-      Section3/                89 files,  ~51 400 lines   cells, monotonicity, cell
-                                                          decomposition, uniform finiteness
-      Section4/                 2 files,   ~1 200 lines   Lemma 4.1
-      Section5/                61 files,  ~29 200 lines   Hausdorff measure and dimension,
-                                                          rectifiability, Crofton, Federer
-                                                          (Theorem 5.7)
-      Section6/                22 files,   ~4 200 lines   Lemma 6.2, Proposition 6.1
-      Section7/                 2 files,     ~330 lines   the closed-fibre case, the reduction
-      Theorem13/                2 files,     ~460 lines   the semialgebraic reduction and the
-                                                          semialgebraic o-minimal structure
-      TarskiSeidenberg.lean    Tarski–Seidenberg in the repository's coordinates, from Tau Ceti
+    CountingOMinimal/
+      Basic.lean, Basic/       Space, Definability, Lattice, Geometry
+      Davenport/               Theorem 1.1 and the convex case
+      SectionN.lean            entries for §§2–7
+      Section2/                lattice geometry, Minkowski, Cassels and the uniform estimate
+      Section3/                definability, cell decomposition and uniform finiteness
+      Section4/                uniform Davenport constant
+      Section5/                measure, dimension, rectifiability and projection bounds
+      Section6/                comparison of arbitrary and coordinate projections
+      Section7/                HasCountingBound, compact fibres and the frontier reduction
+      Theorem13/OMinimal.lean  the general theorem
+      Theorem13.lean           both the general and the semialgebraic results
+      TarskiSeidenberg.lean    semialgebraic projection theorem from Tau Ceti
+      PilaWilkie.lean          two unproved statements outside the root module
     Extras/                    everything else: 78 files, ~35 300 lines, in section subfolders
       Counterexamples/          9 files,   ~3 000 lines   statements and routes shown false,
                                                           several cited in docs/paper-errata.md
@@ -184,8 +186,13 @@ are `TauCeti/local-changes.patch`; `TauCeti/README.md` says how to bump again.
 
 ## Building
 
+To build and audit just the paper and its dependencies, run
+
     lake exe cache get
-    lake build
+    lake build CountingOMinimal
+    lake env lean --run scripts/CheckAxioms.lean --paper
+
+For only the general theorem, use `lake build CountingOMinimal.Theorem13.OMinimal`.
 
 Three libraries, each with one glob in `lakefile.toml`. `CountingOMinimal.*` and `Extras.+` make
 `lake build` compile every module under `CountingOMinimal/` and `Extras/`, so no module can rot
@@ -209,7 +216,7 @@ at the top of the script. The workflow only builds and checks: it publishes no d
 creates no releases, the two things that made the earlier workflows, removed on 2026-12-04, fail or
 act unasked.
 
-The pinned toolchain has to be the one on `PATH` (`lake --version` says `4.37.0-rc2`); with `elan`
+The pinned toolchain has to be the one on `PATH` (`lake --version` reports Lean `4.38.0-rc1`); with `elan`
 installed `lean-toolchain` arranges that, and without it a different Lean corrupts the build
 artefacts. A single file can be checked without a full build, from the repository root:
 

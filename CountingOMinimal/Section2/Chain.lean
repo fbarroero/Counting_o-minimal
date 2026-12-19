@@ -4,41 +4,15 @@ Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license; see
 import CountingOMinimal.Section2
 
 /-!
-# §2 of Barroero–Widmer: the numerical chain, in minimal form
+# From Davenport’s estimate to the error term of Theorem 1.3
 
-Replaces `Section2/Chain.lean` (543 lines) + `Section2/ChainNoCassels.lean` (446) +
-`Section2/Unconditional.lean` (57) — 1046 lines — by their minimal common core (commit `9ce25ca`,
-which deleted the other two files).
+`section2_mainSum_bound_le` keeps the constant explicit and takes the three numerical
+estimates as arguments. `exists_section2_bound` applies Lemmas 2.1, 2.2 and 2.4 and
+chooses the constant before the compact set, the lattice and the basis. This order
+lets §7 apply the same bound to every fibre once it has fixed the Davenport constant
+and the projection bound from Proposition 6.1.
 
-The paper's Lemmas 2.1, 2.2, 2.4 (pp. 4938–4940), Proposition 6.1's `V'_j(D) ≤ B V_j(D)` and a
-Davenport constant `h` give
-
-  `| |D ∩ Λ| − Vol(D)/det Λ | ≤ C ∑_{j<n} V_j(D)/(λ₁⋯λ_j)`,  `C = section2Constant n h c B`,
-
-with `C` independent of `Λ` and of the basis.  `section2_mainSum_bound_le` is that statement with
-the explicit `C` and the three lemmas as hypotheses `L21`/`L22`/`L24`;
-`section2_mainSum_bound_of_section2` discharges them by `lemma_2_1`, `lemma_2_2`, `lemma_2_4`;
-`section2_mainSum_bound_unconditional` is then one line.
-
-## What was deleted, and why it is not a weakening
-
-All three old files were leaves — nothing outside them uses any of their declarations — so only
-the two statements the tree names survive.
-
-* The **crude path**, which existed only because Lemma 2.2 was then unproved:
-  `section2ConstantCrude`, `section2CoeffCrude_nonneg`, `section2ConstantCrude_nonneg`,
-  `section2_mainSum_bound_le_crude`, `section2_mainSum_bound_of_minkowski_no_L22`,
-  `exists_uniform_mainSum_bound_of_minkowski_no_L22`,
-  `section2_mainSum_bound_of_minkowski_no_L22_uniform_davenport`.  It is *not* more general: at
-  `N j = 2^j / unitBallVolume j` the crude `L22` is the paper's up to `a·v/(B·P) = (a/B)·v/P`, and
-  `section2Constant_eq_crude` below is the machine-checked identity of the two constants.  The old
-  proof of `section2_mainSum_bound_unconditional` ran through that path; the new one is
-  `section2_mainSum_bound_of_section2` plus `exists_cassels_basis`, so it never mentions
-  Minkowski — both Minkowski inputs are inside `lemma_2_2` and `lemma_2_4`.
-* `section2_mainSum_bound` and `section2_mainSum_bound_of_cassels` (re-packagings of `_le` with no
-  consumer), the `exists_uniform_mainSum_bound` family (no consumer; the constant is visibly
-  `T`-independent), `cassels_basis_exists` (a rename), `c24`/`c24_pos`/`lemma_2_4_no_cassels`, and
-  `V'_nonneg` (unused).
+The final lemmas expose variants with an explicit choice of basis or estimates.
 -/
 
 open MeasureTheory Set Module
@@ -51,30 +25,20 @@ noncomputable section
 /-! ## Sign facts and the paper's conventions -/
 
 /-- `λ_{i+1} ≥ 0`. -/
-theorem successiveMin_nonneg {n : ℕ} (Λ : Lattice n) (i : Fin n) : 0 ≤ Λ.successiveMin i := by
-  rw [Lattice.successiveMin]
-  refine Real.sInf_nonneg ?_
-  rintro lam ⟨v, -, -, hv⟩
-  have h := hv ⟨0, Nat.succ_pos i.val⟩
-  have h' : 0 ≤ eucNorm (v ⟨0, Nat.succ_pos i.val⟩) := Real.sqrt_nonneg _
-  linarith
+theorem successiveMin_nonneg {n : ℕ} (Λ : Lattice n) (i : Fin n) : 0 ≤ Λ.successiveMin i :=
+  CountingOMinimal.successiveMin_nonneg Λ i
 
 /-- `λ₁ ⋯ λ_j ≥ 0`. -/
-theorem lambdaProd_nonneg {n : ℕ} (Λ : Lattice n) (i : Fin n) : 0 ≤ Λ.lambdaProd i := by
-  rw [Lattice.lambdaProd]
-  exact Finset.prod_nonneg fun k _ => successiveMin_nonneg Λ (Fin.castLE (Nat.le_of_lt i.isLt) k)
+theorem lambdaProd_nonneg {n : ℕ} (Λ : Lattice n) (i : Fin n) : 0 ≤ Λ.lambdaProd i :=
+  CountingOMinimal.lambdaProd_nonneg Λ i
 
 /-- `V_j(D) ≥ 0`. -/
-theorem V_nonneg {n : ℕ} (D : Set (Space n)) (j : ℕ) : 0 ≤ V n D j := by
-  rw [V]
-  split_ifs with h
-  · exact zero_le_one
-  · exact Finset.sum_nonneg fun s _ => measureReal_nonneg
+theorem V_nonneg {n : ℕ} (D : Set (Space n)) (j : ℕ) : 0 ≤ V n D j :=
+  CountingOMinimal.V_nonneg D j
 
 /-- The paper's convention `V₀(D) = 1`. -/
-@[simp]
-theorem V_zero {n : ℕ} (D : Set (Space n)) : V n D 0 = 1 := by
-  simp [V]
+theorem V_zero {n : ℕ} (D : Set (Space n)) : V n D 0 = 1 :=
+  CountingOMinimal.V_apply_zero D
 
 /-- The paper's convention `λ₁ ⋯ λ₀ = 1`. -/
 theorem lambdaProd_zero {n : ℕ} (Λ : Lattice n) (hn : 0 < n) :
@@ -122,35 +86,37 @@ theorem sum_div_le_card_mul {ι : Type*} (s : Finset ι) {K D c V f : ℝ} {g : 
     (hK : 0 ≤ K) (hD : 0 ≤ D) (hfg : f ≤ ∑ i ∈ s, K * g i / D)
     (hg : ∀ i ∈ s, g i ≤ c * V) :
     f ≤ (s.card : ℝ) * (K * (c * V) / D) := by
-  refine hfg.trans ?_
-  calc ∑ i ∈ s, K * g i / D ≤ ∑ i ∈ s, K * (c * V) / D :=
-        Finset.sum_le_sum fun i hi =>
-          div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (hg i hi) hK) hD
-    _ = (s.card : ℝ) * (K * (c * V) / D) := by rw [Finset.sum_const, nsmul_eq_mul]
+  rw [← nsmul_eq_mul]
+  exact hfg.trans (s.sum_le_card_nsmul _ _ fun i hi =>
+    div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (hg i hi) hK) hD)
 
 /-! ## The constant of the chain -/
+
+/-- The factor multiplying the dimension-`j` term. The zeroth term is the
+Davenport contribution alone. -/
+def section2Coeff (n h : ℕ) (c : ℕ → ℝ) (B : ℝ) (j : ℕ) : ℝ :=
+  if j = 0 then (h : ℝ) ^ n
+  else (h : ℝ) ^ (n - j) * (2 : ℝ) ^ j * c j * (n.choose j : ℝ) * B / unitBallVolume j
 
 /-- The constant produced by the chain of §2: the `h^{n−j}` of Lemma 2.1, the `2^j/(B_j λ₁⋯λ_j)`
 of Lemma 2.2 (whose `#powersetCard j univ = n.choose j` summands are counted once), the `c(n,j)`
 of Lemma 2.4 and the `B` of Proposition 6.1, summed over `j < n`; the term `j = 0` is `hⁿ`,
-because there `V₀ = λ₀ = 1`.
+because there `V₀` and the empty product both equal one.
 
 It depends only on `n`, on the Davenport constant `h`, on the constants `c` of Lemma 2.4 and on
 `B` — in particular not on the lattice `Λ`, on its basis, or on the set `D`. -/
 def section2Constant (n h : ℕ) (c : ℕ → ℝ) (B : ℝ) : ℝ :=
-  ∑ j ∈ Finset.range n, if j = 0 then (h : ℝ) ^ n
-    else (h : ℝ) ^ (n - j) * (2 : ℝ) ^ j * c j * (n.choose j : ℝ) * B / unitBallVolume j
+  ∑ j ∈ Finset.range n, section2Coeff n h c B j
 
 /-- Every summand of `section2Constant` is nonnegative. -/
 theorem section2Coeff_nonneg {n h : ℕ} {c : ℕ → ℝ} {B : ℝ} (hcpos : ∀ j, 0 < c j)
-    (hB0 : 0 ≤ B) (j : ℕ) :
-    0 ≤ (if j = 0 then (h : ℝ) ^ n
-      else (h : ℝ) ^ (n - j) * (2 : ℝ) ^ j * c j * (n.choose j : ℝ) * B / unitBallVolume j) := by
-  split_ifs with hj
-  · positivity
-  · exact div_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by positivity) (by positivity))
-      (le_of_lt (hcpos j))) (by positivity)) hB0) measureReal_nonneg
+    (hB0 : 0 ≤ B) (j : ℕ) : 0 ≤ section2Coeff n h c B j := by
+  have hc := hcpos j
+  have hv := unitBallVolume_pos j
+  unfold section2Coeff
+  split <;> positivity
 
+/-- The constant used for all fibres is nonnegative. -/
 theorem section2Constant_nonneg {n h : ℕ} {c : ℕ → ℝ} {B : ℝ} (hcpos : ∀ j, 0 < c j)
     (hB0 : 0 ≤ B) : 0 ≤ section2Constant n h c B := by
   simp only [section2Constant]
@@ -161,12 +127,11 @@ def section2ConstantCrude (n h : ℕ) (N c : ℕ → ℝ) (B : ℝ) : ℝ :=
   ∑ j ∈ Finset.range n, if j = 0 then (h : ℝ) ^ n
     else (h : ℝ) ^ (n - j) * N j * c j * (n.choose j : ℝ) * B
 
-/-- **The crude constant is the sharp one at `N j = 2^j/B_j`** — i.e. the crude path of the
-deleted `ChainNoCassels.lean` (`9ce25ca`) was not a more general statement, only a weaker Lemma 2.2. -/
+/-- Substituting the ball-volume coefficients recovers the constant of §2. -/
 theorem section2Constant_eq_crude (n h : ℕ) (c : ℕ → ℝ) (B : ℝ) :
     section2Constant n h c B
       = section2ConstantCrude n h (fun j => (2 : ℝ) ^ j / unitBallVolume j) c B := by
-  simp only [section2Constant, section2ConstantCrude]
+  simp only [section2Constant, section2Coeff, section2ConstantCrude]
   exact Finset.sum_congr rfl fun j _ => by split_ifs <;> ring
 
 /-! ## The §2 chain -/
@@ -178,7 +143,7 @@ satisfies `V'_j(D) ≤ B·V_j(D)` (Proposition 6.1); `L21`, `L22`, `L24` are Lem
 exactly the shapes of `Section2.lean`.  Then for every lattice `Λ` and every `ℤ`-basis
 `b = (v₁, …, vₙ)` of `Λ` with `|vᵢ| ≤ i λᵢ`, `| |D ∩ Λ| − Vol(D)/det Λ | ≤ C·mainSum Λ D` with
 `C = section2Constant n h c B`, i.e. `h^{n−j}·2^j·c_j·(n choose j)·B/B_j` summed over `j < n`
-(and `hⁿ` for `j = 0`, where `V₀ = λ₀ = 1`). -/
+(and `hⁿ` for `j = 0`, where `V₀` and the empty product both equal one). -/
 theorem section2_mainSum_bound_le {n : ℕ}
     (h : ℕ) (D : Set (Space n))
     (c : ℕ → ℝ) (hcpos : ∀ j, 0 < c j)
@@ -208,72 +173,74 @@ theorem section2_mainSum_bound_le {n : ℕ}
       IsCompact D → IsDavenportConstant h (b.equivFun '' D) →
       |(Λ.count D : ℝ) - volume.real D / Λ.covol| ≤
         section2Constant n h c B * mainSum Λ D := by
-  classical
-  -- the per-`j` coefficient produced by Lemmas 2.2 and 2.4 and by Proposition 6.1
-  set a : ℕ → ℝ := fun j =>
-    if j = 0 then (h : ℝ) ^ n
-    else (h : ℝ) ^ (n - j) * (2 : ℝ) ^ j * c j * (n.choose j : ℝ) * B / unitBallVolume j
-    with ha
-  have hCeq : section2Constant n h c B = ∑ j ∈ Finset.range n, a j := by
-    simp only [section2Constant, ha]
   intro Λ b hΛ hCass hD hDv
-  obtain ⟨y, hymain, hyval, hynonneg⟩ := exists_mainSum_eq_sum_range Λ D
-  have hanonneg : ∀ j ∈ Finset.range n, 0 ≤ a j := by
-    intro j _
-    rw [ha]
-    exact section2Coeff_nonneg hcpos hB0 j
   refine (L21 Λ b hΛ hD hDv).trans ?_
-  have hterm : ∀ j ∈ Finset.range n,
-      (h : ℝ) ^ (n - j) * V n (b.equivFun '' D) j ≤ a j * y j := by
-    intro j hjmem
-    have hjn : j < n := Finset.mem_range.mp hjmem
-    rcases Nat.eq_zero_or_pos j with hj0 | hj1
-    · -- `j = 0`: both sides are `hⁿ`
-      subst hj0
-      rw [ha, hyval 0 hjn]
-      simp
-    · -- `j ≥ 1`: Lemmas 2.2 and 2.4 and Proposition 6.1
-      set P : ℝ := ∏ i : Fin j, Λ.successiveMin (Fin.castLE (Nat.le_of_lt hjn) i)
-      have hP0 : 0 ≤ P := Finset.prod_nonneg fun i _ => successiveMin_nonneg Λ _
-      have hBj0 : (0 : ℝ) ≤ unitBallVolume j := measureReal_nonneg
-      have hsum := sum_div_le_card_mul (Finset.powersetCard j Finset.univ) (K := (2 : ℝ) ^ j)
-        (D := unitBallVolume j * P) (c := c j) (V := V' n D j) (f := V n (b.equivFun '' D) j)
-        (g := volDI b D) (by positivity) (mul_nonneg hBj0 hP0)
-        (L22 Λ b hΛ hCass hD j hj1 (by omega))
-        (fun I hI => L24 j hj1 hjn Λ b hΛ hCass hD I (Finset.mem_powersetCard.mp hI).2)
-      rw [Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin] at hsum
-      have hstep : (h : ℝ) ^ (n - j) * V n (b.equivFun '' D) j
-          ≤ (h : ℝ) ^ (n - j) * ((n.choose j : ℝ) *
-              ((2 : ℝ) ^ j * (c j * (B * V n D j)) / (unitBallVolume j * P))) := by
-        refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-        refine hsum.trans ?_
-        refine mul_le_mul_of_nonneg_left
-          (div_le_div_of_nonneg_right ?_ (mul_nonneg hBj0 hP0)) (by positivity)
-        exact mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_left (L61 j hjn) (le_of_lt (hcpos j))) (by positivity)
-      rw [hyval j hjn, lambdaProd_eq_prod Λ j hjn]
-      simp only [ha, hj1.ne', ite_false]
-      refine hstep.trans (le_of_eq ?_)
-      ring
-  calc ∑ j ∈ Finset.range n, (h : ℝ) ^ (n - j) * V n (b.equivFun '' D) j
-      ≤ ∑ j ∈ Finset.range n, a j * y j := Finset.sum_le_sum hterm
-    _ ≤ (∑ j ∈ Finset.range n, a j) * ∑ j ∈ Finset.range n, y j :=
-        sum_mul_sum_le _ a y hanonneg hynonneg
-    _ = (∑ j ∈ Finset.range n, a j) * mainSum Λ D := by rw [hymain]
-    _ = section2Constant n h c B * mainSum Λ D := by rw [hCeq]
+  rw [← Fin.sum_univ_eq_sum_range, mainSum, Finset.mul_sum]
+  refine Finset.sum_le_sum fun i _ => ?_
+  -- Compare a single coefficient with the sum of all the nonnegative coefficients.
+  refine le_trans ?_ (mul_le_mul_of_nonneg_right
+    (Finset.single_le_sum (f := section2Coeff n h c B)
+      (fun j _ => section2Coeff_nonneg hcpos hB0 j) (Finset.mem_range.mpr i.isLt))
+    (mainSum_term_nonneg Λ D i))
+  obtain ⟨j, hjn⟩ := i
+  unfold section2Coeff
+  rcases Nat.eq_zero_or_pos j with hj0 | hj1
+  · -- `j = 0`: both sides are `hⁿ`
+    subst hj0
+    simp
+  · -- `j ≥ 1`: Lemmas 2.2 and 2.4 and Proposition 6.1
+    set P : ℝ := ∏ i : Fin j, Λ.successiveMin (Fin.castLE (Nat.le_of_lt hjn) i)
+    have hP0 : 0 ≤ P := Finset.prod_nonneg fun i _ => successiveMin_nonneg Λ _
+    have hBj0 : (0 : ℝ) ≤ unitBallVolume j := measureReal_nonneg
+    have hsum := sum_div_le_card_mul (Finset.powersetCard j Finset.univ) (K := (2 : ℝ) ^ j)
+      (D := unitBallVolume j * P) (c := c j) (V := V' n D j) (f := V n (b.equivFun '' D) j)
+      (g := volDI b D) (by positivity) (mul_nonneg hBj0 hP0)
+      (L22 Λ b hΛ hCass hD j hj1 (by omega))
+      (fun I hI => L24 j hj1 hjn Λ b hΛ hCass hD I (Finset.mem_powersetCard.mp hI).2)
+    rw [Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin] at hsum
+    have hstep : (h : ℝ) ^ (n - j) * V n (b.equivFun '' D) j
+        ≤ (h : ℝ) ^ (n - j) * ((n.choose j : ℝ) *
+            ((2 : ℝ) ^ j * (c j * (B * V n D j)) / (unitBallVolume j * P))) := by
+      refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+      refine hsum.trans ?_
+      refine mul_le_mul_of_nonneg_left
+        (div_le_div_of_nonneg_right ?_ (mul_nonneg hBj0 hP0)) (by positivity)
+      exact mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_left (L61 j hjn) (le_of_lt (hcpos j))) (by positivity)
+    rw [lambdaProd_eq_prod Λ j hjn]
+    simp only [hj1.ne', ite_false]
+    refine hstep.trans (le_of_eq ?_)
+    ring
 
-/-! ## §2 assembles into the error term of Theorem 1.3 -/
+/-- A common counting constant for all compact sets and all Cassels bases satisfying
+the same Davenport and projection bounds. The choice of `c j` uses only `n` and `j`. -/
+theorem exists_section2_bound (n h : ℕ) (B : ℝ) (hB : 0 ≤ B) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (D : Set (Space n)) (Λ : Lattice n) (b : Basis (Fin n) ℝ (Space n)),
+      Λ.toSubmodule = Submodule.span ℤ (Set.range b) →
+      (∀ i : Fin n, eucNorm (b i) ≤ ((i : ℕ) + 1) * Λ.successiveMin i) →
+      IsCompact D → IsDavenportConstant h (b.equivFun '' D) →
+      (∀ j : ℕ, j < n → V' n D j ≤ B * V n D j) →
+      |(Λ.count D : ℝ) - volume.real D / Λ.covol| ≤ C * mainSum Λ D := by
+  have coeff (j : ℕ) : ∃ c : ℝ, 0 < c ∧ ∀ (_ : 1 ≤ j) (_ : j < n)
+      (Λ : Lattice n) (b : Basis (Fin n) ℝ (Space n)),
+      Λ.toSubmodule = Submodule.span ℤ (Set.range b) →
+      (∀ i : Fin n, eucNorm (b i) ≤ ((i : ℕ) + 1) * Λ.successiveMin i) →
+      ∀ D : Set (Space n), IsCompact D → ∀ I : Finset (Fin n), I.card = j →
+        volDI b D I ≤ c * V' n D j := by
+    by_cases hj : 1 ≤ j ∧ j < n
+    · obtain ⟨c, hc, h⟩ := lemma_2_4 (n := n) j hj.1 hj.2
+      exact ⟨c, hc, fun _ _ => h⟩
+    · exact ⟨1, zero_lt_one, fun hj₁ hjn => (hj ⟨hj₁, hjn⟩).elim⟩
+  choose c hc h24 using coeff
+  refine ⟨section2Constant n h c B, section2Constant_nonneg hc hB, ?_⟩
+  intro D Λ b hb hCass hD hDv h61
+  exact section2_mainSum_bound_le h D c hc B hB
+    (fun L v hv => lemma_2_1 L v hv h D)
+    (fun L v hv hv' => lemma_2_2 L v hv hv' D)
+    (fun j hj hjn L v hv hv' => h24 j hj hjn L v hv hv' D)
+    h61 Λ b hb hCass hD hDv
 
-/-- **§2 assembles into the error term of Theorem 1.3.**
-
-`section2_mainSum_bound_le` with `L21`, `L22`, `L24` discharged by the actual statements of
-`Section2.lean` (`lemma_2_1`, `lemma_2_2`, `lemma_2_4`); the Cassels basis stays a hypothesis
-(`hCassels`), as in the paper, where it is the standing set-up of §2 rather than a numbered lemma.
-The conclusion has the quantifier order of Theorem 1.3,
-
-  `∃ C, 0 ≤ C ∧ ∀ Λ, | |D ∩ Λ| − Vol(D)/det Λ | ≤ C · ∑_{j=0}^{n−1} V_j(D)/(λ₁ ⋯ λ_j)`,
-
-with `C` independent of the lattice.  Nothing is assumed beyond the paper. -/
+/-- Specialize the uniform estimate to a single set with a choice of Cassels basis. -/
 theorem section2_mainSum_bound_of_section2 {n : ℕ}
     (h : ℕ) (D : Set (Space n))
     (B : ℝ) (hB0 : 0 ≤ B)
@@ -286,32 +253,10 @@ theorem section2_mainSum_bound_of_section2 {n : ℕ}
       IsDavenportConstant h (b.equivFun '' D)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (Λ : Lattice n), IsCompact D →
       |(Λ.count D : ℝ) - volume.real D / Λ.covol| ≤ C * mainSum Λ D := by
-  classical
-  -- Lemma 2.4, with the per-`j` constants collected into one function
-  let c : ℕ → ℝ := fun j =>
-    if h : 1 ≤ j ∧ j < n then Classical.choose (lemma_2_4 (n := n) j h.1 h.2) else 1
-  have hcpos : ∀ j, 0 < c j := by
-    intro j
-    by_cases h : 1 ≤ j ∧ j < n
-    · simp only [c, h]
-      exact (Classical.choose_spec (lemma_2_4 (n := n) j h.1 h.2)).1
-    · simp only [c, h]
-      norm_num
-  have hL24 : ∀ j : ℕ, 1 ≤ j → j < n → ∀ (Λ : Lattice n) (b : Basis (Fin n) ℝ (Space n)),
-      Λ.toSubmodule = Submodule.span ℤ (Set.range b) →
-      (∀ i : Fin n, eucNorm (b i) ≤ ((i : ℕ) + 1) * Λ.successiveMin i) →
-      IsCompact D → ∀ I : Finset (Fin n), I.card = j → volDI b D I ≤ c j * V' n D j := by
-    intro j hj hjn Λ b hΛ hCass hD I hI
-    have hc : c j = Classical.choose (lemma_2_4 (n := n) j hj hjn) := by
-      simp only [c, hj, hjn, and_self, ↓reduceDIte]
-    simp only [hc]
-    exact (Classical.choose_spec (lemma_2_4 (n := n) j hj hjn)).2 Λ b hΛ hCass D hD I hI
-  refine ⟨section2Constant n h c B, section2Constant_nonneg hcpos hB0, fun Λ hD => ?_⟩
+  obtain ⟨C, hC, bound⟩ := exists_section2_bound n h B hB0
+  refine ⟨C, hC, fun Λ hD => ?_⟩
   obtain ⟨b, hb, hbc⟩ := hCassels Λ
-  exact section2_mainSum_bound_le h D c hcpos B hB0
-    (fun Λ b hΛ hD hc => lemma_2_1 Λ b hΛ h D hD hc)
-    (fun Λ b hΛ hCass hD j hj hjn => lemma_2_2 Λ b hΛ hCass D hD j hj hjn)
-    hL24 L61 Λ b hb hbc hD (hDv Λ b hb)
+  exact bound D Λ b hb hbc hD (hDv Λ b hb) L61
 
 end
 
@@ -358,6 +303,7 @@ theorem V'_nonneg {n : ℕ} (D : Set (Space n)) (j : ℕ) : 0 ≤ V' n D j := by
   · exact zero_le_one
   · exact Real.sSup_nonneg fun t ⟨e, he, ht⟩ => ht ▸ measureReal_nonneg
 
+/-- Family version with all numerical estimates supplied by the caller. -/
 theorem exists_uniform_mainSum_bound {m n : ℕ}
     (h : ℕ) (D : Space m → Set (Space n)) (hDcpt : ∀ T, IsCompact (D T))
     (c : ℕ → ℝ) (hcpos : ∀ j, 0 < c j)
@@ -433,9 +379,11 @@ theorem section2_mainSum_bound {n : ℕ}
       Λ.toSubmodule = Submodule.span ℤ (Set.range b) →
       (∀ i : Fin n, eucNorm (b i) ≤ ((i : ℕ) + 1) * Λ.successiveMin i) →
       IsCompact D → IsDavenportConstant h (b.equivFun '' D) →
-      |(Λ.count D : ℝ) - volume.real D / Λ.covol| ≤ C * mainSum Λ D :=  ⟨section2Constant n h c B, section2Constant_nonneg hcpos hB0,
+      |(Λ.count D : ℝ) - volume.real D / Λ.covol| ≤ C * mainSum Λ D :=
+  ⟨section2Constant n h c B, section2Constant_nonneg hcpos hB0,
     section2_mainSum_bound_le h D c hcpos B hB0 L21 L22 L24 L61⟩
 
+/-- Eliminate the basis from the bound using a supplied basis existence theorem. -/
 theorem section2_mainSum_bound_of_cassels {n : ℕ}
     (h : ℕ) (D : Set (Space n))
     (c : ℕ → ℝ) (hcpos : ∀ j, 0 < c j)

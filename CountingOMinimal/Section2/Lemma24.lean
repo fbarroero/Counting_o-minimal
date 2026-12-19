@@ -27,7 +27,7 @@ Proved here, sorry-free:
 * `det_gramFun_le` — **Hadamard's inequality for Gram matrices**,
   `det (⟨v_i, v_j⟩) ≤ k! ∏ ‖v_i‖²`, by the same trick applied to the correlation matrix;
 * `covol_eq_abs_det` — `det Λ = |det M|` for the matrix `M` of a `ℤ`-basis, via
-  `ZLattice.covolume_eq_measure_fundamentalDomain` and `ZSpan.volume_real_fundamentalDomain`;
+  `CountingOMinimal.covol_eq_abs_det` and Mathlib’s `ZLattice.covolume_eq_det`;
 * `abs_equivFun_mul_covol_le` — **Cramer's rule plus Hadamard**: the coordinates of a point in a
   lattice basis satisfy `|c_i| det Λ ≤ √(n!) ‖z‖ ∏_{p≠i} ‖b_p‖` (Mathlib's
   `Matrix.det_updateRow_sum` is Cramer's rule);
@@ -191,12 +191,7 @@ theorem abs_det_le_sqrt_factorial_mul_prod_eucNorm_row {n : ℕ}
 theorem covol_eq_abs_det {n : ℕ} (Λ : Lattice n) (b : Basis (Fin n) ℝ (Space n))
     (hΛ : Λ.toSubmodule = Submodule.span ℤ (Set.range b)) :
     Λ.covol = |(Matrix.of b).det| := by
-  have h1 : ZLattice.covolume Λ.toSubmodule volume
-      = volume.real (ZSpan.fundamentalDomain b) := by
-    rw [hΛ]
-    exact ZLattice.covolume_eq_measure_fundamentalDomain (L := Submodule.span ℤ (Set.range b))
-      (μ := volume) (F := ZSpan.fundamentalDomain b) (ZSpan.isAddFundamentalDomain b volume)
-  rw [Lattice.covol, h1, ZSpan.volume_real_fundamentalDomain]
+  exact CountingOMinimal.covol_eq_abs_det Λ b hΛ
 
 /-! ## The coefficient bound (Cramer's rule and Hadamard) -/
 

@@ -111,16 +111,11 @@ theorem equivFun_image_span (b : Basis (Fin n) ℝ (Space n)) :
 `vᵢ` exactly when its coordinate vector `Ψ(x)` is an integer vector. -/
 theorem mem_span_iff (b : Basis (Fin n) ℝ (Space n)) (x : Space n) :
     x ∈ Submodule.span ℤ (Set.range b) ↔ ∃ z : Fin n → ℤ, b.equivFun x = fun i => (z i : ℝ) := by
-  constructor
-  · intro hx
-    exact ⟨fun i => ((intBasis b).repr ⟨x, hx⟩) i, funext fun i => (int_repr_equivFun b hx i).symm⟩
-  · rintro ⟨z, hz⟩
-    have hx : x = b.equivFun.symm fun i => (z i : ℝ) := by
-      rw [← hz, LinearEquiv.symm_apply_apply]
-    rw [hx, Basis.equivFun_symm_apply]
-    refine Submodule.sum_mem _ fun i _ => ?_
-    rw [Int.cast_smul_eq_zsmul]
-    exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self i))
+  have hx : b.equivFun x ∈ b.equivFun '' (Submodule.span ℤ (Set.range b) : Set (Space n)) ↔
+      x ∈ Submodule.span ℤ (Set.range b) :=
+    b.equivFun.injective.injOn.mem_image_iff (subset_univ _) (mem_univ x)
+  rw [← hx, equivFun_image_span, Set.mem_range]
+  exact exists_congr fun _ => eq_comm
 
 /-! ## The number of lattice points -/
 
@@ -130,31 +125,12 @@ theorem count_eq_latticeCount (Λ : Lattice n) (b : Basis (Fin n) ℝ (Space n))
     (hΛ : Λ.toSubmodule = Submodule.span ℤ (Set.range b)) (D : Set (Space n)) :
     Λ.count D = Davenport.latticeCount (b.equivFun '' D) := by
   rw [Lattice.count, Lattice.carrier, hΛ, Davenport.latticeCount]
-  refine Set.ncard_congr (fun x hx => (intBasis b).repr ⟨x, hx.2⟩) ?_ ?_ ?_
-  · -- the integer coordinates of `x ∈ D ∩ Λ` give an integer point of `Ψ(D)`
-    intro x hx
-    rw [Set.mem_preimage]
-    have h := Set.mem_image_of_mem (⇑b.equivFun) hx.1
-    simpa [show (fun i => (((intBasis b).repr ⟨x, hx.2⟩) i : ℝ)) = b.equivFun x from
-      funext fun i => int_repr_equivFun b hx.2 i] using h
-  · -- `Ψ` is injective
-    intro x y hx hy hxy
-    have hx' : b.equivFun x = fun i => (((intBasis b).repr ⟨x, hx.2⟩) i : ℝ) :=
-      funext fun i => (int_repr_equivFun b hx.2 i).symm
-    have hy' : b.equivFun y = fun i => (((intBasis b).repr ⟨y, hy.2⟩) i : ℝ) :=
-      funext fun i => (int_repr_equivFun b hy.2 i).symm
-    refine b.equivFun.injective ?_
-    rw [hx', hy', hxy]
-  · -- an integer point of `Ψ(D)` is `Ψ x` for some `x ∈ D`, and `x` is in the lattice
-    intro z hz
-    rw [Set.mem_preimage] at hz
-    obtain ⟨x, hxD, hx⟩ : ∃ x, x ∈ D ∧ b.equivFun x = fun i => (z i : ℝ) := hz
-    have hmem : x ∈ Submodule.span ℤ (Set.range b) := (mem_span_iff b x).mpr ⟨z, hx⟩
-    refine ⟨x, ⟨hxD, hmem⟩, ?_⟩
-    funext i
-    refine (Int.cast_inj (α := ℝ)).mp ?_
-    rw [int_repr_equivFun b hmem i]
-    exact congrFun hx i
+  have hinj : Function.Injective (fun z : Fin n → ℤ => fun i => (z i : ℝ)) :=
+    fun _ _ h => funext fun i => Int.cast_injective (congrFun h i)
+  -- Both counts are the cardinality of Ψ(D) intersected with the real image of ℤⁿ.
+  rw [← Set.ncard_image_of_injective _ b.equivFun.injective,
+    Set.image_inter b.equivFun.injective, equivFun_image_span,
+    ← Set.ncard_image_of_injective (_ ⁻¹' _) hinj, Set.image_preimage_eq_inter_range]
 
 /-! ## Volumes -/
 
@@ -163,21 +139,11 @@ linear automorphism of `ℝⁿ` whose determinant satisfies `|det Ψ|⁻¹ = det
 theorem volume_real_image_equivFun (Λ : Lattice n) (b : Basis (Fin n) ℝ (Space n))
     (hΛ : Λ.toSubmodule = Submodule.span ℤ (Set.range b)) (D : Set (Space n)) :
     volume.real (b.equivFun '' D) = volume.real D / Λ.covol := by
-  have hdet : Λ.covol = |LinearMap.det (b.equivFun : Space n →ₗ[ℝ] Space n)|⁻¹ := by
-    rw [Lattice.covol, hΛ]
-    have h := ZLattice.covolume_eq_det_inv (Submodule.span ℤ (Set.range b)) (intBasis b)
-    rwa [intBasis_ofZLatticeBasis, LinearEquiv.coe_det] at h
-  have h1 : volume (b.equivFun '' D) =
-      ENNReal.ofReal |LinearMap.det (b.equivFun : Space n →ₗ[ℝ] Space n)| * volume D :=
-    Measure.addHaar_image_linearMap volume (b.equivFun : Space n →ₗ[ℝ] Space n) D
-  have h2 : volume.real (b.equivFun '' D) =
-      |LinearMap.det (b.equivFun : Space n →ₗ[ℝ] Space n)| * volume.real D := by
-    rw [measureReal_def, h1, ENNReal.toReal_mul, ENNReal.toReal_ofReal (abs_nonneg _),
-      measureReal_def]
-  have hdet' : |LinearMap.det (b.equivFun : Space n →ₗ[ℝ] Space n)| = Λ.covol⁻¹ := by
-    rw [hdet, inv_inv]
-  rw [h2, hdet', inv_mul_eq_div]
-
+  have h := ZLattice.volume_image_eq_volume_div_covolume
+    (Submodule.span ℤ (Set.range b)) (intBasis b) (s := D)
+  rw [intBasis_ofZLatticeBasis] at h
+  rw [measureReal_def, h, ENNReal.toReal_div, ENNReal.toReal_ofReal
+    (ZLattice.covolume_pos _ volume).le, Lattice.covol, hΛ, measureReal_def]
 
 end
 

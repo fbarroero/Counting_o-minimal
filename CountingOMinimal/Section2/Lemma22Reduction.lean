@@ -69,7 +69,7 @@ theorem prod_successiveMin_le_sqrt_det_gram_rank {n j : ℕ}
       (fun i _ => CountingOMinimal.successiveMin_le_subLat b I Λ
         (fun k => hΛ ((CountingOMinimal.iIdx I k : ↥I) : Fin n)) i)
   have h2 := hMin (CountingOMinimal.subLattice b I)
-  rw [Lattice.covol, CountingOMinimal.subLattice, CountingOMinimal.covol_subLat] at h2
+  rw [CountingOMinimal.covol_subLattice] at h2
   exact h1.trans h2
 
 /-! ## Target 1 from sharp Minkowski II at the target's rank -/

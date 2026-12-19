@@ -7,6 +7,12 @@ Run after `lake build`, from the repository root:
 
     lake env lean --run scripts/CheckAxioms.lean
 
+For the paper alone, run after `lake build CountingOMinimal`:
+
+    lake env lean --run scripts/CheckAxioms.lean --paper
+
+This selects the main library and Tau Ceti. Both modes check the same headline declarations.
+
 It fails, with exit code 1, if
 
 1. a headline declaration (`headline` below) depends, through everything it uses, on an axiom
@@ -38,6 +44,8 @@ them, and the two that make the semialgebraic sets an o-minimal structure. -/
 def headline : List Name := [
   `CountingOMinimal.theorem_1_3,
   `CountingOMinimal.theorem_1_3_unconditional,
+  `CountingOMinimal.exists_countingBound,
+  `CountingOMinimal.Statement.exists_section2_bound,
   `CountingOMinimal.Statement.lemma_2_1,
   `CountingOMinimal.Statement.lemma_2_2,
   `CountingOMinimal.Statement.lemma_2_4,
@@ -85,11 +93,17 @@ def moduleConstants (mod : Name) : IO (Array ConstantInfo) := do
   let some (last, _) := data.back? | throw <| IO.userError s!"no data for module {mod}"
   return last.constants
 
-def main : IO UInt32 := do
+def main (args : List String) : IO UInt32 := do
+  let dirs ← match args with
+    | [] => pure ["CountingOMinimal", "Extras", "TauCeti"]
+    | ["--paper"] => pure ["CountingOMinimal", "TauCeti"]
+    | _ =>
+      IO.eprintln "usage: lake env lean --run scripts/CheckAxioms.lean [--paper]"
+      return 1
   initSearchPath (← findSysroot)
   let env ← importModules #[{ module := `CountingOMinimal }] {} (trustLevel := 1024)
-  let mut mods : Array Name := #[]
-  for dir in ["CountingOMinimal", "Extras", "TauCeti"] do
+  let mut mods : Array Name := #[`CountingOMinimal]
+  for dir in dirs do
     mods := mods ++ (← leanFiles dir).map moduleName
   let mut failures : Array String := #[]
   -- 2. Direct uses, module by module. An axiom is one the root module's environment knows

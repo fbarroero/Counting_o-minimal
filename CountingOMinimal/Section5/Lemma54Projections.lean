@@ -18,11 +18,11 @@ restrictions (so it covers every coordinate projection), from the definability o
   `definable_coordMap_image` — the reusable pieces (definability of coordinate-selection images,
   measurability of `Finset.restrict` projections, finiteness from the compact projected closure);
 * `restrict_image_closure` — for bounded `A`, `s.restrict '' closure A = closure (s.restrict '' A)`;
-* `V_le_V_closure` — the easy half `V n A j ≤ V n (closure A) j` of the volume equality.
+* `V_mono` — monotonicity on subsets of a bounded set, used here for closures
+  and in §7 for frontiers.
 
-The reverse inequality `V n (closure A) j ≤ V n A j` is **not** proved here: it is bounded
-definable frontier-nullity, i.e. the content of Lemma 5.3, and it is the only part of Lemma 5.4
-still missing.
+`Section5.FrontierNull` proves equality under closure for bounded definable sets
+by applying Lemma 5.3 to their coordinate projections.
 -/
 
 namespace CountingOMinimal
@@ -107,18 +107,21 @@ theorem restrict_image_closure {n : ℕ} {A : Set (Space n)}
   · exact image_closure_subset_closure_image (Finset.continuous_restrict s)
   · exact closure_minimal (Set.image_mono subset_closure) hcompact.isClosed
 
+/-- Projection volumes are monotone on subsets of a bounded set. Boundedness
+ensures the real-valued measures of the larger projections are finite. -/
+lemma V_mono {n : ℕ} {A B : Set (Space n)} (hAB : A ⊆ B)
+    (hB : Bornology.IsBounded B) (j : ℕ) : V n A j ≤ V n B j := by
+  unfold V
+  split
+  · exact le_rfl
+  · unfold Davenport.projVolume
+    exact Finset.sum_le_sum fun s _ =>
+      measureReal_mono (image_mono hAB) (volume_restrict_image_lt_top hB s).ne
+
 /-- Monotonicity of the projected-volume sum under taking closures of bounded sets. -/
 theorem V_le_V_closure {n : ℕ} {A : Set (Space n)} (hA : Bornology.IsBounded A) (j : ℕ) :
-    V n A j ≤ V n (closure A) j := by
-  rw [V, V]
-  split_ifs with hj
-  · exact le_rfl
-  · rw [Davenport.projVolume, Davenport.projVolume]
-    apply Finset.sum_le_sum
-    intro s hs
-    apply ENNReal.toReal_mono
-    · exact (hA.isCompact_closure.image (Finset.continuous_restrict s)).measure_lt_top.ne
-    · exact measure_mono (Set.image_mono subset_closure)
+    V n A j ≤ V n (closure A) j :=
+  V_mono subset_closure hA.closure j
 
 /-- The projection clause of Lemma 5.4, without the irrelevant index restrictions. -/
 theorem lemma_5_4_projections (S : OMinStructure) {m n : ℕ} {Z : Set (Space (m + n))}
