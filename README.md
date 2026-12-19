@@ -25,8 +25,8 @@ shows the result for the latest commit. The proof of the paper is the library `C
 except `PilaWilkie.lean`; Theorem 1.3 itself uses 179 of them. Everything else the project produced
 — counterexamples, second proofs, audits, further and partial results, about 35 000 lines in 78
 files — is the separate library `Extras` (see [Layout](#layout)). Another 179 files (about 50 600
-lines), copied unmodified from the Tau Ceti library, sit under `TauCeti/` and prove
-Tarski–Seidenberg.
+lines), copied from the Tau Ceti library (five of them patched for the current Mathlib), sit under
+`TauCeti/` and prove Tarski–Seidenberg.
 
 **Theorem 1.3 is proved.** `theorem_1_3_unconditional` (`CountingOMinimal/Theorem13.lean`) is the
 paper's theorem for a definable family in an arbitrary o-minimal structure, with no hypothesis
@@ -85,7 +85,7 @@ These are the paper's only unformalized arguments: §3's reparameterization is r
 reproduced, everywhere it is used.
 
 Nothing else is missing, and nothing in the tree is under a licence other than Apache 2.0. The
-Tarski–Seidenberg proof is the Tau Ceti library's (Apache 2.0), copied unmodified into `TauCeti/`,
+Tarski–Seidenberg proof is the Tau Ceti library's (Apache 2.0), copied into `TauCeti/`,
 and eight files of §2 and §5 adapt declarations from Tau Ceti (Minkowski's second theorem, the
 adapted basis, the area formula), with its notice in their headers; see `NOTICE`. §3's cell decomposition follows the route of `github.com/tonysf/lean-OMIN`, which is
 unlicensed, but its Lean code was written here. That was checked declaration by declaration on
@@ -161,7 +161,7 @@ its import cone.
                                                           surfaces in ℝ³, …) and superseded routes
     TauCeti/                 179 files,  ~50 600 lines   Tau Ceti's proof of Tarski–Seidenberg by
                                                           cylindrical algebraic decomposition,
-                                                          copied unmodified (Apache 2.0, NOTICE)
+                                                          copied, 5 files patched (Apache 2.0, NOTICE)
     docs/                      paper-errata.md, minkowski-blueprint.md, pin-probe.md, audits/
     scripts/                   check_tauceti.sh, CheckAxioms.lean: the checks CI runs
     .github/workflows/ci.yml   CI: build, Tau Ceti integrity, axioms
@@ -174,12 +174,13 @@ a measure of what remains: the honest ledger is the two `sorry`s above.
 
 ## Toolchain
 
-Lean `v4.37.0-rc2` (`lean-toolchain`) and Mathlib `a7bad5ae42e320dcf36ebf887120108d5239c727`
-(2026-12-09), pinned in `lakefile.toml` and `lake-manifest.json`. It is the commit the Tau Ceti
-library is built on, so the files in `TauCeti/` compile unchanged. Moving here from the previous
-pin `0c200c9b` (2026-12-03, 144 Mathlib commits earlier) took three renames of deprecated lemmas
-and changed nothing else (`e7bc6c9`). Bump Mathlib only together with `TauCeti/`, by re-copying it
-from an upstream commit on the new pin; `TauCeti/README.md` describes how.
+Lean `v4.38.0-rc1` (`lean-toolchain`) and Mathlib `38b052b30f923f32ed8dc036e833f3ae0dc6a526`
+(2026-12-19), pinned in `lakefile.toml` and `lake-manifest.json`. Moving here from the previous
+pin `a7bad5ae` (2026-12-09, the commit the copied Tau Ceti files are built on upstream; 268 Mathlib
+commits earlier) took two renamed arguments in our own files (`isPreconnected_univ` and
+`Fin.appendIsometry` now name their type `X`, not `α`) and small proof repairs in five of the
+copied Tau Ceti files, mostly because `Finsupp.single_apply` now reads `if a' = a`. Those repairs
+are `TauCeti/local-changes.patch`; `TauCeti/README.md` says how to bump again.
 
 ## Building
 
@@ -195,7 +196,7 @@ Almost all of the build jobs are Mathlib's.
 CI (`.github/workflows/ci.yml`) runs three steps, which can also be run locally from the repository
 root:
 
-    scripts/check_tauceti.sh                      # TauCeti/ is byte-identical to upstream
+    scripts/check_tauceti.sh                      # TauCeti/ is upstream + local-changes.patch
     lake build
     lake env lean --run scripts/CheckAxioms.lean  # axioms, after the build
 
@@ -243,7 +244,9 @@ import `Extras/`.
 source files carry `Copyright (c) 2026 Fabrizio Barroero. Released under the Apache 2.0 license`.
 
 `TauCeti/` holds 179 files of the Tau Ceti library (`github.com/TauCetiProject/TauCeti`, commit
-`2e7315c3`). They are copied unmodified, are released under the same Apache 2.0 licence and keep
+`2e7315c3`). They are copied unmodified except five whose proofs were adapted to the current
+Mathlib (each says so in a comment; the changes are `TauCeti/local-changes.patch`), are released
+under the same Apache 2.0 licence and keep
 their own copyright headers (The Tau Ceti contributors, Lean FRO, LLC, Chris Birkbeck); see
 [NOTICE](NOTICE) and [TauCeti/README.md](TauCeti/README.md).
 

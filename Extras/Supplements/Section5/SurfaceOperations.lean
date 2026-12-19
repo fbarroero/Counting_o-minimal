@@ -98,7 +98,7 @@ lemma lipschitzOnWith_operationParam {B D : Set (Space 1)}
     LipschitzOnWith (L + K + M * (L + K)) (operationParam H φ ψ) (pairedDomain B D) := by
   apply LipschitzOnWith.of_dist_le_mul
   rintro p ⟨u, hu, rfl⟩ q ⟨v, hv, rfl⟩
-  let e := Fin.appendIsometry 1 1 (α := ℝ)
+  let e := Fin.appendIsometry 1 1 (X := ℝ)
   have huv : dist u v = dist (e u) (e v) := (e.dist_eq u v).symm
   have hu1 : dist u.1 v.1 ≤ dist (e u) (e v) := by
     rw [← huv, Prod.dist_eq]
@@ -181,7 +181,7 @@ lemma operationParam_image (H : ℝ → ℝ → ℝ) (B D : Set (Space 1))
     refine ⟨φ u.1, ⟨u.1, hu.1, rfl⟩, ψ u.2, ⟨u.2, hu.2, rfl⟩, ?_, ?_, ?_⟩ <;>
       simp [operationParam]
   · rintro ⟨p, ⟨u, huB, rfl⟩, r, ⟨v, hvD, rfl⟩, hq0, hq1, hq2⟩
-    let e := Fin.appendIsometry 1 1 (α := ℝ)
+    let e := Fin.appendIsometry 1 1 (X := ℝ)
     refine ⟨e (u, v), ⟨(u, v), ⟨huB, hvD⟩, rfl⟩, ?_⟩
     funext i
     fin_cases i

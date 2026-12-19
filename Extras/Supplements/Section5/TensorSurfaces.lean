@@ -66,7 +66,7 @@ lemma lipschitzOnWith_leftEval {D E : Set (Space 1)} {φ : Space 1 → Space (1 
     LipschitzOnWith L (leftEval φ j) (pairedDomain D E) := by
   apply LipschitzOnWith.of_dist_le_mul
   rintro p ⟨u, hu, rfl⟩ q ⟨v, hv, rfl⟩
-  let e := Fin.appendIsometry 1 1 (α := ℝ)
+  let e := Fin.appendIsometry 1 1 (X := ℝ)
   have huv : dist u v = dist (e u) (e v) := (e.dist_eq u v).symm
   have hu1 : dist u.1 v.1 ≤ dist (e u) (e v) := by
     rw [← huv, Prod.dist_eq]
@@ -82,7 +82,7 @@ lemma lipschitzOnWith_rightEval {D E : Set (Space 1)} {ψ : Space 1 → Space (1
     LipschitzOnWith K (rightEval ψ j) (pairedDomain D E) := by
   apply LipschitzOnWith.of_dist_le_mul
   rintro p ⟨u, hu, rfl⟩ q ⟨v, hv, rfl⟩
-  let e := Fin.appendIsometry 1 1 (α := ℝ)
+  let e := Fin.appendIsometry 1 1 (X := ℝ)
   have huv : dist u v = dist (e u) (e v) := (e.dist_eq u v).symm
   have hu2 : dist u.2 v.2 ≤ dist (e u) (e v) := by
     rw [← huv, Prod.dist_eq]
@@ -132,7 +132,7 @@ lemma lipschitzOnWith_tensorParam {D E : Set (Space 1)}
   have hLast := lipschitzOnWith_tensorLast hφ hψ hφb hψb
   apply LipschitzOnWith.of_dist_le_mul
   rintro p ⟨u, hu, rfl⟩ q ⟨v, hv, rfl⟩
-  let e := Fin.appendIsometry 1 1 (α := ℝ)
+  let e := Fin.appendIsometry 1 1 (X := ℝ)
   have huv : dist u v = dist (e u) (e v) := (e.dist_eq u v).symm
   have hu1 : dist u.1 v.1 ≤ dist (e u) (e v) := by
     rw [← huv, Prod.dist_eq]
@@ -191,7 +191,7 @@ lemma tensorParam_image (D E : Set (Space 1)) (φ ψ : Space 1 → Space (1 + r)
     refine ⟨φ u.1, ⟨u.1, hu.1, rfl⟩, ψ u.2, ⟨u.2, hu.2, rfl⟩, ?_, ?_, ?_⟩ <;>
       simp [tensorParam, tensorLast, leftEval, rightEval]
   · rintro ⟨p, ⟨u, huD, rfl⟩, z, ⟨v, hvE, rfl⟩, hq0, hq1, hq2⟩
-    let e := Fin.appendIsometry 1 1 (α := ℝ)
+    let e := Fin.appendIsometry 1 1 (X := ℝ)
     refine ⟨e (u, v), ⟨(u, v), ⟨huD, hvE⟩, rfl⟩, ?_⟩
     funext j
     fin_cases j

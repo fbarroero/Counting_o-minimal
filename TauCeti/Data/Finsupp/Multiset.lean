@@ -3,6 +3,8 @@ Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: The Tau Ceti contributors
 -/
+-- Modified in Counting_o-minimal (2026-12-19): proofs adapted to Mathlib 38b052b3.
+-- See TauCeti/README.md; the changes are TauCeti/local-changes.patch.
 module
 
 public import Mathlib.Data.Finsupp.Multiset
@@ -123,7 +125,7 @@ number of indices `t ∈ s` with `f t = a`. -/
 theorem sum_single_one_apply {α ι R : Type*} [AddCommMonoidWithOne R] [DecidableEq α]
     (s : Finset ι) (f : ι → α) (a : α) :
     (∑ t ∈ s, single (f t) (1 : R)) a = #{t ∈ s | f t = a} := by
-  simp [finsetSum_apply, single_apply]
+  simp [finsetSum_apply, single_apply, eq_comm]
 
 /-- The letter counts of a family with values in `F` on `s` sum, over `F`, to the number of
 indices in `s`. -/
@@ -140,7 +142,8 @@ theorem sum_single_one_apply_ne_zero_iff {α ι R : Type*} [AddCommMonoidWithOne
     {s : Finset ι} {f : ι → α} {a : α} :
     (∑ t ∈ s, single (f t) (1 : R)) a ≠ 0 ↔ ∃ t ∈ s, f t = a := by
   classical
-  simp [sum_single_one_apply]
+  rw [sum_single_one_apply]
+  simp
 
 /-- The letter counts of families indexed by a finite type `ι` are exactly the exponent vectors
 of total degree `Fintype.card ι`. -/
@@ -169,6 +172,7 @@ theorem toFinsupp_replicate {α : Type*} [DecidableEq α] (k : ℕ) (i : α) :
     toFinsupp (replicate k i) = Finsupp.single i k := by
   ext a
   rw [toFinsupp_apply, count_replicate, Finsupp.single_apply]
+  exact if_congr eq_comm rfl rfl
 
 /-- The product over the support that assigns weight `a` to multiplicity one and zero to
 higher multiplicities is `a ^ s.card` when `s` has no duplicates and zero otherwise. -/

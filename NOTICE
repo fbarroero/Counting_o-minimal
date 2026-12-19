@@ -20,7 +20,7 @@ contains 179 files of the Tau Ceti library
   https://github.com/TauCetiProject/TauCeti
   commit 2e7315c30fbfdcf2dac1994f0380d13aa5ae9559 (2026-12-13)
 
-copied without modification: the import cone of
+copied, five of them with modifications (below): the import cone of
 `TauCeti.Geometry.RealAlgebraic.CAD.Existence`, which proves the Tarski--Seidenberg
 theorem over the reals (`TauCeti.HasSemialgebraicProjections ℝ`).  The files are
 released under the Apache License, Version 2.0, the licence of this
@@ -30,6 +30,19 @@ as those headers state, are
   The Tau Ceti contributors   (150 files)
   Lean FRO, LLC               (28 files)
   Chris Birkbeck              (1 file)
+
+Five of the files were modified on 2026-12-19, when this repository moved to
+Mathlib 38b052b30f923f32ed8dc036e833f3ae0dc6a526: a few proof steps were
+repaired, no statement changed, and each of the five carries a comment saying
+so.  The files are
+
+  TauCeti/Algebra/MonoidAlgebra/Basic.lean
+  TauCeti/Algebra/MvPolynomial/Equiv.lean
+  TauCeti/Algebra/Polynomial/OfFn.lean
+  TauCeti/Data/Finsupp/Multiset.lean
+  TauCeti/GroupTheory/Perm/Basic.lean
+
+and the changes are exactly TauCeti/local-changes.patch.
 
 Upstream ships no NOTICE file.  `CountingOMinimal/TarskiSeidenberg.lean`, which is
 this repository's own code, deduces from that theorem the projection axiom of

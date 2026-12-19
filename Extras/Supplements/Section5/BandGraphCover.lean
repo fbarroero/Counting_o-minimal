@@ -528,7 +528,7 @@ theorem isBoundedLipschitzGraphPiece_singleton {n : ℕ} (p : Space n) (hn : 1 �
   let k := n - 1
   have hnk : 1 + k = n := by dsimp [k]; omega
   let E : Space (1 + k) ≃ᵢ Space n := (Fin.appendIsometry 1 k).symm.trans
-    (Fin.appendIsometryOfEq (α := ℝ) hnk)
+    (Fin.appendIsometryOfEq (X := ℝ) hnk)
   let a : Space (1 + k) := E.symm p
   let q : Space 1 → Space k := fun _ => snd a
   have hq : LipschitzOnWith 0 q {fst a} := by

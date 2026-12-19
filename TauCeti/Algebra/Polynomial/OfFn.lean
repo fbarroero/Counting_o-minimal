@@ -3,6 +3,8 @@ Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: The Tau Ceti contributors
 -/
+-- Modified in Counting_o-minimal (2026-12-19): proofs adapted to Mathlib 38b052b3.
+-- See TauCeti/README.md; the changes are TauCeti/local-changes.patch.
 module
 
 public import Mathlib.Algebra.Polynomial.OfFn
@@ -62,6 +64,7 @@ theorem _root_.Polynomial.coeff_ofFn_mul_ofFn {m n : ℕ} (a : Fin m → R) (b :
   rw [ofFn_eq_sum_monomial, ofFn_eq_sum_monomial, Finset.sum_mul_sum, finsetSum_coeff]
   simp only [finsetSum_coeff, monomial_mul_monomial, coeff_monomial_apply]
   rw [Finset.sum_filter, Fintype.sum_prod_type]
+  simp only [eq_comm]
 
 -- Mathlib's `ofFn` takes `[DecidableEq R]`, so this instance occurs in the statement.
 /-- The coordinate vector with value one at `l` reconstructs the monomial `X ^ l.val`. -/

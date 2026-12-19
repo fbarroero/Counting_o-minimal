@@ -3,6 +3,8 @@ Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: The Tau Ceti contributors
 -/
+-- Modified in Counting_o-minimal (2026-12-19): proofs adapted to Mathlib 38b052b3.
+-- See TauCeti/README.md; the changes are TauCeti/local-changes.patch.
 module
 
 public import TauCeti.Data.Int.Cast.Basic
@@ -942,7 +944,7 @@ theorem swap_mul_apply_eq_self_or (hσ : Function.Involutive σ) (a x : α) :
   · subst hxc
     simp [hσ a]
   refine Or.inr ⟨hxa, hxc, Equiv.swap_apply_of_ne_of_ne ?_ ?_⟩
-  · exact fun h => hxc (by rw [← h, hσ x])
+  · exact fun h => hxc (by rw [← h]; exact (hσ x).symm)
   · exact fun h => hxa (σ.injective h)
 
 /-- Removing a pair `{a, σ a}` from an involution `σ` leaves an involution. -/

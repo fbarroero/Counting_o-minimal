@@ -3,6 +3,8 @@ Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: The Tau Ceti contributors
 -/
+-- Modified in Counting_o-minimal (2026-12-19): proofs adapted to Mathlib 38b052b3.
+-- See TauCeti/README.md; the changes are TauCeti/local-changes.patch.
 module
 
 public import Mathlib.Algebra.MvPolynomial.Equiv
@@ -452,8 +454,8 @@ theorem optionEquivRight_rename_finSuccEquivLast_coeff_coeff (f : MvPolynomial (
       f.coeff (snoc u k) := by
   induction f using MvPolynomial.induction_on' with
   | monomial d r =>
-    simp only [optionEquivRight_rename_finSuccEquivLast_monomial, coeff_monomial, eq_snoc_iff,
-      ite_and]
+    simp only [optionEquivRight_rename_finSuccEquivLast_monomial, coeff_monomial,
+      eq_comm (a := snoc u k), eq_comm (a := u), eq_snoc_iff, ite_and]
     split_ifs <;> simp [Polynomial.coeff_monomial, *]
   | add p q hp hq =>
     simp only [map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hp, hq]

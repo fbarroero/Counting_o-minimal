@@ -1,0 +1,129 @@
+diff --git a/TauCeti/Algebra/MonoidAlgebra/Basic.lean b/TauCeti/Algebra/MonoidAlgebra/Basic.lean
+index b20ece0..d4f923e 100644
+--- a/TauCeti/Algebra/MonoidAlgebra/Basic.lean
++++ b/TauCeti/Algebra/MonoidAlgebra/Basic.lean
+@@ -3,6 +3,8 @@ Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: The Tau Ceti contributors
+ -/
++-- Modified in Counting_o-minimal (2026-12-19): proofs adapted to Mathlib 38b052b3.
++-- See TauCeti/README.md; the changes are TauCeti/local-changes.patch.
+ module
+ 
+ public import Mathlib.Algebra.GroupWithZero.NonZeroDivisors
+@@ -179,7 +181,7 @@ theorem eq_one_of_isOfFinOrder_of_noZeroDivisors {M : Type*} [Monoid M] [Nontriv
+       MonoidAlgebra.coeff_single, Finsupp.single_apply, MonoidAlgebra.coeff_zero, Finsupp.coe_zero,
+       Pi.zero_apply, Finset.sum_apply'] at h1
+     rw [Finset.sum_eq_single 0 (fun i hi hi0 ↦ ite_eq_right (pow_ne_one_of_lt_orderOf hi0
+-      (Finset.mem_range.mp hi))) (fun h0 ↦ (h0 (Finset.mem_range.mpr hg.orderOf_pos)).elim),
++      (Finset.mem_range.mp hi)).symm) (fun h0 ↦ (h0 (Finset.mem_range.mpr hg.orderOf_pos)).elim),
+       pow_zero, ite_eq_left rfl] at h1
+     exact one_ne_zero h1
+   have hx : (∑ i ∈ Finset.range (orderOf g), MonoidAlgebra.single g (1 : R) ^ i) *
+diff --git a/TauCeti/Algebra/MvPolynomial/Equiv.lean b/TauCeti/Algebra/MvPolynomial/Equiv.lean
+index cc79453..2bb8fbd 100644
+--- a/TauCeti/Algebra/MvPolynomial/Equiv.lean
++++ b/TauCeti/Algebra/MvPolynomial/Equiv.lean
+@@ -3,6 +3,8 @@ Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: The Tau Ceti contributors
+ -/
++-- Modified in Counting_o-minimal (2026-12-19): proofs adapted to Mathlib 38b052b3.
++-- See TauCeti/README.md; the changes are TauCeti/local-changes.patch.
+ module
+ 
+ public import Mathlib.Algebra.MvPolynomial.Equiv
+@@ -452,8 +454,8 @@ theorem optionEquivRight_rename_finSuccEquivLast_coeff_coeff (f : MvPolynomial (
+       f.coeff (snoc u k) := by
+   induction f using MvPolynomial.induction_on' with
+   | monomial d r =>
+-    simp only [optionEquivRight_rename_finSuccEquivLast_monomial, coeff_monomial, eq_snoc_iff,
+-      ite_and]
++    simp only [optionEquivRight_rename_finSuccEquivLast_monomial, coeff_monomial,
++      eq_comm (a := snoc u k), eq_comm (a := u), eq_snoc_iff, ite_and]
+     split_ifs <;> simp [Polynomial.coeff_monomial, *]
+   | add p q hp hq =>
+     simp only [map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hp, hq]
+diff --git a/TauCeti/Algebra/Polynomial/OfFn.lean b/TauCeti/Algebra/Polynomial/OfFn.lean
+index 93d9220..7e2ae78 100644
+--- a/TauCeti/Algebra/Polynomial/OfFn.lean
++++ b/TauCeti/Algebra/Polynomial/OfFn.lean
+@@ -3,6 +3,8 @@ Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: The Tau Ceti contributors
+ -/
++-- Modified in Counting_o-minimal (2026-12-19): proofs adapted to Mathlib 38b052b3.
++-- See TauCeti/README.md; the changes are TauCeti/local-changes.patch.
+ module
+ 
+ public import Mathlib.Algebra.Polynomial.OfFn
+@@ -62,6 +64,7 @@ theorem _root_.Polynomial.coeff_ofFn_mul_ofFn {m n : ℕ} (a : Fin m → R) (b :
+   rw [ofFn_eq_sum_monomial, ofFn_eq_sum_monomial, Finset.sum_mul_sum, finsetSum_coeff]
+   simp only [finsetSum_coeff, monomial_mul_monomial, coeff_monomial_apply]
+   rw [Finset.sum_filter, Fintype.sum_prod_type]
++  simp only [eq_comm]
+ 
+ -- Mathlib's `ofFn` takes `[DecidableEq R]`, so this instance occurs in the statement.
+ /-- The coordinate vector with value one at `l` reconstructs the monomial `X ^ l.val`. -/
+diff --git a/TauCeti/Data/Finsupp/Multiset.lean b/TauCeti/Data/Finsupp/Multiset.lean
+index f968232..d54038f 100644
+--- a/TauCeti/Data/Finsupp/Multiset.lean
++++ b/TauCeti/Data/Finsupp/Multiset.lean
+@@ -3,6 +3,8 @@ Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: The Tau Ceti contributors
+ -/
++-- Modified in Counting_o-minimal (2026-12-19): proofs adapted to Mathlib 38b052b3.
++-- See TauCeti/README.md; the changes are TauCeti/local-changes.patch.
+ module
+ 
+ public import Mathlib.Data.Finsupp.Multiset
+@@ -123,7 +125,7 @@ number of indices `t ∈ s` with `f t = a`. -/
+ theorem sum_single_one_apply {α ι R : Type*} [AddCommMonoidWithOne R] [DecidableEq α]
+     (s : Finset ι) (f : ι → α) (a : α) :
+     (∑ t ∈ s, single (f t) (1 : R)) a = #{t ∈ s | f t = a} := by
+-  simp [finsetSum_apply, single_apply]
++  simp [finsetSum_apply, single_apply, eq_comm]
+ 
+ /-- The letter counts of a family with values in `F` on `s` sum, over `F`, to the number of
+ indices in `s`. -/
+@@ -140,7 +142,8 @@ theorem sum_single_one_apply_ne_zero_iff {α ι R : Type*} [AddCommMonoidWithOne
+     {s : Finset ι} {f : ι → α} {a : α} :
+     (∑ t ∈ s, single (f t) (1 : R)) a ≠ 0 ↔ ∃ t ∈ s, f t = a := by
+   classical
+-  simp [sum_single_one_apply]
++  rw [sum_single_one_apply]
++  simp
+ 
+ /-- The letter counts of families indexed by a finite type `ι` are exactly the exponent vectors
+ of total degree `Fintype.card ι`. -/
+@@ -169,6 +172,7 @@ theorem toFinsupp_replicate {α : Type*} [DecidableEq α] (k : ℕ) (i : α) :
+     toFinsupp (replicate k i) = Finsupp.single i k := by
+   ext a
+   rw [toFinsupp_apply, count_replicate, Finsupp.single_apply]
++  exact if_congr eq_comm rfl rfl
+ 
+ /-- The product over the support that assigns weight `a` to multiplicity one and zero to
+ higher multiplicities is `a ^ s.card` when `s` has no duplicates and zero otherwise. -/
+diff --git a/TauCeti/GroupTheory/Perm/Basic.lean b/TauCeti/GroupTheory/Perm/Basic.lean
+index f0595ab..4f9c72c 100644
+--- a/TauCeti/GroupTheory/Perm/Basic.lean
++++ b/TauCeti/GroupTheory/Perm/Basic.lean
+@@ -3,6 +3,8 @@ Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: The Tau Ceti contributors
+ -/
++-- Modified in Counting_o-minimal (2026-12-19): proofs adapted to Mathlib 38b052b3.
++-- See TauCeti/README.md; the changes are TauCeti/local-changes.patch.
+ module
+ 
+ public import TauCeti.Data.Int.Cast.Basic
+@@ -942,7 +944,7 @@ theorem swap_mul_apply_eq_self_or (hσ : Function.Involutive σ) (a x : α) :
+   · subst hxc
+     simp [hσ a]
+   refine Or.inr ⟨hxa, hxc, Equiv.swap_apply_of_ne_of_ne ?_ ?_⟩
+-  · exact fun h => hxc (by rw [← h, hσ x])
++  · exact fun h => hxc (by rw [← h]; exact (hσ x).symm)
+   · exact fun h => hxa (σ.injective h)
+ 
+ /-- Removing a pair `{a, σ a}` from an involution `σ` leaves an involution. -/

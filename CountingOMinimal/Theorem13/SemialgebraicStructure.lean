@@ -18,7 +18,7 @@ Of the six closure axioms, four are immediate (`empty`, `compl`, `union` are the
 
 * `definable_proj` — Tarski--Seidenberg, `CountingOMinimal.isSemialgebraic_proj`, deduced in
   `CountingOMinimal/TarskiSeidenberg.lean` from the Tau Ceti library's theorem
-  (`TauCeti.HasSemialgebraicProjections ℝ`, copied unmodified into `TauCeti/`);
+  (`TauCeti.HasSemialgebraicProjections ℝ`, copied into `TauCeti/`);
 * `definable_cons`, `definable_snoc`, `definable_eq`, `definable_point`, `definable_lt` —
   preimages of semialgebraic sets under polynomial maps (`IsSemialgebraic.preimage_polyMap`),
   coordinate hyperplanes, points and the order relation;

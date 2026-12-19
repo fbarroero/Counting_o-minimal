@@ -8,7 +8,7 @@ import TauCeti.Geometry.RealAlgebraic.CAD.Existence
 # Tarski--Seidenberg for the repository's `IsSemialgebraic`
 
 The Tarski--Seidenberg theorem over `ℝ` is taken from the Tau Ceti library, whose proof (by
-cylindrical algebraic decomposition) is copied unmodified into `TauCeti/` (Apache 2.0; see `NOTICE`
+cylindrical algebraic decomposition) is copied into `TauCeti/` (Apache 2.0; see `NOTICE`
 and `TauCeti/README.md`).  Tau Ceti states it as the instance `TauCeti.HasSemialgebraicProjections ℝ`:
 forgetting the coordinate `0` maps semialgebraic subsets of `ℝ^(n+1)` to semialgebraic subsets of
 `ℝ^n` (`TauCeti.HasSemialgebraicProjections.isSemialgebraic_image_tail`).

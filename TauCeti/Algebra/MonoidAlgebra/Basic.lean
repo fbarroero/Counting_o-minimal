@@ -3,6 +3,8 @@ Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: The Tau Ceti contributors
 -/
+-- Modified in Counting_o-minimal (2026-12-19): proofs adapted to Mathlib 38b052b3.
+-- See TauCeti/README.md; the changes are TauCeti/local-changes.patch.
 module
 
 public import Mathlib.Algebra.GroupWithZero.NonZeroDivisors
@@ -179,7 +181,7 @@ theorem eq_one_of_isOfFinOrder_of_noZeroDivisors {M : Type*} [Monoid M] [Nontriv
       MonoidAlgebra.coeff_single, Finsupp.single_apply, MonoidAlgebra.coeff_zero, Finsupp.coe_zero,
       Pi.zero_apply, Finset.sum_apply'] at h1
     rw [Finset.sum_eq_single 0 (fun i hi hi0 ↦ ite_eq_right (pow_ne_one_of_lt_orderOf hi0
-      (Finset.mem_range.mp hi))) (fun h0 ↦ (h0 (Finset.mem_range.mpr hg.orderOf_pos)).elim),
+      (Finset.mem_range.mp hi)).symm) (fun h0 ↦ (h0 (Finset.mem_range.mpr hg.orderOf_pos)).elim),
       pow_zero, ite_eq_left rfl] at h1
     exact one_ne_zero h1
   have hx : (∑ i ∈ Finset.range (orderOf g), MonoidAlgebra.single g (1 : R) ^ i) *

@@ -229,7 +229,7 @@ theorem isPreconnected_subtype_preimage {α : Type*} [TopologicalSpace α] {X A 
       exact w.2
   rw [h]
   have hA' : PreconnectedSpace ↥A := isPreconnected_iff_preconnectedSpace.mp hA
-  exact (isPreconnected_univ (α := ↥A)).image _ (by fun_prop)
+  exact (isPreconnected_univ (X := ↥A)).image _ (by fun_prop)
 
 /-- **A union of a finite family of preconnected sets has at most as many connected
 components as the family has members.**  (Each component contains a point of at least one

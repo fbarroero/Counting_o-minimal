@@ -12,7 +12,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "a7bad5ae42e320dcf36ebf887120108d5239c727"
+rev = "38b052b30f923f32ed8dc036e833f3ae0dc6a526"
 
 [[lean_lib]]
 name = "CountingOMinimal"
@@ -43,12 +43,13 @@ globs = ["Extras.+"]
 
 [[lean_lib]]
 name = "TauCeti"
-# A verbatim copy of the 179 modules of the Tau Ceti library
+# A copy of the 179 modules of the Tau Ceti library
 # (https://github.com/TauCetiProject/TauCeti, commit 2e7315c3, Apache 2.0) that make up the
 # import cone of `TauCeti.Geometry.RealAlgebraic.CAD.Existence`, which proves the
 # Tarski–Seidenberg theorem over `ℝ` (`TauCeti.HasSemialgebraicProjections ℝ`). The files are
-# unmodified; module names, paths and headers are upstream's. See `NOTICE` and
-# `TauCeti/README.md`. Only that cone was copied, so the glob builds exactly it.
+# unmodified except five, whose proofs were adapted to this Mathlib pin
+# (`TauCeti/local-changes.patch`); module names, paths and headers are upstream's. See `NOTICE`
+# and `TauCeti/README.md`. Only that cone was copied, so the glob builds exactly it.
 globs = ["TauCeti.+"]
 # Upstream builds these files with Lean's defaults for the two options the package section
 # above changes; restore them so the copied proofs elaborate as they do upstream.
